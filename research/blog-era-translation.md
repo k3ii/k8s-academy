@@ -7,6 +7,11 @@ Resolves issue #54 (`k3ii/k8s-academy`), sub-issue of the MAP issue #52
 (2026-08-26). The newest Kubernetes at the pin is **v1.37 "Garhwal"**, released 2026-08-26 —
 the pin date itself.
 
+**Not re-verified at the moved pin.** On 2026-12-21 the blogwalk corpus was re-pinned to
+`kubernetes/website@e2d4962` (newest Kubernetes **v1.38**, released 2026-12-16). Every row below
+is still true as of v1.37.0 at `7c76070`; none has been re-checked against v1.38. An authoring
+pass that cites a row for a v1.38-era exercise should re-check it first.
+
 ## What this is for
 
 Every `blogwalk/` exercise file has a section called **"The diff, and why"**. This document is
