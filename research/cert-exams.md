@@ -13,30 +13,31 @@ Facts that could not be confirmed from a primary source are marked
 
 | Cert | Current curriculum version | Published | Exam environment k8s version | Duration | Pass mark | Validity |
 |---|---|---|---|---|---|---|
-| CKAD | **v1.35** | 2026-02-25 | v1.35 | 2 h | **66%** | 2 years |
-| CKA | **v1.35** | 2026-03-03 | v1.35 | 2 h | **66%** | 2 years |
-| CKS | **v1.34** | 2025-10-30 | v1.35 | 2 h | **67%** | 2 years |
+| CKAD | **v1.37** | 2026-10-01 | v1.37 (v1.38 expected) | 2 h | **66%** | 2 years |
+| CKA | **v1.37** | 2026-10-15 | v1.37 (v1.38 expected) | 2 h | **66%** | 2 years |
+| CKS | **v1.37** | 2026-11-03 | v1.37 (v1.38 expected) | 2 h | **67%** | 2 years |
 
 Sources: [`cncf/curriculum`](https://github.com/cncf/curriculum) (file listing + git log),
 [FAQ: CKA, CKAD & CKS](https://docs.linuxfoundation.org/tc-docs/certification/faq-cka-ckad-cks),
 [Important Instructions: CKA and CKAD](https://docs.linuxfoundation.org/tc-docs/certification/tips-cka-and-ckad),
 [Important Instructions: CKS](https://docs.linuxfoundation.org/tc-docs/certification/important-instructions-cks).
 
-**Note the CKS skew:** CNCF has published CKAD and CKA at v1.35 but the newest CKS
-curriculum in the repo is still **v1.34**, while the CKS *exam environment* already runs
-k8s v1.35. So the CKS curriculum document lags the exam environment by one minor release
-as of today. LF states the environment tracks the newest k8s minor
-"within approximately 4 to 8 weeks of the K8s release date", and CNCF says
-"Quarterly exam updates are planned to match Kubernetes releases" — so expect a CKS v1.35
-document to land shortly. Design the CKS phase against v1.34 topics and re-check before the
-learner sits it.
+**Re-checked 2026-12-21: all three at v1.37, and nothing but the label moved.** CNCF published
+CKAD v1.37 on 2026-10-01, CKA on 2026-10-15 and CKS on 2026-11-03, which closes the CKS skew this
+section used to carry. Each new PDF is **byte-identical** (same git blob sha) to the one it
+replaced — CKA and CKAD to v1.35, CKS to v1.34 — so every domain, weight and competency below
+still holds. On 2026-12-10 the repo dropped versions from the file names; the current documents
+are `CKA_Curriculum.pdf`, `CKAD_Curriculum.pdf` and `CKS_Curriculum.pdf`, and the version lives
+only in the repo README. Kubernetes v1.38.0 was released 2026-12-16. LF says the exam environment
+tracks the newest minor "within approximately 4 to 8 weeks of the K8s release date", so expect
+the environment on v1.38 around February 2027; the environment column is not verified directly.
 
 ---
 
 ## 1. CKAD — Certified Kubernetes Application Developer
 
-**Curriculum v1.35**, primary source:
-[CKAD_Curriculum_v1.35.pdf](https://github.com/cncf/curriculum/blob/master/CKAD_Curriculum_v1.35.pdf)
+**Curriculum v1.37** (text identical to v1.35), primary source:
+[CKAD_Curriculum.pdf](https://github.com/cncf/curriculum/blob/master/CKAD_Curriculum.pdf)
 
 ### Domains and weights
 
@@ -96,6 +97,7 @@ CKAD has been **substantively stable**. Diffing the PDFs:
   **Security**". No topic added or removed, no weight moved.
 - **v1.33** (Jun 2025): fixed the typo "Kuztomize" → "**Kustomize**". Nothing else.
 - **v1.34 → v1.35:** extracted text is **byte-for-byte identical**. Version bump only.
+- **v1.35 → v1.37:** same git blob — the file itself is unchanged. Version bump only.
 
 **Implication for the curriculum:** CKAD is the low-risk checkpoint. No retired topics to
 avoid. Note Ingress (not Gateway API) is still the CKAD exposure primitive — Gateway API is
@@ -105,8 +107,8 @@ a **CKA** topic, not CKAD.
 
 ## 2. CKA — Certified Kubernetes Administrator
 
-**Curriculum v1.35**, primary source:
-[CKA_Curriculum_v1.35.pdf](https://github.com/cncf/curriculum/blob/master/CKA_Curriculum_v1.35.pdf)
+**Curriculum v1.37** (text identical to v1.35), primary source:
+[CKA_Curriculum.pdf](https://github.com/cncf/curriculum/blob/master/CKA_Curriculum.pdf)
 
 ### Domains and weights
 
@@ -118,7 +120,7 @@ a **CKA** topic, not CKAD.
 | 15% | Workloads and Scheduling |
 | 10% | Storage |
 
-Sums to 100%. Weights are **unchanged** from v1.31 through v1.35 — the 2025 revision moved
+Sums to 100%. Weights are **unchanged** from v1.31 through v1.37 — the 2025 revision moved
 *topics*, not percentages. This is the number most often misquoted; it is verified here from
 the PDF.
 
@@ -164,8 +166,8 @@ the PDF.
 ### Recent changes (CKA) — this is the important one
 
 The revision landed in **CKA v1.32, committed 2025-02-17**. Content is then
-**byte-for-byte identical** across v1.32, v1.33, v1.34 and v1.35 — the later bumps are
-version-label changes only. So "the new CKA" means the v1.32 revision, now ~18 months old.
+**byte-for-byte identical** across v1.32, v1.33, v1.34 and v1.35, and v1.37 is the same file as v1.35 — the later bumps
+are version-label changes only. So "the new CKA" means the v1.32 revision, now ~2 years old.
 
 **ADDED in v1.32:**
 - **Use the Gateway API to manage Ingress traffic** (Gateway API enters the CKA)
@@ -211,8 +213,8 @@ version-label changes only. So "the new CKA" means the v1.32 revision, now ~18 m
 
 ## 3. CKS — Certified Kubernetes Security Specialist
 
-**Curriculum v1.34**, primary source:
-[CKS_Curriculum v1.34.pdf](https://github.com/cncf/curriculum/blob/master/CKS_Curriculum%20v1.34.pdf)
+**Curriculum v1.37** (text identical to v1.34), primary source:
+[CKS_Curriculum.pdf](https://github.com/cncf/curriculum/blob/master/CKS_Curriculum.pdf)
 
 ### Domains and weights
 
@@ -295,7 +297,8 @@ Sums to 100%.
 - "Implement Pod-to-Pod encryption using Cilium" → **"Implement Pod-to-Pod encryption
   (Cilium, Istio)"**. **Istio added** alongside Cilium.
 
-**v1.34 (2025-10-30) is byte-for-byte identical to v1.33** — version label only.
+**v1.34 (2025-10-30) is byte-for-byte identical to v1.33** — version label only. **v1.37
+(2026-11-03) is the same file as v1.34** — same git blob, label only.
 
 **Corroborating signal:** both `https://docs.cilium.io/en/stable` and
 `https://istio.io/latest/docs/` are on the CKS allowed-documentation list, matching the
@@ -394,7 +397,8 @@ All from the official instructions pages
 ([CKA/CKAD](https://docs.linuxfoundation.org/tc-docs/certification/tips-cka-and-ckad),
 [CKS](https://docs.linuxfoundation.org/tc-docs/certification/important-instructions-cks)).
 
-- **kubectl / Kubernetes version: v1.35** for all three exams as of today. LF policy: "The
+- **kubectl / Kubernetes version: v1.37** for all three exams as of 2026-12-21 (curriculum label; v1.38
+  shipped 2026-12-16, so expect v1.38 by about February 2027). LF policy: "The
   CKA, CKS and CKAD exam environment will be aligned with the most recent K8s minor version
   within approximately 4 to 8 weeks of the K8s release date." Lab clusters should therefore
   track the newest minor, not a pinned old one.
@@ -541,7 +545,7 @@ Use this to triage *any* resource, including ones not listed here:
 > install competency, or CRDs/operators — it is describing the pre-v1.32 CKA and is stale.
 > If its lab environment is pinned to Kubernetes ≤ v1.30, discount it further.**
 
-The exam environment is on **v1.35** today, and LF realigns within 4–8 weeks of each minor
+The exam environment is on **v1.37** as of 2026-12-21, and LF realigns within 4–8 weeks of each minor
 release, so a resource two minor versions behind is normal and tolerable; five behind is not.
 
 ### Tier 1 — use these
@@ -751,8 +755,8 @@ be sacrificed — so triage is itself a skill.
 - The exact definition of the **`CKA-SINGLE` / `CKAD-SINGLE` / `CKS-SINGLE`** SKUs that
   exclude simulator access.
 - Exact **forward scheduling window** (60 vs 90 days).
-- Whether a **CKS v1.35** curriculum document is imminent (the exam environment is already on
-  k8s v1.35 while the curriculum PDF is v1.34).
+- The exact date the exam environment moves to **v1.38** (released 2026-12-16). The curriculum
+  label is v1.37 for all three; the environment version is LF-stated policy, not observed.
 - The "**killer.sh is harder than the real exam**" claim — community consensus only; killer.sh
   itself declines to quantify difficulty.
 - **Killercoda CKS** free-scenario coverage, and the pricing of the Killercoda
