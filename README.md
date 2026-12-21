@@ -28,7 +28,7 @@ phase — why a module exists, what to read, and the question to answer — stay
 ## Blogwalk
 
 The [Blogwalk](blogwalk/) walks eleven years of the Kubernetes blog, from March 2015
-to August 2026. That is 767 posts, read one by one. Some posts are still exercises you
+to December 2026. That is 795 posts, read one by one. Some posts are still exercises you
 can run. Most of them broke over time, and the broken ones teach the most.
 
 The Blogwalk is supplementary. It gates no lab. It has its [own reading

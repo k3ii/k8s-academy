@@ -2,7 +2,7 @@
 """Enforce the blogwalk census contract. Green in both directions, no silent passes.
 
 `blogwalk/` is standalone, so [`strands/check-anchors.py`](../strands/check-anchors.py) is
-not extended to it and does not cover it. At 767 rows nobody checks by eye, and without a
+not extended to it and does not cover it. At 795 rows nobody checks by eye, and without a
 gate "swept" and "feels swept" are indistinguishable. This is that gate. Its whole interface
 is
 
@@ -13,13 +13,13 @@ run from the repo root. Exit 1 on any failure; warnings never fail.
 **manifest.tsv is the authority, not the tree.** Every census row is matched back to a
 manifest row, so a post nobody censused and a row for a post that does not exist are both
 loud. A row is matched **by its URL, byte-identical to the manifest's `url` column** — never
-by rebuilding one. Only 552 of 767 posts take `hugo.toml`'s permalink; 205 override it and
+by rebuilding one. Only 582 of 795 posts take `hugo.toml`'s permalink; 205 override it and
 eleven of those are hand-written literals whose capitalisation is not the slug's, so a
-checker that resolves URLs itself is wrong on 27% of the corpus. The eleven unpublished
-drafts are matched on their title instead. Ten of them are undated, so no permalink resolves
-and their `url` is empty; the eleventh carries a date, so one *does* resolve and the manifest
-records it — and the site returns 404 for it. `draft: true` decides, not whether a URL came
-out, so `by_url` below is built from published posts only. Ratified in #73.
+checker that resolves URLs itself is wrong on 26% of the corpus. A post with no served URL is
+matched on its title instead, written `Title (draft)` for a `draft: true` post (ratified in
+#73) and `Title (scheduled)` for one dated after the pin, which Hugo does not build because
+`hugo.toml` sets no `buildFuture`. The manifest leaves both `url` cells empty, so `by_url`
+below holds served posts only.
 
 **The vocabularies are read out of `blogwalk/README.md`**, not restated here: the four
 verdicts from its verdict table, the twelve topics from its vocabulary line, the budget from
@@ -79,8 +79,10 @@ EXERCISE_HEADER = ["#", "exercise", "state"]
 STATES = ("written", "pending")
 
 LINKED = re.compile(r"^\[(?P<title>.+)\]\((?P<url>[^)\s]+)\)$")
-# a `(draft)` cell is an *unlinked* title: "](" in it means a link wearing a draft suffix
-DRAFT = re.compile(r"^(?!.*\]\()(?P<title>.+?)\s+\(draft\)$")
+# a `(draft)` or `(scheduled)` cell is an *unlinked* title: "](" in it means a link wearing
+# the suffix. `scheduled` is a post that is not a draft but is dated after the pin, so the
+# site does not serve it yet -- manifest.tsv gives it an empty url.
+DRAFT = re.compile(r"^(?!.*\]\()(?P<title>.+?)\s+\((?P<kind>draft|scheduled)\)$")
 EX_FILE = re.compile(r"^(\d\d)-[a-z0-9-]+\.md$")
 # class 8 is a prompt, not a proof: does the why cite hardware or scale at all?
 SCALE = re.compile(r"ceiling|bare metal|\bnodes?\b|\bRAM\b|memory|hardware|load balancer|"
@@ -179,7 +181,7 @@ for year in censused:
     rel = f"blogwalk/{year}/README.md"
     posts = POSTS[year]
     by_url = {p["url"]: p for p in posts if p["url"] and p["draft"] != "true"}
-    by_title = {p["title"]: p for p in posts if p["draft"] == "true"}
+    by_title = {p["title"]: p for p in posts if p["draft"] == "true" or not p["url"]}
 
     rows = table(text, "Census", CENSUS_HEADER)
     if rows is None:
@@ -209,13 +211,17 @@ for year in censused:
             else:
                 fail(5, f"{where}: {url} matches no `url` in manifest.tsv")
         elif DRAFT.match(post):
-            title = DRAFT.match(post).group("title")
+            title, kind = DRAFT.match(post).group("title", "kind")
             if title in by_title:
                 entry = by_title[title]
+                want = "draft" if entry["draft"] == "true" else "scheduled"
+                if kind != want:
+                    fail(5, f"{where}: {title!r} is marked ({kind}) but the manifest says {want}")
             else:
                 fail(5, f"{where}: draft {title!r} matches no unpublished post in {year}")
         else:
-            fail(5, f"{where}: post cell is neither a link nor a `Title (draft)`: {post!r}")
+            fail(5, f"{where}: post cell is neither a link nor a `Title (draft)` or "
+                    f"`Title (scheduled)`: {post!r}")
 
         if entry is not None:
             seen[entry["path"]] += 1

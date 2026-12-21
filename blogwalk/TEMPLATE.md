@@ -87,14 +87,14 @@ one post (`blogwalk/2017/07`). Naming several is not hedging; the hedge is namin
 two were ratified in [#57](https://github.com/k3ii/k8s-academy/issues/57); the third, fourth and
 fifth are the failure modes the census met and the verdict vocabulary cannot name, ruled in
 [#78](https://github.com/k3ii/k8s-academy/issues/78) as cases here rather than as new verdicts —
-the census is closed and its 767 rows are immutable, so a fifth verdict would be a value no row
+the census is closed and its 795 rows are immutable, so a fifth verdict would be a value no row
 could ever carry. All three already sat in the `walk` set; what they lacked was a way to be
 written. The sixth arrived the same way and by the same test: three exercises across two years
 wrote the shape without a name for it, and
 [#100](https://github.com/k3ii/k8s-academy/issues/100) ratified the name they had improvised. The
 seventh is the first ratified on **two** instances rather than three, in
 [#102](https://github.com/k3ii/k8s-academy/issues/102), because the survey that found them also
-bounds the shape: the pinned tree cites 23 of the 767 posts by name from `content/en/docs`, only
+bounds the shape: the first pin's tree cites 23 of its 767 posts by name from `content/en/docs`, only
 four of those carry a `walk`, and two of the four are further-reading bullets. Recurrence is what
 the bar was proxying for, and a measured population settles it better than a third instance.
 

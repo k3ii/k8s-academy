@@ -1,6 +1,6 @@
 # Blogwalk — eleven years of kubernetes.io/blog as a walkable archive
 
-767 blog posts, March 2015 to August 2026, censused one by one. Some of them are still
+795 blog posts, March 2015 to December 2026, censused one by one. Some of them are still
 exercises you can run. Most of them broke, and the ones that broke are the valuable ones.
 
 This is **supplementary**. It gates no phase; [P0–P12](../README.md) are complete without it.
@@ -49,9 +49,9 @@ are the valuable ones, and at that entrance nearly all of them are behind you.
 ## The pin
 
 The corpus is `kubernetes/website` at
-**[`7c76070faf9b19e6a417c446043dbafd10a7aa1d`](https://github.com/kubernetes/website/commit/7c76070faf9b19e6a417c446043dbafd10a7aa1d)**
-(2026-08-26), frozen for the whole sweep. The newest Kubernetes at that pin is **v1.37
-"Garhwal"**, released on the pin date itself. "767 posts" is a true number only against a
+**[`e2d4962fecdea50bf6ecda5a10df06231ce33fed`](https://github.com/kubernetes/website/commit/e2d4962fecdea50bf6ecda5a10df06231ce33fed)**
+(2026-12-21), frozen for the whole sweep. The newest Kubernetes at that pin is **v1.38
+"The Lotus of the Heart"**, released 2026-12-16. "795 posts" is a true number only against a
 commit, and a census gate that reads a moving target is red every Monday for reasons that
 have nothing to do with the census.
 
@@ -62,7 +62,7 @@ git init website && cd website
 git remote add origin https://github.com/kubernetes/website.git
 git sparse-checkout init --cone
 git sparse-checkout set content/en/blog/_posts content/en/docs content/en/examples
-git fetch --depth 1 origin 7c76070faf9b19e6a417c446043dbafd10a7aa1d
+git fetch --depth 1 origin e2d4962fecdea50bf6ecda5a10df06231ce33fed
 git checkout FETCH_HEAD
 ```
 
@@ -87,24 +87,32 @@ page bundles at `<slug>/index.md`, over half of 2024–2025, so a glob of `<year
 misses them. **`path` is the key, not `slug`** — 19 rows collide on 12 slugs, six of them on
 `weekly-kubernetes-community-hangout` inside 2015 alone.
 
-Of the 767, **756 are published**; 11 are `draft: true`, the v1.37 feature-blog queue, still
-unpublished at the pin because v1.37 shipped that day. They carry a `draft` column rather than
-a deletion.
+Of the 795, **787 are published**. 4 are `draft: true`, all undated, and 4 more are the v1.38
+feature-blog queue, merged and dated after the pin, which the site does not build yet (below).
+The drafts carry a `draft` column rather than a deletion.
+
+The sweep ran against
+[`7c76070`](https://github.com/kubernetes/website/commit/7c76070faf9b19e6a417c446043dbafd10a7aa1d)
+(2026-08-26, 767 posts, v1.37 released that day) and was re-pinned once. Only 2026 moved, 70 → 98:
+the eleven v1.37 drafts published, four of them under new file names, and 28 new posts arrived.
 
 **A post's URL is resolved, not derived**, which is why the manifest carries a `url` column and
-why no census may build a link by hand. Only 552 posts take the site-wide permalink from
+why no census may build a link by hand. Only 582 posts take the site-wide permalink from
 `hugo.toml`, `/:section/:year/:month/:day/:slug/`. **205 carry a per-post `url:` override in
 the month-only form** — all of 2015, 2016 and 2017, twelve of 2018, six of 2020 — and eleven of
 those are hand-written literal paths whose capitalisation is not the slug's, so
 `weekly-kubernetes-community-hangout` is served at
-`/blog/2015/03/Weekly-Kubernetes-Community-Hangout/`. Ten of the eleven drafts are undated, so
-nothing resolves for them and their `url` is empty; the eleventh is dated, so a permalink does
-resolve and the manifest records one the site answers with 404. 757 URLs, no collisions. Hugo's precedence — per-post override first,
+`/blog/2015/03/Weekly-Kubernetes-Community-Hangout/`. The four drafts are undated, so nothing
+resolves for them and their `url` is empty. The four posts dated after the pin do resolve, but
+`hugo.toml` sets no `buildFuture`, so the site answers those permalinks with 404, and the manifest
+empties their `url` too. 787 URLs, no collisions. Hugo's precedence — per-post override first,
 site template second, literal used as written — is implemented once in
 [`build-manifest.py`](build-manifest.py) and nowhere else.
 
-**2026 is partial as of the pin** (70 posts, to 2026-08). Refreshing to a later pin is a
-separate, cheap job once the census exists: it is a diff against a file listing.
+**2026 is nearly whole as of the pin** (98 posts, to 2026-12-31, four of them not yet served).
+Refreshing to a later pin is a cheap job once the census exists: it is a diff against a file
+listing. The one re-pin so far bore that out — 32 paths in, 4 out, and no existing row's verdict
+touched.
 
 ## Then → Now: what an exercise here actually is
 
@@ -152,16 +160,21 @@ where it predates versioned releases. A row's link never changes once written, w
 lets a census pass emit its table and never revisit it; the exercise file is linked from the
 year's **Exercises** table instead, alongside its `written`/`pending` state.
 
-**An unpublished draft still gets a row.** The eleven `draft: true` posts — 2026 only, the
-v1.37 queue — are post files at the pin, and *every post gets a row* does not carve out the ones
-the pin caught mid-flight. Their `post` cell carries the title unlinked followed by `(draft)`,
-and the row is verdict-eligible like any other. **`draft: true` is what decides that, not
-whether a URL resolved** (ratified in #73): ten of the eleven are undated and resolve to no
-permalink, but the eleventh carries a date, so the template resolves a URL for it that the site
-returns 404 for. An unlinked row is the honest one. Ten of the eleven also carry no publication
-date, so they sort last — in the manifest and in the census — and the exercise numbering counts
-them last too. The reason to keep them is that the pin will move: when they publish, their rows
-are already written and the refresh is a link, not a census.
+**An unpublished draft still gets a row.** The `draft: true` posts — 2026 only; eleven at the
+first pin, four at this one — are post files at the pin, and *every post gets a row* does not
+carve out the ones the pin caught mid-flight. Their `post` cell carries the title unlinked
+followed by `(draft)`, and the row is verdict-eligible like any other. **`draft: true` is what
+decides that, not whether a URL resolved** (ratified in #73): at the first pin ten of the eleven
+were undated and resolved to no permalink, but the eleventh carried a date, so the template
+resolved a URL for it that the site returned 404 for — and it published two months later at a
+different one. An unlinked row is the honest one. Undated drafts carry no publication date, so
+they sort last — in the manifest and in the census — and the exercise numbering counts them last
+too. The reason to keep them is that the pin moves: when they publish, their rows are already
+written and the refresh is a link, not a census. The re-pin did exactly that for all eleven.
+
+**A post dated after the pin is the same case from the other side** — merged, not a draft, and
+not served, because `hugo.toml` sets no `buildFuture`. Its manifest `url` is emptied and its
+row is written unlinked followed by `(scheduled)`, in date order. Four are, the v1.38 queue.
 
 Verdicts:
 
@@ -265,8 +278,8 @@ where this genre is the majority of the corpus. Either way a release post is evi
 at the release tag. See [`research/blog-era-translation.md`](../research/blog-era-translation.md)
 for why that distinction is not pedantry.
 
-Triage is **title + frontmatter + first screen**. The corpus is **7.22MB of post markdown,
-roughly 2.0M tokens** — summed from `manifest.tsv`'s `bytes` column, so it moves only when the
+Triage is **title + frontmatter + first screen**. The corpus is **7.56MB of post markdown,
+roughly 2.1M tokens** — summed from `manifest.tsv`'s `bytes` column, so it moves only when the
 pin does. It cannot be read in full by anyone, ever. Full reads are spent on `walk` candidates
 only.
 
@@ -287,9 +300,9 @@ end-to-end. Measured across the whole corpus by [`digest.py`](digest.py) — one
 | 2023 | 78 | 709KB | 85KB | **12%** |
 | 2024 | 54 | 568KB | 59KB | **10%** |
 | 2025 | 78 | 777KB | 85KB | **11%** |
-| 2026 | 70 | 832KB | 76KB | **9%** |
+| 2026 | 98 | 1186KB | 107KB | **9%** |
 
-Whole corpus: 767 posts, **7.22MB of source, 837KB of digest, 11%** — the same 7.22MB
+Whole corpus: 795 posts, **7.56MB of source, 869KB of digest, 11%** — the same 7.56MB
 the paragraph above counts, because the script reads its source sizes from `manifest.tsv`
 rather than measuring them a second time. The estimate the sweep was budgeted against —
 579 posts and 5.71MB left after the first three passes, digesting to **631KB at 11%** — held
@@ -311,7 +324,8 @@ Five defects the twelve passes found in the rules above. All five are **flagged 
 applied**, and that is a ruling rather than a backlog: each of them binds on *verdicts*, verdicts
 are immutable under [#57](https://github.com/k3ii/k8s-academy/issues/57), and the only sitting
 that could act on them is a re-pin, which [#52](https://github.com/k3ii/k8s-academy/issues/52)
-puts out of scope. They are written down because a reader who finds one of them for themselves
+puts out of scope. The one re-pin that has happened, to 2026-12-21, wrote new rows only and
+re-judged none, so they stay unapplied. They are written down because a reader who finds one of them for themselves
 should find it already named, not think the sweep missed it. Ruled in
 [#78](https://github.com/k3ii/k8s-academy/issues/78).
 
@@ -355,9 +369,10 @@ The fifth is not a rubric question. It is a **reader-visible defect in a shipped
 No hard cap. Each year's README states what it spent, and a year outside the band argues for
 itself in one line.
 
-It was a **budget, not a yield**, and all twelve years have now spent it: **135 `walk` across
-767 rows**. Both ends were reached — the floor of 8 in 2017 and 2019, the ceiling of 15 in 2016
+It was a **budget, not a yield**, and all twelve years have now spent it: **139 `walk` across
+795 rows**. Both ends were reached — the floor of 8 in 2017 and 2019, the ceiling of 15 in 2016
 — and in twelve passes the band **never once cut a post the rubric would otherwise have kept**.
+The re-pin took 2026 to 18, the only year outside the band; its README argues for it.
 Every low year was low because its posts were release notes; every high year was high because
 its posts were walkthroughs. So the band described the corpus for twelve years and never
 disciplined it. The `walk` set is closed, which means it now binds on nothing: what follows is
@@ -386,7 +401,7 @@ which is how to choose an entrance if [chronological](#where-to-start) is not wh
 | [2023](2023/) | 78 | 13 | The most evenly spread year in the archive, and the one that found a second feature-gate registry inside kubeadm's own docs |
 | [2024](2024/) | 54 | 13 | Almost everything still runs, which is the opposite problem — the diff is a gate's graduation, not a broken command |
 | [2025](2025/) | 78 | 12 | The first year whose largest topic is the software rather than the project; 63% of its titles name a version |
-| [2026](2026/) | 70 | 14 | Two-thirds of a year — the pin cuts it at 2026-08-26 — and eleven of its rows are unpublished drafts |
+| [2026](2026/) | 98 | 18 | Nearly a whole year, re-pinned once — the only census that has watched its own draft queue publish, and the only year over the band |
 
 **A pass is one year because a census file is one year.** The map originally cut these as five
 two-year eras of 109–148 posts, and the prototypes proved that wrong by censusing 44 and 54: an
@@ -419,7 +434,7 @@ python3 blogwalk/check-census.py
 
 Run it from the repo root before closing a census pass. It is the sibling of
 [`strands/check-anchors.py`](../strands/check-anchors.py) — same invocation style, same exit
-codes, green in **both** directions — and it exists because at 767 rows, *swept* and *feels
+codes, green in **both** directions — and it exists because at 795 rows, *swept* and *feels
 swept* are indistinguishable by eye.
 
 `manifest.tsv` is the authority. Every row is matched back to a manifest row, so a post nobody
@@ -432,7 +447,7 @@ cannot parse them it fails rather than checking nothing.
 It reports **authoring progress and does not judge it**: the per-year table carries `written`
 and `pending` beside `walk`, counted from each year's `## Exercises` table — the same cells
 classes 3 and 4 already cross-check against the files on disk — and a closing line states how
-many of the 135 exercises exist. Nothing here fails because an exercise is unwritten, on the
+many of the 139 exercises exist. Nothing here fails because an exercise is unwritten, on the
 same reasoning as the pending year below; but the map's authoring condition, *every `walk`
 verdict has its exercise file*, is visible from nowhere else, so the gate says it outright
 rather than leaving the last authoring pass to work out that it was the last one.

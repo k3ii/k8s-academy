@@ -11,7 +11,7 @@ Re-create the corpus from the pin alone:
     git remote add origin https://github.com/kubernetes/website.git
     git sparse-checkout init --cone
     git sparse-checkout set content/en/blog/_posts
-    git fetch --depth 1 origin 7c76070faf9b19e6a417c446043dbafd10a7aa1d
+    git fetch --depth 1 origin e2d4962fecdea50bf6ecda5a10df06231ce33fed
     git checkout FETCH_HEAD
 
 Then, from the repo root:
@@ -24,26 +24,30 @@ no extension at all, one post opens with a UTF-8 BOM, two open with a blank
 line, and one opens with six dashes instead of three. All six are published.
 
 The `url` column is resolved, not derived. A post's live URL cannot be built
-from year, month, day and slug: only 557 posts take hugo.toml's site-wide
-`/:section/:year/:month/:day/:slug/`. 192 carry a per-post `url:` override in
-the month-only form `/:section/:year/:month/:slug/`, and 13 more override it
-with a hand-written literal path whose capitalisation is not the slug's. Ratified
+from year, month, day and slug: only 582 served posts take hugo.toml's
+site-wide `/:section/:year/:month/:day/:slug/`. 205 carry a per-post `url:`
+override, eleven of them a hand-written literal path whose capitalisation is
+not the slug's. A post dated after PIN_DATE resolves but is not built, so its
+`url` is left empty. Ratified
 in issue #57 after a census derived these by hand and was right only by luck.
 """
 import os, re, sys
 from collections import Counter, defaultdict
 
-PIN = "7c76070faf9b19e6a417c446043dbafd10a7aa1d"
-PIN_DATE = "2026-08-26"
+PIN = "e2d4962fecdea50bf6ecda5a10df06231ce33fed"
+PIN_DATE = "2026-12-21"
 
 # Per-year post counts recorded on the map, asserted on every run so a moved
 # pin or a broken parser is loud rather than silent.
-# 2026 is 70, not the 69 the map's table records: 69 posts live in _posts/2026/ and
-# one more, _posts/2026-03-20-etcd-370-beta.md, sits loose at the root of _posts with a
-# frontmatter date of 2026-05-20. It is a real published post, so it counts, and it
-# counts as 2026. Total at this pin is 767, of which 756 are published.
+# One 2026 post, _posts/2026-03-20-etcd-370-beta.md, sits loose at the root of _posts
+# with a frontmatter date of 2026-05-20. It is a real published post, so it counts, and
+# it counts as 2026.
+# Re-pinned from 7c76070 (2026-08-26, 767 posts) to e2d4962 (2026-12-21). Only 2026
+# moved, 70 -> 98: four drafts were renamed when they published, so the diff is 32
+# paths in and 4 out. Total at this pin is 795. 4 are `draft: true`, all undated, and 4
+# more are dated after the pin and not yet served, so 787 are published.
 EXPECTED = {'2015': 44, '2016': 90, '2017': 53, '2018': 70, '2019': 52, '2020': 56,
-            '2021': 53, '2022': 69, '2023': 78, '2024': 54, '2025': 78, '2026': 70}
+            '2021': 53, '2022': 69, '2023': 78, '2024': 54, '2025': 78, '2026': 98}
 
 ASSET_EXT = {'.png', '.svg', '.jpg', '.jpeg', '.gif', '.webp', '.pdf',
              '.xcf', '.drawio', '.mmd', '.mermaid', '.go', '.yaml', '.yml'}
@@ -139,13 +143,22 @@ def collect(root):
                 notes.append(('year-mismatch', rel, f'dir={dir_year} date={date_year}'))
             if not date:
                 notes.append(('no-date', rel, ''))
+            draft = clean(fm.get('draft')).lower() == 'true'
             url = resolve_url(rel, fm, date)
             if not url:
                 notes.append(('no-url', rel, 'undated, so no permalink resolves'))
+            elif not draft and date[:10] > PIN_DATE:
+                # hugo.toml sets no buildFuture, so Hugo does not build a post dated after
+                # the build. At a pin taken mid-release the feature-blog queue is merged and
+                # dated up to ten days ahead: its permalinks resolve and the site answers
+                # them with 404. The same ruling as the dated draft in #73 -- not served at
+                # the pin, so no url, and the census row is unlinked.
+                url = ''
+                notes.append(('scheduled', rel, f'date={date[:10]} is after the pin'))
             rows.append({
                 'year': date_year or dir_year or '?',
                 'date': date,
-                'draft': 'true' if clean(fm.get('draft')).lower() == 'true' else 'false',
+                'draft': 'true' if draft else 'false',
                 'bytes': str(os.path.getsize(full)),
                 'path': rel,
                 'slug': clean(fm.get('slug')),

@@ -8,7 +8,7 @@ exists: the digest is not a convenience, it is the budget enforced.
     python3 blogwalk/digest.py <year> <path-to-website>/content/en/blog/_posts
 
 Writes to stdout. Redirect it somewhere outside the repo — a digest is derived
-from the manifest and the pinned corpus, and 767 posts of it is not an artifact
+from the manifest and the pinned corpus, and 795 posts of it is not an artifact
 worth versioning. See build-manifest.py's docstring for how to re-create the
 corpus from the pin alone.
 
@@ -143,7 +143,7 @@ def digest(year, posts, chars=BODY_CHARS):
             f"### [{i:02d}] {r['date'][:10] or '(undated)'} | {r['path']} | {r['bytes']}B"
             + (" | DRAFT" if r["draft"] == "true" else "")
             + f"\nTITLE: {r['title']}"
-            + f"\nURL: {r['url'] or '(none — unpublished draft)'}\n"
+            + f"\nURL: {r['url'] or '(none — draft, or dated after the pin)'}\n"
             + text[:chars] + ("…" if len(text) > chars else ""))
     text = "\n\n".join(out)
     size = len(text.encode())
