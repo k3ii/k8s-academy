@@ -39,27 +39,27 @@ First read the counters:
 cat /sys/fs/cgroup/slow/cpu.stat    # usage_usec nr_periods nr_throttled throttled_usec
 ```
 
-Run the benchmark from your login shell (outside the cgroup):
+Time a fixed amount of work from your login shell (outside the cgroup). Pick a count that takes a few seconds here:
 
 ```sh
-time openssl speed -seconds 5 sha256
+time bash -c 'for ((i=0; i<3000000; i++)); do :; done'
 ```
 
-Then start a dedicated shell, move it into `slow` as in [lab 6](06-oom-inside-a-wall.md), and run the same benchmark:
+Then start a dedicated shell, move it into `slow` as in [lab 6](06-oom-inside-a-wall.md), and run the same work:
 
 ```sh
 bash
 echo $$ > /sys/fs/cgroup/slow/cgroup.procs
-time openssl speed -seconds 5 sha256
+time bash -c 'for ((i=0; i<3000000; i++)); do :; done'
 ```
 
-You can also time a busy loop for a measured interval: `time sh -c 'while :; do :; done'`. The benchmark is better.
+**Why a fixed count:** a timed benchmark like `openssl speed -seconds 5` always runs for 5 seconds, so `time` shows the same wall-clock either way. You'd have to compare its throughput instead.
 
 Read `cpu.stat` again from your login shell.
 
 :white_check_mark: **Expect:**
 
-- Inside the cgroup, the work gets about half the CPU it got outside.
+- Inside the cgroup, `real` is roughly twice what it was outside, while `user` stays about the same. The work is the same; it just gets half the CPU.
 - `nr_throttled` and `throttled_usec` have climbed.
 - No signal is delivered, and nothing appears in `dmesg`.
 

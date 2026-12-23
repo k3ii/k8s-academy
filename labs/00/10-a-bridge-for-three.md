@@ -82,14 +82,16 @@ bridge fdb show br br0
 
 :white_check_mark: **Expect:** one learned entry per namespace end, plus the permanent local entries.
 
-### 7. Take one end down and watch its entry age out
+### 7. Take one end down and watch its entry go
 
 ```sh
 ip netns exec c ip link set eth0 down
 bridge fdb show br br0
 ```
 
-:white_check_mark: **Expect:** the learned entry for `c` ages out of the table. Re-run `bridge fdb show` until it's gone.
+:white_check_mark: **Expect:** the learned entry for `c` is gone straight away. It doesn't wait to age out.
+
+**Why:** with `c`'s end down, the bridge port `veth-c` loses carrier and is disabled, and the bridge flushes every entry it learned on that port. Ageing (300 seconds by default) only removes entries for MACs that go quiet on a port that stays up.
 
 ## Takeaway
 

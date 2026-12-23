@@ -116,4 +116,4 @@ That's the mechanism behind "why is my container image so big", and behind [the 
 umount /root/ovl/merged
 ```
 
-Leave the directories in place. [`pivot_root`](14-pivot-root-vs-chroot.md) and [the capstone](20-container-from-scratch.md) both build on this tree. Keep the guest up.
+Leave the directories in place. [Lab 16](16-fill-the-upper-layer.md) reuses `/root/ovl/lower`. Keep the guest up.

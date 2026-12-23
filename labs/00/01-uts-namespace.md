@@ -2,7 +2,7 @@
 # One flag, one thing hidden
 
 !!! abstract "At a glance"
-    **You will learn:** `unshare --uts` isolates the hostname and nothing else. You change the hostname inside, and the host's hostname stays the same.
+    **You will learn:** `unshare --uts` isolates the hostname (and the rarely used NIS domain name) and nothing else. You change the hostname inside, and the host's hostname stays the same.
 
     **Before you start:** have the answer to [Module 0.1's reading question](../../phases/00-linux-primitives.md#m0-1) on the seven namespace types in front of you. You need a fresh [`bare`](../../strands/lab-topologies.md#bare) guest (see Setup).
 

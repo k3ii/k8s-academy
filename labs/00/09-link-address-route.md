@@ -2,7 +2,7 @@
 # Three things must be true before a ping crosses
 
 !!! abstract "At a glance"
-    **You will learn:** a veth pair between two network namespaces carries traffic only when **link**, **address** and **route** are all correct. Each one fails in its own way when you remove it, so you can tell which is missing from the error alone.
+    **You will learn:** a veth pair between two network namespaces carries traffic only when **link**, **address** and **route** are all correct. Each one fails in its own way when you remove it, so you can tell which is missing from the error and one `ip` command.
 
     **Before you start:** [`bare`](../../strands/lab-topologies.md#bare) is still up, and you are root.
 
@@ -102,21 +102,34 @@ ip netns exec a ip addr add 10.0.0.1/24 dev veth-a      # restore
 
 **Why:** deleting the address deletes its connected route too. That's why you removed the route on its own first: it shows the pure case.
 
-**Link.**
+**Link.** Down the *far* end, in `b`, and ping from `a`:
 
 ```sh
-ip netns exec a ip link set veth-a down
+ip netns exec b ip link set veth-b down
 ip netns exec a ping -c2 -W1 10.0.0.2
-ip netns exec b ip -br link
-ip netns exec a ip link set veth-a up                    # restore
+ip netns exec a ip -br link
+ip netns exec a ip route
+ip netns exec b ip link set veth-b up                    # restore
 ```
 
 :white_check_mark: **Expect:**
 
-- The peer, `veth-b`, reads `LOWERLAYERDOWN`, not `DOWN`.
-- Pings time out instead of failing fast.
+- `a`'s own end, `veth-a`, reads `LOWERLAYERDOWN`, not `DOWN`.
+- `a` still has its route, so the ping is sent. No reply comes back: the pings time out, or report `Destination Host Unreachable` once ARP gives up.
 
 **Why:** a veth pair is one cable. Each end reports on the far side, so `LOWERLAYERDOWN` on one end means someone downed the *other* end.
+
+Now down `a`'s own end and ping again:
+
+```sh
+ip netns exec a ip link set veth-a down
+ip netns exec a ping -c2 -W1 10.0.0.2
+ip netns exec a ip route
+ip netns exec a ip link set veth-a up                    # restore
+ip netns exec a ip route                                 # the route is back
+```
+
+:white_check_mark: **Expect:** `Network is unreachable` straight away, the same as a missing route. Downing an interface removes its connected routes, and bringing it up puts them back. `ip -br link` showing `DOWN` is what tells this case apart.
 
 ## Takeaway
 
@@ -131,7 +144,7 @@ ip netns exec a ip link set veth-a up                    # restore
     A ping fails with `Network is unreachable`, instantly. Which of the three is missing, and did any packet leave?
 
     ??? success "Answer"
-        There's no route, either because it was deleted or because the address (and the route with it) is gone. The kernel refused to send, so no packet left the namespace. A down link looks different: the ping times out.
+        There's no route. It was deleted, or the address was removed (taking its route with it), or the local link is down (which removes its routes too). The kernel refused to send, so no packet left the namespace. `ip -br link` and `ip -br addr` tell you which. A far end that is down looks different: the packet is sent and the ping times out.
 
 ## Clean up
 

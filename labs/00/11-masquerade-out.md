@@ -2,7 +2,7 @@
 # The namespace reaches the internet through one NAT rule
 
 !!! abstract "At a glance"
-    **You will learn:** a namespace on a private bridge reaches the outside world only once you add two things: a default route that points at the bridge, and a `MASQUERADE` rule that rewrites its source address on the way out. Remove either one and you can name which from the symptom.
+    **You will learn:** a namespace on a private bridge reaches the outside world only once you add three things: a default route that points at the bridge, forwarding on the host, and a `MASQUERADE` rule that rewrites its source address on the way out. Remove either one and you can name which from the symptom.
 
     **Before you start:** [`bare`](../../strands/lab-topologies.md#bare) is still up, you are root, and you've built the bridge in [lab 10](10-a-bridge-for-three.md). The guest itself sits behind [`factory`'s own NAT](../../strands/lab-topologies.md#access), so you're about to build a second layer of exactly the same thing.
 
@@ -49,23 +49,28 @@ ip netns exec a ip route
 ip netns exec a ping -c2 10.10.10.1
 ```
 
-In a second session, watch the bridge while the ping runs:
+In a second session, watch both sides of the guest while the ping runs: the bridge, where the namespace's packets arrive, and the guest's uplink, where they would leave.
 
 ```sh
-tcpdump -ni br0 icmp
+tcpdump -ni any icmp and host 10.10.10.1
 ```
 
-:white_check_mark: **Expect:** the ping *still* fails, but differently. `tcpdump` shows ICMP echo requests from `10.0.0.11` going out, and nothing coming back.
+With `-i any`, each line names the interface the packet was seen on.
 
-**Why:** the far side has no route to `10.0.0.0/24`, so the reply has nowhere to go. Silence with visible egress is the signature of missing NAT. `Network is unreachable` is the signature of a missing route.
+:white_check_mark: **Expect:** the ping *still* fails, but differently. There's no error, just silence. `tcpdump` shows echo requests from `10.0.0.11` on `br0`, and none on the uplink.
+
+**Why:** the packet reached the host, but the host isn't a router yet. Forwarding is off, so it drops packets that aren't addressed to it.
 
 ### 4. Turn on forwarding
 
 ```sh
 sysctl -w net.ipv4.ip_forward=1
+ip netns exec a ping -c2 10.10.10.1
 ```
 
-:white_check_mark: **Expect:** `sysctl net.ipv4.ip_forward` reads `1`.
+:white_check_mark: **Expect:** `sysctl net.ipv4.ip_forward` reads `1`. The ping still fails, but `tcpdump` now shows the requests on the uplink too, still with source `10.0.0.11`, and no replies.
+
+**Why:** the far side has no route to `10.0.0.0/24`, so the reply has nowhere to go. Silence with requests leaving the uplink is the signature of missing NAT. `Network is unreachable` is the signature of a missing route.
 
 ### 5. Add the NAT rule
 
@@ -104,7 +109,7 @@ sysctl -w net.ipv4.ip_forward=0
 ip netns exec a ping -c2 1.1.1.1
 ```
 
-:white_check_mark: **Expect:** two different failures. Without the rule, requests leave and no reply returns, as in step 3. Note what you see with forwarding off, and where the packets stop.
+:white_check_mark: **Expect:** two different failures, both silent. Without the rule, requests leave the uplink with source `10.0.0.11` and no reply returns, as in step 4. With forwarding off, requests reach `br0` and stop there, as in step 3.
 
 ## Takeaway
 
@@ -115,7 +120,7 @@ The `-j MASQUERADE` you wrote is the same target every CNI installs for pod egre
 ## Write down
 
 - [ ] The two symptoms next to their causes, as in the takeaway.
-- [ ] What you saw with forwarding off in step 7.
+- [ ] Where the packets stopped with forwarding off, and where they stopped without NAT.
 
 ??? question "Check yourself"
     A pod can't reach the internet. `tcpdump` on the node's bridge shows its requests leaving with the pod's own IP as the source. What's missing?

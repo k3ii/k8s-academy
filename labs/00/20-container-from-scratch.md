@@ -25,15 +25,23 @@ build/00-scratch/
   rootfs/        busybox-static + the compiled hello, and nothing else
 ```
 
+`build/00-scratch/` lives on `bare`. Start `rootfs/` as a copy of the busybox root you built in [lab 14](14-pivot-root-vs-chroot.md), so the original stays untouched:
+
+```sh
+mkdir -p build/00-scratch
+cp -a /root/rootfs build/00-scratch/rootfs
+rm -f build/00-scratch/rootfs/escape     # lab 14's escape program doesn't belong in a container
+```
+
 ### 1. Build a static `hello` on `forge`
 
 ```sh
-CGO_ENABLED=0 go build -o rootfs/hello ./hello.go
-file rootfs/hello
-ldd rootfs/hello
+CGO_ENABLED=0 go build -o hello ./hello.go
+file hello
+ldd hello
 ```
 
-Copy it into `rootfs/` on `bare`.
+Copy `hello` to `build/00-scratch/rootfs/hello` on `bare`, for example with `scp`.
 
 :white_check_mark: **Expect:** `file` says the binary is statically linked, and `ldd` says it is not a dynamic executable.
 
@@ -58,17 +66,18 @@ The script must also clean up after itself, and writing that cleanup is part of 
 
 ## Verify from outside
 
-**This is the assessed part.** Run each check from the host. Replace `<pid>` with the workload's host PID.
+**This is the assessed part.** Run each check from the host. First set three variables from what `contain.sh` printed: the workload's PID as the host sees it, the container's address and the cgroup name.
 
 ```sh
-nsenter -t <pid> -a hostname                       # UTS: the container's, not the host's
-nsenter -t <pid> -p -m ps aux                      # PID+mount: two processes, not the host's
-nsenter -t <pid> -n ip -br addr                    # net: one veth, one address
-ping -c2 <container-ip>                            # from the host, across the bridge
-cat /proc/<pid>/cgroup                             # 0::/<your cgroup>
-cat /sys/fs/cgroup/<name>/memory.max
-readlink /proc/<pid>/root                          # the overlay, not /
-grep ^Cap /proc/<pid>/status                       # your hand-picked set, decoded
+PID=12345 IP=10.20.0.2 CG=scratch                  # use your own values
+nsenter -t $PID -a hostname                        # UTS: the container's, not the host's
+nsenter -t $PID -a ps aux                          # PID+mount: its own processes, not the host's
+nsenter -t $PID -n ip -br addr                     # net: one veth, one address
+ping -c2 $IP                                       # from the host, across the bridge
+cat /proc/$PID/cgroup                              # 0::/$CG
+cat /sys/fs/cgroup/$CG/memory.max
+readlink /proc/$PID/root                           # the overlay, not /
+grep ^Cap /proc/$PID/status                        # your hand-picked set, decoded
 ```
 
 :white_check_mark: **Expect:** every axis checks out on its own, as the comments say. When one doesn't, the failure tells you which primitive is missing.
@@ -77,7 +86,12 @@ grep ^Cap /proc/<pid>/status                       # your hand-picked set, decod
 
 ### OOM it from the host
 
-Lower `memory.max` under the running workload. Then read `memory.events` in the same cgroup.
+Lower `memory.max` under the running workload, then read the counters in the same cgroup:
+
+```sh
+echo 1M > /sys/fs/cgroup/$CG/memory.max
+grep oom_kill /sys/fs/cgroup/$CG/memory.events
+```
 
 :white_check_mark: **Expect:** the `oom_kill` count goes up. It's the same counter as [drill 0.C1](06-oom-inside-a-wall.md), now against something you built.
 
