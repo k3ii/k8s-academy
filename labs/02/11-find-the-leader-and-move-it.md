@@ -1,59 +1,116 @@
 <a id="find-the-leader-and-move-it"></a>
 # One leader, three logs, and a handover you asked for
 
-**Claim** — you can name the leader from `endpoint status`, hand leadership to a chosen member without any member restarting, and show a follower's log index tracking the leader's rather than lagging arbitrarily.
+!!! abstract "At a glance"
+    **You will learn:** how to name the leader from `endpoint status`, hand leadership to a member you choose without restarting anything, and show that a follower's log index tracks the leader's instead of lagging at random.
 
-**Rests on** — [module 2.2's](../../phases/02-etcd.md#m2-2) Figure 2 reading: the three sub-problems, and which single rule makes a committed entry safe forever. Answer that before touching the cluster — the rest of the module is the rule made operational.
+    **Before you start:** [`etcd-only`](../../strands/lab-topologies.md#etcd-only) is up with all three members healthy, and `ETCDCTL_ENDPOINTS` lists all three (from [lab 5](05-three-members-by-hand.md)). If the `netem` delay from [lab 10](10-linearizable-versus-serializable.md) is still on `.162`, remove it first. A 300ms peer delay changes every number below.
 
-**Topology** — [`etcd-only`](../../strands/lab-topologies.md#etcd-only), all three members healthy. If [exercise 10](10-linearizable-versus-serializable.md)'s `netem` is still on `.162`, take it off first; a 300ms peer delay changes every number below.
+## Why this matters
 
-**Do**
+[Module 2.2](../../phases/02-etcd.md#m2-2) starts with Figure 2 of the Raft paper. Before you touch the cluster, answer its reading question: what are the three sub-problems, and which single rule makes a committed entry safe forever? The rest of the module is that rule made operational. This lab shows the parts you can see from outside: one leader, a term, and two indices that move together. [Lab 12](12-kill-the-leader-read-the-term.md) then breaks the leader on purpose.
 
-1. Find the leader and read what else that table tells you:
+## Steps
 
-   ```sh
-   etcdctl endpoint status --cluster -w table
-   ```
+### 1. Find the leader
 
-   Five columns matter: the member ID, `IS LEADER`, `RAFT TERM`, `RAFT INDEX` and `RAFT APPLIED INDEX`. Say what the difference between the last two is *before* looking it up — one of them is about the log and one is about the state machine, and which is which is the library-versus-server distinction the whole module is about.
+```sh
+etcdctl endpoint status --cluster -w table
+```
 
-2. Watch the indices move together. In one terminal:
+Five columns matter: the member `ID`, `IS LEADER`, `RAFT TERM`, `RAFT INDEX` and `RAFT APPLIED INDEX`. Before you look it up, say what separates the last two. One is about the log, the other is about the state machine.
 
-   ```sh
-   while true; do etcdctl endpoint status --cluster -w table | grep -E 'IS LEADER|http'; echo; sleep 1; done
-   ```
+:white_check_mark: **Expect:** one row says `true` under `IS LEADER`. All three rows show the same `RAFT TERM`.
 
-   In another, `while true; do etcdctl put /raft/k "$(date +%s%N)" >/dev/null; done`.
+**Why:** `RAFT INDEX` is the member's **committed** index, a fact about the Raft log. `RAFT APPLIED INDEX` is how far the server has applied that log to its key-value store. That is the library-versus-server split this module is about.
 
-3. Hand leadership over deliberately. Take the *member ID* of a follower — hex, from [exercise 5](05-three-members-by-hand.md)'s notes:
+!!! note "etcd 3.6 shows more columns"
+    The 3.6 table also has `STORAGE VERSION`, `DOWNGRADE TARGET VERSION` and `DOWNGRADE ENABLED`. etcd 3.5 doesn't. Ignore them here.
 
-   ```sh
-   etcdctl move-leader <follower-hex-id>
-   ```
+### 2. Watch the indices move together
 
-   Watch the term and the `IS LEADER` column in the other terminal as it happens.
+In one terminal:
 
-4. Try the two things that fail, because their errors are informative:
+```sh
+while true; do etcdctl endpoint status --cluster -w table | grep -E 'IS LEADER|http'; echo; sleep 1; done
+```
 
-   ```sh
-   etcdctl move-leader <the-current-leader's-own-id>
-   etcdctl --endpoints=http://10.10.10.161:2379 move-leader <some-id>    # against a follower
-   ```
+In another, start a write loop:
 
-5. Read the write path from the client side. With the write loop running, ask each member how far behind it is:
+```sh
+while true; do etcdctl put /raft/k "$(date +%s%N)" >/dev/null; done
+```
 
-   ```sh
-   for n in 160 161 162; do
-     curl -s http://10.10.10.$n:2379/metrics | grep -E '^etcd_server_(has_leader|leader_changes_seen_total|is_leader) '
-   done
-   ```
+:white_check_mark: **Expect:**
 
-**Observe** — during step 2, all three `RAFT INDEX` values stay within a couple of each other under load, and `RAFT APPLIED INDEX` trails `RAFT INDEX` by a small amount on every member including the leader.
+- The three `RAFT INDEX` values stay within a few of each other.
+- On every member, the leader included, `RAFT APPLIED INDEX` equals `RAFT INDEX` or trails it by a little.
 
-**Expect** — `move-leader` completes in well under a second with no restart and no write errors: it is a `MsgTimeoutNow` to the target, not a failure. Step 4's second command is rejected because a transfer must be requested *of* the current leader, which is a fact about where the authority to give something away lives.
+**Why:** an entry is **committed before it is applied**. The gap between those two numbers is the window in which etcd has durably promised something it hasn't done yet. Leave both loops running.
 
-The applied-index lag in step 2 is the module's central observation and it is easy to skim past: **an entry is committed before it is applied**, and the gap between those two indices is the window in which etcd has durably promised something it has not yet done. Everything in [module 2.3](../../phases/02-etcd.md#m2-3) about watchers and everything in [module 2.5](../../phases/02-etcd.md#m2-5) about corruption detection lives in that gap.
+### 3. Hand leadership to a follower
 
-**Write down** — the three member IDs against their names, and one sentence distinguishing `RAFT INDEX` from `RAFT APPLIED INDEX`. Keep the IDs handy; [the quorum-loss drill](27-lose-quorum.md) needs them when two members are gone and `member list` no longer answers.
+Take a follower's member ID, in hex, from your [lab 5](05-three-members-by-hand.md) notes or from step 1:
 
-**Teardown** — `etcdctl del --prefix /raft/`. **The topology stays.**
+```sh
+etcdctl move-leader <follower-hex-id>
+```
+
+Watch `RAFT TERM` and `IS LEADER` in the first terminal while it happens.
+
+:white_check_mark: **Expect:** `Leadership transferred from <old> to <new>`, in well under a second. The term goes up by one, and `true` moves to the member you named. No member restarts.
+
+**Why:** the leader sends `MsgTimeoutNow` to the target, which then starts an election at once and wins it. It's a handover, not a failure. `etcdctl` asks each endpoint in `ETCDCTL_ENDPOINTS` for its status and sends the request to the one that is the leader.
+
+### 4. Try the two cases that don't transfer anything
+
+```sh
+etcdctl move-leader <the-current-leader's-own-id>
+etcdctl --endpoints=http://<a-follower-ip>:2379 move-leader <some-id>    # only a follower in the list
+```
+
+:white_check_mark: **Expect:**
+
+- The first command "succeeds" with `Leadership transferred from X to X`. The term doesn't change. Raft ignores a transfer to the node that already leads.
+- The second fails with `no leader endpoint given at [http://<a-follower-ip>:2379]`.
+
+**Why:** only the leader can give leadership away. `etcdctl` checks this itself, before it sends anything. If a request did reach a follower, the server would refuse it with `etcdserver: not leader`. The authority to hand over sits with whoever holds it.
+
+### 5. Ask each member who it thinks leads
+
+With the write loop still running:
+
+```sh
+for n in 160 161 162; do
+  curl -s http://10.10.10.$n:2379/metrics | grep -E '^etcd_server_(has_leader|leader_changes_seen_total|is_leader) '
+done
+```
+
+:white_check_mark: **Expect:** `has_leader 1` on all three, `is_leader 1` on exactly one, and `leader_changes_seen_total` one higher than before step 3 on each member.
+
+## Takeaway
+
+> An entry is committed before it is applied. The gap between `RAFT INDEX` and `RAFT APPLIED INDEX` is etcd's promise not yet kept.
+
+Everything about watchers in [module 2.3](../../phases/02-etcd.md#m2-3), and about corruption detection in [module 2.5](../../phases/02-etcd.md#m2-5), lives in that gap.
+
+## Write down
+
+- [ ] The three member IDs against their names. Keep them: [the quorum-loss drill](27-lose-quorum.md) needs them when two members are gone and `member list` no longer answers.
+- [ ] One sentence that separates `RAFT INDEX` from `RAFT APPLIED INDEX`.
+
+??? question "Check yourself"
+    `move-leader` raised the term by one. Why does a voluntary handover need a new term at all?
+
+    ??? success "Answer"
+        Leadership belongs to a term. The target becomes leader by winning an election, and every election happens in a new term. `MsgTimeoutNow` only lets it start that election at once, without waiting for its timeout.
+
+## Clean up
+
+Stop both loops, then:
+
+```sh
+etcdctl del --prefix /raft/
+```
+
+The topology stays up for the next lab.
