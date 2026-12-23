@@ -1,64 +1,173 @@
 <a id="provision-and-kubeadm-init"></a>
 # A two-node cluster, stood up by hand
 
-**Artifact** — a `pair` cluster that you build by hand. You build it with `kubeadm init`, `kubeadm join` and one CNI manifest. Both nodes reach `Ready`. Keep the full terminal transcript of all three steps, because [the map](02-what-kubeadm-generated.md) needs it.
+!!! abstract "At a glance"
+    **You will build:** a [`pair`](../../strands/lab-topologies.md#pair) cluster, made by hand with `kubeadm init`, `kubeadm join` and one CNI manifest. Both nodes reach `Ready`.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair). Provision it with [the five steps](../../strands/lab-topologies.md#provision). This is the first exercise of P1. It is also the first item in the phase that costs RAM. [`bare`](../../strands/lab-topologies.md#bare) from P0 is already gone, because P0 destroys it in [its last exercise](../00/22-find-your-container-in-config-json.md).
+    **Before you start:** [`bare`](../../strands/lab-topologies.md#bare) from Phase 0 is already gone. [Lab 22 of Phase 0](../00/22-find-your-container-in-config-json.md) destroyed it. This is the first lab in Phase 1, and the first one that costs RAM.
 
-**Setup** — the provisioning commands are [in the strand](../../strands/lab-topologies.md#provision), and this exercise does not repeat them. Two of those commands bite you on the first run. First, `ssh hopper` is mandatory. Second, `just gate <node>` is not optional. Note one more fact: [Kubernetes is not on the node when the five steps finish](../../strands/lab-topologies.md#node-baseline). You put it there in step 1 below. That work is yours to do, and not `factory`'s. The same note applies to every exercise in this directory, and the directory states it once, here.
+    **Keep it running:** labs 2 to 23 all run on this cluster. Keep the full terminal transcript of steps 1 to 6, because [lab 2](02-what-kubeadm-generated.md) needs it.
 
-**Do**
+## Why this matters
 
-1. **Put Kubernetes on both nodes yourself.** The five provisioning steps end at a configured Debian guest. That guest has no container runtime and no `kubeadm`. [The strand carries the commands](../../strands/lab-topologies.md#node-baseline-steps). It also explains [why they are yours to run](../../strands/lab-topologies.md#node-baseline). Do this on `.130` and on `.131`, and do it before anything below.
+Every later lab in this phase runs on this cluster, so you should know every piece of it. You install the runtime and `kubeadm` yourself, and you watch the node go from `NotReady` to `Ready`. That `NotReady` state is the most common "broken cluster" people meet, and it isn't broken. You also see why the join line carries a CA hash: the cluster refuses a node that can't prove which cluster it is talking to.
 
-   Three things in that procedure are worth reading rather than pasting. Two of them can still bite you. The third used to, and the way it was fixed is the interesting part:
+## Setup
 
-   - **The containerd tarball fails loudly, and it fails first.** Reach for `apt-get install -y containerd` instead, and step 2 below prints a `RuntimeConfig` warning at you. Do the same thing one minor version later and step 2 refuses to run at all. [The strand carries the whole story](../../strands/lab-topologies.md#node-baseline-steps), and the short version is that Debian's containerd is a dead end and was never going to stop being one.
-   - **`SystemdCgroup = true` fails loudly, and it fails late.** The kubelet reports the node as `NotReady`, and it names the cgroup driver.
-   - **The CNI plugin directory used to fail silently, and now it does not.** The old baseline pointed containerd at `/usr/lib/cni` while the plugins sat in `/opt/cni/bin`, and the node reached `Ready` before a single pod could start. Upstream containerd and `kubernetes-cni` agree on that directory without being told, so this one is a failure you have inherited the fix for rather than one you can still cause. Read [why it cost ten minutes anyway](../../strands/lab-topologies.md#node-baseline-steps), and keep the shape: a node whose own success signal fires before the thing that matters works.
+### 1. Provision `pair`
 
-   Note which of the three you would have caught.
+Follow [the five provision steps](../../strands/lab-topologies.md#provision) with `topology=pair`. This page doesn't repeat them. Two of them catch people on the first run:
 
-2. On `.130`, initialise the control plane. Pull the images first, in their own command:
+- `ssh hopper` is mandatory.
+- `just gate <node>` is not optional.
 
-   ```sh
-   sudo kubeadm config images pull
+:white_check_mark: **Expect:** two configured Debian guests, `.130` (control plane) and `.131` (worker).
 
-   sudo kubeadm init \
-     --pod-network-cidr=10.244.0.0/16 \
-     --apiserver-advertise-address=10.10.10.130 \
-     | tee ~/kubeadm-init.log
-   ```
+### 2. Put Kubernetes on both nodes yourself
 
-   The first command is not an optimisation, and skipping it teaches you nothing. `kubeadm init` prints nothing at all between `This might take a minute or two` and the `[certs]` phase, for as long as the pull runs. Through a `tee`, those minutes are indistinguishable from a hang, and you will reach for `Ctrl-C` at the exact moment the tool is working correctly. `kubeadm` names this command itself, in the line printed just before the silence starts. Take it at its word.
+[When the five steps finish, Kubernetes is not on the node](../../strands/lab-topologies.md#node-baseline). There's no container runtime and no `kubeadm`. Installing them is your job, not `factory`'s. This holds for every lab in this phase.
 
-   `--pod-network-cidr` is not decoration. Flannel reads the value from the `podCIDR` field of the Node object. The controller-manager allocates that field only because you passed the flag here. A wrong value gives you a cluster in which every pod stays in `ContainerCreating` forever. The error message names neither flag.
+Run [the procedure in the strand](../../strands/lab-topologies.md#node-baseline-steps) on `.130` and on `.131`, before anything below.
 
-3. **Read the last twenty lines of that output before you do what they say.** `kubeadm` prints three things:
+:white_check_mark: **Expect:** on both nodes, `kubeadm version` prints a version and `sudo systemctl is-active containerd` prints `active`.
 
-   - the `mkdir -p $HOME/.kube` incantation;
-   - a reminder to install a CNI;
-   - a `kubeadm join` line that carries a token and a CA cert hash.
+Three parts of that procedure are worth reading, not just pasting. Note which of the three you would have caught:
 
-   Copy the join line somewhere safe. The token expires after 24 hours. To get another one, run `kubeadm token create --print-join-command`.
+- **The containerd tarball fails loudly, and first.** If you use `apt-get install -y containerd` instead, step 2 below prints a `RuntimeConfig` warning. One minor version later, step 2 refuses to run at all. Debian's containerd is a dead end. [The strand has the whole story](../../strands/lab-topologies.md#node-baseline-steps).
+- **`SystemdCgroup = true` fails loudly, but late.** Get it wrong and the kubelet reports the node as `NotReady`, naming the cgroup driver.
+- **The CNI plugin directory used to fail silently. It no longer does.** The old baseline pointed containerd at `/usr/lib/cni`, while the plugins sat in `/opt/cni/bin`. The node reached `Ready` before any pod could start. Upstream containerd and `kubernetes-cni` now agree on the directory, so you inherit the fix. Keep the lesson: a node's own success signal can fire before the thing that matters works.
 
-4. Run `kubectl get nodes` before you install any CNI. The node is `NotReady`. `kubectl describe node` says why, in one condition. Write the exact message down. This is the most common "broken cluster" in the CKAD and CKA world, and the cluster is not broken.
-5. Install **Flannel**. It is one manifest. Watch the node flip to `Ready`.
-6. On `.131`, run the join line under `sudo`. Then go back to `.130`. Watch the second node register and reach `Ready`.
-7. Break a join deliberately, and read the error. Run `kubeadm join` again on `.131`, but change one character of the `--discovery-token-ca-cert-hash` value. The join refuses. That refusal is the whole reason why the hash is in the line.
+## Steps
 
-**Observe**
+### 1. Initialise the control plane on `.130`
+
+Pull the images first, in their own command. Then run `init`:
+
+```sh
+sudo kubeadm config images pull
+
+sudo kubeadm init \
+  --pod-network-cidr=10.244.0.0/16 \
+  --apiserver-advertise-address=10.10.10.130 \
+  | tee ~/kubeadm-init.log
+```
+
+:white_check_mark: **Expect:** `init` completes and ends with instructions and a `kubeadm join` line.
+
+**Why pull first:** during the pull, `init` prints nothing between `This might take a minute or two` and the `[certs]` phase. Through a `tee`, that looks exactly like a hang, and you'll want to press `Ctrl-C` while it's working fine. `kubeadm` names the pull command itself, just before the silence starts.
+
+**Why `--pod-network-cidr` matters:** Flannel reads the `podCIDR` field of the Node object. The controller-manager fills that field only because you passed this flag. With a wrong value, every pod stays in `ContainerCreating` forever, and the error names neither flag.
+
+### 2. Read the end of the output before you act on it
+
+Read the last twenty lines. `kubeadm` prints three things:
+
+- the `mkdir -p $HOME/.kube` commands that give you a kubeconfig;
+- a reminder to install a CNI;
+- a `kubeadm join` line with a token and a CA cert hash.
+
+Run the kubeconfig commands it prints:
+
+```sh
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+```
+
+Copy the join line somewhere safe.
+
+:white_check_mark: **Expect:** `kubectl` now talks to the cluster.
+
+:warning: **If you lose the join line, or it's older than 24 hours**, the token has expired. Run `kubeadm token create --print-join-command` for a new one.
+
+### 3. Look at the node before any CNI
+
+```sh
+kubectl get nodes
+kubectl describe node
+```
+
+:white_check_mark: **Expect:** the node is `NotReady`. One condition in `describe node` says why. Write that message down word for word.
+
+**Why:** the cluster isn't broken. It's waiting for a network plugin.
+
+### 4. Install Flannel
+
+Flannel is one manifest:
+
+```sh
+kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
+kubectl get nodes -w
+```
+
+:white_check_mark: **Expect:** the node flips to `Ready`.
+
+### 5. Join the worker
+
+On `.131`, run the join line from step 2 under `sudo`. Then go back to `.130` and watch:
+
+```sh
+kubectl get nodes -w
+```
+
+:white_check_mark: **Expect:** the second node registers and reaches `Ready`.
+
+### 6. Check what you built
 
 ```sh
 kubectl get nodes -o wide
 kubectl get pods -A
-kubectl get node <worker> -o jsonpath='{.spec.podCIDR}{"\n"}'
+WORKER=$(kubectl get nodes -l '!node-role.kubernetes.io/control-plane' -o name)
+kubectl get $WORKER -o jsonpath='{.spec.podCIDR}{"\n"}'
 ```
 
-**Expect** — five namespaces exist, and all of the pods sit in `kube-system`. You also see two `podCIDR` allocations, and they do not overlap. The worker has no `/etc/kubernetes/manifests` content of its own. The join in step 7 fails at *discovery*, before any TLS bootstrap, and the message says that the CA hash does not match. Read that failure as follows: the cluster refused a node that could not prove which cluster it was talking to.
+On `.131`, look at the manifests directory:
 
-**Write down** — the `NotReady` condition message from step 4, word for word. Then write one sentence. The sentence explains why the CNI satisfies that condition, and not the kubelet.
+```sh
+sudo ls /etc/kubernetes/manifests/
+```
 
-**Footprint note** — **use Flannel, and not Cilium.** The [module](../../phases/01-operate-shallow.md#m1-1) offers either one and calls the choice thin. On [`pair`](../../strands/lab-topologies.md#pair) the choice is not thin, for two reasons. First, one Cilium agent per node costs more RAM than MetalLB and ingress-nginx together, and both of those arrive at [exercise 14](14-four-ways-to-expose.md). Second, Cilium buys you the eBPF datapath, and that datapath is a [P7](../../phases/07-networking.md) subject that P1 must not descend into. Flannel is the smallest thing that satisfies the CNI dependency. This is the smallest change to the plan, and it is not a softening of the plan: nothing in P1 reads the CNI.
+:white_check_mark: **Expect:**
 
-**Teardown** — there is nothing to delete, because this exercise only created the cluster. **The topology stays.** Exercises 2 through 23 all run on it, and [a provision costs minutes](../../strands/lab-topologies.md#teardown) each time.
+- Five namespaces exist: the four every cluster starts with (`default`, `kube-node-lease`, `kube-public`, `kube-system`) and `kube-flannel`.
+- The control-plane pods, CoreDNS and `kube-proxy` sit in `kube-system`. The Flannel pods, one per node, sit in `kube-flannel`, because its manifest brought its own namespace.
+- The two nodes have `podCIDR` allocations that don't overlap.
+- The worker has no `/etc/kubernetes/manifests` content of its own.
+
+### 7. Break a join on purpose
+
+On `.131`, run the join line again, unchanged.
+
+:white_check_mark: **Expect:** the join fails at *preflight*, before it contacts the cluster. The errors name `/etc/kubernetes/kubelet.conf` and `/etc/kubernetes/pki/ca.crt` (they already exist) and port `10250` (the kubelet already holds it).
+
+**Why:** `kubeadm` won't join a node that is already joined. To reach discovery, you have to tell it to skip these checks.
+
+Now change one hex character of the `--discovery-token-ca-cert-hash` value, and add `--ignore-preflight-errors=all` to the line.
+
+:warning: **Change the hash first.** With the checks ignored, a correct hash goes on to rewrite the kubelet's config on a working node.
+
+:white_check_mark: **Expect:** the join now fails at *discovery*, before any TLS bootstrap. The message says the cluster CA in the `cluster-info` ConfigMap is invalid: `none of the public keys "sha256:…" are pinned`.
+
+**Why:** that refusal is the reason the hash is in the line. The cluster refused a node that couldn't prove which cluster it was talking to. Nothing was written to the worker, so it stays `Ready`.
+
+## Takeaway
+
+> A `NotReady` node before the CNI is installed is not a broken cluster. It is a cluster waiting for its network.
+
+## Write down
+
+- [ ] The `NotReady` condition message from step 3, word for word.
+- [ ] One sentence on why the CNI satisfies that condition, and not the kubelet.
+- [ ] Which of the three install pitfalls in Setup you would have caught.
+
+## Clean up
+
+Nothing to delete: this lab only created the cluster. **Keep the topology up.** Labs 2 to 23 all run on it, and [each provision costs minutes](../../strands/lab-topologies.md#teardown).
+
+??? info "Resource notes: why Flannel, not Cilium"
+    [Module 1.1](../../phases/01-operate-shallow.md#m1-1) offers either and calls the choice thin. On `pair` it isn't, for two reasons:
+
+    - One Cilium agent per node costs more RAM than MetalLB and ingress-nginx together, and both of those arrive in [lab 14](14-four-ways-to-expose.md).
+    - Cilium's main gain is the eBPF datapath. That's a [Phase 7](../../phases/07-networking.md) subject, and Phase 1 shouldn't go there.
+
+    Flannel is the smallest thing that meets the CNI dependency. Nothing in Phase 1 reads the CNI, so this doesn't weaken the plan.

@@ -1,36 +1,85 @@
 <a id="helm-upgrade-and-release-state"></a>
 # Find the release on the cluster and read it
 
-**Claim** — a Helm release is a Secret, and you can decode it by hand. `helm upgrade` diffs three inputs, and one of those inputs is *not* in that Secret. You can name all three inputs, and you can show each one changing the outcome.
+!!! abstract "At a glance"
+    **You will learn:** a Helm release is a Secret, and you can decode it by hand. `helm upgrade` diffs three inputs, and one of them is *not* in that Secret. You'll name all three and show each one changing the outcome.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), with the release from [the chart exercise](19-author-a-helm-chart.md).
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is up, with release `t` from [lab 19](19-author-a-helm-chart.md).
 
-**Do**
+## Why this matters
 
-1. Find the release without asking Helm:
+Helm keeps no database of its own. Its whole memory is one Secret per revision, in the release's namespace. Knowing what's in that Secret, and what isn't, explains every Helm surprise you'll meet. [The ecosystem section](../../phases/01-operate-shallow.md#ecosystem) says why this matters four phases from now. [Lab 21](21-helm-does-not-reconcile.md) builds on it.
 
-   ```sh
-   kubectl get secrets --field-selector type=helm.sh/release.v1
-   ```
+## Steps
 
-   Note the structure of the name, and note the `version` label. Then upgrade once. Watch a *second* Secret appear. The first Secret is not edited.
+### 1. Find the release without asking Helm
 
-2. Decode one Secret by hand. It is base64, twice, and then gzip:
+```sh
+kubectl get secrets --field-selector type=helm.sh/release.v1
+```
 
-   ```sh
-   kubectl get secret sh.helm.release.v1.t.v1 -o jsonpath='{.data.release}' \
-     | base64 -d | base64 -d | gunzip | jq 'keys'
-   ```
+Note how the name is built, and note the `version` label. Then run `helm upgrade t build/01-chart` once and list the Secrets again.
 
-   List the top-level keys. Two of them are the entire rollback mechanism. Say which two.
+:white_check_mark: **Expect:** one *more* Secret appears, with the next `version` number. Lab 19's upgrade already made `v2`, so this one is `v3`. The older Secrets are not edited.
 
-3. Run `helm upgrade` with a changed value, then run `helm rollback`. Watch the Secret count. A rollback creates a *new* revision, and it does not delete one. Say why that is the only safe choice.
-4. **Demonstrate the three-way merge.** The demonstration needs a change from a direction that Helm did not make. With the release installed, edit the live Deployment by hand, and add an annotation that Helm has never heard of. Then run `helm upgrade` with an unrelated value change. Predict the result first: does your annotation survive?
-5. Now take the case that catches everyone. Edit a field by hand that the chart *does* set: change `replicas` with `kubectl scale`. Then run `helm upgrade` with no changes at all, as `helm upgrade t build/01-chart`. Predict the result, then check it.
-6. Delete the release Secret for an old revision. Then try `helm rollback` to that revision.
+### 2. Decode one Secret by hand
 
-**Expect** — there is one Secret per revision, in the namespace of the release. Each Secret holds gzipped JSON, which contains the chart, the values and the rendered manifest. The merge has three inputs: **the old rendered manifest**, from that Secret; **the new rendered manifest**; and **live cluster state**. Only the first two inputs are in Helm's own storage, and that is why the third input is where the surprises live. Your hand-added annotation survives. It is in neither manifest, and Helm has no opinion about fields that it never set. Your `kubectl scale` does **not** survive. `replicas` *is* in both manifests, and old-equals-new means that Helm patches the value back to the chart's value. Do not read this as "Helm reconciles". It is a three-way merge of two documents against reality, computed once, on demand.
+It's base64, twice, then gzip:
 
-**Write down** — where Helm stores a release, and the three inputs that `helm upgrade` diffs. [The checklist asks for exactly this](../../phases/01-operate-shallow.md#checklist), and [the ecosystem section](../../phases/01-operate-shallow.md#ecosystem) says why it matters four phases from now.
+```sh
+kubectl get secret sh.helm.release.v1.t.v1 -o jsonpath='{.data.release}' \
+  | base64 -d | base64 -d | gunzip | jq 'keys'
+```
 
-**Teardown** — keep the release, because [the next exercise](21-helm-does-not-reconcile.md) breaks it deliberately. **The topology stays.**
+:white_check_mark: **Expect:** gzipped JSON that holds the chart, the values and the rendered manifest. Two of the top-level keys are the entire rollback mechanism. Say which two.
+
+### 3. Upgrade, then roll back
+
+Run `helm upgrade` with a changed value, then `helm rollback`. Count the Secrets after each.
+
+:white_check_mark: **Expect:** the rollback creates a *new* revision. It doesn't delete one.
+
+**Why:** say in one line why this is the only safe choice.
+
+### 4. Add a field Helm never set
+
+Edit the live Deployment by hand and add an annotation Helm has never heard of. Then run `helm upgrade` with an unrelated value change. Predict first: does your annotation survive?
+
+:white_check_mark: **Expect:** it survives. It's in neither manifest, and Helm has no opinion about fields it never set.
+
+### 5. Change a field the chart does set
+
+This is the case that catches everyone. Change `replicas` with `kubectl scale`, then upgrade with no changes at all:
+
+```sh
+helm upgrade t build/01-chart
+```
+
+Predict first, then check.
+
+:white_check_mark: **Expect:** your `kubectl scale` does **not** survive.
+
+**Why:** `replicas` is in both the old and the new manifest. Helm 3 diffs the new manifest against live state, finds `replicas` different, and patches it back to the chart's value.
+
+:warning: **On Helm 4 with server-side apply** (a release installed without `--server-side=false`), the same upgrade fails with a field-manager conflict on `.spec.replicas`. `kubectl scale` now owns that field, and Helm won't take it back unless you pass `--force-conflicts`. Same question, different referee: the API server's field ownership, not Helm's diff.
+
+### 6. Delete an old revision, then roll back to it
+
+Delete the release Secret for an old revision. Then try `helm rollback` to that revision.
+
+:white_check_mark: **Expect:** the rollback can't find it. The Secret was the only record of that revision.
+
+## Takeaway
+
+> `helm upgrade` merges three inputs: **the old rendered manifest** (from the Secret), **the new rendered manifest**, and **live cluster state**. Only the first two are in Helm's storage, which is why the third is where the surprises live.
+
+This is not "Helm reconciles". It's a three-way merge of two documents against reality, computed once, on demand. Helm 4's server-side apply moves the merge into the API server, but it still runs only when you run Helm.
+
+## Write down
+
+- [ ] Where Helm stores a release. [The checklist asks for exactly this](../../phases/01-operate-shallow.md#checklist).
+- [ ] The three inputs that `helm upgrade` diffs.
+
+## Clean up
+
+Keep the release. [Lab 21](21-helm-does-not-reconcile.md) breaks it on purpose. The topology stays.
