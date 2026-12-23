@@ -16,13 +16,13 @@ You wire the cluster *before* [module 2.1's](../../phases/02-etcd.md#m2-1) readi
 
 ### 1. Fetch one release on `forge`
 
-Pick the newest release in the clone:
+This phase is pinned to **etcd 3.6**. Pick the newest 3.6 patch release in the clone:
 
 ```sh
-cd ~/src/etcd && git tag --sort=-v:refname | grep -E '^v3\.[0-9]+\.[0-9]+$' | head -1
+V=$(cd ~/src/etcd && git tag --sort=-v:refname | grep -E '^v3\.6\.[0-9]+$' | head -1); echo $V
 ```
 
-Call it `$V` (`V=v3.x.y`). Fetch it once, on `forge`, and copy the binaries to all three members:
+Fetch it once, on `forge`, and copy the binaries to all three members:
 
 ```sh
 cd ~ && curl -LO https://github.com/etcd-io/etcd/releases/download/$V/etcd-$V-linux-amd64.tar.gz
@@ -34,18 +34,23 @@ done
 
 :white_check_mark: **Expect:** `etcd`, `etcdctl` and `etcdutl` in the home directory of each member.
 
-**Why:** these labs assume etcd 3.6 or later, where `etcdutl` owns the offline commands (`snapshot restore`, `snapshot status`, `defrag --data-dir`).
+**Why:** every command, flag and log line in this phase was checked against 3.6. In 3.6, `etcdutl` owns the offline commands (`snapshot restore`, `snapshot status`, `defrag --data-dir`). Newer releases (3.7 and up) remove more deprecated flags, so don't take the newest tag.
+
+:warning: **If `echo $V` prints nothing**, your clone has no 3.6 tags yet. Run `git -C ~/src/etcd fetch --tags` and try again.
 
 ### 2. Build `etcd-dump-db` and copy it to `.160`
 
 It ships in the source tree, not in the release tarball. [Lab 7](07-decode-a-bbolt-key.md) needs it:
 
 ```sh
-cd ~/src/etcd/tools/etcd-dump-db && go build -o ~/etcd-dump-db .
+git -C ~/src/etcd worktree add ~/src/etcd-$V $V      # the 3.6 tree, next to main
+cd ~/src/etcd-$V/tools/etcd-dump-db && go build -o ~/etcd-dump-db .
 scp ~/etcd-dump-db zain@10.10.10.160:
 ```
 
 :white_check_mark: **Expect:** `~/etcd-dump-db` on `.160`. Running it with no arguments prints its usage.
+
+**Why:** build it from the same tag you run. `main` can need a newer Go than `forge` has, and its on-disk decoding can move ahead of 3.6.
 
 ## Steps
 
@@ -56,7 +61,7 @@ sudo install -m 0755 etcd etcdctl etcdutl /usr/local/bin/
 sudo mkdir -p /var/lib/etcd && sudo chown "$USER" /var/lib/etcd
 ```
 
-:white_check_mark: **Expect:** `etcd --version` prints the release you fetched, on all three.
+:white_check_mark: **Expect:** `etcd --version` prints `etcd Version: 3.6.x`, the release you fetched, on all three.
 
 ### 2. Write the unit file
 

@@ -18,7 +18,7 @@
 | 5–28 | [`etcd-only`](../../strands/lab-topologies.md#etcd-only): three members at `.160`–`.162` | 3.0GB of the [9.5GB budget](../../strands/lab-topologies.md#ceiling). Built in lab 5 and kept up throughout |
 | 29 | `etcd-only`, then destroyed | Lab 29 ends the cluster and the phase |
 
-The cluster is **deliberately unencrypted**. [Lab 5](05-three-members-by-hand.md) explains why. Every command here is one `--cacert/--cert/--key` triple short of what you'd run against a kubeadm cluster's etcd.
+The phase is pinned to **etcd 3.6**: [lab 5](05-three-members-by-hand.md) installs the newest 3.6 patch release, not the newest release. The cluster is **deliberately unencrypted**. [Lab 5](05-three-members-by-hand.md) explains why. Every command here is one `--cacert/--cert/--key` triple short of what you'd run against a kubeadm cluster's etcd.
 
 !!! warning "Clean up after every lab, except where it says not to"
     Cleaning up means deleting what the lab created, not tearing down the cluster. Two labs leave the store dirty on purpose, because a compaction with nothing to compact measures nothing: [lab 17](17-synced-unsynced-victim.md) keeps its keys for [lab 20](20-compaction-frees-no-disk.md), and lab 20 keeps its inflated `db` for [lab 21](21-defrag-frees-disk-and-blocks.md). Their Clean up sections say so. Don't tidy past them.
