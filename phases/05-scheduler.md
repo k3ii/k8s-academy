@@ -74,7 +74,7 @@ Now `schedule_one.go`, guided by the SIG doc — where the from-scratch schedule
 | `noderesources/fit.go` (item 6) | `NodeResourcesFit`: requests-vs-allocatable, `PreFilter` state, and the exact insufficient-resource strings you'll see in `FailedScheduling`. Which line formats the message drill 5.C1 reads? |
 | `framework/cycle_state.go` (item 9) | How `PreFilter` hands state to `Filter` without globals. Why can't a plugin just use a package variable? |
 
-**Labs** — [One pod, at `-v=10`, mapped onto `schedule_one.go`](../labs/05/12-one-pod-through-schedule-one.md) · [Pod B is scheduled while pod A is still being bound](../labs/05/13-why-the-bind-is-async.md) · [Why a plugin cannot keep state in a package variable](../labs/05/14-state-without-globals.md) · [`Insufficient cpu` — the line that formats it](../labs/05/15-the-line-that-writes-insufficient-cpu.md) · [The knob that cannot move here](../labs/05/16-the-knob-that-cannot-move-here.md) · [Above the floor at last: a hundred nodes that do not exist](../labs/05/17-a-hundred-nodes-that-do-not-exist.md)
+**Labs** — [One pod, at `-v=10`, mapped onto `schedule_one.go`](../labs/05/12-one-pod-through-schedule-one.md) · [Pod B is scheduled while pod A is still being bound](../labs/05/13-why-the-bind-is-async.md) · [Why a plugin cannot keep state in a package variable](../labs/05/14-state-without-globals.md) · [`Insufficient cpu` — the line that writes it](../labs/05/15-the-line-that-writes-insufficient-cpu.md) · [The knob that cannot move here](../labs/05/16-the-knob-that-cannot-move-here.md) · [Above the floor at last: a hundred nodes that do not exist](../labs/05/17-a-hundred-nodes-that-do-not-exist.md)
 
 <a id="m5-4"></a>
 ### Module 5.4 — The queue (~1 week, `pair`)
@@ -86,7 +86,7 @@ Where mental models of the scheduler break — and a live archaeology case.
 | Item | Answer from it |
 |---|---|
 | `sig-scheduling/scheduler_queues.md` (item 14, **before the source**) | `activeQ`/`backoffQ`/`unschedulablePods` and the flush timings in seven pages. When does a pod leave `unschedulablePods`, and by which of the two paths? |
-| `backend/queue/{backoff_queue.go, active_queue.go, unschedulable_entities.go}` (item 16) | **The archaeology case:** the queue moved here from `internal/queue/`. Find the current path yourself, then read `backoff_queue.go` for the exponential backoff. Which cluster event flushes `unschedulablePods` to `activeQ`? |
+| `backend/queue/{backoff_queue.go, active_queue.go, unschedulable_pods.go}` (item 16) | **The archaeology case:** the queue moved here from `internal/queue/`. Find the current path yourself, then read `backoff_queue.go` for the exponential backoff. Which cluster event flushes `unschedulablePods` to `activeQ`? |
 | KEP-4247 QueueingHint (item 15) + `eventhandlers.go` (item 18) | How a cluster event decides whether an unschedulable pod is worth retrying — and **which informer events feed the queue**, closing the loop back to [P4](04-controllers.md). Why does an arbitrary pod deletion make *this* unschedulable pod worth a retry? |
 
 `scheduling_queue.go` (item 17, 101 KB) is **reference-only** — reach into it via the SIG doc, never read it front to back.
@@ -103,10 +103,10 @@ Read the preemption algorithm, then build the out-of-tree plugin whose scoring y
 | Item | Answer from it |
 |---|---|
 | KEP-268 Priority & Preemption (item 10) | PriorityClass, victim selection, PDB respect, the nominated-node mechanism. Why does a preempted pod get a *nominated* node rather than being scheduled immediately? |
-| `framework/preemption/preemption.go` + `defaultpreemption/default_preemption.go` (items 11–12) | candidate nodes → simulate removal → `selectVictimsOnNode` → `PostFilter` returns a nominated node. Where is a `PodDisruptionBudget` accounted for, and what happens when it forbids the only viable eviction? |
+| `framework/preemption/preemption.go` + `defaultpreemption/default_preemption.go` (items 11–12) | candidate nodes → simulate removal → `SelectVictimsOnNode` → `PostFilter` returns a nominated node. Where is a `PodDisruptionBudget` accounted for, and what happens when it forbids the only viable eviction? |
 | KEP-4832 Async Preemption (item 13) | Why victim *deletion* moved off the scheduling thread. What throughput problem did synchronous deletion cause? |
 
-**Labs** — [The preemptor gets a claim, not the node](../labs/05/25-priority-and-the-nominated-node.md) · [A PDB that makes preemption fail, and says so](../labs/05/26-selectvictimsonnode-and-a-pdb-that-forbids.md) · [Why victim deletion left the scheduling thread](../labs/05/27-why-victim-deletion-left-the-thread.md) · [Build artifact 2: a scoring plugin in a scheduler you own](../labs/05/28-the-out-of-tree-plugin.md) · [Failing after the decision costs more than failing before it](../labs/05/29-a-hard-error-at-reserve.md) · [Stage 2, shape one: a Deployment nobody privileged](../labs/05/30-a-second-scheduler-by-schedulername.md) · [Stage 2, shape two: one process, two scheduler names](../labs/05/31-a-profile-not-a-binary.md) · [Both artifacts, two replicas each, one lease](../labs/05/32-the-lease-changes-hands.md)
+**Labs** — [The preemptor gets a claim, not the node](../labs/05/25-priority-and-the-nominated-node.md) · [A PDB that steers preemption but cannot stop it](../labs/05/26-selectvictimsonnode-and-a-pdb-that-forbids.md) · [Why victim deletion left the scheduling thread](../labs/05/27-why-victim-deletion-left-the-thread.md) · [Build artifact 2: a scoring plugin in a scheduler you own](../labs/05/28-the-out-of-tree-plugin.md) · [Failing after the decision costs more than failing before it](../labs/05/29-a-hard-error-at-reserve.md) · [Stage 2, shape one: a Deployment nobody privileged](../labs/05/30-a-second-scheduler-by-schedulername.md) · [Stage 2, shape two: one process, two scheduler names](../labs/05/31-a-profile-not-a-binary.md) · [Both artifacts, two replicas each, one lease](../labs/05/32-the-lease-changes-hands.md)
 
 <a id="m5-6"></a>
 ### Module 5.6 — Scoring and preemption at scale (~4 days, `workhorse`)
@@ -125,7 +125,7 @@ The one module that earns the third node. **`forge` drops to 1536 MB; run only p
 | # | Drill | What you must produce afterwards |
 |---|---|---|
 | [5.C1](../labs/05/22-5c1-an-unschedulable-backlog.md) | **Unschedulable backlog** | The pod's path into and out of `unschedulablePods`, the `FailedScheduling` message, and **which plugin** rejected it |
-| [5.C2](../labs/05/35-5c2-preemption-with-real-victims.md) | **Preemption with real victims** | Which running pod was evicted and why (`selectVictimsOnNode`), and the nominated-node handoff — the capstone's core |
+| [5.C2](../labs/05/35-5c2-preemption-with-real-victims.md) | **Preemption with real victims** | Which running pod was evicted and why (`SelectVictimsOnNode`), and the nominated-node handoff — the capstone's core |
 | [5.C3](../labs/05/36-5c3-a-spread-nobody-can-satisfy.md) | **Unsatisfiable topology spread** | The pod stuck `Unschedulable`, **distinguished from resource starvation** by the event message |
 | [5.C4](../labs/05/10-5c4-two-schedulers-one-pod.md) | **Two schedulers, one pod** | The conflict (double-bind race) or the recovery when yours crashes mid-cycle — the level-triggered guarantee from [P4](04-controllers.md), retested on the scheduler |
 
@@ -168,7 +168,7 @@ Two parts, checked together on `workhorse`:
 **Cite `file:line` a hostile reader could check** — at minimum:
 - the `interface.go` line declaring the extension point your plugin implements;
 - the `assume` and async-bind sites in `schedule_one.go`;
-- `selectVictimsOnNode` in `defaultpreemption/default_preemption.go` for the victim you observed;
+- `SelectVictimsOnNode` in `defaultpreemption/default_preemption.go` for the victim you observed;
 - the `backend/queue/` transition, with the current path found yourself (not the stale `internal/queue/`).
 
 **Lab** — [The capstone: a measurement and a story](../labs/05/37-the-capstone-narrative.md), which runs the two-profile measurement and the preemption on the same `workhorse` and assembles the four citations.
@@ -196,7 +196,7 @@ Concrete, demonstrable, grouped by evidence type. No item says *understand* or *
 - [ ] The `POST /binding` site, and what the real scheduler's `assume` does that yours skips (5.2).
 - [ ] One pod's path through `schedulingCycle`/`bindingCycle` with `file:line`, and why bind is async (5.3).
 - [ ] The two exits from `unschedulablePods`, current `backend/queue/` path, and why `internal/queue/` is stale (5.4).
-- [ ] The plugin's extension point + `interface.go` line, and the `selectVictimsOnNode` site (5.5).
+- [ ] The plugin's extension point + `interface.go` line, and the `SelectVictimsOnNode` site (5.5).
 - [ ] The preemption queue-transition narrative (5.6 / capstone).
 
 **Falsifiable claims — write, then verify against source:**

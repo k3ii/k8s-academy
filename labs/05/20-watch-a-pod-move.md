@@ -1,19 +1,35 @@
 <a id="watch-a-pod-move"></a>
 # A pod moving between queues, timed against your own prediction
 
-**Claim** — the scheduler exposes which queue every pending pod is in as a metric, and a pod moves from the unschedulable set to running **within a second** of the cluster event that makes it schedulable — three orders of magnitude faster than the periodic flush, which proves the event path is the mechanism and the flush is the net.
+!!! abstract "At a glance"
+    **You will learn:** the scheduler exposes which queue every pending pod is in as a metric. A pod moves from the unschedulable set to running **within a second or two** of the cluster event that makes it schedulable. That's hundreds of times faster than the periodic flush, which proves the event path is the mechanism and the flush is the net.
 
-**Rests on** — [the state machine and the three predictions](19-three-queues-and-two-exits.md). This scores the first and third of them.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued, with the `sched-lab` namespace. You need [the state machine and the three predictions](19-three-queues-and-two-exits.md); this lab scores the first and third.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued.
+    **Keep it running:** `ballast` at 1 replica and `waiter` running. Lab 21 uses them.
 
-**Setup** — find the metric that names the queues, so you are watching the scheduler's own accounting rather than inferring from pod phases:
+## Why this matters
+
+[Lab 19](19-three-queues-and-two-exits.md) gave you two exits from `unschedulablePods` on paper. Here you watch both on a live cluster, from the scheduler's own accounting rather than from pod phases. The event label you capture is the subject of [lab 23](23-the-hint-that-decides-a-retry.md).
+
+## Setup
+
+### 1. Define the metrics helper
+
+`kubectl get --raw /metrics` returns the **API server's** metrics, with no `scheduler_*` series in it. The scheduler serves its own on port 10259 of the control-plane node. Use the helper from [lab 13](13-why-the-bind-is-async.md), which reads them with the `kube-system/metrics-reader` service account created there:
 
 ```sh
-kubectl get --raw /metrics | grep -E '^scheduler_pending_pods'
+smetrics() { ssh zain@10.10.10.130 "curl -sk -H 'Authorization: Bearer $(kubectl -n kube-system create token metrics-reader)' https://127.0.0.1:10259/metrics"; }
+smetrics | grep -E '^scheduler_pending_pods'
 ```
 
-Fill the worker until one more pod cannot fit. Use a Deployment so you can free capacity with one `scale`:
+:white_check_mark: **Expect:** `scheduler_pending_pods` lines with a `queue` label (`active`, `backoff`, `unschedulable`, `gated`). On an idle cluster every value is `0`.
+
+:warning: **If you get `Unauthorized` or `Forbidden`**, the service account or its binding from lab 13 is missing. Go back and create it.
+
+### 2. Fill the worker
+
+Use a Deployment so you can free capacity with one `scale`:
 
 ```sh
 kubectl -n sched-lab apply -f - <<'EOF'
@@ -33,49 +49,81 @@ spec:
 EOF
 ```
 
-Adjust `replicas` and `cpu` until the node reports nearly no allocatable CPU left — [the accounting you read](15-the-line-that-writes-insufficient-cpu.md) is what you are filling, not the node's actual load.
+Adjust `replicas` and `cpu` until the worker has nearly no allocatable CPU left.
 
-**Do**
+:white_check_mark: **Expect:** all `ballast` pods `Running`, and under 600m of CPU requests left on the worker.
 
-1. Start a metrics watch in one session:
+**Why:** you're filling [the accounting you read](15-the-line-that-writes-insufficient-cpu.md), not the node's actual load.
 
-   ```sh
-   while :; do date +%T; kubectl get --raw /metrics | grep -E '^scheduler_pending_pods'; sleep 1; done
-   ```
+## Steps
 
-2. Submit the pod that cannot fit, and confirm it lands in the unschedulable set rather than anywhere else:
+### 1. Start a metrics watch
 
-   ```sh
-   kubectl -n sched-lab run waiter --image=registry.k8s.io/pause:3.9 --restart=Never \
-     --overrides='{"spec":{"containers":[{"name":"pause","image":"registry.k8s.io/pause:3.9","resources":{"requests":{"cpu":"600m"}}}]}}'
-   ```
+In one session:
 
-3. Leave it there for **five minutes without touching anything**, watching the metric. This is the boring step and it is the one that scores prediction three: does the pod get retried on its own, and does the count move between queues while nothing in the cluster changes?
+```sh
+while :; do date +%T; smetrics | grep -E '^scheduler_pending_pods'; sleep 1; done
+```
 
-4. Now free the capacity and time the move to the millisecond:
+:white_check_mark: **Expect:** a timestamp and the four gauges, once a second.
 
-   ```sh
-   date +%T.%N; kubectl -n sched-lab scale deployment ballast --replicas=1
-   kubectl -n sched-lab get pod waiter -o wide -w
-   ```
+### 2. Submit the pod that cannot fit
 
-5. Get the scheduler's own view of the same moment:
+```sh
+kubectl -n sched-lab run waiter --image=registry.k8s.io/pause:3.9 --restart=Never \
+  --overrides='{"spec":{"containers":[{"name":"pause","image":"registry.k8s.io/pause:3.9","resources":{"requests":{"cpu":"600m"}}}]}}'
+```
 
-   ```sh
-   kubectl -n sched-lab describe pod waiter | sed -n '/Events/,$p'
-   kubectl get --raw /metrics | grep -E 'scheduler_pod_scheduling_attempts|scheduler_queue_incoming_pods_total' | head -20
-   ```
+:white_check_mark: **Expect:** `waiter` stays `Pending`, and the gauge `queue="unschedulable"` goes to `1`, not `active` or `backoff`.
 
-**Observe** — the queue gauge over the whole five minutes, the elapsed time between the `scale` and the pod having a node, and the `scheduler_queue_incoming_pods_total` labels, which name the *event* that caused each move.
+### 3. Leave it alone for six minutes
 
-**Expect** — the pod to sit in the unschedulable gauge, to be moved out and back periodically without being scheduled (the flush, on the multi-minute cadence you read), and then to be scheduled within a second or so of the `scale`. Time both. The ratio between them is the finding.
+Don't touch anything. Watch the metric. This scores prediction three: is the pod retried on its own, and does the count move between queues while nothing in the cluster changes?
 
-Expect `scheduler_queue_incoming_pods_total` to carry an event label naming *what kind of cluster change* moved the pod, and expect the label on the fast move to name a pod deletion rather than a node change — the node did not change at all; other pods left it. That distinction is the whole subject of [exercise 23](23-the-hint-that-decides-a-retry.md).
+:white_check_mark: **Expect:** between 5 minutes and 5 minutes 30 seconds after the pod's last attempt, it is retried once and still doesn't fit. The gauge may not even flicker, because the retry takes milliseconds. Step 5's counter is the proof.
 
-Expect the `FailedScheduling` event on the pod **not** to be repeated once per retry. Events are aggregated, and a pod that has been retried forty times may show a count rather than forty lines. If you conclude from the event list that the scheduler stopped trying, you have been fooled by aggregation — the metric is the truth here, and picking the right one of two sources is worth more than the measurement.
+**Why:** that's the flush. It moves pods that have been unschedulable for more than 5 minutes, and it checks every 30 seconds. Six minutes is the shortest wait that is sure to catch it.
 
-**Write down** — predictions one and three scored against measured numbers, the event label from the fast path, and one sentence on why the flush exists given how much slower it is.
+### 4. Free the capacity and time the move
 
-**Footprint note** — four small pause pods on `pair`. The five-minute wait in step 3 is real and unavoidable; it is the shortest way to observe a timer whose whole purpose is to be slower than everything else. 7.5GB total.
+```sh
+date +%T.%N; kubectl -n sched-lab scale deployment ballast --replicas=1
+kubectl -n sched-lab get pod waiter -o wide -w
+```
 
-**Teardown** — leave `ballast` at 1 replica and `waiter` running; [the next exercise](21-the-backoff-you-can-time.md) refills from here. **The topology stays.**
+:white_check_mark: **Expect:** `waiter` gets a node within a second or two of the `scale`. Write down both times. The ratio between this and step 3 is the finding.
+
+**Why:** the move waits for a `ballast` pod object to be deleted, which takes the kubelet a moment, not for the `scale` command. The scheduler only releases a pod's resources when the pod is gone.
+
+### 5. Get the scheduler's view of the same moment
+
+```sh
+kubectl -n sched-lab describe pod waiter | sed -n '/Events/,$p'
+smetrics | grep -E 'scheduler_pod_scheduling_attempts|scheduler_queue_incoming_pods_total' | head -20
+```
+
+:white_check_mark: **Expect:**
+
+- `scheduler_queue_incoming_pods_total` carries an `event` label naming *what kind of cluster change* moved the pod. The flush in step 3 shows as `event="UnschedulableTimeout"`. The fast move shows as `event="AssignedPodDelete"`, a pod deletion, not a node change. The node didn't change at all; other pods left it.
+- The `FailedScheduling` event is **not** repeated once per retry. Events are aggregated, so a pod retried forty times may show a count rather than forty lines.
+
+**Why:** if you conclude from the event list that the scheduler stopped trying, aggregation has fooled you. The metric is the truth here. Picking the right one of two sources is worth more than the measurement.
+
+## Takeaway
+
+> The flush moved the pod after five minutes; the deletion moved it in a second. The event path is the mechanism, and the flush is the net.
+
+The difference between a pod deletion and a node change is the whole subject of [lab 23](23-the-hint-that-decides-a-retry.md).
+
+## Write down
+
+- [ ] Predictions one and three, scored against your measured numbers.
+- [ ] The event label from the fast path.
+- [ ] One sentence on why the flush exists, given how much slower it is.
+
+## Clean up
+
+Leave `ballast` at 1 replica and `waiter` running; [the next lab](21-the-backoff-you-can-time.md) refills from here. The topology stays.
+
+??? info "Resource notes"
+    Four small pause pods on `pair`. The six-minute wait in step 3 is real and unavoidable. It's the shortest way to observe a timer whose whole purpose is to be slower than everything else. 7.5GB total.

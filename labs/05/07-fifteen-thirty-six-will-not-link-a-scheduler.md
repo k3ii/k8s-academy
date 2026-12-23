@@ -1,86 +1,150 @@
 <a id="fifteen-thirty-six-will-not-link-a-scheduler"></a>
 # The OOM you were promised, produced on purpose — then 2560MB
 
-**Claim** — [`forge` at its standing 1536MB](../../strands/build-mechanics.md#forge) cannot link `cmd/kube-scheduler`; the failure is an OOM kill during the **link step**, it is reported by the Go toolchain as `signal: killed` with no other explanation, and raising the guest to 2560MB fixes it. This is [one of only two moments in the curriculum where the lab's own hardware changes](../../strands/build-mechanics.md#p5-split), and it is a step, not a footnote.
+!!! abstract "At a glance"
+    **You will learn:** [`forge` at its standing 1536MB](../../strands/build-mechanics.md#forge) can't link `cmd/kube-scheduler`. The failure is an OOM kill during the **link step**, the Go toolchain reports it only as `signal: killed`, and raising the guest to 2560MB fixes it. This is [one of only two moments in the curriculum where the lab's own hardware changes](../../strands/build-mechanics.md#p5-split), and it's a step, not a footnote.
 
-**Rests on** — nothing before it in this phase. It comes first in the build half because every remaining module in it compiles something, and an unexplained kill in the middle of a build is a bad first lesson about a scheduler.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is up and **idle** from [lab 6](06-three-rejections-three-plugins.md). The change is to [`forge`](../../strands/lab-topologies.md#build-guest), which is never part of a topology, so the cluster isn't touched.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued and **idle**. The change is to [`forge`](../../strands/lab-topologies.md#build-guest), which is never part of a topology, so the cluster is untouched by any of this.
+    **Keep it running:** `forge` stays at **2560MB** until [lab 33](33-forge-back-down-and-workhorse-up.md). Keep the Go build cache.
 
-**Setup**
+## Why this matters
+
+Every remaining module in the build half compiles something. An unexplained kill in the middle of a build is a bad first lesson about a scheduler, so you produce it here on purpose, read the evidence, and fix it. The revert is just as much a step, and it has a name: [lab 33](33-forge-back-down-and-workhorse-up.md).
+
+## Setup
+
+### 1. Record the "before" number
 
 ```sh
 ssh zain@10.10.10.125
-free -m                       # record: this is the "before" number
+free -m
 cd ~/src/kubernetes
 ```
 
-**Do**
+:white_check_mark: **Expect:** about 1.5 GB total in `free -m`. Write it down; it's the "before" number.
 
-1. **Produce the failure.** Build the scheduler cold, and watch memory while it runs. Two sessions:
+## Steps
 
-   ```sh
-   # session 1
-   cd ~/src/kubernetes && time go build -o /tmp/kube-scheduler ./cmd/kube-scheduler
-   ```
+### 1. Produce the failure
 
-   ```sh
-   # session 2
-   while :; do free -m | awk '/Mem:/{print strftime("%T"), $3, $7}'; sleep 2; done
-   ```
+Build the scheduler cold and watch memory while it runs. Use two sessions:
 
-2. When it dies, read the two pieces of evidence, because the toolchain's own message is useless on its own:
+```sh
+# session 1
+cd ~/src/kubernetes && time go build -o /tmp/kube-scheduler ./cmd/kube-scheduler
+```
 
-   ```sh
-   dmesg -T | grep -iE 'killed process|out of memory' | tail -5
-   journalctl -k --since '-5 min' | grep -i 'oom' | tail
-   ```
+```sh
+# session 2
+while :; do free -m | awk '/Mem:/{print strftime("%T"), $3, $7}'; sleep 2; done
+```
 
-   Write down which process the kernel killed. It will not be `go`.
+:white_check_mark: **Expect:** the build fails after a long compile with `…/link: signal: killed` and nothing else. In session 2, `used` climbs and `available` falls toward zero just before it dies.
 
-3. **Confirm it is the link and not the compile.** Re-run the build; the compiled packages are cached now, so the second attempt goes almost directly to linking:
+### 2. Read the kernel's evidence
 
-   ```sh
-   go build -o /tmp/kube-scheduler ./cmd/kube-scheduler
-   ```
+The toolchain's message is useless on its own. The kernel says what happened:
 
-   If this dies faster than step 1 did, that is the confirmation: the peak is one process, at the end.
+```sh
+sudo dmesg -T | grep -iE 'killed process|out of memory' | tail -5
+sudo journalctl -k --since '-5 min' | grep -i 'oom' | tail
+```
 
-4. **Check the two levers that do not work**, so you stop reaching for them later. [The strand measured both](../../strands/build-mechanics.md#measurements); reproduce one of them yourself rather than taking it on trust:
+:white_check_mark: **Expect:** an `Out of memory: Killed process … (link)` line. The kernel killed `link`, not `go`.
 
-   ```sh
-   go build -p 1 -o /tmp/kube-scheduler ./cmd/kube-scheduler
-   GOGC=50 go build -o /tmp/kube-scheduler ./cmd/kube-scheduler
-   ```
+**Why:** `go build` is a driver. It runs the compiler and the linker as child processes, and the OOM killer picks the biggest one.
 
-5. **Resize the guest.** This runs on the Proxmox host, not on `forge` and not on macOS — [`ssh hopper` is mandatory for the same reason it is mandatory for a provision](../../strands/lab-topologies.md#provision):
+:warning: **If `dmesg` says `Operation not permitted`,** you left off `sudo`. Debian restricts the kernel log to root.
 
-   ```sh
-   ssh hopper
-   qm list | grep -i forge          # note the VMID
-   qm shutdown <forge-vmid> && sleep 20 && qm status <forge-vmid>
-   qm set <forge-vmid> --memory 2560
-   qm start <forge-vmid>
-   ```
+### 3. Confirm it's the link, not the compile
 
-   A memory change on a stopped guest needs no hotplug configuration and no argument about whether ballooning applied it, which is why this is a shutdown and a start rather than a live edit.
+Re-run the build. The compiled packages are cached now, so it goes almost straight to linking:
 
-6. **Verify and re-link:**
+```sh
+go build -o /tmp/kube-scheduler ./cmd/kube-scheduler
+```
 
-   ```sh
-   ssh zain@10.10.10.125 'free -m; cd ~/src/kubernetes && time go build -o /tmp/kube-scheduler ./cmd/kube-scheduler && ls -lh /tmp/kube-scheduler'
-   ```
+:white_check_mark: **Expect:** it dies again, much faster than step 1.
 
-**Observe** — the peak `used` figure from your `free -m` loop on the successful run, and the size of the resulting binary.
+**Why:** the peak is one process, at the end.
 
-**Expect** — a kill on the first attempt and a clean link on the second, with a peak somewhere near the figure [the strand records for a warm link with DWARF kept](../../strands/build-mechanics.md#measurements). Expect `-p 1` to change nothing at all, because the link is a single process and parallelism was never the variable. Expect `GOGC=50` to shave a little and not enough — and if you try `GOGC=25`, expect it to be *worse*, which is the counter-intuitive measurement worth reproducing once in your life.
+### 4. Try the two levers that don't work
 
-Expect the binary to be large — over a hundred megabytes with debug information in it. `-ldflags="-s -w"` would cut both the binary and the link peak substantially, and it is worth measuring, but **do not adopt it for this phase**: [module 5.3](12-one-pod-through-schedule-one.md) wants symbols.
+[The strand measured both](../../strands/build-mechanics.md#measurements). Reproduce at least one yourself rather than taking it on trust:
 
-**Write down** — the kernel's OOM line, the peak on the successful link, and one sentence stating what memory a linker actually needs it for. Then write the revert down as a task with a name: `forge` goes back to 1536MB at [exercise 33](33-forge-back-down-and-workhorse-up.md), before `workhorse` comes up, and if it does not, the ceiling arithmetic in that exercise fails by exactly 1024MB.
+```sh
+go build -p 1 -o /tmp/kube-scheduler ./cmd/kube-scheduler
+GOGC=50 go build -o /tmp/kube-scheduler ./cmd/kube-scheduler
+```
 
-**Footprint note — this exercise is the phase's hardware change and the reason the phase is split in two.** With `forge` at 2560MB and `pair` at 5.0GB the standing cost is **7.5GB against the [9.5GB ceiling](../../strands/lab-topologies.md#ceiling)** — 2.0GB of margin, and that is the shape of every exercise from here to [32](32-the-lease-changes-hands.md). It is exactly why [the split exists](../../strands/build-mechanics.md#p5-split): `workhorse` at 7.0GB plus a 2560MB `forge` would be 9.5GB with **no** margin, so nothing in this phase compiles while `workhorse` is up.
+:white_check_mark: **Expect:**
 
-Disk deserves a note here too, because on this phase it is tighter than RAM. The k/k build cache and module cache grow fast; check with `df -h /` and `du -sh ~/.cache/go-build ~/go/pkg/mod` now, so that the number in [exercise 33](33-forge-back-down-and-workhorse-up.md) has a baseline to be compared against.
+- `-p 1` changes nothing. The link is a single process, so parallelism was never the variable.
+- `GOGC=50` shaves a little, not enough. If you try `GOGC=25`, expect it to be *worse*. That counter-intuitive result is worth reproducing once.
 
-**Teardown** — `rm /tmp/kube-scheduler`; keep the build cache, since the next four exercises benefit from it. **The topology stays**, and **`forge` stays at 2560MB** until exercise 33 — that is the state the rest of the build half assumes.
+### 5. Resize the guest
+
+This runs on the Proxmox host, not on `forge` and not on macOS. [`ssh hopper` is mandatory for the same reason it is for a provision](../../strands/lab-topologies.md#provision).
+
+```sh
+ssh hopper
+qm list | grep -i forge          # note the VMID
+qm shutdown <forge-vmid> && sleep 20 && qm status <forge-vmid>
+qm set <forge-vmid> --memory 2560
+qm start <forge-vmid>
+```
+
+:white_check_mark: **Expect:** `qm status` prints `status: stopped` before the `set`, and the guest starts again.
+
+**Why:** a memory change on a stopped guest needs no hotplug configuration and leaves no doubt about whether ballooning applied it. That's why this is a shutdown and a start, not a live edit.
+
+### 6. Verify and re-link
+
+```sh
+ssh zain@10.10.10.125 'free -m; cd ~/src/kubernetes && time go build -o /tmp/kube-scheduler ./cmd/kube-scheduler && ls -lh /tmp/kube-scheduler'
+```
+
+Run the `free -m` loop from step 1 in a second session while it builds.
+
+:white_check_mark: **Expect:**
+
+- About 2.5 GB total, a clean link, and a peak `used` near the figure [the strand records for a warm link with DWARF kept](../../strands/build-mechanics.md#measurements).
+- A large binary, over a hundred megabytes with debug information in it.
+
+:warning: **Don't adopt `-ldflags="-s -w"` for this phase.** It would cut both the binary and the link peak substantially, and it's worth measuring once. But [module 5.3](12-one-pod-through-schedule-one.md) wants symbols.
+
+### 7. Record the disk baseline
+
+Disk is tighter than RAM on this phase. The k/k build cache and module cache grow fast:
+
+```sh
+df -h /
+du -sh ~/.cache/go-build ~/go/pkg/mod
+```
+
+:white_check_mark: **Expect:** three numbers. Write them down so [lab 33](33-forge-back-down-and-workhorse-up.md) has a baseline to compare against.
+
+## Takeaway
+
+> A big Go link is one process with one memory peak. Only more RAM, or less to link, moves it.
+
+## Write down
+
+- [ ] The kernel's OOM line.
+- [ ] The peak `used` on the successful link, and the binary size.
+- [ ] One sentence on what a linker needs that memory for.
+- [ ] The revert, as a named task: `forge` goes back to 1536MB at [lab 33](33-forge-back-down-and-workhorse-up.md), before `workhorse` comes up. If it doesn't, the ceiling arithmetic in that lab fails by exactly 1024MB.
+
+## Clean up
+
+```sh
+rm /tmp/kube-scheduler
+```
+
+Keep the build cache; the next labs benefit from it. The topology stays, and **`forge` stays at 2560MB** until lab 33. The rest of the build half assumes that state.
+
+??? info "Resource notes: the phase's hardware change"
+    With `forge` at 2560MB and `pair` at 5.0GB, the standing cost is **7.5GB against the [9.5GB ceiling](../../strands/lab-topologies.md#ceiling)**: 2.0GB of margin. That's the shape of every lab from here to [32](32-the-lease-changes-hands.md).
+
+    It's also why [the split exists](../../strands/build-mechanics.md#p5-split). `workhorse` at 7.0GB plus a 2560MB `forge` would be 9.5GB with **no** margin, so nothing in this phase compiles while `workhorse` is up.

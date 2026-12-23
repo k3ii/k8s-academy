@@ -1,51 +1,97 @@
 <a id="state-without-globals"></a>
 # Why a plugin cannot keep its own state in a package variable
 
-**Claim** — a plugin that computes something expensive at `PreFilter` and stashes it in a struct field or a package variable is not merely bad style: it is wrong, and the two things that make it wrong are that one plugin instance serves every pod, and that a binding cycle for one pod runs while the scheduling cycle for the next is in progress. `CycleState` exists to be the only correct place for that value.
+!!! abstract "At a glance"
+    **You will learn:** a plugin that computes something expensive at `PreFilter` and stashes it in a struct field or a package variable isn't just bad style. It's wrong, for two reasons: one plugin instance serves every pod, and the binding cycle for one pod runs while the scheduling cycle for the next is in progress. `CycleState` is the only correct place for that value.
 
-**Rests on** — [the overlap you just measured](13-why-the-bind-is-async.md), which is one of the two reasons, and [the extension-point table](02-eleven-points-and-what-an-error-does.md), which is where the other one becomes obvious.
+    **Before you start:** no topology. This is reading on [`forge`](../../strands/lab-topologies.md#build-guest); `pair` stays up and idle. You've measured [the overlap](13-why-the-bind-is-async.md), which is one of the two reasons, and have [the extension-point table](02-eleven-points-and-what-an-error-does.md), where the other becomes obvious.
 
-**Topology** — none. Reading on [`forge`](../../strands/lab-topologies.md#build-guest); `pair` stays up and idle.
+## Why this matters
 
-**Do**
+The module asks why plugin state lives in `CycleState`. This lab answers it as a defect report, not a rule: the exact wrong placement a package variable causes. When you write [your own plugin](28-the-out-of-tree-plugin.md), this is the mistake you're most likely to make.
 
-1. Read `pkg/scheduler/framework/cycle_state.go` in full. It is small.
+## Steps
 
-   ```sh
-   wc -l pkg/scheduler/framework/cycle_state.go
-   grep -n 'type CycleState\|func NewCycleState\|func (c \*CycleState) Read\|Write\|Clone' pkg/scheduler/framework/cycle_state.go
-   ```
+### 1. Read `cycle_state.go` in full
 
-2. Establish the lifetime. Find where a `CycleState` is created and confirm from the call site how many pods one of them serves:
+It's small. In 1.35 the concrete type is in `pkg/scheduler/framework/`; the `CycleState` and `StateData` interfaces plugins code against are in the staging module `k8s.io/kube-scheduler/framework`:
 
-   ```sh
-   grep -n 'NewCycleState\|cycleState' pkg/scheduler/schedule_one.go | head
-   ```
+```sh
+wc -l pkg/scheduler/framework/cycle_state.go
+grep -n 'type CycleState\|func NewCycleState\|func (c \*CycleState) Read\|Write\|Clone' pkg/scheduler/framework/cycle_state.go
+grep -n 'type StateData\|Clone() StateData\|type CycleState' staging/src/k8s.io/kube-scheduler/framework/cycle_state.go
+```
 
-3. Establish the plugin lifetime, which is the other half. Find where plugins are constructed and confirm how many times per pod that happens:
+:white_check_mark: **Expect:** about 130 lines. `CycleState` is a `sync.Map` keyed by `StateKey`, with `Read`, `Write`, `Delete` and `Clone`. Every `StateData` value must implement `Clone()`.
 
-   ```sh
-   grep -n 'func NewFramework\|pluginsMap\[' pkg/scheduler/framework/runtime/framework.go | head
-   ```
+### 2. Establish the `CycleState` lifetime
 
-4. Now find a real user of it and read what it stores. `noderesources` is the natural one:
+Find where one is created, and confirm from the call site how many pods it serves:
 
-   ```sh
-   grep -rn 'CycleState\|preFilterState' pkg/scheduler/framework/plugins/noderesources/fit.go | head -20
-   ```
+```sh
+grep -n 'NewCycleState\|cycleState' pkg/scheduler/schedule_one.go | head
+```
 
-   Write down: what value is computed once at `PreFilter`, how many times it is read during `Filter`, and what that saves.
+:white_check_mark: **Expect:** `state := framework.NewCycleState()` in `ScheduleOne`, once per call. One `CycleState` per scheduling attempt, and that same `state` is passed to the binding cycle's goroutine.
 
-5. Answer the module's question as a defect report rather than a rule. Describe, in three sentences, the exact sequence of events by which a package variable holding "the current pod's resource request" produces a **wrong scheduling decision** — not a crash, not a race detector warning, but a pod placed on a node that cannot hold it. Name which of the two mechanisms from steps 2 and 3 does the damage.
+### 3. Establish the plugin lifetime
 
-6. Find the `Clone` method and answer why it exists at all, given that the state is per-pod. The answer is in the extension points that run after the boundary.
+Find where plugins are constructed, and confirm how many times per pod that happens:
 
-**Expect** — one plugin instance for the lifetime of the scheduler, one `CycleState` per scheduling attempt, and a `PreFilter` value read once per node. On a large cluster that is the difference between parsing a pod's resource requests once and parsing them five thousand times, which is why the mechanism exists at all — the correctness argument and the performance argument point the same way here, and it is worth noticing that they usually do not.
+```sh
+grep -n 'func NewFramework\|pluginsMap\[' pkg/scheduler/framework/runtime/framework.go | head
+```
 
-Expect `Clone` to matter for the state that has to survive into a concurrent phase. When you write [your own plugin](28-the-out-of-tree-plugin.md), this is the method you will get wrong if you get anything wrong.
+:white_check_mark: **Expect:** plugins are built once in `NewFramework`, per profile, and stored in `pluginsMap`. One plugin instance for the lifetime of the scheduler, serving every pod.
 
-**Write down** — the two lifetimes with `file:line`, the three-sentence defect report from step 5, and the answer to step 6.
+### 4. Read a real user of `CycleState`
 
-**Footprint note** — reading only. `pair` is up and idle; no change to the 7.5GB.
+`noderesources` is the natural one:
 
-**Teardown** — nothing created. **The topology stays.**
+```sh
+grep -rn 'CycleState\|preFilterState' pkg/scheduler/framework/plugins/noderesources/fit.go | head -20
+```
+
+Write down what's computed once at `PreFilter`, how many times it's read during `Filter`, and what that saves.
+
+:white_check_mark: **Expect:** `PreFilter` computes the pod's resource request into a `preFilterState` and writes it. `Filter` reads it back once per node.
+
+**Why:** on a large cluster that's the difference between parsing a pod's requests once and parsing them five thousand times. Here the correctness argument and the performance argument point the same way, which they usually don't.
+
+### 5. Write the defect report
+
+In three sentences, describe the exact sequence by which a package variable holding "the current pod's resource request" produces a **wrong scheduling decision**: not a crash, not a race-detector warning, but a pod placed on a node that can't hold it. Name which mechanism, from step 2 or step 3, does the damage.
+
+:white_check_mark: **Expect:** three sentences that name the shared plugin instance (step 3) and a value overwritten by the next pod's `PreFilter`, read by a phase that still belongs to the previous pod.
+
+### 6. Find out why `Clone` exists
+
+The state is per pod, so why copy it? Find the callers:
+
+```sh
+grep -rn 'state.Clone()' pkg/scheduler/framework/runtime/framework.go pkg/scheduler/framework/preemption/preemption.go
+```
+
+:white_check_mark: **Expect:** two callers, both inside the scheduling cycle, not after it:
+
+- `preemption.go`, which clones the state for each candidate node, in parallel, before simulating the removal of victims;
+- `framework.go`, in `addGENominatedPods` (called from `RunFilterPluginsWithNominatedPods`), which clones it before adding nominated pods to the picture.
+
+**Why:** both run "what if" filters. They call `AddPod`/`RemovePod` on the `PreFilter` extensions, which change the stored state. The clone lets them change a copy without corrupting the real pod's state. The binding cycle doesn't get a clone; it gets the same `state`. So your `StateData.Clone()` must be a real copy, or a preemption dry run will leak into the real decision.
+
+## Takeaway
+
+> One plugin instance serves every pod, and one `CycleState` serves one attempt. Per-pod state belongs in the second, never in the first.
+
+## Write down
+
+- [ ] The two lifetimes, with `file:line`.
+- [ ] The three-sentence defect report from step 5.
+- [ ] Your answer to step 6.
+
+## Clean up
+
+Nothing was created. The topology stays.
+
+??? info "Resource notes"
+    Reading only. `pair` is up and idle; no change to the 7.5GB.

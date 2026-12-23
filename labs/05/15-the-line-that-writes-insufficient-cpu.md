@@ -1,64 +1,113 @@
 <a id="the-line-that-writes-insufficient-cpu"></a>
-# `Insufficient cpu` — the exact line that formats it, and what it counted
+# `Insufficient cpu` — the exact line that writes it, and what it counted
 
-**Claim** — the message a learner sees on a `Pending` pod is produced by one `fmt` call in `noderesources/fit.go`, the number it compares against is **allocatable minus the requests of pods already assigned to the node**, and neither term is what most people assume: it is not the node's capacity, and it is not what the pods are actually using.
+!!! abstract "At a glance"
+    **You will learn:** the message on a `Pending` pod is one string literal in `noderesources/fit.go`. The number it compares against is **allocatable minus the requests of pods already assigned to the node**, and neither term is what most people assume: it isn't the node's capacity, and it isn't what the pods actually use.
 
-**Rests on** — [the three rejection strings](06-three-rejections-three-plugins.md), which established that events name plugins, and [`CycleState`](14-state-without-globals.md), which is where this plugin's precomputed half lives.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is up. You've seen [the three rejection strings](06-three-rejections-three-plugins.md), which showed that events name plugins, and [`CycleState`](14-state-without-globals.md), where this plugin's precomputed half lives.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued.
+## Why this matters
 
-**Do**
+`Insufficient cpu` is the most common reason a pod stays `Pending`, and the most commonly misread. This lab finds the line that writes it and proves both of its terms. The result, that a node can be 100% scheduled and 3% busy, underlies every capacity conversation in the rest of the curriculum. [Module 5.6](34-placement-that-differs-measurably.md) changes this plugin's `Score` half.
 
-1. Produce the message, with a request that no node could satisfy:
+## Steps
 
-   ```sh
-   kubectl -n sched-lab run greedy --image=registry.k8s.io/pause:3.9 --restart=Never \
-     --overrides='{"spec":{"containers":[{"name":"pause","image":"registry.k8s.io/pause:3.9","resources":{"requests":{"cpu":"8"}}}]}}'
-   kubectl -n sched-lab describe pod greedy | sed -n '/Events/,$p'
-   ```
+### 1. Produce the message
 
-2. Find the line that wrote it. `fit.go` is 37.8 KB, so do not read it front to back — [the area is explicit](../../strands/source-reading.md#area-3-scheduler) that this file is entered from a message:
+Request more CPU than any node has:
 
-   ```sh
-   grep -n 'Insufficient' pkg/scheduler/framework/plugins/noderesources/fit.go
-   ```
+```sh
+kubectl -n sched-lab run greedy --image=registry.k8s.io/pause:3.9 --restart=Never \
+  --overrides='{"spec":{"containers":[{"name":"pause","image":"registry.k8s.io/pause:3.9","resources":{"requests":{"cpu":"8"}}}]}}'
+kubectl -n sched-lab describe pod greedy | sed -n '/Events/,$p'
+```
 
-3. Read outward from that line until you have all three of: the function it is in, what supplies the "available" number, and what supplies the "requested" number. Then chase the available number to its source:
+:white_check_mark: **Expect:** a `FailedScheduling` event with `0/2 nodes are available:` and `Insufficient cpu` among the reasons.
 
-   ```sh
-   grep -rn 'Allocatable\|NodeInfo{' pkg/scheduler/framework/types.go | head
-   ```
+### 2. Find the line that wrote it
 
-   `types.go` is 64.3 KB and [reference-only by design](../../strands/source-reading.md#area-3-scheduler) — look up `NodeInfo` and its `Requested` and `Allocatable` fields, and get out.
+`fit.go` is about 31 KB at v1.35.0. Don't read it front to back; [the area is explicit](../../strands/source-reading.md#area-3-scheduler) that you enter it from a message:
 
-4. Prove that "requested" is not "used". Put a pod on a node that requests a lot and uses nothing, then ask both the scheduler and the node:
+```sh
+grep -n 'Insufficient' pkg/scheduler/framework/plugins/noderesources/fit.go
+```
 
-   ```sh
-   kubectl -n sched-lab run hoarder --image=registry.k8s.io/pause:3.9 \
-     --overrides='{"spec":{"containers":[{"name":"pause","image":"registry.k8s.io/pause:3.9","resources":{"requests":{"cpu":"1500m"}}}]}}'
-   kubectl describe node <worker-node> | sed -n '/Allocated resources/,/^Events/p'
-   ssh zain@10.10.10.131 'uptime; cat /proc/loadavg'
-   ```
+:white_check_mark: **Expect:** `Reason: "Insufficient cpu"`, `"Insufficient memory"` and `"Insufficient ephemeral-storage"` as string literals in `fitsRequest`, and one `fmt.Sprintf("Insufficient %v", rName)` for every other resource.
 
-5. Prove that "allocatable" is not "capacity", and find the gap:
+**Why:** the three core resources have their own literal. Extended resources such as `nvidia.com/gpu` go through the one `Sprintf`, built from the resource name. That's why extended resources need no scheduler change at all.
 
-   ```sh
-   kubectl get node <worker-node> -o jsonpath='{.status.capacity}{"\n"}{.status.allocatable}{"\n"}'
-   ssh zain@10.10.10.131 'sudo cat /var/lib/kubelet/config.yaml | grep -A4 -iE "reserved|evictionHard"'
-   ```
+### 3. Trace both numbers to their source
 
-6. Answer the module's question: which extension points does this one plugin register at, and what does each do? You have [the mapping](04-what-actually-runs-by-default.md); confirm it against the file and note what the `Score` half computes, because [module 5.6](34-placement-that-differs-measurably.md) will change exactly that.
+Read outward from the `Insufficient cpu` line until you have the function it's in, what supplies the "available" number and what supplies the "requested" number. Then chase "available" to its source:
 
-**Observe** — the message from step 1 verbatim, the two numbers in step 5, and the node's actual load in step 4 while it is "full".
+```sh
+grep -rn 'Allocatable\|NodeInfo{' pkg/scheduler/framework/types.go | head
+```
 
-**Expect** — a node reported as having no CPU left while its load average is approximately zero. The scheduler is a bookkeeper of *promises*, and this is the single most consequential fact about it: it never looks at utilisation, and a cluster can be simultaneously 100% scheduled and 3% busy. Every capacity conversation in the rest of the curriculum starts here.
+`types.go` is [reference-only by design](../../strands/source-reading.md#area-3-scheduler). Look up `NodeInfo` and its `Requested` and `Allocatable` fields, and get out.
 
-Expect `allocatable` to be smaller than `capacity` by the kubelet's reservations, and expect the gap to be visible in the kubelet config rather than anywhere in the scheduler. The scheduler never subtracts anything for the system; the node reports a number that already has.
+:white_check_mark: **Expect:** the test is `podRequest.MilliCPU > Allocatable.MilliCPU - Requested.MilliCPU`. `Allocatable` comes from the node's `status.allocatable`. `Requested` is the sum of the requests of pods assigned to the node, assumed pods included.
 
-Expect the `Insufficient` string to be assembled from the resource name, so the same line produces `Insufficient memory` and `Insufficient nvidia.com/gpu` without carrying a special case for either — which is why extended resources need no scheduler change at all.
+### 4. Prove that "requested" isn't "used"
 
-**Write down** — the `file:line` of the format call, the definitions of both terms in your own words, and the capacity/allocatable numbers with the reservation that explains the gap.
+Put a pod on a node that requests a lot and uses nothing, then ask both the scheduler and the node:
 
-**Footprint note** — two pause pods, one of which reserves 1.5 CPU on `pair`'s worker. Delete it in the teardown or the next module's pods will not fit and you will misread the reason. 7.5GB total.
+```sh
+kubectl -n sched-lab run hoarder --image=registry.k8s.io/pause:3.9 \
+  --overrides='{"spec":{"containers":[{"name":"pause","image":"registry.k8s.io/pause:3.9","resources":{"requests":{"cpu":"1500m"}}}]}}'
+kubectl describe node <worker-node> | sed -n '/Allocated resources/,/^Events/p'
+ssh zain@10.10.10.131 'uptime; cat /proc/loadavg'
+```
 
-**Teardown** — `kubectl -n sched-lab delete pod greedy hoarder --ignore-not-found`, then confirm the worker is empty of your reservations: `kubectl describe node <worker-node> | sed -n '/Allocated resources/,/^Events/p'`. **The topology stays.**
+:white_check_mark: **Expect:** a high CPU request percentage on the worker, and a load average of about zero.
+
+**Why:** the scheduler is a bookkeeper of *promises*. It never looks at utilisation, so a cluster can be 100% scheduled and 3% busy at once.
+
+### 5. Prove that "allocatable" isn't "capacity", and find the gap
+
+```sh
+kubectl get node <worker-node> -o jsonpath='{.status.capacity}{"\n"}{.status.allocatable}{"\n"}'
+ssh zain@10.10.10.131 'sudo cat /var/lib/kubelet/config.yaml | grep -A4 -iE "reserved|evictionHard"'
+kubectl get --raw /api/v1/nodes/<worker-node>/proxy/configz | tr ',' '\n' | grep -iE 'reserved|memory.available'
+```
+
+:white_check_mark: **Expect:**
+
+- CPU allocatable equals CPU capacity. Memory allocatable is smaller by `100Mi` (`102400Ki`).
+- The `grep` on `config.yaml` finds nothing: kubeadm sets no `systemReserved`, `kubeReserved` or `evictionHard`.
+- `configz` shows the kubelet's running config: `"memory.available":"100Mi"`, the built-in default hard eviction threshold.
+
+**Why:** the gap is the kubelet's, not the scheduler's. The scheduler never subtracts anything for the system; the node reports a number that already has. On a kubeadm node with no reservations, the only memory taken off is the eviction threshold, and it comes from the kubelet's defaults rather than any file.
+
+### 6. Map the plugin's extension points
+
+Which extension points does this one plugin register at, and what does each do? Check [your mapping](04-what-actually-runs-by-default.md) against the file:
+
+```sh
+grep -n 'var _ fwk\.' pkg/scheduler/framework/plugins/noderesources/fit.go
+```
+
+:white_check_mark: **Expect:** `PreFilter`, `Filter`, `PreScore` and `Score`, plus `EnqueueExtensions` (its queueing hints) and `Sign`. Note what `Score` computes: by default a `LeastAllocated` score over CPU and memory requests. [Module 5.6](34-placement-that-differs-measurably.md) changes exactly that.
+
+## Takeaway
+
+> The scheduler counts promises, not usage: `Insufficient cpu` means allocatable minus the requests already placed, and a node can be full while idle.
+
+## Write down
+
+- [ ] The message from step 1, verbatim, and the `file:line` of the `Insufficient cpu` literal.
+- [ ] Both terms, "available" and "requested", defined in your own words.
+- [ ] The capacity and allocatable numbers, with the reservation that explains the gap.
+- [ ] The node's load in step 4 while it's "full".
+
+## Clean up
+
+```sh
+kubectl -n sched-lab delete pod greedy hoarder --ignore-not-found
+kubectl describe node <worker-node> | sed -n '/Allocated resources/,/^Events/p'
+```
+
+Confirm the worker no longer carries your reservations. If `hoarder`'s 1.5 CPU stays, the next module's pods won't fit and you'll misread the reason. The topology stays.
+
+??? info "Resource notes"
+    Two pause pods, one of which reserves 1.5 CPU on `pair`'s worker. 7.5GB total.

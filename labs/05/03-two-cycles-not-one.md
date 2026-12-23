@@ -1,37 +1,68 @@
 <a id="two-cycles-not-one"></a>
 # Two cycles, one thread — drawn from memory, then checked
 
-**Artifact** — the extension-point sequence drawn **from memory**, with each point marked as belonging to the *scheduling cycle* or the *binding cycle*, and a one-line reason for the boundary between them; then the same drawing corrected against KEP-624 and the source, with the corrections circled.
+!!! abstract "At a glance"
+    **You will build:** the extension-point sequence drawn **from memory**, each point marked as *scheduling cycle* or *binding cycle*, with a one-line reason for the boundary. Then the same drawing corrected against KEP-624 and the source, with the corrections circled.
 
-**Rests on** — [the table](02-eleven-points-and-what-an-error-does.md). Draw first, check second — a drawing produced with the file open teaches nothing, because the file is doing the remembering.
+    **Before you start:** no topology. You need [the table from lab 2](02-eleven-points-and-what-an-error-does.md).
 
-**Topology** — none.
+## Why this matters
 
-**Do**
+Draw first, check second. A drawing made with the file open teaches nothing, because the file does the remembering. The boundary between the two cycles is never where people put it. Where it falls, and what the cache does at it, sets up [lab 11](11-what-assume-buys.md), which measures what that mechanism is worth.
 
-1. Close the source. Draw the sequence. Mark the cycle boundary where you think it falls.
+## Steps
 
-2. Read [KEP-624](../../strands/source-reading.md#area-3-scheduler) — the scheduling framework KEP. It is the design document, so it states the *reason* for the split, which the code cannot.
+### 1. Draw the sequence from memory
 
-3. Find the boundary in code. It is a `go` statement:
+Close the source. Draw the extension points in order and mark where you think the cycle boundary falls.
 
-   ```sh
-   grep -n 'go func' pkg/scheduler/schedule_one.go | head
-   ```
+:white_check_mark: **Expect:** a drawing you made without looking anything up.
 
-   Read the comment above it. Then answer three questions from the code rather than from the KEP:
-   - which points run **before** that `go`, one pod at a time, with the next pod waiting;
-   - which points run **after** it, concurrently with the *next* pod's scheduling cycle;
-   - what the scheduler does to its own cache at the boundary so that the next pod's cycle sees a node that is not actually running the pod yet.
+### 2. Read KEP-624
 
-4. Circle every place your drawing was wrong, and write one clause per circle saying what you had assumed.
+Read [KEP-624](../../strands/source-reading.md#area-3-scheduler), the scheduling framework KEP. It is the design document, so it states the *reason* for the split, which the code can't.
 
-**Expect** — the boundary to fall somewhere you did not draw it, most commonly a point too early. The design reason is a throughput one: the expensive, slow, network-bound part of placing a pod is the API write and anything a plugin has to wait for, and holding the single scheduling thread for that would make the scheduler's rate a function of API latency.
+:white_check_mark: **Expect:** the KEP's reason for splitting into two cycles, in your own words.
 
-Expect the cache answer to be the interesting one. Something has to make the *next* pod's fit calculation account for a pod that has been decided but not yet written, or the scheduler would place the whole backlog on one node. [Exercise 11](11-what-assume-buys.md) measures exactly how much that mechanism is worth, using a scheduler that does not have it.
+### 3. Find the boundary in code
 
-**Write down** — both drawings, the corrections, and the name of the function at the cache boundary. Do not write down what it does yet; that is the point of building a scheduler without it first.
+It is a `go` statement:
 
-**Footprint note** — reading only.
+```sh
+cd ~/src/kubernetes
+grep -n 'go func' pkg/scheduler/schedule_one.go | head
+```
 
-**Teardown** — nothing created. **No topology to release.**
+Read the comment above the first match, in `ScheduleOne`. Then answer three questions from the code, not from the KEP:
+
+- Which points run **before** that `go`, one pod at a time, with the next pod waiting?
+- Which points run **after** it, alongside the *next* pod's scheduling cycle?
+- What does the scheduler do to its own cache at the boundary, so the next pod's cycle sees a node that isn't actually running the pod yet?
+
+:white_check_mark: **Expect:** a `go func()` that calls `sched.bindingCycle`, under the comment *"bind the pod to its host asynchronously (we can do this b/c of the assumption step above)"*.
+
+**Why:** the slow part of placing a pod is the API write and anything a plugin has to wait for. Holding the single scheduling thread for that would make the scheduler's rate a function of API latency.
+
+### 4. Circle your mistakes
+
+Circle every place your drawing was wrong. Write one clause per circle saying what you had assumed.
+
+:white_check_mark: **Expect:** the boundary somewhere you didn't draw it, most often one point too early.
+
+**Why:** the cache answer is the interesting one. Something must make the *next* pod's fit calculation count a pod that is decided but not yet written. Without it, the scheduler would put the whole backlog on one node.
+
+## Takeaway
+
+> The scheduling cycle is serial and the binding cycle is not. The cache is what lets the next pod start before the last one is written.
+
+## Write down
+
+- [ ] Both drawings, with the corrections.
+- [ ] The name of the function at the cache boundary. Don't write down what it does yet. That is the point of building a scheduler without it first.
+
+## Clean up
+
+Nothing created. No topology to release.
+
+??? info "Resource notes"
+    Reading only.

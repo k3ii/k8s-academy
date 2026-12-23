@@ -1,56 +1,97 @@
 <a id="find-the-queue-yourself"></a>
 # The archaeology case: the path in the documentation no longer exists
 
-**Artifact** — the current location of the scheduler's queue implementation, found by search rather than by following a link, with the sha it was found at, the path the documentation gives, and one sentence on how you established which is live and which is stale.
+!!! abstract "At a glance"
+    **You will build:** the current location of the scheduler's queue implementation, found by search rather than by following a link. Record the sha you found it at, the path the documentation gives, and one sentence on how you established which is live and which is stale.
 
-**Rests on** — [the SIG tour](01-the-sig-tour-in-call-order.md), where you already noted paths that did not resolve. This is the one the phase makes a set-piece of, and [the area names it as the canonical archaeology case](../../strands/source-reading.md#area-3-scheduler) — the technique matters more here than the answer, because the answer will move again.
+    **Before you start:** no topology. This is reading on [`forge`](../../strands/lab-topologies.md#build-guest). You've done [the SIG tour](01-the-sig-tour-in-call-order.md), where you already noted paths that didn't resolve.
 
-**Topology** — none. Reading on [`forge`](../../strands/lab-topologies.md#build-guest).
+## Why this matters
 
-**Do**
+This is the stale path the phase makes a set-piece of, and [the area names it as the canonical archaeology case](../../strands/source-reading.md#area-3-scheduler). The technique matters more than the answer, because the answer will move again. [The gate](../../phases/05-scheduler.md#gate) asks you to name a stale documentation path and the current location; this lab is that answer.
 
-1. Start from the wrong path on purpose. Search for `pkg/scheduler/internal/queue` in the tree and in the docs:
+## Steps
 
-   ```sh
-   ls pkg/scheduler/internal/queue 2>&1
-   grep -rn 'internal/queue' --include='*.md' ~/src/kubernetes/ | head
-   ```
+### 1. Start from the wrong path on purpose
 
-2. Find where the code went, without being told. Search for the thing rather than the place — a type name is more durable than a directory:
+Look for `pkg/scheduler/internal/queue` in the tree, in the tree's docs, and in the SIG's contributor docs, which live in a different repository:
 
-   ```sh
-   grep -rn 'SchedulingQueue interface' --include='*.go' pkg/scheduler/
-   grep -rln 'activeQ\|backoffQ\|unschedulablePods' --include='*.go' pkg/scheduler/ | sort
-   ```
+```sh
+ls pkg/scheduler/internal/queue 2>&1
+grep -rn 'internal/queue' --include='*.md' ~/src/kubernetes/ | head
+curl -s https://raw.githubusercontent.com/kubernetes/community/main/contributors/devel/sig-scheduling/scheduler_queues.md | grep -n 'internal/queue'
+```
 
-3. Establish that what you found is live rather than a copy. Three checks, all cheap, and doing all three is the technique:
+:white_check_mark: **Expect:** `No such file or directory`, few or no hits in `kubernetes/kubernetes` itself, and links to `pkg/scheduler/internal/queue/…` in the community doc.
 
-   ```sh
-   grep -rn 'NewSchedulingQueue\|SchedulingQueue' pkg/scheduler/scheduler.go | head
-   git log --oneline -5 -- pkg/scheduler/backend/queue/
-   git log --oneline -3 -- pkg/scheduler/internal/queue/ 2>/dev/null
-   ```
+### 2. Find where the code went, without being told
 
-   The first proves it is *reached*; the second proves it is *maintained*; the third proves the old path is not.
+Search for the thing rather than the place. A type name is more durable than a directory:
 
-4. Find the move itself and read its commit message:
+```sh
+grep -rn 'SchedulingQueue interface' --include='*.go' pkg/scheduler/
+grep -rln 'activeQ\|backoffQ\|unschedulablePods' --include='*.go' pkg/scheduler/ | sort
+```
 
-   ```sh
-   git log --oneline --follow -- pkg/scheduler/backend/queue/scheduling_queue.go | tail -5
-   ```
+:white_check_mark: **Expect:** `type SchedulingQueue interface` in `pkg/scheduler/backend/queue/scheduling_queue.go`, and the other hits mostly in that same directory.
 
-5. Record the file inventory you will be reading for the rest of this module, with sizes, because one of them is enormous and [the area is explicit that it is reference-only](../../strands/source-reading.md#area-3-scheduler):
+### 3. Establish that what you found is live, not a copy
 
-   ```sh
-   ls -lhS pkg/scheduler/backend/queue/*.go | grep -v _test
-   ```
+Three checks, all cheap. Doing all three is the technique:
 
-**Expect** — the old path to be absent from the tree and present in the prose, and the new one to be reachable from `scheduler.go` in one hop. Expect the largest file in the directory to be around a hundred kilobytes, and expect the useful ones — the backoff queue, the active queue, the unschedulable set — to be a fraction of that. **The size distribution is the reading plan**: three small files carry the model, and the large one is where you look things up.
+```sh
+grep -n 'NewSchedulingQueue\|backend/queue' pkg/scheduler/scheduler.go
+git log --oneline -5 -- pkg/scheduler/backend/queue/
+git log --oneline -3 -- pkg/scheduler/internal/queue/
+```
 
-Expect the commit message on the move to say something about package layering rather than about scheduling, which is the general case: code moves for reasons that have nothing to do with what it does, so a stale path is almost never a sign that the concept changed.
+:white_check_mark: **Expect:**
 
-**Write down** — the live path, the stale path, the sha, the three checks with their outputs, and the file inventory with sizes. [The gate](../../phases/05-scheduler.md#gate) asks you to name a stale documentation path and the current location; this is that answer, and it is worth having it written rather than remembered.
+- `scheduler.go` imports `backend/queue` and calls `internalqueue.NewSchedulingQueue`. The import alias kept its old name, a fossil of the move.
+- Recent commits on the new path.
+- On the old path, the move itself as its last commit.
 
-**Footprint note** — reading only. `pair` back up (or woken) for [exercise 20](20-watch-a-pod-move.md); nothing here needs it.
+**Why:** the first proves the code is *reached*, the second that it's *maintained*, and the third that the old path isn't.
 
-**Teardown** — nothing created. **The topology stays.**
+:warning: **If `git log` prints nothing or errors,** your clone is shallow. Run `git fetch --unshallow` first.
+
+### 4. Find the move itself and read its commit message
+
+```sh
+sha=$(git log -1 --format=%h -- pkg/scheduler/internal/queue/)
+git log -1 --format='%h %ad %an%n%n%B' --date=short "$sha"
+git show --stat "$sha" | head -30
+```
+
+:white_check_mark: **Expect:** `8519d3399f10`, dated 2024-08-25, "chore: move the scheduler internal components out of internal dir" (PR #126904, released in v1.32). It moved `internal/cache`, `internal/heap` and `internal/queue` to `backend/`.
+
+**Why:** the reason is package layering, not scheduling. Go forbids importing an `internal` directory from outside its parent, which made those packages hard to use from other repositories. That's the general case: code moves for reasons that have nothing to do with what it does, so a stale path is almost never a sign that the concept changed.
+
+### 5. Record the file inventory, with sizes
+
+You'll read these for the rest of this module, and [the area is explicit](../../strands/source-reading.md#area-3-scheduler) that the big one is reference-only:
+
+```sh
+ls -lhS pkg/scheduler/backend/queue/*.go | grep -v _test
+```
+
+:white_check_mark: **Expect:** `scheduling_queue.go` largest, at about 58 KB at v1.35.0. Then `active_queue.go`, `backoff_queue.go`, `nominator.go`, `unschedulable_pods.go` and `testing.go`, each a fraction of that.
+
+**Why:** the size distribution is the reading plan. Three small files (active, backoff, unschedulable) carry the model, and the large one is where you look things up.
+
+## Takeaway
+
+> Search for a type, not a path. Code moves for packaging reasons, so a stale link rarely means the concept changed, and three cheap checks tell you which copy is live.
+
+## Write down
+
+- [ ] The live path, the stale path, and the sha.
+- [ ] The three checks, with their outputs.
+- [ ] The file inventory, with sizes.
+
+## Clean up
+
+Nothing was created. The topology stays.
+
+??? info "Resource notes"
+    Reading only. `pair` comes back up (or wakes) for [lab 20](20-watch-a-pod-move.md); nothing here needs it.
