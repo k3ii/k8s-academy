@@ -1,49 +1,91 @@
 <a id="what-kubeadm-generated"></a>
 # The map of what kubeadm left on disk
 
-**Artifact** — a one-page map of every file that `kubeadm init` generated. Group the files by what each one is for. **This map is [a gate condition](../../phases/01-operate-shallow.md#gate). It is also the input that [P3](../../phases/03-api-machinery.md) reads as source** — P3 greps these exact files.
+!!! abstract "At a glance"
+    **You will build:** a one-page map of every file `kubeadm init` generated, grouped by what each file is for. The map is [a gate condition](../../phases/01-operate-shallow.md#gate), and [Phase 3](../../phases/03-api-machinery.md) greps these exact files.
 
-**Rests on** — [module 1.1's `staging.md` question](../../phases/01-operate-shallow.md#m1-1). Answer that question before this exercise, and not after. Here is why. You are about to look at a directory of certificates and kubeconfigs. The answer explains why `k8s.io/client-go` exists as a published repo. With that answer, the files in `/etc/kubernetes/*.conf` look like *client configuration for four different clients*. Without it, they look like four similar files.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) from [lab 1](01-provision-and-kubeadm-init.md) is still up. Answer [module 1.1's `staging.md` question](../../phases/01-operate-shallow.md#m1-1) first, not after.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), from [exercise 1](01-provision-and-kubeadm-init.md), still up.
+## Why this matters
 
-**Do**
+You're about to look at a directory full of certificates and kubeconfigs. The `staging.md` answer explains why `k8s.io/client-go` is a published repo of its own. With that answer in mind, the files in `/etc/kubernetes/*.conf` read as *client configuration for four different clients*. Without it, they look like four similar files. This cluster won't outlive the phase, but the map will.
 
-1. Inventory the three `/etc/kubernetes` directories on the control-plane node. Then add one more directory, `/var/lib/kubelet`:
+## Steps
 
-   ```sh
-   sudo ls -la /etc/kubernetes/manifests/   # static pods
-   sudo ls -la /etc/kubernetes/pki/         # the CA and every cert it signed
-   sudo ls -la /etc/kubernetes/*.conf       # kubeconfigs
-   sudo ls -la /var/lib/kubelet/            # config.yaml, pki/, and the kubelet's own kubeconfig
-   ```
+### 1. Inventory the control-plane node
 
-2. For **each certificate**, print three things: who signed it, who it identifies, and what it is allowed to be used for:
+On `.130`, list the three `/etc/kubernetes` directories, plus `/var/lib/kubelet`:
 
-   ```sh
-   for c in /etc/kubernetes/pki/*.crt /etc/kubernetes/pki/etcd/*.crt; do
-     echo "== $c"
-     sudo openssl x509 -in "$c" -noout -subject -issuer -ext subjectAltName,extendedKeyUsage
-   done
-   ```
+```sh
+sudo ls -la /etc/kubernetes/manifests/   # static pods
+sudo ls -la /etc/kubernetes/pki/         # the CA and every cert it signed
+sudo ls -la /etc/kubernetes/*.conf       # kubeconfigs
+sudo ls -la /var/lib/kubelet/            # config.yaml, pki/, and the kubelet's own kubeconfig
+```
 
-   Two of these certificates are CAs, and not leaves. One leaf is signed by neither of the two obvious CAs. Find all three, and say why each one is as it is.
+:white_check_mark: **Expect:** static pod manifests, a PKI tree, the kubeconfigs, and the kubelet's own directory.
 
-3. For each of the four kubeconfigs, name the client that it is for. Then extract the identity that it presents:
+### 2. Read every certificate
 
-   ```sh
-   sudo grep -o 'client-certificate-data: .*' /etc/kubernetes/scheduler.conf \
-     | cut -d' ' -f2 | base64 -d | openssl x509 -noout -subject
-   ```
+For each certificate, print who signed it, who it identifies, and what it may be used for:
 
-   The `O=` field is not decoration. It is the group that RBAC binds against. `admin.conf` says something about `system:masters`, and that line is worth reading twice.
+```sh
+for c in /etc/kubernetes/pki/*.crt /etc/kubernetes/pki/etcd/*.crt; do
+  echo "== $c"
+  sudo openssl x509 -in "$c" -noout -subject -issuer -ext subjectAltName,extendedKeyUsage
+done
+```
 
-4. Run the same inventory **on the worker**. The worker has `/var/lib/kubelet` and one kubeconfig, and nothing else. Say what that asymmetry means about where cluster state lives.
+Two of these certificates are CAs, not leaves. One leaf is signed by neither of the two obvious CAs. Find all three, and say why each is the way it is.
 
-**Observe** — `sudo kubeadm certs check-expiration` prints the whole PKI as a table. The table gives the expiry date of each certificate and the CA that each certificate descends from. Read it *after* you do step 2 by hand, because it is the answer key.
+:white_check_mark: **Expect:** three CAs, not one: `ca`, `etcd/ca` and `front-proxy-ca`.
 
-**Expect** — three CAs, and not one: `ca`, `etcd/ca` and `front-proxy-ca`. After you see the third CA, the `--requestheader-*` flags in [the next exercise](03-static-pod-flags-vs-local-up.md) stop being mysterious. Every leaf expires in one year, and the CAs expire in ten years. Note also where the kubelet's client certificate is not: it is *not* in `/etc/kubernetes/pki` at all. It is under `/var/lib/kubelet/pki`, and a different mechanism rotates it. Finding that certificate is the point of the fourth line in step 1.
+**Why:** the third CA serves the aggregation layer. Once you've seen it, the `--requestheader-*` flags in [lab 3](03-static-pod-flags-vs-local-up.md) stop being mysterious.
 
-**Write down** — the one-page map. Give every file one line. Each line says three things: **what writes the file, what reads it, and what breaks if you delete it**. Write the map now, while the cluster is up. The map is the artifact that outlives the phase. [This cluster does not outlive it](24-the-incident-note.md), and P3 consumes the map rather than the guest.
+### 3. Name the client behind each kubeconfig
 
-**Teardown** — nothing was created. **The topology stays.**
+For each of the four kubeconfigs, name the client it's for. Then extract the identity it presents. For the scheduler:
+
+```sh
+sudo grep -o 'client-certificate-data: .*' /etc/kubernetes/scheduler.conf \
+  | cut -d' ' -f2 | base64 -d | openssl x509 -noout -subject
+```
+
+:white_check_mark: **Expect:** one `subject=` line per kubeconfig, naming the identity that client presents.
+
+**Why:** the `O=` field is the group that RBAC binds against. Read what `admin.conf` says about `system:masters` twice.
+
+### 4. Find the kubelet's client certificate
+
+Look in `/var/lib/kubelet/pki`, which the fourth command in step 1 led you to.
+
+:white_check_mark: **Expect:** the kubelet's client certificate is *not* in `/etc/kubernetes/pki`. It lives under `/var/lib/kubelet/pki`, and a different mechanism rotates it.
+
+### 5. Run the same inventory on the worker
+
+Repeat step 1 on `.131`.
+
+:white_check_mark: **Expect:** the worker has `/var/lib/kubelet` and one kubeconfig, and nothing else. Say what that asymmetry means about where cluster state lives.
+
+### 6. Check your work against the answer key
+
+```sh
+sudo kubeadm certs check-expiration
+```
+
+Run it on `.130` only *after* step 2, because it's the answer key. It prints the whole PKI as a table.
+
+:white_check_mark: **Expect:** each certificate's expiry and the CA it descends from. Every leaf expires in one year. The CAs expire in ten.
+
+## Takeaway
+
+> Every file `kubeadm` wrote has a writer, a reader, and something that breaks without it.
+
+## Write down
+
+- [ ] The one-page map. One line per file, saying **what writes it, what reads it, and what breaks if you delete it**.
+- [ ] Write it now, while the cluster is up. [This cluster doesn't outlive the phase](24-the-incident-note.md), and Phase 3 reads the map, not the guest.
+
+## Clean up
+
+Nothing was created. **Keep the topology up.**

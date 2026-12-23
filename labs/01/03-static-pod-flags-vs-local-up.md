@@ -1,31 +1,79 @@
 <a id="static-pod-flags-vs-local-up"></a>
 # Two control planes, one flag list
 
-**Claim** — you can put the flags of `local-up-cluster.sh` and the static-pod flags of `kubeadm` side by side. You can then account for every difference in one of two ways. A difference is either *a development shortcut* or *a production requirement*. Nothing is left over.
+!!! abstract "At a glance"
+    **You will learn:** you can put the flags of `local-up-cluster.sh` next to `kubeadm`'s static-pod flags and explain every difference. Each one is either *a development shortcut* or *a production requirement*. Nothing is left over.
 
-**Rests on** — [module 1.1's `local-up-cluster.sh` question](../../phases/01-operate-shallow.md#m1-1). That question asks for the flag list of each binary. This list is the left-hand column of the table that you are about to build, so produce it from [the source](../../strands/source-reading.md#area-0-foundational) first. A third of these flags come back in [P3](../../phases/03-api-machinery.md).
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is still up. Answer [module 1.1's `local-up-cluster.sh` question](../../phases/01-operate-shallow.md#m1-1) first. It asks for each binary's flag list, produced from [the source](../../strands/source-reading.md#area-0-foundational). That list is the left-hand column of the table you're about to build.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), still up. You **read** `local-up-cluster.sh`, and you do not run it. It wants a built tree, and it would not fit alongside the cluster anyway.
+## Why this matters
 
-**Do**
+The two control planes run the same programs with different flags. Lining them up shows you what production adds and what development leaves out. Most of the gap is security. About a third of these flags come back in [Phase 3](../../phases/03-api-machinery.md). You only **read** `local-up-cluster.sh` here. You don't run it: it needs a built tree, and it wouldn't fit next to the cluster anyway.
 
-1. Print the three static-pod manifests, and pull out only the arguments:
+## Steps
 
-   ```sh
-   sudo grep -A40 'command:' /etc/kubernetes/manifests/kube-apiserver.yaml
-   sudo awk '/- --/{print $2}' /etc/kubernetes/manifests/kube-controller-manager.yaml
-   sudo awk '/- --/{print $2}' /etc/kubernetes/manifests/kube-scheduler.yaml
-   ```
+### 1. Pull the arguments out of the static-pod manifests
 
-2. Build a table of three columns for each binary: **flag · `local-up-cluster.sh` · `kubeadm`**. Mark each row `both`, `dev-only` or `kubeadm-only`.
-3. For every `kubeadm-only` row, write the reason in one word. Nearly all of the rows fall into four buckets: TLS, authentication, authorisation, and the aggregation layer. The fourth bucket is why [the map](02-what-kubeadm-generated.md) found a third CA.
-4. For every `dev-only` row, say what the flag turned *off*. Sit with `--authorization-mode=AlwaysAllow`. A control plane with no authoriser is still a working control plane. That fact tells you how large a part of Kubernetes RBAC really is.
-5. Find the flags that appear in *neither* list but govern things that you already care about. Start with `--etcd-servers` on the apiserver and `--allocate-node-cidrs` on the controller-manager. Then connect the second flag back to the `--pod-network-cidr` flag from [exercise 1](01-provision-and-kubeadm-init.md).
+On `.130`:
 
-**Observe** — the manifests also carry three items: `hostNetwork: true`, `priorityClassName: system-node-critical`, and volume mounts of `/etc/kubernetes/pki` straight off the host. Note what each item implies. Each one tells you how early in the boot these pods must be able to start.
+```sh
+sudo grep -A40 'command:' /etc/kubernetes/manifests/kube-apiserver.yaml
+sudo awk '/- --/{print $2}' /etc/kubernetes/manifests/kube-controller-manager.yaml
+sudo awk '/- --/{print $2}' /etc/kubernetes/manifests/kube-scheduler.yaml
+```
 
-**Expect** — the apiserver diff is the big one, and it is almost entirely about security. The scheduler diff is nearly empty. Read that as an honest signal: the scheduler is the same program in both control planes. The extra flags of the controller-manager mostly answer two questions. Which controllers run, and what signs what? Those flags are `--controllers`, `--cluster-signing-cert-file` and `--use-service-account-credentials`.
+:white_check_mark: **Expect:** three flag lists. The apiserver's is by far the longest.
 
-**Write down** — the three tables, and one more sentence. That sentence names the single flag whose absence would most quickly turn this cluster into the cluster of `local-up-cluster.sh`.
+### 2. Build one table per binary
 
-**Teardown** — nothing was created. **The topology stays.**
+Use three columns: **flag · `local-up-cluster.sh` · `kubeadm`**. Mark each row `both`, `dev-only` or `kubeadm-only`.
+
+:white_check_mark: **Expect:**
+
+- The apiserver diff is the big one, and it's almost all about security.
+- The scheduler diff is nearly empty.
+
+**Why:** the scheduler is the same program in both control planes, and the near-empty diff says so honestly.
+
+### 3. Explain each `kubeadm-only` row in one word
+
+:white_check_mark: **Expect:** nearly every row falls into one of four buckets: TLS, authentication, authorisation, and the aggregation layer.
+
+**Why:** the fourth bucket is why [the map](02-what-kubeadm-generated.md) found a third CA.
+
+The controller-manager's extra flags mostly answer two questions: which controllers run, and what signs what? Look for `--controllers`, `--cluster-signing-cert-file` and `--use-service-account-credentials`.
+
+### 4. Explain each `dev-only` row
+
+For each one, say what the flag turned *off*. Spend some time on `--authorization-mode=AlwaysAllow`.
+
+:white_check_mark: **Expect:** a control plane with no authoriser is still a working control plane.
+
+**Why:** that tells you how large a part of Kubernetes RBAC really is.
+
+### 5. Find the flags that appear in neither list
+
+Look for flags that govern things you already care about. Start with `--etcd-servers` on the apiserver and `--allocate-node-cidrs` on the controller-manager.
+
+:white_check_mark: **Expect:** you can connect `--allocate-node-cidrs` back to `--pod-network-cidr` from [lab 1](01-provision-and-kubeadm-init.md).
+
+### 6. Read the rest of the manifests
+
+The manifests also carry `hostNetwork: true`, `priorityClassName: system-node-critical`, and volume mounts of `/etc/kubernetes/pki` straight off the host.
+
+:white_check_mark: **Expect:** you can say what each one implies.
+
+**Why:** each tells you how early in boot these pods must be able to start.
+
+## Takeaway
+
+> The scheduler is the same program in both control planes. The difference between them is almost all security.
+
+## Write down
+
+- [ ] The three tables.
+- [ ] One sentence naming the single flag whose absence would most quickly turn this cluster into the `local-up-cluster.sh` cluster.
+
+## Clean up
+
+Nothing was created. **Keep the topology up.**

@@ -1,39 +1,100 @@
 <a id="delete-a-managed-pod"></a>
 # Chaos drill 1.C1 — delete a pod that something is watching
 
-**Claim** — you can say three things. You can name the controller that recreated the pod. You can say **what two values it compared**. You can explain why deleting the pod is futile against a Deployment, while deleting the ReplicaSet is not. **[The gate names this drill](../../phases/01-operate-shallow.md#gate): if you cannot say those things, you stay in P1.**
+!!! abstract "At a glance"
+    **You will learn:** to name the controller that recreated a deleted pod, and **the two values it compared**. You'll also see why deleting a pod is futile against a Deployment, while deleting the Deployment is not.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), with `deploy/web` at 3 replicas. Do this drill [by hand](../../strands/chaos.md#principle). There is no tool here, and there does not need to be one. That is the point of running this drill so early.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is up, with `deploy/web` at 3 replicas. You need [the static pod lab](04-static-pod-blip.md) for step 6.
 
-**Do**
+## Why this matters
 
-1. **Write the prediction first.** Do it for each of five deletions. For each one, say what comes back, how quickly, with what name, and *which* controller acted.
-   - delete one pod
-   - delete all three pods at once
-   - delete the ReplicaSet
-   - delete the ReplicaSet with `--cascade=orphan`
-   - delete the Deployment
-2. Run the five deletions, one at a time. Restore the state between each one. Keep a watch running:
+**[The gate names this drill](../../phases/01-operate-shallow.md#gate). If you can't say which controller acted and what it compared, you stay in P1.** You run it [by hand](../../strands/chaos.md#principle). There's no tool here, and none is needed. That's why the drill comes this early: it makes the reconcile loop something you watch, not something you're told about.
 
-   ```sh
-   kubectl get pods,rs,deploy -w
-   ```
+## Steps
 
-3. After the single-pod delete, find the evidence of *who* acted:
+### 1. Write your predictions first
 
-   ```sh
-   kubectl get events --sort-by=.lastTimestamp | tail -5
-   kubectl get pod <new> -o jsonpath='{.metadata.ownerReferences}' | jq
-   ```
+There are five deletions. For each, write down what comes back, how quickly, with what name, and *which* controller acted:
 
-   The source of the event and the owner reference name two different objects. Both are correct. Say what each one means.
+- delete one pod
+- delete all three pods at once
+- delete the ReplicaSet
+- delete the ReplicaSet with `--cascade=orphan`
+- delete the Deployment
 
-4. Run `kubectl scale deploy/web --replicas=0`, then scale back to 3. Note two things. Which object's `spec` did you change? Which object's `spec` changed *as a consequence*? Then say how many levels the change propagated.
-5. Now do the orphan case from step 1 properly. After `--cascade=orphan`, the pods survive with no owner. Watch what the Deployment does about that. It creates a **new** ReplicaSet. You now have three unmanaged pods, and it will never clean them up. Say why the label selector did not save you.
-6. Finally, contrast this behaviour with [the static pod](04-static-pod-blip.md). Delete the mirror pod for `kube-scheduler`. Nothing recreates it, and it comes back anyway. There are two different mechanisms here, and two different answers to the question "what put it back?".
+:white_check_mark: **Expect:** a five-row prediction table, written before you touch anything.
 
-**Expect** — a replacement arrives within one second. It has a fresh random suffix and the same `pod-template-hash`. The actor is the **ReplicaSet controller**, and not the Deployment controller. It compared two values: `rs.spec.replicas`, against the count of pods that match `rs.spec.selector` and that it currently sees. It has no record that a pod was deleted, and it needs none. Nothing about the loop is event-driven in the usual sense of that word. Deleting the ReplicaSet is equally futile, one level up. Only deleting the Deployment ends the chain. The chain is owner references all the way down, and garbage collection walks them.
+### 2. Run the five deletions
 
-**Write down** — the prediction table of five rows, with the actual results. Then write the sentence that the gate asks for: which controller acted, and what it compared. [The checklist](../../phases/01-operate-shallow.md#checklist) asks for the same claim in falsifiable form.
+Keep a watch running in a second terminal:
 
-**Teardown** — delete any orphaned pods from step 5. Restore `deploy/web` to 3 replicas. **The topology stays.**
+```sh
+kubectl get pods,rs,deploy -w
+```
+
+Run the deletions one at a time, and restore the state between each one.
+
+:white_check_mark: **Expect:**
+
+- A replacement pod arrives within one second. It has a fresh random suffix and the same `pod-template-hash`.
+- Deleting the ReplicaSet is just as futile, one level up.
+- Only deleting the Deployment ends the chain.
+
+**Why:** the chain is owner references all the way down, and garbage collection walks them.
+
+### 3. Find out who acted on the single-pod delete
+
+```sh
+kubectl get events --sort-by=.lastTimestamp | tail -5
+NEW=$(kubectl get pods -l app=web --sort-by=.metadata.creationTimestamp -o name | tail -1)
+kubectl get $NEW -o jsonpath='{.metadata.ownerReferences}' | jq
+```
+
+The event's source and the owner reference name two different objects. Both are correct. Say what each one means.
+
+:white_check_mark: **Expect:** the actor is the **ReplicaSet controller**, not the Deployment controller.
+
+**Why:** it compared two values: `rs.spec.replicas`, and the number of pods it currently sees that match `rs.spec.selector`. It has no record that a pod was deleted, and it needs none. The loop isn't event-driven in the usual sense.
+
+### 4. Scale to zero and back
+
+```sh
+kubectl scale deploy/web --replicas=0
+kubectl scale deploy/web --replicas=3
+```
+
+:white_check_mark: **Expect:** you can say which object's `spec` you changed, which object's `spec` changed *as a result*, and how many levels the change travelled.
+
+### 5. Do the orphan case properly
+
+After `--cascade=orphan`, the pods survive with no owner. Watch what the Deployment does about it.
+
+:white_check_mark: **Expect:** the Deployment creates a **new** ReplicaSet. You now have three unmanaged pods, and it will never clean them up.
+
+Say why the label selector didn't save you.
+
+### 6. Contrast with a static pod
+
+Delete the mirror pod for `kube-scheduler`:
+
+```sh
+kubectl -n kube-system delete pod -l component=kube-scheduler
+kubectl -n kube-system get pods -l component=kube-scheduler -w
+```
+
+:white_check_mark: **Expect:** no controller recreates it, and it comes back anyway.
+
+There are two mechanisms here, and two different answers to "what put it back?". Name both.
+
+## Takeaway
+
+> The ReplicaSet controller compares `spec.replicas` with the pods it sees matching its selector, and closes the gap. It doesn't need to know what you deleted.
+
+## Write down
+
+- [ ] The five-row prediction table, with the actual results beside it.
+- [ ] The sentence the gate asks for: which controller acted, and what it compared. [The checklist](../../phases/01-operate-shallow.md#checklist) asks for the same claim in a form you could prove wrong.
+
+## Clean up
+
+Delete any orphaned pods from step 5. Put `deploy/web` back to 3 replicas. The topology stays up.

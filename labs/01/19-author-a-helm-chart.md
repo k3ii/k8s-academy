@@ -1,13 +1,22 @@
 <a id="author-a-helm-chart"></a>
 # A chart with a subchart, a helper and a real conditional
 
-**Artifact** — a chart that lints clean, renders correctly under three different value sets, and pulls in one subchart dependency. **This chart is [the capstone's input](../../phases/01-operate-shallow.md#capstone)**. [The multi-service app](23-the-multi-service-app.md) grows this chart, and does not start a new one.
+!!! abstract "At a glance"
+    **You will build:** a chart that lints clean, renders correctly under three different value sets, and pulls in one subchart dependency.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), still up. Everything up to step 6 renders locally, and needs no cluster.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is still up. Most of the work renders locally and needs no cluster.
 
-**Build**
+    **Keep it running:** this chart is [the capstone's input](../../phases/01-operate-shallow.md#capstone). [The multi-service app](23-the-multi-service-app.md) grows it rather than starting a new one, and [lab 20](20-helm-upgrade-and-release-state.md) reads the release you install here.
 
-**This chart is not one of [the eleven build-track artifacts](../../strands/build-mechanics.md#artifact-table).** Those artifacts are Go modules, and nothing in `build-mechanics` applies here. The chart lives in `build/01-chart/` for two reasons: it is committed code, and [the checklist](../../phases/01-operate-shallow.md#checklist) requires the chart to be committed.
+## Why this matters
+
+A chart that passes `helm lint` can still be rejected by the API server. Here you gate the chart on `--dry-run=server`, which checks real objects, not just templates. Each of the four requirements below is the reason for one template. The last one, the checksum annotation, shows you something Helm does *not* do for you, which [kustomize gets for free](18-kustomize-base-and-overlays.md).
+
+This chart is **not** one of [the eleven build-track artifacts](../../strands/build-mechanics.md#artifact-table). Those are Go modules, and nothing in `build-mechanics` applies here. It lives in `build/01-chart/` because it is committed code, and [the checklist](../../phases/01-operate-shallow.md#checklist) requires it to be committed.
+
+## Steps
+
+### 1. Lay out the chart
 
 ```
 build/01-chart/
@@ -23,26 +32,101 @@ build/01-chart/
   charts/             the fetched subchart
 ```
 
-There are four requirements. Each requirement is the reason for one template.
+:white_check_mark: **Expect:** every file above exists. `NOTES.txt` builds a real URL from values, not a placeholder.
 
-1. **A real conditional.** `ingress.enabled` must decide whether the Ingress object exists. It must not decide between two variants of the object. Test that the template renders to *nothing* when the value is false.
-2. **A helper that is used more than once.** `_helpers.tpl` defines the name logic and the label logic in one place, and every template calls it. A template that hard-codes a name is the bug which this requirement exists to prevent.
-3. **A subchart dependency.** Declare it in `Chart.yaml`. Run `helm dependency update`. Then set one of the child's values from the `values.yaml` of the parent. Use a `bitnami/*` chart, or a second chart of your own. What matters is that the parent overrides a child value, and that you can see the override in the rendered output.
-4. **A checksum annotation.** Put `checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}` on the pod template, so that a ConfigMap change causes a rollout. Prove that it works: upgrade with a changed value, and watch the pods restart. This is [what kustomize gets for free](18-kustomize-base-and-overlays.md) from generator hashes.
+### 2. Put the name and label logic in one helper
 
-**Verify**
+`_helpers.tpl` defines the name logic and the label logic once. Every template calls it.
+
+:white_check_mark: **Expect:** no template hard-codes a name. A hard-coded name is the bug this requirement exists to prevent.
+
+:warning: **If a name comes out longer than 63 characters,** it breaks the label value limit. This is why every generated chart has `trunc 63 | trimSuffix "-"`.
+
+### 3. Make the Ingress a real conditional
+
+`ingress.enabled` must decide whether the Ingress exists at all. It must not choose between two variants of it.
+
+```sh
+helm template t build/01-chart --set ingress.enabled=false | grep -c 'kind: Ingress'   # 0
+diff <(helm template t build/01-chart --set ingress.enabled=true) \
+     <(helm template t build/01-chart --set ingress.enabled=false)
+```
+
+:white_check_mark: **Expect:** the count is `0`. The diff is exactly the Ingress object.
+
+### 4. Add a subchart dependency
+
+Declare it in `Chart.yaml`. Use a `bitnami/*` chart, or a second chart of your own. Then set one of the child's values from the parent's `values.yaml`.
+
+```sh
+helm dependency update build/01-chart
+helm template t build/01-chart --set subchart.replicaCount=3 | grep -A2 'replicas:'
+```
+
+:white_check_mark: **Expect:** the parent's override shows up in the subchart's rendered output.
+
+### 5. Add a checksum annotation
+
+Put this on the pod template, so that a ConfigMap change causes a rollout:
+
+```yaml
+checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+```
+
+:white_check_mark: **Expect:** the rendered Deployment carries a `checksum/config` hash. You prove it works in step 8.
+
+### 6. Lint, then dry-run against the API server
 
 ```sh
 helm lint build/01-chart
 helm template t build/01-chart | kubectl apply --dry-run=server -f -
-helm template t build/01-chart --set ingress.enabled=false | grep -c 'kind: Ingress'   # 0
-helm template t build/01-chart --set subchart.replicaCount=3 | grep -A2 'replicas:'
 ```
 
-**Gate** — four conditions must hold. `helm lint` is clean. `--dry-run=server` is accepted by the API server, which catches the schema errors that `lint` does not catch. The Ingress is genuinely absent when it is disabled. The override of the parent visibly reaches the rendered output of the subchart. Then run `helm install` for real, and confirm that `NOTES.txt` prints a URL that works.
+:white_check_mark: **Expect:** both pass.
 
-**Expect** — two failures come first. The first is a helper that produces a name longer than 63 characters. That is the label value limit, and it is why `trunc 63 | trimSuffix "-"` is in every generated chart. The second is `--dry-run=server` rejecting something that `lint` passed. The reason is a division of labour: `lint` checks templates, and the API server checks objects.
+:warning: **If `--dry-run=server` rejects something `lint` passed,** that's the division of labour: `lint` checks templates, and the API server checks objects. It catches schema errors that `lint` can't.
 
-**Write down** — the rendered diff between `ingress.enabled` set to true and set to false. Then write one sentence on why the checksum annotation is necessary at all. That sentence is a statement about what Helm does *not* watch.
+### 7. Install it for real
 
-**Teardown** — keep the release installed, because [the release-state exercise](20-helm-upgrade-and-release-state.md) reads it. **The topology stays.**
+```sh
+helm install t build/01-chart
+```
+
+:white_check_mark: **Expect:** `NOTES.txt` prints a URL, and the URL works.
+
+### 8. Prove the checksum annotation
+
+Change a value that feeds the ConfigMap, then upgrade and watch the pods:
+
+```sh
+helm upgrade t build/01-chart
+kubectl get pods -w
+```
+
+:white_check_mark: **Expect:** the pods restart.
+
+**Why:** Helm doesn't watch the ConfigMap. The hash changes the pod template, and that is what triggers the rollout.
+
+## Gate
+
+Four conditions must hold:
+
+- `helm lint` is clean.
+- `--dry-run=server` is accepted.
+- The Ingress is genuinely absent when it is disabled.
+- The parent's override visibly reaches the subchart's rendered output.
+
+Then `helm install` works for real, and `NOTES.txt` prints a URL that works.
+
+## Takeaway
+
+> `lint` checks templates, the API server checks objects, and Helm doesn't watch anything it rendered.
+
+## Write down
+
+- [ ] The rendered diff between `ingress.enabled` true and false, from step 3.
+- [ ] One sentence on why the checksum annotation is needed at all. That sentence is about what Helm does *not* watch.
+
+## Clean up
+
+Keep the release installed. [Lab 20](20-helm-upgrade-and-release-state.md) reads it. The topology stays.

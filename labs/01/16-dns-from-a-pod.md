@@ -1,41 +1,102 @@
 <a id="dns-from-a-pod"></a>
 # Why a one-label name resolves and a two-label name does not
 
-**Claim** — you can predict how many DNS queries a given name produces from inside a pod. You can explain the count from `/etc/resolv.conf` alone. This includes the case where a public name takes five queries to resolve.
+!!! abstract "At a glance"
+    **You will learn:** to predict how many DNS queries a name produces from inside a pod, and to explain the count from `/etc/resolv.conf` alone. That includes the case where a public name takes five queries.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), still up, with the `web` Service.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is still up, with the `web` Service.
 
-**Do**
+## Why this matters
 
-1. From a pod, read the file that decides everything:
+Inside a pod, a short name like `web` just works. That convenience has a price, and every external name pays it. Three lines of `/etc/resolv.conf` explain both. They also explain the most common "DNS is slow in Kubernetes" report.
 
-   ```sh
-   kubectl exec -it probe -- cat /etc/resolv.conf
-   ```
+## Steps
 
-   Three lines matter: `nameserver`, `search`, and `options ndots:5`. Write down what you predict each line does, before you test anything.
+### 1. Read the file that decides everything
 
-2. **Predict the query count** for each of the names below. Then measure it.
-   - `web`
-   - `web.default`
-   - `web.default.svc.cluster.local`
-   - `web.default.svc.cluster.local.` — note the trailing dot
-   - `github.com`
+Start a long-running `probe` pod, then read its resolver config:
 
-   Measure by watching CoreDNS. Do not trust the client:
+```sh
+kubectl run probe --image=busybox --restart=Never -- sleep 3600
+kubectl exec -it probe -- cat /etc/resolv.conf
+```
 
-   ```sh
-   kubectl -n kube-system logs -l k8s-app=kube-dns -f --prefix
-   ```
+Three lines matter: `nameserver`, `search` and `options ndots:5`. Write down what you think each one does, before you test anything.
 
-   If the queries do not show, enable the `log` plugin in the CoreDNS ConfigMap first.
+:white_check_mark: **Expect:** a `nameserver` line, a `search` line with several cluster suffixes, and `options ndots:5`.
 
-3. Resolve the headless-Service form and a pod-specific name. Compare the two answers against what the ClusterIP form returned. One form returns a single address that belongs to no pod. The other returns several addresses that do belong to pods.
-4. Set `dnsConfig.options` on a pod, with `ndots: 1`. Repeat the measurement from step 2 for `github.com`. The count changes, and one number is the reason.
-5. Break DNS in two ways, and diagnose each one from inside the pod only. First, scale CoreDNS to zero. Then restore it, and point a pod at a `nameserver` that does not answer, using `dnsPolicy: None`. The two symptoms are distinguishable, and that distinction is the useful part.
+### 2. Predict, then measure, the query count
 
-**Expect** — `web` costs one query only if you are lucky about the ordering. With `ndots:5`, every name that contains fewer than five dots is tried against each `search` suffix *first*. `github.com` therefore costs four failures before the fifth query succeeds. That is not a misconfiguration. It is the price of making `web` work, and it is the single most common source of "DNS is slow in Kubernetes" reports. The trailing dot makes a name fully qualified, and it skips the search list completely. That is the cheapest fix available, and it is the one that nobody uses.
+Predict the number of queries for each name:
 
-**Write down** — the query-count table for the five names, with a one-sentence explanation of `ndots`. Add the two failure signatures from step 5.
+- `web`
+- `web.default`
+- `web.default.svc.cluster.local`
+- `web.default.svc.cluster.local.` (note the trailing dot)
+- `github.com`
 
-**Teardown** — restore CoreDNS to its original replica count. Revert the ConfigMap if you enabled logging. Delete the probe pods. **The topology stays.**
+Measure by watching CoreDNS, not by trusting the client:
+
+```sh
+kubectl -n kube-system logs -l k8s-app=kube-dns -f --prefix
+```
+
+Then resolve each name from `probe`.
+
+:warning: **If no queries show up**, enable the `log` plugin in the CoreDNS ConfigMap first.
+
+:white_check_mark: **Expect:**
+
+- `web` costs one query only if you're lucky about the ordering.
+- `github.com` costs four failures before the fifth query succeeds.
+- The trailing-dot name skips the search list completely.
+
+**Why:** with `ndots:5`, any name with fewer than five dots is tried against each `search` suffix *first*. That's not a misconfiguration. It's the price of making `web` work. The trailing dot makes a name fully qualified. It's the cheapest fix there is, and nobody uses it.
+
+### 3. Compare headless and pod-specific answers
+
+Resolve the headless-Service form and a pod-specific name. Compare them with what the ClusterIP form returned.
+
+:white_check_mark: **Expect:** one form returns a single address that belongs to no pod. The other returns several addresses that do belong to pods.
+
+### 4. Lower `ndots` on one pod
+
+Set `dnsConfig.options` on a pod with `ndots: 1`:
+
+```yaml
+dnsConfig:
+  options:
+    - {name: ndots, value: "1"}
+```
+
+Repeat the step 2 measurement for `github.com`.
+
+:white_check_mark: **Expect:** the count changes, and one number is the reason.
+
+### 5. Break DNS two ways
+
+Diagnose each break from inside the pod only.
+
+First, scale CoreDNS to zero. Note its replica count before you do:
+
+```sh
+kubectl -n kube-system get deploy/coredns
+kubectl -n kube-system scale deploy/coredns --replicas=0
+```
+
+Restore it. Then point a pod at a `nameserver` that doesn't answer, using `dnsPolicy: None`.
+
+:white_check_mark: **Expect:** the two symptoms look different from inside the pod. Telling them apart is the useful part.
+
+## Takeaway
+
+> With `ndots:5`, a name with fewer than five dots walks the search list first. A trailing dot skips it.
+
+## Write down
+
+- [ ] The query-count table for the five names, with one sentence explaining `ndots`.
+- [ ] The two failure signatures from step 5.
+
+## Clean up
+
+Restore CoreDNS to the replica count you noted in step 5. Revert the ConfigMap if you enabled logging. Delete the probe pods. The topology stays up.

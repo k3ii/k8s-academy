@@ -1,15 +1,20 @@
 <a id="the-go-primer-program"></a>
 # One program that exercises every primer construct
 
-**Artifact** — one small Go program that uses every construct in [module 1.6's list](../../phases/01-operate-shallow.md#m1-6), with a table-driven test that passes. **[The checklist requires it](../../phases/01-operate-shallow.md#checklist).** It is the last item in the teaching order of the phase, and it has one purpose: it removes the language as a variable before [P2](../../phases/02-etcd.md) opens the `k/k` source.
+!!! abstract "At a glance"
+    **You will build:** one small Go program that uses every construct in [module 1.6's list](../../phases/01-operate-shallow.md#m1-6), with a table-driven test that passes. [The checklist requires it](../../phases/01-operate-shallow.md#checklist).
 
-**Topology** — none. This program builds on [`forge`](../../strands/lab-topologies.md#build-guest), which is up whatever topology runs. The cluster is already gone, because [the incident note](24-the-incident-note.md) destroyed it.
+    **Before you start:** no topology. You build on [`forge`](../../strands/lab-topologies.md#build-guest), which is up whatever topology runs. The cluster is already gone; [the incident note](24-the-incident-note.md) destroyed it.
 
-**Build**
+## Why this matters
 
-**This program is not one of [the eleven build-track artifacts](../../strands/build-mechanics.md#artifact-table)**, because [the phase has none](../../phases/01-operate-shallow.md#modules). No module path convention applies. No version stamp applies. No ship step from `build-mechanics` applies. The program is a few hundred lines in `build/01-go-primer/`.
+This is the last item in the phase's teaching order, and it has one job: to take the language out of the way before [P2](../../phases/02-etcd.md) opens the `k/k` source. The constructs only teach you something when they have to work together, so you write **one** program, not six toys.
 
-Do not write six toy programs. Write **one** program that does something small and coherent. The constructs only teach you anything when they have to coexist. A worker pool that fetches N things with a deadline is enough, and it forces all six constructs:
+This program is **not** one of [the eleven build-track artifacts](../../strands/build-mechanics.md#artifact-table), because [the phase has none](../../phases/01-operate-shallow.md#modules). No module path convention, version stamp or ship step applies. It's a few hundred lines in `build/01-go-primer/`.
+
+## Build
+
+A worker pool that fetches N things with a deadline is enough, and it forces all six constructs:
 
 ```
 build/01-go-primer/
@@ -20,16 +25,53 @@ build/01-go-primer/
   pool_test.go    the table test
 ```
 
-The program must do six things. You can prove each one by deleting it and watching something break.
+You can prove each of the six requirements by deleting it and watching something break.
 
-1. **Take a `context.Context` as the first parameter of every function that can block.** The caller sets a deadline, and the deadline cancels the context. Prove it: set the deadline shorter than the work, and confirm that the program returns early instead of finishing.
-2. **Run a producer that feeds a channel, a `select` with a `ctx.Done()` case, and a `sync.WaitGroup`** for shutdown. Prove it: run the program under `go test -race`.
-3. **Define an interface with two implementations**, one real and one fake. The test uses the fake. Every `Interface` type in `k/k` exists for this pattern. Using it here is what makes the fakes in [P4](../../phases/04-controllers.md) unremarkable.
-4. **Use struct embedding once, deliberately**, at the one place where composition genuinely reads better than a field.
-5. **Wrap your errors.** Put a typed error at the bottom. Use `fmt.Errorf("...: %w", err)` on the way up. At the top, use `errors.Is` and `errors.As`, *each* for the thing that it is for. Mixing the two up is the most common Go error-handling bug, and it is worth making that mistake once, on purpose.
-6. **Write one generic function.** You need only enough to read them, because `client-go` now uses them. A `Map[T, U]` over a slice is plenty.
+### 1. Take a `context.Context` first
 
-**Verify**
+Every function that can block takes a `context.Context` as its first parameter. The caller sets a deadline, and the deadline cancels the context.
+
+:white_check_mark: **Expect:** with the deadline set shorter than the work, the program returns early instead of finishing.
+
+### 2. A producer, a `select` and a `WaitGroup`
+
+A producer feeds a channel. A `select` has a `ctx.Done()` case. A `sync.WaitGroup` handles shutdown.
+
+:white_check_mark: **Expect:** the program passes under `go test -race`.
+
+:warning: **If the race detector fires,** it's usually one of two things: `WaitGroup.Add` inside the goroutine instead of before it, or the loop variable captured by the closure. Both are worth hitting once here rather than in a controller.
+
+### 3. An interface with two implementations
+
+One is real and one is fake. The test uses the fake.
+
+:white_check_mark: **Expect:** the test never touches the real implementation.
+
+**Why:** every `Interface` type in `k/k` exists for this pattern. Using it here makes the fakes in [P4](../../phases/04-controllers.md) unremarkable.
+
+### 4. Struct embedding, once
+
+Use it deliberately, at the one place where composition genuinely reads better than a field.
+
+:white_check_mark: **Expect:** you can say why embedding beats a named field there.
+
+### 5. Wrapped errors
+
+Put a typed error at the bottom. Wrap it with `fmt.Errorf("...: %w", err)` on the way up. At the top, use `errors.Is` and `errors.As`, *each* for what it's for.
+
+:white_check_mark: **Expect:** `Is` compares against a sentinel value. `As` extracts a typed error. `%w` is what makes either work, through any number of layers of wrapping.
+
+:warning: **If you mixed them up,** good. It's the most common Go error-handling bug, and it's worth making once on purpose. It usually needs a second pass.
+
+### 6. One generic function
+
+You only need enough to read generics, because `client-go` now uses them. A `Map[T, U]` over a slice is plenty.
+
+:white_check_mark: **Expect:** it compiles and is called with at least one pair of types.
+
+## Steps
+
+### 1. Vet and test
 
 ```sh
 cd build/01-go-primer
@@ -38,10 +80,34 @@ go test -race -run Test -v ./...
 go test -run TestFetch -count=1 ./...      # the table test, named cases in the output
 ```
 
-**Gate** — three conditions must hold. `go vet` is clean. `go test -race` passes. The table test names each case in its output, through `t.Run(tc.name, ...)`, instead of printing one pass line for the whole set. The named subtests are the shape, and not a nicety. Every test that you will read in `k/k` looks like this, and so will every test that you write against `envtest` in [P4](../../phases/04-controllers.md).
+:white_check_mark: **Expect:** `go vet` is clean, `go test -race` passes, and the output lists each table case by name.
 
-**Expect** — the race detector finds something on the first honest attempt. It is usually one of two things: a `WaitGroup.Add` inside the goroutine instead of before it, or the loop variable captured by the closure. Both are worth hitting once here, rather than in a controller. The other thing that usually needs a second pass is the distinction between `errors.Is` and `errors.As`. `Is` compares against a sentinel value. `As` extracts a typed error. `%w` is what makes either of them possible, through any number of layers of wrapping.
+:warning: **If the race detector finds something,** that's normal on the first honest attempt. See build step 2.
 
-**Write down** — commit the program, with the output of `go test -race -v`. That transcript is the proof. The checklist asks for a passing table test, and this is how you show that it passed.
+## Gate
 
-**Teardown** — run `go clean -modcache` on `forge` if disk is tight. [`build-mechanics#p5-split`](../../strands/build-mechanics.md#p5-split) is the runbook, and it is the reason. No topology was involved, so there is nothing to destroy.
+Three conditions must hold:
+
+- `go vet` is clean.
+- `go test -race` passes.
+- The table test names each case in its output, through `t.Run(tc.name, ...)`, instead of printing one pass line for the whole set.
+
+The named subtests are the shape, not a nicety. Every test you'll read in `k/k` looks like this, and so will every test you write against `envtest` in [P4](../../phases/04-controllers.md).
+
+## Takeaway
+
+> One coherent program that forces context, channels, interfaces, embedding, wrapped errors and generics to coexist, and a race-clean table test that proves it.
+
+## Write down
+
+- [ ] Commit the program, with the output of `go test -race -v`. That transcript is the proof that the table test passed, which is what the checklist asks for.
+
+## Clean up
+
+If disk is tight on `forge`, run:
+
+```sh
+go clean -modcache
+```
+
+[`build-mechanics#p5-split`](../../strands/build-mechanics.md#p5-split) is the runbook, and the reason. No topology was used, so there's nothing to destroy.

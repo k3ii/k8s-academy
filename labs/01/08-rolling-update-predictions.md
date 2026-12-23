@@ -1,42 +1,104 @@
 <a id="rolling-update-predictions"></a>
 # Predict the ReplicaSet counts at every step of a rollout
 
-**Claim** — you are given `replicas`, `maxSurge` and `maxUnavailable`. From those three numbers you can write down the pod count of the old ReplicaSet and of the new ReplicaSet at each step of a rolling update. You do this *before* you run the update, and you are right. This includes the step where the totals exceed `replicas`.
+!!! abstract "At a glance"
+    **You will learn:** given `replicas`, `maxSurge` and `maxUnavailable`, you can write down the pod counts of the old and new ReplicaSets at each step of a rolling update. You do it *before* the update runs, and you're right, including the step where the total goes above `replicas`.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), still up.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is still up.
 
-**Do**
+    **Keep it running:** [lab 9](09-probes-three-kinds.md) rewires `deploy/web`.
 
-1. Make a Deployment with numbers that keep the arithmetic non-trivial:
+## Why this matters
 
-   ```yaml
-   spec:
-     replicas: 5
-     strategy:
-       rollingUpdate: {maxSurge: 2, maxUnavailable: 1}
-   ```
+A rolling update follows two caps that you can compute in advance. Knowing them tells you how fast a rollout moves and why it stalls. You'll also see that a rollback doesn't build anything new. It scales an old, empty ReplicaSet back up. [The incident note](24-the-incident-note.md) has to explain that mechanism. [Module 1.3](../../phases/01-operate-shallow.md#m1-3) wants your predictions, not your observations.
 
-   Use an image with a slow start, such as `command: ["sh","-c","sleep 15; exec nginx -g 'daemon off;'"]`. The slow start makes the intermediate states last long enough to see.
+## Steps
 
-2. **Write the prediction table first.** Each row is a moment in time. The columns are: old RS pods, new RS pods, total, and ready. Predict the maximum total and the minimum ready count. Then state the general rule. What caps each of the two numbers?
-3. Roll the deployment with `kubectl set image deploy/web app=nginx:1.27`, and watch:
+### 1. Make a Deployment with awkward numbers
 
-   ```sh
-   kubectl get rs -w -o custom-columns=NAME:.metadata.name,DESIRED:.spec.replicas,CURRENT:.status.replicas,READY:.status.readyReplicas
-   ```
+Use numbers that keep the arithmetic non-trivial:
 
-4. Compare the result against your prediction. Then run the rollout again with `maxSurge: 0, maxUnavailable: 1`, and predict again. A rollout that can never exceed `replicas` has a different shape, and it takes visibly longer.
-5. Now run `kubectl rollout undo`. Predict the result first. Does this command create a *third* ReplicaSet, or does it reuse the first one? Check with `kubectl get rs`, and look at `pod-template-hash`.
-6. Roll three more times, then run `kubectl get rs`. Count the ReplicaSets. Then find the field that decides how many of them are kept:
+```yaml
+spec:
+  replicas: 5
+  strategy:
+    rollingUpdate: {maxSurge: 2, maxUnavailable: 1}
+```
 
-   ```sh
-   kubectl get deploy/web -o jsonpath='{.spec.revisionHistoryLimit}{"\n"}'
-   ```
+Give it a slow start, such as `command: ["sh","-c","sleep 15; exec nginx -g 'daemon off;'"]`, so the in-between states last long enough to see.
 
-**Observe** — run `kubectl rollout status` and `kubectl rollout history deploy/web`. Then run `kubectl describe rs <old>` to see the scale-down events in order.
+:white_check_mark: **Expect:** `deploy/web` with five ready pods.
 
-**Expect** — the maximum total is `replicas + maxSurge`. The minimum ready count is `replicas - maxUnavailable`. The controller moves in whichever direction has slack. That behaviour explains two things. A rollout with `maxSurge: 0` proceeds one pod at a time. It also stalls completely if a new pod never becomes ready. Note what `rollout undo` does: it **reuses** the old ReplicaSet. That ReplicaSet is still there, at zero replicas, with the same `pod-template-hash`. Scaling it back up is the whole of a rollback. That retained and empty ReplicaSet is the mechanism which [the incident note](24-the-incident-note.md) has to explain.
+### 2. Write the prediction table first
 
-**Write down** — the prediction table, with the actual counts beside each prediction. Then write the two capping rules, one line each. [Module 1.3 wants the predictions, and not the observations](../../phases/01-operate-shallow.md#m1-3).
+Each row is a moment in time. The columns are old RS pods, new RS pods, total, and ready. Predict the maximum total and the minimum ready count. Then state the general rule: what caps each number?
 
-**Teardown** — leave `deploy/web` in place, because [the probes exercise](09-probes-three-kinds.md) rewires it. **The topology stays.**
+### 3. Roll it and watch
+
+```sh
+kubectl set image deploy/web app=nginx:1.27
+kubectl get rs -w -o custom-columns=NAME:.metadata.name,DESIRED:.spec.replicas,CURRENT:.status.replicas,READY:.status.readyReplicas
+```
+
+In another terminal, follow it from the Deployment's side:
+
+```sh
+kubectl rollout status deploy/web
+```
+
+:white_check_mark: **Expect:**
+
+- The maximum total is `replicas + maxSurge`.
+- The minimum ready count is `replicas - maxUnavailable`.
+
+**Why:** the controller moves in whichever direction has slack.
+
+### 4. Roll again with no surge
+
+Set `maxSurge: 0, maxUnavailable: 1`, predict again, then roll.
+
+:white_check_mark: **Expect:** the total never exceeds `replicas`. The rollout goes one pod at a time and takes visibly longer.
+
+**Why:** with no surge, the only slack is one unavailable pod. That's also why such a rollout stalls completely if a new pod never becomes ready.
+
+### 5. Undo the rollout
+
+Predict first: does it create a *third* ReplicaSet, or reuse the first one?
+
+```sh
+kubectl rollout undo deploy/web
+kubectl get rs
+```
+
+Look at each ReplicaSet's `pod-template-hash`.
+
+:white_check_mark: **Expect:** the undo **reuses** the old ReplicaSet. It was still there at zero replicas, with the same `pod-template-hash`.
+
+**Why:** scaling that ReplicaSet back up is the whole of a rollback.
+
+### 6. Count the kept ReplicaSets
+
+Roll three more times, then:
+
+```sh
+kubectl get rs
+kubectl rollout history deploy/web
+kubectl get deploy/web -o jsonpath='{.spec.revisionHistoryLimit}{"\n"}'
+```
+
+To see the scale-down events in order, run `kubectl describe rs <old>` on an old ReplicaSet.
+
+:white_check_mark: **Expect:** the number of ReplicaSets kept matches what `revisionHistoryLimit` allows.
+
+## Takeaway
+
+> A rollout never exceeds `replicas + maxSurge` pods, and never drops below `replicas - maxUnavailable` ready.
+
+## Write down
+
+- [ ] The prediction table, with the actual counts beside each prediction.
+- [ ] The two capping rules, one line each.
+
+## Clean up
+
+Leave `deploy/web` in place. [Lab 9](09-probes-three-kinds.md) rewires it. **Keep the topology up.**
