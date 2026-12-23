@@ -25,9 +25,16 @@ spec:
     rollingUpdate: {maxSurge: 2, maxUnavailable: 1}
 ```
 
-Give it a slow start, such as `command: ["sh","-c","sleep 15; exec nginx -g 'daemon off;'"]`, so the in-between states last long enough to see.
+Give it a slow start, so the in-between states last long enough to see. A slow command alone isn't enough. With no readiness probe, a pod counts as ready the moment its container starts, so the rollout would rush past every state. Pair the delay with a probe that fails until nginx listens:
 
-:white_check_mark: **Expect:** `deploy/web` with five ready pods.
+```yaml
+command: ["sh","-c","sleep 15; exec nginx -g 'daemon off;'"]
+readinessProbe: {httpGet: {path: /, port: 80}, periodSeconds: 2}
+```
+
+Both go under the container named `app`, which step 3 updates.
+
+:white_check_mark: **Expect:** `deploy/web` with five ready pods. Each one shows `0/1` for about 15 seconds before it turns `1/1`.
 
 ### 2. Write the prediction table first
 

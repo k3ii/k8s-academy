@@ -61,6 +61,8 @@ Every line should be a difference you asked for. The lines you didn't ask for ar
 
 **Why:** the label also went into the Service's `selector`, not just its `metadata`. That's correct, and it's the sharpest edge in the tool. A `commonLabels` change is a selector change, and a Deployment's selector is immutable.
 
+:warning: **If kustomize warns that `commonLabels` is deprecated**, that's expected. Its replacement, `labels` with `includeSelectors: true`, does the same thing, edge included.
+
 ### 4. Add a `configMapGenerator` and change one value
 
 Add a `configMapGenerator`, and rebuild. Then change one value in its source file, and rebuild again.

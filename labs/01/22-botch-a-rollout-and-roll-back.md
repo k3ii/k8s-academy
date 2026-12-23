@@ -2,7 +2,7 @@
 # Chaos drill 1.C3 — wedge a rollout, then recover it
 
 !!! abstract "At a glance"
-    **You will learn:** a rollout with a broken new image stops rather than fails, and the service stays up. You'll diagnose it from `kubectl` output alone and reverse it in under three minutes. You'll also say which field capped the damage, and which object made the reversal possible.
+    **You will learn:** a rollout with a broken new image stops rather than rolls back, and the service stays up. You'll diagnose it from `kubectl` output alone and reverse it in under three minutes. You'll also say which field capped the damage, and which object made the reversal possible.
 
     **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is still up. Do this drill [by hand](../../strands/chaos.md#principle). **Run it twice**: once to explore, once against a clock. [The checklist times it at three minutes](../../phases/01-operate-shallow.md#checklist).
 
@@ -49,8 +49,10 @@ kubectl describe pod <the new one>                 # the reason, in the Events b
 
 :white_check_mark: **Expect:**
 
-- `rollout status` never returns. Its timeout is the only reason you get your prompt back.
+- `rollout status` waits, then exits with an error when its 60-second `--timeout` runs out. The rollout has not finished, and it will not.
 - The old ReplicaSet stays at full strength. The new one holds one unready pod.
+
+**Why:** without `--timeout`, `rollout status` returns after the Deployment's `progressDeadlineSeconds` (600 by default), with `exceeded its progress deadline`. That deadline only sets the `Progressing` condition to `False`. Nothing rolls back, and the new pod stays where it is.
 
 ### 3. Answer three questions from that output alone
 
@@ -73,13 +75,25 @@ kubectl rollout undo deploy/web
 kubectl get rs
 ```
 
-:white_check_mark: **Expect:** the old ReplicaSet scales back up. The wedged ReplicaSet goes to zero, and it is *kept*.
+:white_check_mark: **Expect:** the old ReplicaSet stays at 5 and becomes current again, under a new revision number. The wedged ReplicaSet goes to zero, and it is *kept*.
 
 ### 6. Repeat with `maxUnavailable: 2`
 
-Run the whole drill again with `maxUnavailable: 2`, and compare the traffic loop's error count.
+Run the whole drill again with `maxUnavailable: 2`. This time also count the serving endpoints, and compare the traffic loop's error count:
 
-:white_check_mark: **Expect:** the same break now costs real requests. This experiment is what makes the field mean something.
+```sh
+kubectl get rs
+kubectl get endpointslice -l kubernetes.io/service-name=web
+```
+
+:white_check_mark: **Expect:**
+
+- The old ReplicaSet drops to 3, and the new one holds 3 unready pods. Only 3 of 5 replicas serve. This experiment is what makes the field mean something.
+- The loop shows zero errors, or only a few around the moment old pods terminate.
+
+**Why:** unready pods never get traffic, so the break costs *capacity*, not requests. Any errors come from the race between a pod shutting down and its endpoint leaving every node's rules. Under real load, losing 40% of capacity is what hurts.
+
+On the rollback, the old ReplicaSet scales back up from 3 to 5.
 
 ### 7. Try all three break-shapes
 
@@ -99,13 +113,13 @@ Do each break once, one at a time:
 
 ## Takeaway
 
-> A wedged rollout stops, it doesn't fail. `maxUnavailable` caps the damage, and the kept old ReplicaSet makes the rollback possible.
+> A wedged rollout stops, and nothing rolls it back. Even the progress deadline only reports it. `maxUnavailable` caps the damage, and the kept old ReplicaSet makes the rollback possible.
 
 ## Write down
 
 - [ ] The four observations from step 2.
 - [ ] The three answers from step 3.
-- [ ] The traffic loop's error counts for both `maxUnavailable` values.
+- [ ] The serving replica count and the traffic loop's error count, for both `maxUnavailable` values.
 - [ ] Your ranking from step 7.
 
 **This transcript is the raw material for [the incident note](24-the-incident-note.md).** You can't write that note from memory, and this is the run you'll be writing about.

@@ -2,7 +2,7 @@
 # Three probes, three different consequences
 
 !!! abstract "At a glance"
-    **You will learn:** how to make one container fail each probe type in turn, and the distinct consequence of each: the container is restarted, the pod is removed from service, or the container never starts at all. Two of the three failures give a pod that looks fine in `kubectl get pods`.
+    **You will learn:** how to make one container fail each probe type in turn, and the distinct consequence of each: the container is restarted, the pod is removed from service, or the container is killed before it ever counts as started. Only one of the three failures leaves `STATUS` at `Running` and `RESTARTS` at `0`, and that's the one people miss.
 
     **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is still up, with `deploy/web` from [lab 8](08-rolling-update-predictions.md).
 
@@ -20,6 +20,8 @@ Serve three endpoints, each backed by a file you can toggle. Two shapes work:
 
 - a `busybox httpd` over a directory, or
 - an `nginx` whose `/ready` is a file you `rm` with `kubectl exec`.
+
+Put the files on an `emptyDir` volume. A file in the container's own filesystem comes back when the container restarts, and that would end step 4 after one restart.
 
 The point is control: *you* decide when each probe fails, from outside the container.
 
@@ -53,13 +55,13 @@ First predict what changes in `kubectl get pods`, what changes in `kubectl get e
 
 Restore `/ready`. Predict again, then remove `/healthz`. Keep watching for two minutes and count the restarts.
 
-:white_check_mark: **Expect:** `RESTARTS` climbs. The gap between restarts grows, doubling up to a five-minute cap. The pod cycles through `Ready` between restarts.
+:white_check_mark: **Expect:** `RESTARTS` climbs. The gap between restarts grows, doubling each time up to a cap (five minutes by default; newer Kubernetes releases may shorten the backoff). The pod cycles through `Ready` between restarts.
 
 ### 5. Fail startup from the beginning
 
 Predict again. Then deploy a fresh pod whose `/started` never appears.
 
-:white_check_mark: **Expect:** the container is killed after `failureThreshold × periodSeconds`, and **liveness never runs at all**.
+:white_check_mark: **Expect:** the container is killed after `failureThreshold × periodSeconds`, about 60 seconds here, and restarted. `RESTARTS` climbs, the pod never reaches `1/1`, and **liveness never runs at all**.
 
 **Why:** this is the reason the third probe exists. Until startup succeeds, liveness is held off.
 

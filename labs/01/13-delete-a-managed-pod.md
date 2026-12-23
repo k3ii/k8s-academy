@@ -67,11 +67,25 @@ kubectl scale deploy/web --replicas=3
 
 ### 5. Do the orphan case properly
 
-After `--cascade=orphan`, the pods survive with no owner. Watch what the Deployment does about it.
+After `--cascade=orphan`, the pods survive, and for a moment they have no owner. Watch what the Deployment does about it, then check who owns the pods now:
 
-:white_check_mark: **Expect:** the Deployment creates a **new** ReplicaSet. You now have three unmanaged pods, and it will never clean them up.
+```sh
+RS=$(kubectl get rs -l app=web -o name | head -1)
+kubectl delete $RS --cascade=orphan
+kubectl get rs,pods -l app=web
+kubectl get rs -l app=web -o jsonpath='{.items[*].metadata.uid}{"\n"}'
+kubectl get pods -l app=web -o jsonpath='{range .items[*]}{.metadata.ownerReferences[0].uid}{"\n"}{end}'
+```
 
-Say why the label selector didn't save you.
+:white_check_mark: **Expect:**
+
+- The Deployment creates a ReplicaSet with the **same name**, because the name ends in the pod-template-hash, and the template didn't change.
+- No new pods start. The three old pods keep their names and ages.
+- Their owner reference now points at the new ReplicaSet's UID. The new ReplicaSet **adopted** them.
+
+**Why:** the ReplicaSet controller claims any pod that matches its selector and has no controller. The selector includes `pod-template-hash`, and the orphans still carry the same value.
+
+Say what would have happened if the template had changed while the pods were orphaned. (The new hash wouldn't match their label, so nothing would adopt them. They would run unmanaged, and nothing would ever clean them up.)
 
 ### 6. Contrast with a static pod
 
@@ -97,4 +111,4 @@ There are two mechanisms here, and two different answers to "what put it back?".
 
 ## Clean up
 
-Delete any orphaned pods from step 5. Put `deploy/web` back to 3 replicas. The topology stays up.
+Check that no pod from step 5 is left without an owner, and delete any that is. Put `deploy/web` back to 3 replicas. The topology stays up.

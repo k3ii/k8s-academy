@@ -20,7 +20,7 @@ kubectl get secrets --field-selector type=helm.sh/release.v1
 
 Note how the name is built, and note the `version` label. Then run `helm upgrade t build/01-chart` once and list the Secrets again.
 
-:white_check_mark: **Expect:** a *second* Secret appears. The first one is not edited.
+:white_check_mark: **Expect:** one *more* Secret appears, with the next `version` number. Lab 19's upgrade already made `v2`, so this one is `v3`. The older Secrets are not edited.
 
 ### 2. Decode one Secret by hand
 
@@ -59,7 +59,9 @@ Predict first, then check.
 
 :white_check_mark: **Expect:** your `kubectl scale` does **not** survive.
 
-**Why:** `replicas` is in both the old and the new manifest. Old equals new, so Helm patches the live value back to the chart's value.
+**Why:** `replicas` is in both the old and the new manifest. Helm 3 diffs the new manifest against live state, finds `replicas` different, and patches it back to the chart's value.
+
+:warning: **On Helm 4 with server-side apply** (a release installed without `--server-side=false`), the same upgrade fails with a field-manager conflict on `.spec.replicas`. `kubectl scale` now owns that field, and Helm won't take it back unless you pass `--force-conflicts`. Same question, different referee: the API server's field ownership, not Helm's diff.
 
 ### 6. Delete an old revision, then roll back to it
 
@@ -71,7 +73,7 @@ Delete the release Secret for an old revision. Then try `helm rollback` to that 
 
 > `helm upgrade` merges three inputs: **the old rendered manifest** (from the Secret), **the new rendered manifest**, and **live cluster state**. Only the first two are in Helm's storage, which is why the third is where the surprises live.
 
-This is not "Helm reconciles". It's a three-way merge of two documents against reality, computed once, on demand.
+This is not "Helm reconciles". It's a three-way merge of two documents against reality, computed once, on demand. Helm 4's server-side apply moves the merge into the API server, but it still runs only when you run Helm.
 
 ## Write down
 

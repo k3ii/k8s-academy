@@ -39,7 +39,11 @@ A producer feeds a channel. A `select` has a `ctx.Done()` case. A `sync.WaitGrou
 
 :white_check_mark: **Expect:** the program passes under `go test -race`.
 
-:warning: **If the race detector fires,** it's usually one of two things: `WaitGroup.Add` inside the goroutine instead of before it, or the loop variable captured by the closure. Both are worth hitting once here rather than in a controller.
+:warning: **If the race detector fires,** it's usually one of two things. Either the workers write a shared counter or results map with no mutex, or `WaitGroup.Add` runs inside the goroutine instead of before it, so `Wait` can return while workers still write. Both are worth hitting once here rather than in a controller.
+
+To see the first one on purpose, have every worker do `results[url] = body` into a plain map, or `count++` on a shared `int`, then run `go test -race`. It reports `WARNING: DATA RACE`, with both goroutines' stacks. Fix it with a `sync.Mutex`, or by sending results down a channel to one collector.
+
+**Why not the loop variable?** Since Go 1.22, each `for` iteration gets its own variable, so a closure that captures it no longer races. That holds when `go.mod` says `go 1.22` or later.
 
 ### 3. An interface with two implementations
 

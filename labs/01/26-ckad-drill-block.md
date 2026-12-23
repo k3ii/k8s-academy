@@ -42,9 +42,19 @@ Work from `kubectl` output alone. Use [the triage order you wrote](22-botch-a-ro
 
 ### 3. Drop and re-add a capability — 3 minutes
 
-A Pod with a dropped-and-re-added capability and `runAsNonRoot`, proven with `capsh` inside the container, as in [lab 11](11-drop-a-capability-in-a-manifest.md).
+A Pod with a dropped-and-re-added capability and `runAsNonRoot`, proven from inside the container, as in [lab 11](11-drop-a-capability-in-a-manifest.md). Don't count on `capsh` in the image; most small images don't ship it. `/proc` is always there:
 
-:white_check_mark: **Expect:** `capsh` inside the container shows the set you asked for.
+```sh
+kubectl exec $POD -- grep ^Cap /proc/1/status
+capsh --decode=<CapBnd hex>        # on the guest, not in the container (Debian: libcap2-bin)
+```
+
+:white_check_mark: **Expect:**
+
+- `CapBnd` decodes to the set you asked for, for example only `cap_net_bind_service`.
+- `CapEff` is `0000000000000000`.
+
+**Why:** with `runAsNonRoot`, the process runs as a non-zero UID. Kubernetes sets no ambient capabilities, so a non-root process keeps an added capability only in its bounding set, unless the binary carries file capabilities.
 
 ### 4. Know what not to drill
 

@@ -16,13 +16,18 @@ Picking a workload kind is a choice, and each kind exists because of one guarant
 
 Deploy a DaemonSet, and check its pods against `kubectl get nodes`. Now cordon the worker. You can't add a *third* node, so do this instead: remove the toleration for the control plane's taint, and count the pods again.
 
-Ask two questions. What scheduled these pods? Which tolerations did the controller add on its own?
+Ask two questions. What scheduled these pods? Which tolerations did the controller add on its own? Compare the template you wrote with a pod it made:
 
 ```sh
 kubectl get ds/agent -o jsonpath='{.spec.template.spec.tolerations}' | jq
+POD=$(kubectl get pods -l app=agent -o name | head -1)    # use your DaemonSet's label
+kubectl get $POD -o jsonpath='{.spec.tolerations}' | jq
 ```
 
-:white_check_mark: **Expect:** the pods carry five or six tolerations that the controller injected. One is `node.kubernetes.io/unschedulable`.
+:white_check_mark: **Expect:**
+
+- The template holds only the tolerations you wrote, or nothing.
+- Each pod carries six more that the controller injected when it created the pod: `not-ready` and `unreachable` with `NoExecute`, then `disk-pressure`, `memory-pressure`, `pid-pressure` and `unschedulable` with `NoSchedule`. A `hostNetwork` pod gets a seventh, `network-unavailable`.
 
 **Why:** that toleration is why a DaemonSet pod still appears on a cordoned node. The tolerations you never wrote are the interesting output.
 
@@ -46,7 +51,7 @@ Deploy three replicas with a headless Service. Start a `client` pod to resolve n
 kubectl run client --image=busybox --restart=Never -- sleep 3600
 kubectl get pods -l app=db          # names are ordinal, not random
 kubectl delete pod db-1             # comes back as db-1, same name
-kubectl exec -it client -- nslookup db-0.db
+kubectl exec client -- nslookup db-0.db.default.svc.cluster.local   # your namespace, if not default
 kubectl scale sts/db --replicas=0   # watch the order of termination
 ```
 
@@ -56,7 +61,7 @@ kubectl scale sts/db --replicas=0   # watch the order of termination
 - Each pod has a stable DNS name of the form `db-0.db.<ns>.svc`.
 - The StatefulSet scales **down in reverse ordinal order**.
 
-**Why:** the stable DNS name is the real point of the headless Service.
+**Why:** the stable DNS name is the real point of the headless Service. Look it up while `db-0` still exists, before the scale to zero. Give busybox's `nslookup` the full name: it sends any name with a dot as written, so `db-0.db` alone fails. [Lab 16](16-dns-from-a-pod.md) explains the search list it skips.
 
 This lab deliberately skips `volumeClaimTemplates`. The persistence half of StatefulSet belongs to [P8](../../phases/08-storage.md), and this cluster has no provisioner. Ordering and identity are the half that belongs to P1.
 

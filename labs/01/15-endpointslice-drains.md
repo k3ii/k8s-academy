@@ -50,16 +50,16 @@ Say what each one is for, and which one `kube-proxy` reads.
 
 ### 4. Restore readiness, then scale to 8
 
-Restore readiness, and watch the address come back. Then scale up and count the slices:
+Restore readiness, and watch the address come back. Then predict how many slices 8 pods need. Scale up and count them:
 
 ```sh
 kubectl scale deploy/web --replicas=8
 kubectl get endpointslices -l kubernetes.io/service-name=web
 ```
 
-:white_check_mark: **Expect:** the address returns to the slice.
+:white_check_mark: **Expect:** the address returns to the slice. After the scale there is still **one** slice, now with eight endpoints.
 
-**Why:** a slice has a size limit. Crossing it is the whole reason EndpointSlice replaced Endpoints.
+**Why:** a slice holds up to 100 endpoints by default. That's the controller-manager flag `--max-endpoints-per-slice`. You won't cross it here. A large Service splits into many slices, so one pod's change rewrites one small object and sends it to every node, not the whole list. That is the reason EndpointSlice replaced Endpoints.
 
 ### 5. Compare with the legacy object
 
@@ -67,13 +67,18 @@ kubectl get endpointslices -l kubernetes.io/service-name=web
 kubectl get endpoints web -o yaml
 ```
 
-:white_check_mark: **Expect:** the same information, in one object, with no cap.
+:white_check_mark: **Expect:**
+
+- A warning that `v1 Endpoints` is deprecated in favour of EndpointSlice.
+- The same addresses, in one object per Service, with unready ones listed under `notReadyAddresses`.
+
+**Why:** the legacy object is capped too. Past 1000 addresses the controller truncates it and adds the annotation `endpoints.kubernetes.io/over-capacity: truncated`. One object per Service, rewritten whole on every change, is what didn't scale.
 
 ### 6. Delete a pod instead of failing it
 
-Add a `preStop` sleep of 20 seconds to the container, so the window is wide enough to see. Then delete a pod, and watch the order: does the address leave the slice before the container dies, or after?
+Add a `preStop` sleep of 20 seconds to the container, so the window is wide enough to see. Then delete a pod, and watch the order: does the slice change before the container dies, or after?
 
-:white_check_mark: **Expect:** the removal starts *before* the container stops, and the gap is not zero.
+:white_check_mark: **Expect:** the endpoint changes *before* the container stops. As soon as you delete the pod, it shows `ready: false` and `terminating: true`, while `preStop` is still sleeping. It leaves the slice only once the pod is gone.
 
 **Why:** this race between endpoint removal and connection draining is why `preStop` hooks exist.
 

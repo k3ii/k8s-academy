@@ -51,11 +51,16 @@ For each one, say what the flag turned *off*. Spend some time on `--authorizatio
 
 **Why:** that tells you how large a part of Kubernetes RBAC really is.
 
-### 5. Find the flags that appear in neither list
+### 5. Read the values, not just the names
 
-Look for flags that govern things you already care about. Start with `--etcd-servers` on the apiserver and `--allocate-node-cidrs` on the controller-manager.
+A `both` row can still hide a difference. Start with `--etcd-servers` on the apiserver and `--allocate-node-cidrs` on the controller-manager.
 
-:white_check_mark: **Expect:** you can connect `--allocate-node-cidrs` back to `--pod-network-cidr` from [lab 1](01-provision-and-kubeadm-init.md).
+:white_check_mark: **Expect:**
+
+- `--etcd-servers` is `both`. `local-up-cluster.sh` points it at `http://` etcd. `kubeadm` points it at `https://127.0.0.1:2379` and adds `--etcd-cafile`, `--etcd-certfile` and `--etcd-keyfile`.
+- `--allocate-node-cidrs=true` is `kubeadm-only`, next to `--cluster-cidr=10.244.0.0/16`. You can connect both back to `--pod-network-cidr` from [lab 1](01-provision-and-kubeadm-init.md).
+
+**Why:** `kubeadm` writes those two flags only because you passed `--pod-network-cidr`. Leave it out and they're gone, and no node gets a `podCIDR`.
 
 ### 6. Read the rest of the manifests
 

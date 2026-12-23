@@ -129,17 +129,26 @@ sudo ls /etc/kubernetes/manifests/
 
 :white_check_mark: **Expect:**
 
-- Five namespaces exist, and all the pods sit in `kube-system`.
+- Five namespaces exist: the four every cluster starts with (`default`, `kube-node-lease`, `kube-public`, `kube-system`) and `kube-flannel`.
+- The control-plane pods, CoreDNS and `kube-proxy` sit in `kube-system`. The Flannel pods, one per node, sit in `kube-flannel`, because its manifest brought its own namespace.
 - The two nodes have `podCIDR` allocations that don't overlap.
 - The worker has no `/etc/kubernetes/manifests` content of its own.
 
 ### 7. Break a join on purpose
 
-On `.131`, run the join line again, but change one character of the `--discovery-token-ca-cert-hash` value.
+On `.131`, run the join line again, unchanged.
 
-:white_check_mark: **Expect:** the join fails at *discovery*, before any TLS bootstrap. The message says the CA hash doesn't match.
+:white_check_mark: **Expect:** the join fails at *preflight*, before it contacts the cluster. The errors name `/etc/kubernetes/kubelet.conf` and `/etc/kubernetes/pki/ca.crt` (they already exist) and port `10250` (the kubelet already holds it).
 
-**Why:** that refusal is the reason the hash is in the line. The cluster refused a node that couldn't prove which cluster it was talking to.
+**Why:** `kubeadm` won't join a node that is already joined. To reach discovery, you have to tell it to skip these checks.
+
+Now change one hex character of the `--discovery-token-ca-cert-hash` value, and add `--ignore-preflight-errors=all` to the line.
+
+:warning: **Change the hash first.** With the checks ignored, a correct hash goes on to rewrite the kubelet's config on a working node.
+
+:white_check_mark: **Expect:** the join now fails at *discovery*, before any TLS bootstrap. The message says the cluster CA in the `cluster-info` ConfigMap is invalid: `none of the public keys "sha256:…" are pinned`.
+
+**Why:** that refusal is the reason the hash is in the line. The cluster refused a node that couldn't prove which cluster it was talking to. Nothing was written to the worker, so it stays `Ready`.
 
 ## Takeaway
 

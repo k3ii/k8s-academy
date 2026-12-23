@@ -4,7 +4,7 @@
 !!! abstract "At a glance"
     **You will build:** a frontend, a backend and a datastore, deployed by one `helm install`, exposed through MetalLB, and open in a browser on the Mac. This is [the capstone's first half](../../phases/01-operate-shallow.md#capstone) and [a gate condition](../../phases/01-operate-shallow.md#gate).
 
-    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is up, with MetalLB and ingress-nginx from [lab 14](14-four-ways-to-expose.md) still installed. You grow `build/01-chart/` from [lab 19](19-author-a-helm-chart.md). Don't start a new chart.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is up, with MetalLB and ingress-nginx from [lab 14](14-four-ways-to-expose.md) still installed. You grow `build/01-chart/` from [lab 19](19-author-a-helm-chart.md). Don't start a new chart. This is a new release, `app`; release `t` was uninstalled at the end of [lab 21](21-helm-does-not-reconcile.md).
 
     **Keep it running:** [the incident note](24-the-incident-note.md) is written next, while the cluster is still up.
 
@@ -48,7 +48,7 @@ This makes requirement 3 of [lab 19](19-author-a-helm-chart.md) load-bearing, no
 
 ### 6. One host-based Ingress, to the frontend only
 
-The backend and the datastore must have no route in from outside. You verify that below, rather than assume it.
+The backend and the datastore must have no route in from outside the cluster. You verify that below, rather than assume it.
 
 :white_check_mark: **Expect:** one Ingress, one host rule, one backend: the frontend.
 
@@ -74,10 +74,17 @@ Use [the browser forward](../../strands/lab-topologies.md#access), pointed at th
 
 ### 3. Verify the negative case
 
-- From a pod outside the release's namespace, try to reach the datastore's Service.
+- From the Mac, try to reach the datastore's Service: its ClusterIP, and any node IP. `kubectl get svc` shows it as `ClusterIP`, with no NodePort and no external IP.
 - Try to reach it through the Ingress VIP, with a crafted `Host` header.
+- From a pod in another namespace, try the datastore's Service by its full DNS name.
 
-:white_check_mark: **Expect:** the datastore is unreachable from outside.
+:white_check_mark: **Expect:**
+
+- From the Mac, nothing connects. A ClusterIP is not routable off the cluster.
+- Through the VIP, ingress-nginx answers `404` for any host but the frontend's.
+- From the other namespace, the connection **succeeds**.
+
+**Why:** a ClusterIP Service is closed to the outside world, but open to every pod in the cluster. Only a NetworkPolicy closes it inside, and Flannel doesn't enforce NetworkPolicy. On `pair`, the API server accepts a policy and nothing applies it, so a policy you add here changes nothing. A CNI that enforces policy comes in a later phase.
 
 ## Gate
 
@@ -86,8 +93,8 @@ Five conditions must hold:
 - One command installs the application.
 - `--wait` returns and does not time out.
 - The page loads in a real browser on the Mac and shows data from all three tiers.
-- The datastore is unreachable from outside.
-- `helm uninstall` removes everything. Check for leftovers with `kubectl get all -l app.kubernetes.io/instance=app`.
+- The datastore is unreachable from outside the cluster.
+- `helm uninstall` removes everything. You prove this at the end of [the incident note](24-the-incident-note.md), just before the cluster goes, with `kubectl get all -l app.kubernetes.io/instance=app`.
 
 ## Takeaway
 

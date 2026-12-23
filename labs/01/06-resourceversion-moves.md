@@ -35,7 +35,9 @@ kubectl -n objectmodel annotate cm/settings poke=2 --overwrite
 
 Record the `resourceVersion` of your ConfigMap and your Deployment at the same moment. Is one larger? Now annotate *only the ConfigMap* three times, and compare again.
 
-:white_check_mark: **Expect:** you can answer two questions. Does a larger number mean *newer*? Does it mean newer **for a different object**? The conventions answer both, and only one of your answers may be "yes".
+:white_check_mark: **Expect:** you can answer two questions. Does a larger number mean *newer*? Does it mean newer **for a different object**? On this cluster, the numbers seem to say "yes" to both: after three annotations, the ConfigMap's version is larger than the Deployment's. The conventions say "no" to both. A client must treat the value as opaque, and must not compare two values for order, not even for one object.
+
+**Why:** the numbers happen to line up because of how this apiserver stores objects. That's [Phase 2](../../phases/02-etcd.md)'s subject, not a promise. A client that relies on it breaks on any server that numbers things differently.
 
 ### 3. Use it as an optimistic-concurrency token
 
@@ -74,13 +76,15 @@ Try `resourceVersion=1`, then a very large number:
 
 ```sh
 kubectl get --raw "/api/v1/namespaces/objectmodel/configmaps?watch=1&resourceVersion=1" | head -3
-kubectl get --raw "/api/v1/namespaces/objectmodel/configmaps?watch=1&resourceVersion=99999999999" | head -3
+kubectl get --raw "/api/v1/namespaces/objectmodel/configmaps?resourceVersion=99999999999"
 ```
+
+The second is a list, not a watch. A watch from a version the server hasn't reached is accepted, and then waits in silence for events that never come.
 
 :white_check_mark: **Expect:**
 
-- `resourceVersion=1` either replays from the beginning or returns `410 Gone`, depending on how much history exists.
-- The very large number is rejected outright.
+- `resourceVersion=1` gets one `ERROR` event with code `410` and the message `too old resource version`. The server no longer keeps history that far back.
+- The very large number fails after a few seconds with `Too large resource version: 99999999999, current: …`. The server has never reached that version.
 
 **Why:** the number is opaque to you and meaningful to the server. *You may not do arithmetic on it.* That's the rule the whole section exists to state.
 

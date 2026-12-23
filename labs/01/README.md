@@ -53,7 +53,7 @@ Labs 8–13 · [Module reading](../../phases/01-operate-shallow.md#m1-3)
 | # | Lab | What it shows |
 |---|---|---|
 | 8 | [Predict the ReplicaSet counts at every step](08-rolling-update-predictions.md) | Predict the counts, don't just watch them. The empty ReplicaSet that's kept is a clue for later. |
-| 9 | [Three probes, three different consequences](09-probes-three-kinds.md) | Two of the three produce a pod that looks fine in `kubectl get pods`. |
+| 9 | [Three probes, three different consequences](09-probes-three-kinds.md) | Only a failing readiness probe leaves the pod `Running` with no restarts, which is the one you can miss. |
 | 10 | [The same ConfigMap, two ways in](10-config-as-env-and-volume.md) | One way updates in place, the other can't. A Secret mount is Phase 0's `tmpfs`. |
 | 11 | [The P0 capability drop, as a manifest field](11-drop-a-capability-in-a-manifest.md) | The same mechanism as Phase 0, written as YAML. You prove it with `capsh`. |
 | 12 | [Five workload kinds, chosen by the forcing property](12-choose-the-workload-shape.md) | Pick the right shape for each job, and see the tolerations a DaemonSet gets for free. |
@@ -67,7 +67,7 @@ Labs 14–17 · [Module reading](../../phases/01-operate-shallow.md#m1-4)
 |---|---|---|
 | 14 | [One Deployment, four exposures](14-four-ways-to-expose.md) | Installs MetalLB and ingress-nginx, then removes each component in turn. |
 | 15 | [A readiness probe, followed to an endpoint list](15-endpointslice-drains.md) | Five hops and one race. The race is why `preStop` hooks exist. |
-| 16 | [Why a one-label name resolves and a two-label name does not](16-dns-from-a-pod.md) | `ndots:5` costs four failed lookups per external name, and that's by design. |
+| 16 | [Why a short name costs extra DNS queries](16-dns-from-a-pod.md) | `ndots:5` makes every external name fail once per search suffix first, and that's by design. |
 | 17 | [1.C2 — an empty endpoint list, from `describe` alone](17-break-the-endpoints.md) | Four causes, your own triage order, and the one cause it misses. |
 
 ## Module 1.5 — Helm and kustomize

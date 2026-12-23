@@ -81,7 +81,7 @@ CKAD Services & Networking (20%), operated shallowly. P7 owns the datapath; here
 
 This is the module that installs **MetalLB**, which becomes [the standard UI-access path](../strands/lab-topologies.md#access) for every later phase. **CKAD uses Ingress, not Gateway API** — Gateway API is a CKA topic ([Recent changes](../strands/certs.md#cka-changes)) and drilling it here is wasted time.
 
-**Labs** — [One Deployment, four exposures](../labs/01/14-four-ways-to-expose.md) · [A readiness probe, followed to an endpoint list](../labs/01/15-endpointslice-drains.md) · [Why a one-label name resolves and a two-label name does not](../labs/01/16-dns-from-a-pod.md) · [1.C2 — an empty endpoint list, from `describe` alone](../labs/01/17-break-the-endpoints.md)
+**Labs** — [One Deployment, four exposures](../labs/01/14-four-ways-to-expose.md) · [A readiness probe, followed to an endpoint list](../labs/01/15-endpointslice-drains.md) · [Why a short name costs extra DNS queries](../labs/01/16-dns-from-a-pod.md) · [1.C2 — an empty endpoint list, from `describe` alone](../labs/01/17-break-the-endpoints.md)
 
 <a id="m1-5"></a>
 ### Module 1.5 — Helm and kustomize (~3 days)

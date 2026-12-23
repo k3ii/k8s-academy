@@ -79,12 +79,19 @@ kubectl exec $POD -- df -h /etc/creds
 
 ### 5. Reference a key that doesn't exist
 
-Do it twice: once through `configMapKeyRef`, and once through a volume `items` entry.
+Do it twice, in two new pods: once through `configMapKeyRef`, and once through a volume `items` entry. Then look at both:
 
-:white_check_mark: **Expect:** the two failures happen at different times and in different places. Only one shows in `kubectl get pods`.
+```sh
+kubectl get pods
+kubectl describe pod <pod-name>    # read the Events at the bottom
+```
 
-- The env case leaves the pod in `CreateContainerConfigError`.
-- The volume case starts the pod, and the file just isn't there. Your application finds that failure, not the kubelet.
+:white_check_mark: **Expect:** both pods fail, at different stages. Only one names its cause in `kubectl get pods`.
+
+- The env case leaves the pod in `CreateContainerConfigError`. The kubelet fails while it builds the container's environment, just before the start.
+- The volume case leaves the pod in `ContainerCreating`. The kubelet can't build the volume, so no container is ever created. Only the `FailedMount` event says why, and it names the missing key.
+
+**Why:** a missing key is an error on both paths unless you mark it `optional`. A pod stuck in `ContainerCreating` looks like a slow image pull, so read the events before you wait.
 
 ### 6. Make the env reference optional
 

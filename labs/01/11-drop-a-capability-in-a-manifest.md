@@ -2,7 +2,7 @@
 # The P0 capability drop, as a manifest field
 
 !!! abstract "At a glance"
-    **You will learn:** `securityContext.capabilities` produces exactly the bounding and effective sets you predict. You prove it from inside the container with `capsh --decode`, instead of trusting the field.
+    **You will learn:** `securityContext.capabilities` produces exactly the bounding and effective sets you predict, if you know one rule about non-root users. You prove it by reading the sets from inside the container and decoding them with `capsh` on a node, instead of trusting the field.
 
     **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is still up. This lab rests on [P0's capability work](../00/17-drop-a-capability.md), where you dropped one capability by hand and lost one syscall.
 
@@ -14,15 +14,21 @@ This lab adds no new mechanism. It only changes who makes the call: the kubelet 
 
 ### 1. Take a baseline from a plain pod
 
-Read the real sets, not the documentation:
+Read the real sets, not the documentation. The `busybox` image has no `capsh`, so read the hex masks in the pod and decode them on a node, where you used `capsh` in P0:
 
 ```sh
-POD=plain    # use your pod's name
+kubectl run plain --image=busybox --restart=Never -- sleep 3600
+POD=plain
 kubectl exec $POD -- grep ^Cap /proc/1/status
-kubectl exec $POD -- sh -c 'capsh --decode=$(grep CapEff /proc/1/status | cut -f2)'
 ```
 
-:white_check_mark: **Expect:** the default set is not empty, and it's not root's full set either. The runtime already dropped about two thirds of the capabilities before Kubernetes said anything.
+On a node:
+
+```sh
+capsh --decode=00000000a80425fb    # repeat with each hex value you see
+```
+
+:white_check_mark: **Expect:** `CapEff` and `CapBnd` are both `00000000a80425fb`, which decodes to 14 capabilities. That's not empty, and it's not root's full set either. The runtime already dropped about two thirds of the capabilities before Kubernetes said anything.
 
 Write the default set down.
 
@@ -38,7 +44,7 @@ securityContext:
   allowPrivilegeEscalation: false
 ```
 
-Predict the sets for each variant, then apply it and run the two commands from step 1:
+Predict the sets for each variant. Then apply it as a `busybox` pod running `sleep 3600`, read `/proc/1/status` as in step 1, and decode on the node:
 
 - `drop: [ALL]` alone.
 - `drop: [ALL]` plus `add: [NET_BIND_SERVICE]`.
@@ -47,16 +53,43 @@ Predict the sets for each variant, then apply it and run the two commands from s
 
 :white_check_mark: **Expect:**
 
-- With `drop: [ALL]`, `CapEff` is `0000000000000000`, and `capsh --decode` prints nothing after the `=`.
-- With the `add`, exactly one bit is set.
+- With `drop: [ALL]`, every `Cap` line is `0000000000000000`, and `capsh --decode` prints nothing after the `=`.
+- With the `add`, `CapBnd` and `CapEff` are both `0000000000000400`: exactly one bit.
+- As UID 1000 with capabilities left alone, `CapBnd` is still the default `00000000a80425fb`, but `CapEff` and `CapPrm` are all zeros.
+- All together, `CapBnd` is `0000000000000400` and `CapEff` is all zeros. The `add` reached the ceiling, not the process.
 
-**Why:** the **bounding** set is the ceiling. Nothing inside the container can regain a capability that isn't in it. You proved this by hand in P0, and it's why `add` can't escalate past what the runtime allowed.
+**Why:** the **bounding** set is the ceiling, and the manifest sets it: `drop` lowers it, `add` raises it. Nothing inside the container can regain a capability that isn't in it. You proved this by hand in P0. A non-root process is different: when it execs, the kernel empties its effective set, unless the file has capabilities or the process has *ambient* ones. Kubernetes sets no ambient capabilities, so for UID 1000 an `add` only raises the ceiling.
 
 ### 3. Make the capability do something
 
-Add `NET_BIND_SERVICE`, then bind port 80 as UID 1000. Remove the `add`, and try the same bind.
+First look at the rule that guards low ports, inside any of your pods:
 
-:white_check_mark: **Expect:** without the `add`, the bind fails with `EACCES` from `bind(2)`. It fails at the syscall, not at admission.
+```sh
+kubectl exec $POD -- cat /proc/sys/net/ipv4/ip_unprivileged_port_start
+```
+
+:white_check_mark: **Expect:** `0`. containerd sets this in every pod's network namespace by default, so any UID can bind port 80 with no capability at all.
+
+Put the usual floor back with a pod-level sysctl. It's a safe sysctl, so the kubelet allows it, and containerd leaves it alone once the pod sets it:
+
+```yaml
+securityContext:    # the pod's, not the container's
+  sysctls: [{name: net.ipv4.ip_unprivileged_port_start, value: "1024"}]
+```
+
+With that sysctl in place, try the bind in three pods: root with `drop: [ALL]`, root with `drop: [ALL]` plus `add: [NET_BIND_SERVICE]`, and UID 1000 with the same `add`:
+
+```sh
+kubectl exec $POD -- timeout 2 nc -l -p 80
+```
+
+:white_check_mark: **Expect:**
+
+- Root with only `drop: [ALL]` fails at once with `nc: bind: Permission denied`. That's `EACCES` from `bind(2)`: it fails at the syscall, not at admission.
+- Root with the `add` binds. `nc` waits silently until `timeout` kills it.
+- UID 1000 with the `add` still fails with `Permission denied`, because its effective set is empty (step 2).
+
+**Why:** a capability only does something when the floor is there for it to lift, and when the process actually holds it. On this cluster the runtime removed the floor for you, which is why a non-root image can listen on port 80 here.
 
 ### 4. Test `allowPrivilegeEscalation: false`
 
@@ -84,12 +117,12 @@ Add `readOnlyRootFilesystem: true`, and find what breaks. Fix it with an `emptyD
 
 ## Takeaway
 
-> The bounding set is the ceiling. `capabilities.add` can't raise a container past what the runtime allowed.
+> The bounding set is the ceiling, and `capabilities` sets it. A non-root process starts with an empty effective set, so for it `add` only raises the ceiling.
 
 ## Write down
 
 - [ ] The four-variant table, with the decoded sets.
-- [ ] The `capsh` output for the added capability.
+- [ ] The `capsh --decode` output for the added capability, and the bind results with the floor at 1024.
 
 [The checklist](../../phases/01-operate-shallow.md#checklist) times you at three minutes on this pod, from memory. This lab is where you get it right, not where you get it fast.
 

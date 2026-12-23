@@ -8,7 +8,7 @@
 
 ## Why this matters
 
-You're about to look at a directory full of certificates and kubeconfigs. The `staging.md` answer explains why `k8s.io/client-go` is a published repo of its own. With that answer in mind, the files in `/etc/kubernetes/*.conf` read as *client configuration for four different clients*. Without it, they look like four similar files. This cluster won't outlive the phase, but the map will.
+You're about to look at a directory full of certificates and kubeconfigs. The `staging.md` answer explains why `k8s.io/client-go` is a published repo of its own. With that answer in mind, the files in `/etc/kubernetes/*.conf` read as *client configuration for different clients*. Without it, they look like five similar files. This cluster won't outlive the phase, but the map will.
 
 ## Steps
 
@@ -36,15 +36,15 @@ for c in /etc/kubernetes/pki/*.crt /etc/kubernetes/pki/etcd/*.crt; do
 done
 ```
 
-Two of these certificates are CAs, not leaves. One leaf is signed by neither of the two obvious CAs. Find all three, and say why each is the way it is.
+Three of these certificates are CAs, not leaves: their subject and issuer are the same. Find them. Then find the leaf that is signed by neither `ca` nor `etcd/ca`, and say why each is the way it is.
 
 :white_check_mark: **Expect:** three CAs, not one: `ca`, `etcd/ca` and `front-proxy-ca`.
 
-**Why:** the third CA serves the aggregation layer. Once you've seen it, the `--requestheader-*` flags in [lab 3](03-static-pod-flags-vs-local-up.md) stop being mysterious.
+**Why:** the third CA signs one leaf, `front-proxy-client`, and serves the aggregation layer. Once you've seen it, the `--requestheader-*` flags in [lab 3](03-static-pod-flags-vs-local-up.md) stop being mysterious.
 
 ### 3. Name the client behind each kubeconfig
 
-For each of the four kubeconfigs, name the client it's for. Then extract the identity it presents. For the scheduler:
+There are five: `admin.conf`, `super-admin.conf`, `controller-manager.conf`, `scheduler.conf` and `kubelet.conf`. For each one, name the client it's for. Then extract the identity it presents. For the scheduler:
 
 ```sh
 sudo grep -o 'client-certificate-data: .*' /etc/kubernetes/scheduler.conf \
@@ -53,11 +53,13 @@ sudo grep -o 'client-certificate-data: .*' /etc/kubernetes/scheduler.conf \
 
 :white_check_mark: **Expect:** one `subject=` line per kubeconfig, naming the identity that client presents.
 
-**Why:** the `O=` field is the group that RBAC binds against. Read what `admin.conf` says about `system:masters` twice.
+`kubelet.conf` has no `client-certificate-data`. It points at a file instead, which is step 4.
+
+**Why:** the `O=` field is the group that RBAC binds against. Compare `admin.conf` with `super-admin.conf`. `admin.conf` is in `kubeadm:cluster-admins`, a group that a ClusterRoleBinding makes cluster-admin, so you can revoke it. `super-admin.conf` is in `system:masters`, which skips RBAC entirely and can't be revoked. That's why `kubeadm` writes it on this node only, and why you don't use it day to day.
 
 ### 4. Find the kubelet's client certificate
 
-Look in `/var/lib/kubelet/pki`, which the fourth command in step 1 led you to.
+Look in `/var/lib/kubelet/pki`, which the fourth command in step 1 led you to. `grep client- /etc/kubernetes/kubelet.conf` shows the path.
 
 :white_check_mark: **Expect:** the kubelet's client certificate is *not* in `/etc/kubernetes/pki`. It lives under `/var/lib/kubelet/pki`, and a different mechanism rotates it.
 
@@ -65,7 +67,9 @@ Look in `/var/lib/kubelet/pki`, which the fourth command in step 1 led you to.
 
 Repeat step 1 on `.131`.
 
-:white_check_mark: **Expect:** the worker has `/var/lib/kubelet` and one kubeconfig, and nothing else. Say what that asymmetry means about where cluster state lives.
+:white_check_mark: **Expect:** the worker has `/var/lib/kubelet`, one kubeconfig (`kubelet.conf`), `pki/ca.crt` with no `ca.key`, and an empty `manifests/`. Nothing else. Say what that asymmetry means about where cluster state lives.
+
+**Why:** the worker holds only the CA's public half, so it can check the apiserver. It can't sign anything.
 
 ### 6. Check your work against the answer key
 

@@ -61,7 +61,7 @@ Write your general triage order for "Service returns nothing" as a numbered list
 
 - the selector typo
 - a pod that is `Running` but unready
-- a `targetPort` that names a port the container never declared
+- a numeric `targetPort` that nothing in the container listens on (for example `8080`, when nginx listens on `80`)
 - a Service in the wrong namespace
 
 :white_check_mark: **Expect:** your list finds some causes and misses at least one.
@@ -72,7 +72,9 @@ Note where the failure shows up. Then say which of the four causes `describe svc
 
 :white_check_mark: **Expect:** the slice is *populated*, the connection is refused, and no Kubernetes object is unhappy.
 
-**Why:** this is the case that defeats the triage list. Finding which cause your own list misses is worth more than the list itself.
+:warning: **A *named* `targetPort` behaves differently.** If the name matches no declared container port, the controller leaves the pod out, and the slice is empty instead.
+
+**Why:** the controller only checks that the pod is ready, not that anything listens on the port. This is the case that defeats the triage list. Finding which cause your own list misses is worth more than the list itself.
 
 ## Takeaway
 

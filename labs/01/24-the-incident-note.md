@@ -32,10 +32,10 @@ Write four or five lines. Each line is one command and the one fact it contribut
 
 Answer four questions:
 
-- Why did the rollout stop instead of failing?
+- Why did the rollout stop instead of rolling back, even after its progress deadline?
 - Why did the old ReplicaSet still exist to roll back to?
 - Which field capped the blast radius?
-- What would the number have been at `maxUnavailable: 2`? You measured it, so use the measurement.
+- How many replicas served at `maxUnavailable: 2`, and how many requests failed? You measured both, so use the measurements.
 
 Also name the controller, and the two values it compared.
 
@@ -70,10 +70,19 @@ Say what `rollout undo` actually did, and to which object. Then say what it did 
 - [The kubeadm map](02-what-kubeadm-generated.md) is written and committed. P3 reads the map, not the guest.
 - The chart is committed. [The checklist](../../phases/01-operate-shallow.md#checklist) asks for the chart, not a running release.
 
-Then uninstall and [destroy the topology](../../strands/lab-topologies.md#teardown):
+Then uninstall, and prove [lab 23's last gate condition](23-the-multi-service-app.md):
 
 ```sh
 helm uninstall app
+kubectl get all,ingress -l app.kubernetes.io/instance=app
+kubectl get pvc
+```
+
+:white_check_mark: **Expect:** `No resources found` from both. `helm uninstall` does not delete a PVC made by a StatefulSet's `volumeClaimTemplates`. If `get pvc` lists one, delete it by hand.
+
+Then [destroy the topology](../../strands/lab-topologies.md#teardown):
+
+```sh
 just tofu labs destroy
 ```
 

@@ -99,11 +99,24 @@ Record what breaks each time, and restore the component before you move on:
 
 - Scale the MetalLB controller to zero, then create a new LoadBalancer Service.
 - Scale the ingress controller to zero, then request a host rule again.
-- Delete the `kube-proxy` DaemonSet on one node, then retry the NodePort there.
+- Stop `kube-proxy` on the worker only. You can't delete a DaemonSet from one node, so pin it to the control plane instead. Then retry the existing NodePort on the worker, and create a second NodePort Service and try that on both nodes.
 
-:white_check_mark: **Expect:** with the MetalLB controller stopped, the new Service sits at `<pending>` forever.
+For the `kube-proxy` case, use your control-plane node's name:
 
-**Why:** that's what a LoadBalancer Service does on any cluster with no cloud provider. It's worth seeing once.
+```sh
+kubectl -n kube-system patch ds kube-proxy \
+  -p '{"spec":{"template":{"spec":{"nodeSelector":{"kubernetes.io/hostname":"<cp-node>"}}}}}'
+kubectl -n kube-system get pods -l k8s-app=kube-proxy -o wide    # one pod, on the control plane
+```
+
+To restore it, set the same key to `null` in the same patch.
+
+:white_check_mark: **Expect:**
+
+- With the MetalLB controller stopped, the new Service sits at `<pending>` until you scale it back.
+- With `kube-proxy` gone from the worker, the old NodePort **still answers** there. The new Service's NodePort answers on the control plane only.
+
+**Why:** a LoadBalancer Service with no controller to give it an address is what you get on any cluster with no cloud provider. It's worth seeing once. `kube-proxy` is not in the data path. It writes rules into the node's kernel, and the rules stay when it stops. Nothing changes until something new needs a rule.
 
 ## Takeaway
 

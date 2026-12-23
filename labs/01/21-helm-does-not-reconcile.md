@@ -2,7 +2,7 @@
 # Delete something Helm created and watch nothing happen
 
 !!! abstract "At a glance"
-    **You will learn:** Helm has no controller. Delete an object from a release, wait as long as you like, run `helm upgrade`, and watch the object *still* not come back.
+    **You will learn:** Helm has no controller. Delete an object from a release, wait as long as you like, and nothing puts it back. Run `helm upgrade` with no changes, and it comes back at once. Helm converges when you run it, never because time passed.
 
     **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is up, with release `t` from [lab 20](20-helm-upgrade-and-release-state.md).
 
@@ -42,40 +42,40 @@ Predict first: will the Service come back?
 ```sh
 helm upgrade t build/01-chart
 kubectl get svc $SVC
+helm history t
 ```
 
-:white_check_mark: **Expect:** it depends on two things: how your Helm version handles a no-op upgrade, and whether the render is byte-identical. Write down what you saw.
+:white_check_mark: **Expect:** the Service comes back, usually with a different ClusterIP. `helm history t` shows a new revision, even though nothing in the chart changed.
 
-### 4. Upgrade with one value changed
+**Why:** an upgrade walks every object in the new manifest and asks the API server for it. An object that is missing gets created. Helm didn't notice the deletion in step 2; it found the gap only because you ran it. Helm 4 with server-side apply gives the same result, because an apply also creates a missing object.
 
-Predict again, then run `helm upgrade` with one value changed and check `kubectl get svc $SVC`.
-
-:white_check_mark: **Expect:** this time the Service comes back. The reason is not that Helm noticed the deletion.
-
-**Why:** the upgrade *applied the whole new manifest*, found the object missing, and created it. That's an accident of apply semantics, not reconciliation.
-
-### 5. Explain it with the three-way merge alone
+### 4. Explain it with the three-way merge alone
 
 Use only [the three-way merge](20-helm-upgrade-and-release-state.md). Don't invent a mechanism. Answer two questions:
 
 - What does Helm PATCH?
 - What does it do about an object that is in the new manifest but missing from the cluster?
 
-:white_check_mark: **Expect:** both answers come from comparing the old manifest, the new manifest and the live state, once.
+:white_check_mark: **Expect:**
 
-### 6. Try `--force`
+- Helm patches each object that exists, with the diff of the old manifest, the new manifest and the live state.
+- A missing object has no live state to diff against, so Helm creates it outright.
+- Both decisions are made once, at the moment you run the command.
+
+### 5. Try `--force`
 
 ```sh
-helm upgrade --force t build/01-chart
+helm upgrade --force t build/01-chart           # Helm 3
+helm upgrade --force-replace t build/01-chart   # Helm 4 (--force still works, with a warning)
 ```
 
-:white_check_mark: **Expect:** `--force` changes the answer by changing the *verb*. It does not add a watch.
+:white_check_mark: **Expect:** another revision. `--force` changes the *verb*: Helm replaces each whole object instead of patching it. It does not add a watch.
 
-### 7. Say what a controller would do differently
+### 6. Say what a controller would do differently
 
 Write the answer as a sentence about *when*, not *what*.
 
-:white_check_mark: **Expect:** your sentence says a controller acts because time passed, not because someone ran a command.
+:white_check_mark: **Expect:** your sentence says a controller acts because time passed, not because someone ran a command. In step 2, a controller would have put the Service back within seconds, with nobody running anything.
 
 ## Takeaway
 
@@ -85,8 +85,15 @@ Level-triggered reconciliation is exactly what Helm doesn't have.
 
 ## Write down
 
-- [ ] The one-sentence difference from step 7, in *when* terms. It's the whole GitOps argument, and now you have the experiment behind it.
+- [ ] The one-sentence difference from step 6, in *when* terms. It's the whole GitOps argument, and now you have the experiment behind it.
 
 ## Clean up
 
-Run `helm upgrade t build/01-chart` to restore the release to health. The topology stays, because [the capstone chart](23-the-multi-service-app.md) builds on this release.
+[The capstone](23-the-multi-service-app.md) grows the *chart*, not this release. It installs a new release called `app`. Uninstall `t` so that its objects and its Ingress host don't collide with `app`:
+
+```sh
+helm uninstall t
+kubectl get secrets --field-selector type=helm.sh/release.v1   # nothing left for t
+```
+
+The topology stays.

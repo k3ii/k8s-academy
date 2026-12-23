@@ -26,6 +26,7 @@ build/01-chart/
     _helpers.tpl      fullname, labels, selectorLabels, serviceAccountName
     deployment.yaml
     service.yaml
+    configmap.yaml    the app's config, built from values; the checksum in step 5 hashes it
     ingress.yaml      wholly inside an {{- if .Values.ingress.enabled }}
     serviceaccount.yaml
     NOTES.txt         must print the actual reachable URL, not a placeholder
@@ -67,7 +68,7 @@ helm template t build/01-chart --set subchart.replicaCount=3 | grep -A2 'replica
 
 ### 5. Add a checksum annotation
 
-Put this on the pod template, so that a ConfigMap change causes a rollout:
+Mount or reference the ConfigMap from `templates/configmap.yaml` in the Deployment. Then put this on the pod template, so that a ConfigMap change causes a rollout:
 
 ```yaml
 checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
@@ -88,22 +89,27 @@ helm template t build/01-chart | kubectl apply --dry-run=server -f -
 
 ### 7. Install it for real
 
+Check your client first with `helm version`. Labs 20 and 21 teach Helm 3's client-side three-way merge. On Helm 4, a new release uses server-side apply instead, so install with `--server-side=false` to keep labs 20 and 21 on the path they describe:
+
 ```sh
-helm install t build/01-chart
+helm install t build/01-chart                       # Helm 3
+helm install t build/01-chart --server-side=false   # Helm 4
 ```
 
 :white_check_mark: **Expect:** `NOTES.txt` prints a URL, and the URL works.
 
+**Why:** Helm 4 upgrades follow the apply method a release was installed with, so this one flag sets it for every later `helm upgrade` of `t`.
+
 ### 8. Prove the checksum annotation
 
-Change a value that feeds the ConfigMap, then upgrade and watch the pods:
+Change a value in `values.yaml` that feeds the ConfigMap, then upgrade and watch the pods:
 
 ```sh
 helm upgrade t build/01-chart
 kubectl get pods -w
 ```
 
-:white_check_mark: **Expect:** the pods restart.
+:white_check_mark: **Expect:** new pods replace the old ones, and the `checksum/config` value in the pod template changes.
 
 **Why:** Helm doesn't watch the ConfigMap. The hash changes the pod template, and that is what triggers the rollout.
 

@@ -94,9 +94,22 @@ sudo mv /root/kube-apiserver.yaml /etc/kubernetes/manifests/
 kubectl get pod -n kube-system -l component=kube-apiserver -o yaml | grep -A5 ownerReferences
 ```
 
-:white_check_mark: **Expect:** the owner is a `Node`, not a ReplicaSet. No controller exists that could have recreated it.
+:white_check_mark: **Expect:** the owner is a `Node`, not a ReplicaSet. No controller in the controller-manager owns this pod.
 
-**Why:** the pod in the API is a *mirror* of the file. If you delete the mirror pod with `kubectl`, the container doesn't die, because [nothing reconciles it](13-delete-a-managed-pod.md). Here authority runs from disk to API, the opposite of everything else in this phase.
+**Why:** the pod in the API is a *mirror* of the file, and the kubelet on that node writes it. Here authority runs from disk to API, the opposite of everything else in this phase.
+
+### 7. Delete the mirror pod
+
+```sh
+kubectl -n kube-system delete pod -l component=kube-apiserver
+kubectl -n kube-system get pod -l component=kube-apiserver
+```
+
+Keep the `crictl` watcher open while you do it.
+
+:white_check_mark: **Expect:** the pod comes back within seconds, with a new age. The container's `createdAt` doesn't change.
+
+**Why:** deleting the mirror doesn't touch the container, and the kubelet recreates the mirror from the file. Only the file decides. [Lab 13](13-delete-a-managed-pod.md) puts this next to a ReplicaSet's way of putting a pod back.
 
 ## Takeaway
 
@@ -105,7 +118,7 @@ kubectl get pod -n kube-system -l component=kube-apiserver -o yaml | grep -A5 ow
 ## Write down
 
 - [ ] Your three predictions, next to the actual timings.
-- [ ] One sentence on what the `ownerReferences` from step 6 prove about who is in charge of the control plane.
+- [ ] One sentence on what the `ownerReferences` from step 6, and the mirror that came back in step 7, prove about who is in charge of the control plane.
 
 ## Clean up
 
