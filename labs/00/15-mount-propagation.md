@@ -38,7 +38,13 @@ In the host session:
 findmnt -o TARGET,PROPAGATION /
 ```
 
-:white_check_mark: **Expect:** one line showing the propagation of `/` on this guest. Write it down.
+:white_check_mark: **Expect:** one line showing the propagation of `/` on this guest. On a systemd guest it's `shared`. Write it down: Clean up puts it back.
+
+:warning: **Between steps**, unmount everything you mounted, on the side you mounted it, so each mode starts clean:
+
+```sh
+umount /mnt/outside 2>/dev/null; umount /mnt/inside 2>/dev/null
+```
 
 ### 2. Private
 
@@ -69,7 +75,7 @@ Mount from the host and check inside. Then mount from inside and check the host.
 
 ### 4. Shared
 
-`exit` and repeat with `--propagation shared`. You may need to run `mount --make-rshared /` on the host first.
+`exit` and repeat with `--propagation shared`. If step 1 showed `/` as `private`, run `mount --make-rshared /` on the host first. A namespace can only share mounts with a host mount that is itself shared.
 
 ```sh
 unshare --mount --propagation shared --fork bash
@@ -122,11 +128,16 @@ findmnt -o TARGET,PROPAGATION,FS-OPTIONS
 
 ## Clean up
 
-`exit` each namespace, then from the host:
+`exit` each namespace. Then, from the host, unmount anything left on either directory. In `shared` mode a mount can be stacked more than once, so loop until none is left:
 
 ```sh
-umount /mnt/outside
+for d in /mnt/inside /mnt/outside; do
+  while mountpoint -q "$d"; do umount "$d"; done
+done
+rmdir /mnt/inside /mnt/outside
 findmnt | grep -c tmpfs
 ```
 
-The count should be back to what you recorded in Setup. If you ran `mount --make-rshared /` in step 4, run `mount --make-rprivate /` to put the host's propagation back the way you found it. Keep the guest up.
+The count should be back to what you recorded in Setup.
+
+If you ran `mount --make-rshared /` in step 4, put `/` back the way step 1 found it (`mount --make-rprivate /`). If step 1 showed `shared`, there's nothing to undo. Keep the guest up.

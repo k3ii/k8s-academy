@@ -45,10 +45,10 @@ From inside the `chroot`, run the classic escape:
 3. `chdir` up, past the new root, many times.
 4. `chroot .`
 
-Do it with `busybox` or a five-line C program, then read a host file.
+`busybox chroot` can't do this, because it never leaves its working directory outside the new root. Use the short C program below, then read a host file.
 
-??? tip "A C sketch of the escape"
-    Compile it statically on the host (for example `gcc -static`) and copy the binary into `/root/rootfs`, because the rootfs has no compiler and no libc.
+??? tip "The escape program"
+    Save this as `escape.c` on the guest, in a second shell outside the `chroot`:
 
     ```c
     #include <unistd.h>
@@ -60,13 +60,24 @@ Do it with `busybox` or a five-line C program, then read a host file.
     }
     ```
 
-:white_check_mark: **Expect:** the escape works, and you can read host file contents.
+    Compile it statically into the rootfs, because the rootfs has no compiler and no libc:
+
+    ```sh
+    apt install -y gcc libc6-dev
+    gcc -static -o /root/rootfs/escape escape.c
+    ```
+
+    Then, inside the `chroot`, run `/escape`.
+
+:white_check_mark: **Expect:** you get a shell, and `cat /etc/hostname` now prints the guest's hostname. You are back at the real root.
+
+Type `exit` twice: once for the escaped shell, once for the `chroot`.
 
 ### 3. Explain why it worked
 
 Use your reading. `chroot` changes one process's idea of `/`. It doesn't touch the mount tree, and the process's *current directory* can still sit outside the new root.
 
-:white_check_mark: **Expect:** one or two sentences in your notes, in your own words. Then `exit` the `chroot`.
+:white_check_mark: **Expect:** one or two sentences in your notes, in your own words.
 
 ### 4. Make a private mount namespace
 
@@ -103,16 +114,19 @@ ls /oldroot 2>&1
 
 ### 7. Try the escape again
 
-Repeat the step 2 escape, then find out why it fails:
+Run `/escape` again, then look for the host:
 
 ```sh
+/escape
+cat /etc/hostname
+mount -t proc proc /proc
 cat /proc/self/mountinfo
-readlink /proc/self/root
+exit                      # leave the shell /escape started
 ```
 
 :white_check_mark: **Expect:**
 
-- The escape fails with `ENOENT`.
+- The program runs, but its walk up with `..` stops at the rootfs's own `/`. `cat /etc/hostname` still fails, because the rootfs has no `/etc`.
 - `/proc/self/mountinfo` lists only your rootfs and what you mounted under it. The old root's mounts are simply absent.
 
 **Why:** the old root isn't merely forbidden. It isn't mounted anywhere in this namespace, so it has no name.
@@ -135,6 +149,7 @@ readlink /proc/self/root
 
 ```sh
 exit
+rmdir /root/rootfs/x 2>/dev/null; rm -f /root/rootfs/escape
 findmnt | grep rootfs
 ```
 

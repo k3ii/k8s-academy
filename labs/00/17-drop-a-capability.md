@@ -10,6 +10,17 @@
 
 "Root" is not one power. It is a bundle of about forty capabilities, and each one gates a few specific syscalls. Here you remove one and watch exactly one thing break. This is what `--cap-drop` on a container and `securityContext.capabilities.drop` in a Pod do. The next lab shows a second, independent gate: seccomp.
 
+## Setup
+
+Modern `ping` has a way round the capability you're about to drop. If `net.ipv4.ping_group_range` allows your group, `ping` falls back to an ICMP *datagram* socket, which needs no `CAP_NET_RAW`. systemd sets that range wide open by default, so record it and close it for this lab:
+
+```sh
+sysctl net.ipv4.ping_group_range            # note this value; Clean up restores it
+sysctl -w net.ipv4.ping_group_range="1 0"   # empty range: raw sockets only
+```
+
+:white_check_mark: **Expect:** the first command prints something like `0	2147483647`. After the second, it reads `1	0`.
+
 ## Steps
 
 ### 1. Ping as full root and decode your capabilities
@@ -30,7 +41,9 @@ capsh --drop=cap_net_raw -- -c 'ping -c1 -W1 10.10.10.1'; echo "exit=$?"
 
 :white_check_mark: **Expect:** `ping` fails with `socket: Operation not permitted` and a non-zero exit.
 
-**Why:** `ping` needs a raw socket. `CAP_NET_RAW` gates only `SOCK_RAW` and packet sockets.
+**Why:** with the datagram fallback closed in Setup, `ping` needs a raw socket. `CAP_NET_RAW` gates only `SOCK_RAW` and packet sockets.
+
+:warning: **If `ping` still works**, check that `sysctl net.ipv4.ping_group_range` reads `1 0`. Otherwise `ping` quietly used a datagram socket instead.
 
 ### 3. Prove TCP still works
 
@@ -91,4 +104,10 @@ Write your claim down *before* you verify it. [The checklist](../../phases/00-li
 
 ## Clean up
 
-Nothing to clean up. `capsh` changes only the process it starts. Keep the guest up for the next lab.
+`capsh` changes only the process it starts, so there's nothing to undo there. Restore the ping range you recorded in Setup:
+
+```sh
+sysctl -w net.ipv4.ping_group_range="0 2147483647"   # or whatever Setup printed
+```
+
+Keep the guest up for the next lab.

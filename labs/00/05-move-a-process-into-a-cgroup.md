@@ -69,19 +69,29 @@ cat /sys/fs/cgroup/demo/cgroup.controllers
 
 :white_check_mark: **Expect:** after the write, `demo/cgroup.controllers` lists `memory`, `cpu` and `pids`.
 
+:warning: **If `demo` already had them before the write**, systemd got there first: it enables these controllers in the root's `subtree_control` at boot. The write is then a no-op, and the rule still holds. The root delegated them, so `demo` can use them.
+
 **Why:** a cgroup's `cgroup.controllers` is empty until its *parent* enables the controller in `subtree_control`. So `memory.max` doesn't exist as a file until you delegate `+memory` downward.
 
 ### 6. Break the no-internal-processes rule
 
-Make `demo` a parent:
+Make `demo` a parent. Move the `sleep` down into the child first, because `demo` can't delegate a controller while it holds a process itself:
 
 ```sh
 mkdir /sys/fs/cgroup/demo/inner
+echo $PID > /sys/fs/cgroup/demo/inner/cgroup.procs
+echo +memory > /sys/fs/cgroup/demo/cgroup.subtree_control
 ```
 
-Give `inner` processes and enable a controller in `demo`'s `subtree_control`. Then try to write a *second* PID into `demo/cgroup.procs`. Read the errno.
+Now try to put a second process directly in `demo`:
 
-:white_check_mark: **Expect:** the write fails with `EBUSY`, not `EPERM`.
+```sh
+sleep 3600 &
+PID2=$!
+echo $PID2 > /sys/fs/cgroup/demo/cgroup.procs
+```
+
+:white_check_mark: **Expect:** the write fails with `Device or resource busy` (`EBUSY`), not `Permission denied` (`EPERM`).
 
 **Why:** once a controller is enabled, a cgroup with children may not hold processes itself.
 
@@ -103,8 +113,8 @@ Give `inner` processes and enable a controller in `demo`'s `subtree_control`. Th
 ## Clean up
 
 ```sh
-kill %1
+kill $PID $PID2
 rmdir /sys/fs/cgroup/demo/inner /sys/fs/cgroup/demo
 ```
 
-Also kill any other process you started for step 6. `rmdir` fails while any process remains in the cgroup, and that is the check you want. Keep the guest up.
+`rmdir` fails while any process remains in the cgroup, and that is the check you want. Keep the guest up.

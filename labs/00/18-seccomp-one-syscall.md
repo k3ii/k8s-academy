@@ -12,10 +12,12 @@ In lab 17 you took away a permission. Seccomp works differently: it doesn't care
 
 ## Setup
 
-You need a way to install a filter without writing a BPF program by hand. Pick one of these, and note which you chose. Both prove the same thing.
+You need a way to install a filter without writing a BPF program by hand. This lab uses a transient systemd **service**: `systemd-run` without `--scope`. `SystemCallFilter=` is an execution setting, so it only applies to services. A `--scope` unit wraps a process that's already running and ignores it.
 
-- `systemd-run --scope -p SystemCallFilter='~mkdir' ...`
-- A short C program that uses `prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, ...)` with `libseccomp` (`apt install libseccomp-dev`).
+The filter lists both `mkdir` and `mkdirat`. Depending on the libc and the tool, `mkdir` can reach the kernel through either one.
+
+??? info "Prefer to write it yourself?"
+    A short C program can install the same filter with `libseccomp` (`apt install libseccomp-dev`), using `seccomp_rule_add(ctx, SCMP_ACT_KILL, SCMP_SYS(mkdir), 0)` and the same for `mkdirat`. It proves the same thing.
 
 ## Steps
 
@@ -27,40 +29,53 @@ mkdir /tmp/works
 
 :white_check_mark: **Expect:** it succeeds. You are root, with all capabilities and no filter.
 
-### 2. Deny `mkdir` with `SCMP_ACT_KILL`
-
-Install a filter that denies exactly `mkdir`, with action `SCMP_ACT_KILL`. Run `mkdir /tmp/blocked` under it, then check the exit status straight away:
+### 2. Deny `mkdir` with the default kill action
 
 ```sh
-echo "exit=$?"     # 159 (128+31, SIGSYS) under KILL
-dmesg | tail       # the audit line naming the syscall
+systemd-run --pty --wait --collect \
+  -p SystemCallFilter='~mkdir mkdirat' \
+  mkdir /tmp/blocked
+dmesg | tail -3      # the audit line naming the syscall
 ```
 
-:white_check_mark: **Expect:** the process dies of **`SIGSYS`**, not `EPERM`. The exit status is 159, and `dmesg` has an audit line naming the syscall.
+:white_check_mark: **Expect:**
 
-**Why:** there's no error return, no `errno`, and no chance for the program to handle it. That's why a seccomp denial often shows up as a crash, not a permission message.
+- `mkdir` prints nothing. `systemd-run` reports the service finished with result `signal`, and the main process was killed with **`SYS`** (`SIGSYS`, signal 31), not `EPERM`.
+- `dmesg` has an audit line with `sig=31` and the syscall number.
+- `/tmp/blocked` doesn't exist.
 
-### 3. Switch the action to `SCMP_ACT_ERRNO(EPERM)`
+**Why:** there's no error return, no `errno`, and no chance for the program to handle it. That's why a seccomp denial often shows up as a crash, not a permission message. Run directly in a shell, the same death shows as exit status 159 (128 + 31).
 
-Change the action and run `mkdir /tmp/blocked` again.
+### 3. Switch the action to "return `EPERM`"
 
-:white_check_mark: **Expect:** this time the call returns `-EPERM`. `mkdir` prints a permission error, and the program can carry on.
+```sh
+systemd-run --pty --wait --collect \
+  -p SystemCallFilter='~mkdir mkdirat' -p SystemCallErrorNumber=EPERM \
+  mkdir /tmp/blocked
+```
+
+:white_check_mark: **Expect:** `mkdir: cannot create directory '/tmp/blocked': Operation not permitted`. This time the call returns `-EPERM`, and the program can carry on.
 
 ### 4. Confirm the process was still fully privileged
 
-Inside the filtered process, before the `mkdir` call, read its capabilities. Use `grep Cap /proc/<pid>/status`, or run any capability check first.
-
-:white_check_mark: **Expect:** `CapEff` is unchanged and full the whole time. Privilege was never the question.
-
-### 5. Read the seccomp state inside and outside
+Read the state from inside a filtered service, then from your own shell:
 
 ```sh
-grep -E '^(Seccomp|Seccomp_filters|NoNewPrivs|CapEff)' /proc/self/status
+systemd-run --pty --wait --collect -p SystemCallFilter='~mkdir mkdirat' \
+  grep -E '^(Seccomp|Seccomp_filters|CapEff)' /proc/self/status
+grep -E '^(Seccomp|Seccomp_filters|CapEff)' /proc/self/status
 ```
 
-Run this both inside the filtered process and in your normal shell.
+:white_check_mark: **Expect:**
 
-:white_check_mark: **Expect:** inside, `Seccomp` and `Seccomp_filters` show that a filter is installed. Outside, they don't. `CapEff` is the same in both.
+- Inside, `Seccomp` is `2` (filter mode) and `Seccomp_filters` is at least `1`. Outside, both are `0`.
+- `CapEff` is the same full mask in both. Privilege was never the question.
+
+### 5. Name the two gates in your own words
+
+Compare with [lab 17](17-drop-a-capability.md). There, the process lost a capability and the kernel refused one kind of socket. Here, the process kept every capability and the kernel refused one syscall number.
+
+:white_check_mark: **Expect:** one sentence in your notes for each gate.
 
 ### 6. Try to remove the filter
 
@@ -79,7 +94,6 @@ A container hardened with one and not the other has closed only one of two doors
 ## Write down
 
 - [ ] The two actions and their two very different symptoms (`SIGSYS` versus `EPERM`).
-- [ ] Which filter tool you used.
 - [ ] The takeaway line that tells the two gates apart.
 
 ??? question "Check yourself"
@@ -90,7 +104,7 @@ A container hardened with one and not the other has closed only one of two doors
 
 ## Clean up
 
-The filter dies with the process. Remove the test directory:
+The filter dies with its service, and `--collect` removes the unit. Remove the test directory:
 
 ```sh
 rmdir /tmp/works
