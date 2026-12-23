@@ -1,15 +1,18 @@
 <a id="a-kubectl-plugin"></a>
 # A client binary, and why it never gets a stage 2
 
-**Artifact** — the phase's fourth build-track artifact: `kubectl-whoadmits`, a plugin in `build/03-kubectl-whoadmits/` that answers *"which admission webhooks and policies would match a write to this resource, in this namespace, by this user?"* — computed from the cluster's own registration objects, without making the write.
+!!! abstract "At a glance"
+    **You will build:** the phase's fourth build-track artifact, `kubectl-whoadmits`, a plugin in `build/03-kubectl-whoadmits/`. It answers *"which admission webhooks and policies would match a write to this resource, in this namespace, by this user?"* It works this out from the cluster's own registration objects, without making the write.
 
-**This artifact has no stage 2, and that is correct rather than an omission.** [The artifact table says so](../../strands/build-mechanics.md#artifact-table) and [the phase file says so](../../phases/03-api-machinery.md#m3-3) rather than letting you notice. It is a client binary: it runs where `kubectl` runs, it is distributed by being on a `PATH`, and there is no deployment mechanic for it to practise. Every other build artifact in the curriculum ships into a cluster; this one is the control that shows what that step actually was.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued from [lab 24](24-matchconditions-stop-the-call.md), which established that matching has three independent layers. The plugin runs on `forge` against `pair`'s API.
 
-**Rests on** — [the match conditions](24-matchconditions-stop-the-call.md), which established that matching has three independent layers. Reproducing all three is what makes this plugin non-trivial.
+## Why this matters
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued from [the match conditions](24-matchconditions-stop-the-call.md). The plugin runs on `forge` against `pair`'s API.
+**This artifact has no stage 2, and that's correct, not an omission.** [The artifact table](../../strands/build-mechanics.md#artifact-table) and [the phase file](../../phases/03-api-machinery.md#m3-3) both say so, so you don't have to notice it yourself. It's a client binary. It runs where `kubectl` runs, it's distributed by being on a `PATH`, and there's no deployment step to practise. Every other build artifact in the curriculum ships into a cluster. This one is the control that shows what that step actually was.
 
-**Build**
+Reproducing all three matching layers is what makes the plugin non-trivial. It also gives you a tool that answers "what can block this write?" during an outage, without attempting the write.
+
+## Build
 
 ```
 build/03-kubectl-whoadmits/
@@ -21,22 +24,33 @@ build/03-kubectl-whoadmits/
 
 What it must implement:
 
-1. **Discovery of the binary as a plugin.** The file must be named `kubectl-whoadmits`, be executable, and be on `PATH`; then `kubectl whoadmits` invokes it. Confirm with `kubectl plugin list` and note what that command does and does not check.
-2. **Kubeconfig handling through `genericclioptions.ConfigFlags`**, not by parsing `--kubeconfig` yourself. This is the one place the plugin is expected to behave exactly like `kubectl`, including `--context` and `--namespace`.
-3. **The three matching layers, reproduced faithfully**:
-   - `rules` — group/version/resource/operation/scope, including the wildcard forms and the `*/*` case;
-   - `namespaceSelector` and `objectSelector` — label selectors, evaluated against the live Namespace object;
-   - `matchConditions` — CEL, evaluated against a synthesised `request` object.
-   Reproduce the first two. For the third, **report that conditions exist and print them** rather than evaluating them, and say in the output that they are unevaluated — a plugin that silently skips a layer is worse than one that admits to it.
-4. **Output**: one line per matching configuration, naming the object, the webhook name within it, its `failurePolicy`, and which layer matched. Plus a summary line: how many of the matches are `Fail` — because that count is the blast radius.
+1. **Discovery as a plugin.** The file must be named `kubectl-whoadmits`, be executable, and be on `PATH`. Then `kubectl whoadmits` invokes it. Confirm with `kubectl plugin list`, and note what that command does and doesn't check.
+2. **Kubeconfig handling through `genericclioptions.ConfigFlags`.** Don't parse `--kubeconfig` yourself. This is the one place the plugin must behave exactly like `kubectl`, including `--context`, `--namespace` and `--as`.
+3. **The three matching layers, reproduced faithfully:**
+    - `rules`: group, version, resource, operation and scope, including the wildcard forms and the `*/*` case.
+    - `namespaceSelector` and `objectSelector`: label selectors, evaluated against the live Namespace object.
+    - `matchConditions`: CEL, evaluated against a synthesised `request` object.
+
+    Reproduce the first two. For the third, **report that conditions exist and print them**, without evaluating them, and say in the output that they're unevaluated. A plugin that silently skips a layer is worse than one that admits to it.
+4. **Output:** one line per matching configuration, naming the object, the webhook name inside it, its `failurePolicy`, and which layer matched. Then a summary line: how many of the matches are `Fail`. That count is the blast radius.
 
 ```sh
 kubectl whoadmits pods -n tenant --verb=create --as=system:serviceaccount:tenant:default
 ```
 
-**Gate** — [tier 2, a falsifiable written claim](../../strands/build-mechanics.md#gates). The claim: **"my `rules` matcher agrees with the apiserver's, cited to ⟨`file:function`⟩ under `staging/src/k8s.io/apiserver/pkg/admission/plugin/webhook/rules/`, including the ⟨named⟩ edge case."** Find at least one genuine edge case in that matcher — the wildcard handling and the subresource handling are both good hunting — and either reproduce it or state in your output that you do not.
+:white_check_mark: **Expect:** `kubectl plugin list` shows `kubectl-whoadmits`, and the command prints one line per matching webhook plus the `Fail` count.
 
-**Verify from outside** — the plugin's answer must agree with what the cluster actually does. You have the ground truth already: both webhooks log every call.
+## Gate
+
+[Tier 2, a falsifiable written claim](../../strands/build-mechanics.md#gates). The claim:
+
+> "My `rules` matcher agrees with the apiserver's, cited to ⟨`file:function`⟩ in `staging/src/k8s.io/apiserver/pkg/admission/plugin/webhook/predicates/rules/rules.go`, including the ⟨named⟩ edge case."
+
+Find at least one real edge case in that matcher. The wildcard handling and the subresource handling (`Matcher.resource` and `splitResource`) are both good hunting. Either reproduce it, or say in your output that you don't.
+
+## Verify from outside
+
+The plugin's answer must agree with what the cluster actually does. You already have the ground truth: both webhooks log every call.
 
 ```sh
 kubectl whoadmits pods -n tenant --verb=create
@@ -45,19 +59,37 @@ kubectl -n academy-build logs deploy/academy-mutator --tail=0 -f &
 kubectl -n tenant run agree --image=busybox --restart=Never
 ```
 
-Then a case the plugin should get *right by saying no*:
+:white_check_mark: **Expect:** the plugin's list and the webhooks that actually logged a call for `agree` are the same set.
+
+Then two cases the plugin should get *right by saying no*:
 
 ```sh
 kubectl whoadmits pods -n kube-system --verb=create
 kubectl whoadmits configmaps -n tenant --verb=create
 ```
 
-**Expect** — the plugin's list and the webhooks that actually logged a call are the same set. The two negative cases are the interesting ones: `kube-system` is excluded by `namespaceSelector`, `configmaps` by `rules`, and your output should name *which* layer said no, not merely that nothing matched. A tool that reports "no match" without the reason is not useful during the outage it exists for.
+:white_check_mark: **Expect:** `kube-system` is excluded by `namespaceSelector`, and `configmaps` by `rules`. Your output names *which* layer said no, not only that nothing matched.
 
-Expect to be wrong about at least one wildcard. `resources: ["*"]` and `resources: ["*/*"]` are not the same thing, `pods` and `pods/status` are different resources to the matcher, and `apiGroups: ["*"]` with `apiVersions: ["v1"]` is legal and matches more than you would guess.
+**Why:** a tool that reports "no match" without the reason is no use during the outage it exists for.
 
-**Write down** — the citation and the edge case, and one sentence, [which the checklist wants](../../phases/03-api-machinery.md#checklist): why this artifact has no stage 2. Write it in terms of what stage 2 *is* rather than what this binary lacks — the useful form is a definition, not an exemption.
+:warning: **Expect to be wrong about at least one wildcard.** `resources: ["*"]` and `resources: ["*/*"]` aren't the same thing. `pods` and `pods/status` are different resources to the matcher. `apiGroups: ["*"]` with `apiVersions: ["v1"]` is legal, and matches more than you'd guess.
 
-**Footprint note** — none. The plugin is a client binary built and run on `forge`; it adds nothing to the cluster and nothing to the ceiling.
+## Takeaway
 
-**Teardown** — delete the `agree` pod. **Keep the plugin on `PATH`** — [the chaos drill](26-3c1-corrupt-a-cabundle.md) is where it earns itself, because it answers *"what is currently able to block this write"* without attempting the write. **The topology stays.**
+> Matching has three layers, and a tool that explains a match must name the layer. A client binary has no stage 2 because stage 2 is shipping into a cluster.
+
+## Write down
+
+- [ ] The citation and the edge case.
+- [ ] One sentence, [which the checklist wants](../../phases/03-api-machinery.md#checklist): why this artifact has no stage 2. Write it in terms of what stage 2 *is*, not what this binary lacks. The useful form is a definition, not an exemption.
+
+## Clean up
+
+```sh
+kubectl -n tenant delete pod agree
+```
+
+Stop the two background `logs -f` jobs. **Keep the plugin on `PATH`.** [The chaos drill](26-3c1-corrupt-a-cabundle.md) is where it earns its keep, because it answers *"what can currently block this write?"* without attempting the write. The topology stays up.
+
+??? info "Resource notes"
+    None. The plugin is a client binary, built and run on `forge`. It adds nothing to the cluster and nothing to the memory ceiling.

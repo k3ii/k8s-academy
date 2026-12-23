@@ -1,50 +1,87 @@
 <a id="a-url-becomes-a-requestinfo"></a>
-# Four URLs, predicted before they are parsed
+# Six URLs, predicted before they are parsed
 
-**Claim** — given `requestinfo.go` alone you can predict `{verb, apiGroup, apiVersion, resource, subresource, namespace, name}` for any URL the apiserver serves, including the two that do not decompose the way the path suggests.
+!!! abstract "At a glance"
+    **You will learn:** from `requestinfo.go` alone you can predict `{verb, apiGroup, apiVersion, resource, subresource, namespace, name}` for any URL the apiserver serves. That includes the two that don't break down the way the path suggests.
 
-**Rests on** — [the running apiserver](05-hand-start-an-apiserver.md), and [module 3.1's first filter question](../../phases/03-api-machinery.md#m3-1).
+    **Before you start:** no topology. You need `forge` with the etcd and apiserver from [lab 5](05-hand-start-an-apiserver.md), still running.
 
-**Topology** — **none.** `forge` and the apiserver from [the previous exercise](05-hand-start-an-apiserver.md), still running.
+    **Keep it running:** leave the audit log on. [Lab 7](07-rejected-at-authorization-not-admission.md) and [lab 11](11-the-node-authorizer-graph.md) read it.
 
-**Do**
+## Why this matters
 
-1. Read `staging/src/k8s.io/apiserver/pkg/endpoints/filters/requestinfo.go` and, in `staging/src/k8s.io/apiserver/pkg/endpoints/request/requestinfo.go`, the `NewRequestInfo` method. Two questions to answer from it before you run anything:
-   - Which path prefixes make a request **non-resource** rather than resource-scoped, and what is `RequestInfo.Path` set to then?
-   - Where in the parse is the HTTP method turned into a `Verb`, and which two verbs are *not* HTTP methods?
+Turning the URL into a `RequestInfo` is the first thing the handler chain does with a request. Authorization and API Priority and Fairness both take the `RequestInfo` as input, which is why it comes first. This answers [module 3.1's first filter question](../../phases/03-api-machinery.md#m3-1). It's also the first stage of [the capstone trace](45-the-capstone-trace.md), and the only stage that is pure parsing.
 
-2. **Predict, in writing, all seven fields** for each of these, before issuing them:
+## Setup
 
-   ```
-   GET  /api/v1/namespaces/default/pods
-   GET  /api/v1/namespaces/default/pods/probe/log
-   GET  /apis/apps/v1/deployments
-   GET  /api/v1/namespaces/default/pods?watch=true
-   GET  /healthz
-   GET  /api/v1/namespaces/kube-system
-   ```
+### 1. Turn on the audit log
 
-   The fifth is the trap and the sixth is the better trap: `namespaces` is a resource that lives at the cluster scope, so `RequestInfo.Namespace` for the sixth is not the obvious answer twice over.
+The audit log records, field by field, what the apiserver decided about each request. Write a policy that logs metadata for everything:
 
-3. Issue each one and let the apiserver tell you what it decided. The audit log is the field-by-field answer; turn it on by restarting the apiserver with a policy that logs metadata for everything:
+```sh
+cat > ~/apiserver/audit-policy.yaml <<'YAML'
+apiVersion: audit.k8s.io/v1
+kind: Policy
+rules:
+  - level: Metadata
+YAML
+```
 
-   ```sh
-   cat > ~/apiserver/audit-policy.yaml <<'YAML'
-   apiVersion: audit.k8s.io/v1
-   kind: Policy
-   rules:
-     - level: Metadata
-   YAML
-   ```
+Stop the apiserver, then start it again with [lab 5's](05-hand-start-an-apiserver.md) flags plus the two audit flags:
 
-   then add to the flag set from [the previous exercise](05-hand-start-an-apiserver.md):
+```sh
+pkill -f 'kube-apiserver --etcd-servers' ; sleep 2
+~/kube-apiserver \
+  --etcd-servers=http://127.0.0.1:2379 \
+  --service-account-key-file=$HOME/apiserver/sa.pub \
+  --service-account-signing-key-file=$HOME/apiserver/sa.key \
+  --service-account-issuer=https://kubernetes.default.svc.cluster.local \
+  --token-auth-file=$HOME/apiserver/tokens.csv \
+  --authorization-mode=RBAC \
+  --cert-dir=$HOME/apiserver/certs \
+  --bind-address=127.0.0.1 \
+  --secure-port=6443 \
+  --audit-policy-file=$HOME/apiserver/audit-policy.yaml \
+  --audit-log-path=/tmp/audit.log \
+  --v=4 >/tmp/apiserver.log 2>&1 &
+```
 
-   ```
-   --audit-policy-file=$HOME/apiserver/audit-policy.yaml
-   --audit-log-path=/tmp/audit.log
-   ```
+:white_check_mark: **Expect:** `kubectl get ns` works again after a few seconds, and `/tmp/audit.log` starts filling with JSON lines.
 
-**Observe**
+Later labs say "restart the apiserver". They mean this command, with whatever flag that lab changes.
+
+## Steps
+
+### 1. Read the parser
+
+Read `staging/src/k8s.io/apiserver/pkg/endpoints/filters/requestinfo.go`. Then, in `staging/src/k8s.io/apiserver/pkg/endpoints/request/requestinfo.go`, read the `NewRequestInfo` method. Answer two questions from it before you run anything:
+
+- Which path prefixes make a request a **resource** request? What is anything else, and what is `RequestInfo.Path` set to?
+- Where does the HTTP method become a `Verb`? Which verbs need more than the method to decide?
+
+:white_check_mark: **Expect:**
+
+- Only `/api` and `/apis` paths with enough segments are resource requests. Everything else is non-resource, and `Path` keeps the raw URL path.
+- The method is lowercased into a starting verb (`POST` becomes `create`, `PUT` becomes `update`, and so on). `list`, `watch` and `deletecollection` are decided later, from whether the URL names an object and from the query.
+
+### 2. Predict all seven fields
+
+Write your prediction for each URL **before** you send it:
+
+```
+GET  /api/v1/namespaces/default/pods
+GET  /api/v1/namespaces/default/pods/probe/log
+GET  /apis/apps/v1/deployments
+GET  /api/v1/namespaces/default/pods?watch=true
+GET  /healthz
+GET  /api/v1/namespaces/kube-system
+```
+
+:white_check_mark: **Expect:** a six-row table with seven fields per row.
+
+**Why:** the fifth is a trap and the sixth is a better one. `namespaces` is a resource that lives at cluster scope, so `RequestInfo.Namespace` for the sixth isn't the obvious answer, twice over.
+
+### 3. Send them and read the audit log
 
 ```sh
 for p in /api/v1/namespaces/default/pods \
@@ -61,13 +98,23 @@ jq -r '[.verb, .objectRef.apiGroup, .objectRef.apiVersion, .objectRef.resource,
         .requestURI] | @tsv' /tmp/audit.log
 ```
 
-**Expect** — your predictions are right for four of six. The two that are not:
+:white_check_mark: **Expect:** each request appears more than once, one line per audit stage (`RequestReceived`, then `ResponseComplete`). The pod named `probe` doesn't exist, so the `log` request returns `404`, but it is still parsed and logged. Your predictions are right for four of the six. The two that aren't:
 
-- **`?watch=true` produces `verb: watch`, not `verb: get`.** The query parameter, not the method, decides. `list` and `watch` are the two verbs the HTTP method cannot supply, and this is where they are manufactured.
-- **`/healthz` has no `objectRef` at all** — it is non-resource, and the field that carries its identity is the path. RBAC rules for it are `nonResourceURLs`, a separate stanza, which is why a ClusterRole granting `get` on everything still cannot grant `/healthz`.
+- **`?watch=true` gives `verb: watch`, not `list`.** The query parameter decides, not the method. A `GET` without a name becomes `list` or `watch` right here in the parser.
+- **`/healthz` has no `objectRef` at all.** It's non-resource, and the path carries its identity. RBAC rules for it go in `nonResourceURLs`, a separate stanza. That's why a ClusterRole granting `get` on every resource still can't grant `/healthz`.
 
-`/api/v1/namespaces/kube-system` shows `resource: namespaces`, `name: kube-system`, and `namespace: kube-system` — the namespace field is populated even though this is a cluster-scoped read, because the parser sets it from the path segment. If you predicted an empty namespace, read the method again; the reason is one branch and it is worth being wrong about once.
+**Why:** `/api/v1/namespaces/kube-system` shows `resource: namespaces`, `name: kube-system` and `namespace: kube-system`. The namespace field is filled in even though this is a cluster-scoped read, because the parser sets it from the path segment after `namespaces`. If you predicted an empty namespace, read the method again. The reason is one branch, and it's worth being wrong about once.
 
-**Write down** — the six-row prediction table with your answer and the audit log's answer side by side, the `file:function` you predicted from, and the one sentence explaining where `watch` comes from. This table is the first stage of [the capstone trace](45-the-capstone-trace.md) and it is the only stage that is pure parsing.
+## Takeaway
 
-**Teardown** — delete `/tmp/audit.log` and remove the two audit flags if you do not want them for the rest of the module (keep them; [the authorization exercise](07-rejected-at-authorization-not-admission.md) reads the same log). **The apiserver and etcd stay up. No topology is up.**
+> The verb on a request is the parser's decision, not the HTTP method. `list` and `watch` are made up from the path and the query.
+
+## Write down
+
+- [ ] The six-row table, with your prediction and the audit log's answer side by side.
+- [ ] The `file:function` you predicted from.
+- [ ] One sentence on where `watch` comes from.
+
+## Clean up
+
+You can delete `/tmp/audit.log` and drop the two audit flags if you don't want them for the rest of the module. Keep them: [lab 7](07-rejected-at-authorization-not-admission.md) reads the same log. The apiserver and etcd stay up. No topology is up.

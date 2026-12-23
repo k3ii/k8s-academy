@@ -1,65 +1,137 @@
 <a id="toggle-a-built-in-plugin"></a>
 # Defaults that appear and vanish with one flag
 
-**Claim** — several fields you have always seen on a Pod are not defaults in the schema at all; they are written by admission plugins, and turning one plugin off makes them stop existing. The apiserver will also tell you, in its own metrics, exactly which plugins ran for your request.
+!!! abstract "At a glance"
+    **You will learn:** several fields you always see on a Pod aren't schema defaults. Admission plugins write them, and turning one plugin off makes them stop appearing. The apiserver's own metrics tell you which plugins ran for your request.
 
-**Rests on** — [the refusal that never reached admission](07-rejected-at-authorization-not-admission.md), which asserted a plugin had not run. This exercise gives you the counter that proves it, and [module 3.2's opening claim](../../phases/03-api-machinery.md#m3-2) — that admission is just a function — is what it makes concrete.
+    **Before you start:** `forge` only, with [the apiserver from lab 5](05-hand-start-an-apiserver.md) running and the `default` ServiceAccount from [lab 12](12-what-a-strategy-decides.md). No topology.
 
-**Topology** — **none.** `forge`, [the running apiserver](05-hand-start-an-apiserver.md).
+## Why this matters
 
-**Do**
+[Lab 7](07-rejected-at-authorization-not-admission.md) claimed a plugin hadn't run. This lab gives you the counter that proves it. It also makes [module 3.2's opening claim](../../phases/03-api-machinery.md#m3-2) concrete: admission is just a function, and you can switch one off. A field missing from a stored object can mean the user didn't set it, or that a plugin isn't running. You need to be able to tell which.
 
-1. First, find out what is on. There is no flag that prints the enabled set, so read it from the source of truth for defaults — `pkg/kubeapiserver/options/plugins.go` — and answer: **which plugins are in the default-on list, and which of those are mutating?** The file distinguishes *registered* from *enabled by default*, and the distinction matters.
+## Steps
 
-2. Create a plain Pod and note three fields nobody typed:
+### 1. Find out what's on
 
-   ```sh
-   kubectl --context=admin create -f - <<'YAML'
-   apiVersion: v1
-   kind: Pod
-   metadata: {name: defaults, namespace: default}
-   spec:
-     containers: [{name: c, image: busybox}]
-   YAML
-   kubectl --context=admin get pod defaults -o yaml \
-     | grep -E 'serviceAccount|volumeMounts|volumes|projected|tolerations' -A3
-   ```
+Read `pkg/kubeapiserver/options/plugins.go`. It separates *registered* plugins (`AllOrderedPlugins`) from *enabled by default* (`DefaultOffAdmissionPlugins` builds the default-on set). Answer: which plugins are on by default, and which of those mutate?
 
-3. Read the admission metrics for that request:
-
-   ```sh
-   kubectl --context=admin get --raw /metrics \
-     | grep '^apiserver_admission_controller_admission_duration_seconds_count' \
-     | grep 'operation="CREATE"'
-   ```
-
-4. Restart the apiserver with the ServiceAccount plugin off:
-
-   ```
-   --disable-admission-plugins=ServiceAccount
-   ```
-
-   and create the identical Pod under a new name.
-
-5. Restart once more with a plugin that is registered but **off** by default turned on — `--enable-admission-plugins=AlwaysPullImages` — and create the Pod a third time.
-
-**Observe**
+Then check your answer against what the running apiserver loaded:
 
 ```sh
-kubectl --context=admin get pod defaults  -o jsonpath='{.spec.serviceAccountName}{"\n"}'
-kubectl --context=admin get pod nosa      -o jsonpath='{.spec.serviceAccountName}{"\n"}'
+grep 'admission controller(s) successfully in the following order' /tmp/apiserver.log
+```
+
+:white_check_mark: **Expect:** two lines, one listing the mutating plugins and one the validating plugins, in chain order. `ServiceAccount`, `LimitRanger` and `DefaultTolerationSeconds` are in the mutating line. Some names appear in both lines.
+
+### 2. Create a plain Pod and find the fields nobody typed
+
+```sh
+kubectl --context=admin create -f - <<'YAML'
+apiVersion: v1
+kind: Pod
+metadata: {name: defaults, namespace: default}
+spec:
+  containers: [{name: c, image: busybox}]
+YAML
+kubectl --context=admin get pod defaults -o yaml \
+  | grep -E 'serviceAccount|volumeMounts|volumes|projected|tolerations' -A3
+```
+
+:white_check_mark: **Expect:**
+
+- `serviceAccountName: default`.
+- A projected volume named `kube-api-access-…` that you didn't ask for.
+- A `volumeMount` at `/var/run/secrets/kubernetes.io/serviceaccount`.
+- Two `tolerations` for `not-ready` and `unreachable` with `tolerationSeconds: 300`.
+
+**Why:** the first three are all written by one plugin, `ServiceAccount`. The tolerations come from a second one, `DefaultTolerationSeconds`.
+
+### 3. Read the admission metrics
+
+```sh
+kubectl --context=admin get --raw /metrics \
+  | grep '^apiserver_admission_controller_admission_duration_seconds_count' \
+  | grep 'operation="CREATE"'
+```
+
+:white_check_mark: **Expect:** one series per plugin, operation and `rejected` value, with a `type` label of `admit` or `validate`. Some plugins appear under both types.
+
+**Why:** a plugin that implements both interfaces isn't two plugins. It's called once in the mutating phase and once in the validating phase.
+
+### 4. Turn the ServiceAccount plugin off
+
+Stop the apiserver and start it again with the same flags as before (lab 5's command plus the audit flags from lab 6), adding:
+
+```
+--disable-admission-plugins=ServiceAccount
+```
+
+Then create the same Pod under a new name:
+
+```sh
+pkill -f 'kube-apiserver --etcd-servers'     # then restart with the extra flag
+kubectl --context=admin create -f - <<'YAML'
+apiVersion: v1
+kind: Pod
+metadata: {name: nosa, namespace: default}
+spec:
+  containers: [{name: c, image: busybox}]
+YAML
+kubectl --context=admin get pod nosa -o jsonpath='{.spec.serviceAccountName}{"\n"}'
+```
+
+:white_check_mark: **Expect:** an empty line. `nosa` has no `serviceAccountName`, no token volume and no mount. There's no error and no warning, and a container in it would never get a token.
+
+**Why:** this is also the plugin that refused Pods before you created the `default` ServiceAccount in lab 12. With it off, nothing checks that the ServiceAccount exists.
+
+### 5. Turn on a plugin that's off by default
+
+Restart once more. Remove `--disable-admission-plugins` and add:
+
+```
+--enable-admission-plugins=AlwaysPullImages
+```
+
+Create a Pod that asks for `IfNotPresent` explicitly. Use a tagged image: for an untagged or `:latest` image, `imagePullPolicy` already defaults to `Always`, which would hide what the plugin does.
+
+```sh
+kubectl --context=admin create -f - <<'YAML'
+apiVersion: v1
+kind: Pod
+metadata: {name: pullalways, namespace: default}
+spec:
+  containers: [{name: c, image: "busybox:1.36", imagePullPolicy: IfNotPresent}]
+YAML
 kubectl --context=admin get pod pullalways -o jsonpath='{.spec.containers[0].imagePullPolicy}{"\n"}'
 kubectl --context=admin get --raw /metrics | grep 'admission_controller_admission_duration_seconds_count' | grep -c 'type="admit"'
 ```
 
-**Expect** — the first Pod has `serviceAccountName: default`, a projected volume it did not ask for, and a `volumeMount` at `/var/run/secrets/kubernetes.io/serviceaccount`. **All three are written by one admission plugin**, and with it disabled the second Pod has none of them — no error, no warning, and a container that will never have a token.
+:white_check_mark: **Expect:**
 
-`AlwaysPullImages` rewrites `imagePullPolicy` to `Always` regardless of what you set, which is the clearest possible demonstration that a mutating plugin can overwrite an explicit user choice, not merely fill a blank. That is worth sitting with before [you write one](22-the-mutating-webhook-cert-manager-signs.md).
+- `Always`. The plugin overwrote the value you set.
+- `ServiceAccount` and the other default plugins still show up in the metrics.
 
-The metrics are the payoff: one time series **per plugin per operation**, with a `type` label of `admit` or `validate`. Some plugins appear under both, which is the source of a common misreading — a plugin implementing both interfaces is not two plugins and does not run twice in one pass.
+**Why:** a mutating plugin can overwrite an explicit user choice, not just fill in a blank. Keep that in mind before [you write one](22-the-mutating-webhook-cert-manager-signs.md).
 
-The likely stumble is that `--disable-admission-plugins` and `--enable-admission-plugins` are *both* deltas against the default list, not replacements. Passing `--enable-admission-plugins=AlwaysPullImages` does not turn everything else off; if you expected it to, the metrics will correct you immediately.
+:warning: **`--enable-admission-plugins` and `--disable-admission-plugins` both change the default list. Neither replaces it.** Enabling `AlwaysPullImages` doesn't turn everything else off. If you expected it to, the metrics show you otherwise.
 
-**Write down** — the three fields the ServiceAccount plugin writes, the metric name and its `type` label values, and one sentence you can use later: **"a field absent from a stored object may mean the user did not set it, or may mean a plugin is not running."** That ambiguity is the reason the metric exists.
+## Takeaway
 
-**Teardown** — delete the three pods; restart the apiserver with the plugin flags **removed**, so the default set is back for the rest of the phase. Verify with a fresh pod that `serviceAccountName: default` returned. **The apiserver and etcd stay up. No topology is up.**
+> A field absent from a stored object may mean the user didn't set it, or may mean a plugin isn't running.
+
+That ambiguity is why the admission metric exists.
+
+## Write down
+
+- [ ] The three fields the `ServiceAccount` plugin writes.
+- [ ] The metric name, and the values of its `type` label.
+- [ ] The takeaway sentence above, in your own words.
+
+## Clean up
+
+```sh
+kubectl --context=admin delete pod defaults nosa pullalways
+```
+
+Restart the apiserver with both plugin flags **removed**, so the default set is back for the rest of the phase. Create a fresh Pod to check that `serviceAccountName: default` is back, then delete it. **The apiserver and etcd stay up.** No topology is up.

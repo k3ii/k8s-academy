@@ -38,7 +38,7 @@ Labs 5–12 · Runs on: `forge` only · [Module reading](../../phases/03-api-mac
 | # | Lab | What it shows |
 |---|---|---|
 | 5 | [An apiserver you built, started from flags](05-hand-start-an-apiserver.md) | The instrumentable apiserver the next seven exercises depend on — and the phase's footprint deviation. |
-| 6 | [Four URLs, predicted before they are parsed](06-a-url-becomes-a-requestinfo.md) | `RequestInfo` is the input to authorization *and* APF, which is why it comes first. |
+| 6 | [Six URLs, predicted before they are parsed](06-a-url-becomes-a-requestinfo.md) | `RequestInfo` is the input to authorization *and* APF, which is why it comes first. |
 | 7 | [The same request, refused at two different stages](07-rejected-at-authorization-not-admission.md) | Proves admission never ran, rather than asserting it. |
 | 8 | [Where validating admission is actually called from](08-the-order-of-calls-in-create-go.md) | The five log points that become the capstone trace's backbone. |
 | 9 | [`resourceVersion` is etcd's `mod_revision`](09-a-precondition-becomes-a-txn.md) | Where P2's transaction turns out to have been under a familiar field all along. |
@@ -54,7 +54,7 @@ Labs 13–16 · Runs on: `forge` only · [Module reading](../../phases/03-api-ma
 |---|---|---|
 | 13 | [Defaults that appear and vanish with one flag](13-toggle-a-built-in-plugin.md) | Built-in admission stops being invisible the moment you switch one off. |
 | 14 | [The two-method guarantee, cited and then watched](14-the-line-that-orders-the-chain.md) | `chain.go` does not prove the ordering; finding the honest citation is the exercise. |
-| 15 | [Reinvocation, written as a claim before it is seen](15-why-a-mutating-webhook-reruns.md) | A prediction table written from KEP-1904, scored eight exercises later. |
+| 15 | [Reinvocation, written as a claim before it is seen](15-why-a-mutating-webhook-reruns.md) | A prediction table written from KEP-492, scored eight exercises later. |
 | 16 | [A rejection with no network hop in it](16-a-policy-with-no-webhook.md) | The CEL half of the comparison, deliberately enforcing the same rule the webhook will. |
 
 ## Module 3.3 — Build: three webhooks and a plugin
@@ -94,13 +94,13 @@ Labs 33–41 · Runs on: `pair` · [Module reading](../../phases/03-api-machiner
 | # | Lab | What it shows |
 |---|---|---|
 | 33 | [`too old resource version`, produced on demand](33-overflow-the-ring.md) | Predict the ring capacity from the constants, then overflow it — twice, two ways. |
-| 34 | [Two `too old` errors, one wording, different causes](34-the-same-failure-two-layers.md) | The same words at two layers, and why the wire format cannot tell them apart. |
+| 34 | [Two `too old` errors, one status code, different causes](34-the-same-failure-two-layers.md) | The watch cache and etcd word it differently. Only the code and reason match, so a client can't tell them apart. |
 | 35 | [A watch event that carries no object change](35-a-bookmark-advances-nothing-else.md) | Two watches side by side; only one survives the churn. |
 | 36 | [Which of your reads reached etcd](36-cache-or-etcd.md) | A seven-row prediction table scored against metrics, and KEP-2340's mechanism observed. |
 | 37 | [Two owners, one field, one conflict](37-managedfields-and-a-conflict.md) | Three ways to resolve a `409`, each changing ownership differently. |
 | 38 | [Naming the FlowSchema for a request you sent](38-which-flowschema-caught-the-request.md) | APF is predictable from the request alone, and the apiserver returns the answer in a header. |
 | 39 | [3.C3 — one client, one priority level, everyone in it queued](39-3c3-starve-an-apf-priority-level.md) | The distinguisher decides fairness; concurrency shares decide capacity. Getting those the wrong way round is the outage. |
-| 40 | [3.C4 — the apiserver stops; the controllers do not](40-3c4-apiserver-down-controllers-up.md) | The level-triggered payoff, produced as evidence P4 can reason from. |
+| 40 | [3.C4 — the apiserver stops; the controllers stop acting](40-3c4-apiserver-down-controllers-up.md) | Running pods keep running; the controllers lose their lease and stop acting. The evidence Phase 4 reasons from. |
 | 41 | [3.C5 — x509 from the inside](41-3c5-an-expired-component-certificate.md) | Closes the look-alike list at three rows, and shows a dead controller-manager as a cluster that ignores your writes. |
 
 ## Module 3.6 — The single-binary contrast: k0s
