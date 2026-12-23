@@ -1,67 +1,159 @@
 <a id="3c2-garbage-from-the-conversion-webhook"></a>
 # 3.C2 — every read of one resource type fails
 
-**Claim** — a conversion webhook returning malformed objects breaks *reads*, not writes; the failure is scoped to one CRD and does not touch anything else in the cluster; and the repair is available because the broken path is not on the way to fixing it — which is exactly the property [3.C1](26-3c1-corrupt-a-cabundle.md) did not have.
+!!! abstract "At a glance"
+    **You will learn:** a conversion webhook that returns malformed objects breaks *reads*, not writes. The failure is limited to one CRD and touches nothing else in the cluster. The repair is available because the broken path isn't on the way to fixing it, which is exactly what [3.C1 in lab 26](26-3c1-corrupt-a-cabundle.md) lacked.
 
-**Rests on** — [3.C1](26-3c1-corrupt-a-cabundle.md), which this is the deliberate contrast to, and [the conversion webhook](28-the-conversion-webhook.md), which is the thing being broken. [The drill's framing](../../phases/03-api-machinery.md#chaos) sets the question.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued from [lab 31](31-an-apiservice-routes-out-of-process.md), with [the conversion webhook from lab 28](28-the-conversion-webhook.md) running. This drill is the deliberate contrast to 3.C1.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued from [the aggregation exercise](31-an-apiservice-routes-out-of-process.md).
+## Why this matters
 
-**Setup — write the escape hatch down first, as always.** Before breaking anything, establish and record the two exits:
+[The drill's framing in the phase file](../../phases/03-api-machinery.md#chaos) asks how far one broken extension reaches. 3.C1 showed a webhook blocking its own repair. This one shows a failure that stays in its lane, and the exact property that keeps it there. The truth also turns out narrower than "every read fails", and the narrower version is the useful one.
 
-1. `kubectl patch crd widgets.academy.k3ii.dev --type=merge -p '{"spec":{"conversion":{"strategy":"None"}}}'` — takes the webhook off the path entirely. Verify **now**, while everything works, that you can run this. Then set it back.
-2. The Deployment rollback: `kubectl -n academy-build rollout undo deploy/academy-converter`.
+## Setup
 
-Then populate: ten Widgets through `v1`, ten through `v2`. Confirm all twenty read cleanly through both versions.
+### 1. Write the escape hatch down first, as always
 
-**Do**
+Establish and record the two exits before breaking anything:
 
-1. Break the handler. Pick **one** and note which — they fail differently, and choosing is part of the drill:
+1. Take the webhook off the path entirely. The `webhook` block must be removed in the same patch: the apiserver rejects a CRD whose strategy is `None` but which still has webhook settings.
 
-   | Break | One-line change |
-   |---|---|
-   | Wrong count | return `convertedObjects` with the last element dropped |
-   | Wrong kind | set `kind: Gadget` on every converted object |
-   | Dropped metadata | return the converted `spec` on a fresh object with empty `metadata` |
-   | Invalid JSON | write a trailing `}` into the response body |
+    ```sh
+    kubectl patch crd widgets.academy.k3ii.dev --type=merge \
+      -p '{"spec":{"conversion":{"strategy":"None","webhook":null}}}'
+    ```
 
-   Rebuild, push, `kubectl rollout restart deploy/academy-converter`, and wait for it to be `Available`.
+2. Roll the Deployment back: `kubectl -n academy-build rollout undo deploy/academy-converter`.
 
-2. Read. Then read wider, and keep a note of the first command in this list that fails:
+Verify exit 1 **now**, while everything works. Then put the webhook back. `cert-manager` re-injects the `caBundle` within seconds:
 
-   ```sh
-   kubectl -n tenant get widgets.v2.academy.k3ii.dev
-   kubectl -n tenant get widgets.v1.academy.k3ii.dev    # the storage version
-   kubectl -n tenant get widget one-name -o yaml
-   kubectl get widgets -A
-   kubectl get pods -A
-   kubectl get all -n tenant
-   ```
+```sh
+kubectl patch crd widgets.academy.k3ii.dev --type=merge -p '{"spec":{"conversion":{"strategy":"Webhook","webhook":{"conversionReviewVersions":["v1"],"clientConfig":{"service":{"name":"academy-converter","namespace":"academy-build","path":"/convert","port":443}}}}}}'
+kubectl get crd widgets.academy.k3ii.dev -o jsonpath='{.spec.conversion.webhook.clientConfig.caBundle}' | head -c 40; echo
+```
 
-3. Write. Predict first: does creating a **new** `v1` Widget succeed?
+:white_check_mark: **Expect:** both patches are accepted, and the `caBundle` is back.
 
-4. Delete one. Predict first.
+### 2. Populate
 
-5. Find the blast radius from the apiserver's side, on `.130`:
+Create ten Widgets through `v1` and ten through `v2`. Confirm all twenty read cleanly through both versions.
 
-   ```sh
-   ssh zain@10.10.10.130 'sudo crictl logs $(sudo crictl ps -q --name kube-apiserver) 2>&1 | tail -60'
-   kubectl get --raw /metrics | grep -E 'apiserver_request_total\{.*widgets' | head
-   kubectl get --raw /metrics | grep apiextensions
-   ```
+:white_check_mark: **Expect:** twenty Widgets, all stored as `v1`.
 
-6. Repair with exit 2. Then, separately, ask what would have happened if the conversion webhook had been serving the CRD that stored your `cert-manager` `Certificate` objects.
+## Steps
 
-**Observe** — the exact error text, which of the six commands in step 2 failed, and whether the failure is per-object or per-list.
+### 1. Break the handler
 
-**Expect** — reads through the **non-storage** version fail. Reads through the storage version may succeed, and whether they do depends on which break you chose — the conversion webhook is invoked when the requested version differs from the stored one, so a `v1` read of a `v1`-stored object can bypass it entirely. That asymmetry is the finding; the drill's framing says "every read of that CRD's objects" and the truth is narrower and more useful.
+Pick **one** break and note which. They fail differently, and choosing is part of the drill:
 
-`kubectl get pods`, `kubectl get all -n tenant` and everything outside the group keep working. Compare against [step 4 of the aggregation exercise](31-an-apiservice-routes-out-of-process.md), where one broken component *did* break unrelated discovery: an `APIService` participates in discovery, a CRD's conversion does not. Two extension mechanisms, two blast radii.
+| Break | One-line change |
+|---|---|
+| Wrong count | return `convertedObjects` with the last element dropped |
+| Wrong kind | set `kind: Gadget` on every converted object |
+| Dropped metadata | return the converted `spec` on a fresh object with empty `metadata` |
+| Invalid JSON | write a trailing `}` into the response body |
 
-Writes: a create through `v1` while `v1` is the storage version does **not** call the conversion webhook and succeeds. A create through `v2` fails. Deletes succeed, and `kubectl delete widget x` may still print an error because it fetched the object first — the delete happened anyway. Check that rather than believing the exit code.
+Rebuild, push, `kubectl -n academy-build rollout restart deploy/academy-converter`, and wait for it to be `Available`.
 
-The repair works, and the reason it works is worth stating explicitly next to 3.C1: `Deployment`, `ReplicaSet` and `Pod` are not `Widget`s, so nothing on the path to the fix passes through the broken conversion. **A broken extension is survivable exactly when it does not sit under its own repair path.** Step 6's question is the general form of that, and the answer is why [the self-exclusion](24-matchconditions-stop-the-call.md) is a habit rather than a trick.
+:white_check_mark: **Expect:** the new pod is running. Nothing has failed yet.
 
-**Write down** — which break you chose and its exact error, the first-failing command from step 2, the storage-version asymmetry, the write and delete results against your predictions, and one sentence stating the survivability rule. Add the new error text to [the running list of look-alike failures](04-mis-sign-a-client-cert.md) if it belongs there — decide, and say why either way.
+### 2. Read, then read wider
 
-**Teardown** — restore the handler, redeploy, confirm all twenty Widgets read cleanly through both versions. Delete the Widgets, the `Widget` CRD, the `APIService`, and the three webhook Deployments with their configurations — **module 3.4's whole apparatus goes here**, because [module 3.5](33-overflow-the-ring.md) needs a cluster whose watch traffic is yours and not your webhooks'. **The topology stays.**
+Note the first command in this list that fails:
+
+```sh
+kubectl -n tenant get widgets.v2.academy.k3ii.dev
+kubectl -n tenant get widgets.v1.academy.k3ii.dev    # the storage version
+kubectl -n tenant get widget one-name -o yaml
+kubectl get widgets -A
+kubectl get pods -A
+kubectl get all -n tenant
+```
+
+:white_check_mark: **Expect:**
+
+- Reads through `v2` fail, including the plain `widget` and `widgets` forms, because those mean `v2`, the newest version. The error depends on your break: `returned 19 objects, expected 20` for the count, `invalid kind` for `Gadget`, `must have the same name` (or `missing metadata`) for the metadata, or `conversion webhook for ... failed` for invalid JSON.
+- Reads through `v1` **succeed, whichever break you chose.**
+- `kubectl get pods -A` and `kubectl get all -n tenant` keep working.
+
+**Why:** the apiserver only sends the webhook objects that aren't already in the requested version. Every Widget is stored as `v1`, so a `v1` read never calls the webhook. The drill's title says "every read" fails. The truth is narrower and more useful.
+
+Compare with [step 4 of lab 31](31-an-apiservice-routes-out-of-process.md), where one broken component *did* break unrelated discovery. An `APIService` takes part in discovery, and a CRD's conversion doesn't. Two extension mechanisms, two blast radii.
+
+### 3. Write
+
+Predict first: does creating a **new** `v1` Widget succeed? Then try one through `v1` and one through `v2`.
+
+:white_check_mark: **Expect:** the `v1` create succeeds. The `v2` create fails.
+
+**Why:** a `v1` object needs no conversion on its way to `v1` storage. A `v2` object must be converted to `v1` before it can be stored, and that's the broken path.
+
+### 4. Delete one
+
+Predict first. Then delete one Widget through the default version, and check the result through `v1`:
+
+```sh
+kubectl -n tenant delete widget one-name; echo "exit=$?"
+kubectl -n tenant get widgets.v1.academy.k3ii.dev one-name
+```
+
+:white_check_mark: **Expect:** record what the delete printed, and whether the object is actually gone. Don't trust the exit code either way. A delete through `v1` (`widgets.v1.academy.k3ii.dev`) never needs the webhook.
+
+### 5. Find the blast radius from the apiserver's side
+
+On `.130`:
+
+```sh
+ssh zain@10.10.10.130 'sudo crictl logs $(sudo crictl ps -q --name kube-apiserver) 2>&1 | tail -60'
+kubectl get --raw /metrics | grep -E 'apiserver_request_total\{.*widgets' | head
+kubectl get --raw /metrics | grep conversion_webhook
+```
+
+:white_check_mark: **Expect:** errors only for `widgets`. The conversion metrics (`apiserver_conversion_webhook_request_total` and `apiserver_conversion_webhook_duration_seconds`) show failed requests.
+
+:warning: **If `grep apiextensions` finds nothing,** that's expected. The conversion metrics aren't named after the package.
+
+### 6. Repair, then generalise
+
+Repair with exit 2:
+
+```sh
+kubectl -n academy-build rollout undo deploy/academy-converter
+kubectl -n academy-build rollout status deploy/academy-converter
+kubectl -n tenant get widgets.v2.academy.k3ii.dev
+```
+
+:white_check_mark: **Expect:** the rollback succeeds, and `v2` reads work again.
+
+**Why:** `Deployment`, `ReplicaSet` and `Pod` aren't `Widget`s, so nothing on the path to the fix passes through the broken conversion. **A broken extension is survivable exactly when it doesn't sit under its own repair path.**
+
+Then ask, separately: what would have happened if this conversion webhook had been serving the CRD that stores your `cert-manager` `Certificate` objects? That's the general form of the rule, and the answer is why [the self-exclusion from lab 24](24-matchconditions-stop-the-call.md) is a habit, not a trick.
+
+## Takeaway
+
+> A broken conversion webhook fails reads of one CRD through the versions that need converting, and nothing else. It's survivable because the repair doesn't go through it.
+
+## Write down
+
+- [ ] Which break you chose, and its exact error.
+- [ ] The first command in step 2 that failed.
+- [ ] The storage-version asymmetry.
+- [ ] The write and delete results, against your predictions.
+- [ ] One sentence stating the survivability rule.
+- [ ] Whether the new error text belongs in [the running list of look-alike failures](04-mis-sign-a-client-cert.md). Decide, and say why either way.
+
+## Clean up
+
+1. Make sure the handler is restored and redeployed. Confirm all remaining Widgets read cleanly through both versions.
+2. Remove **module 3.4's whole apparatus**: the Widgets, the `Widget` CRD, the `APIService` if it's still there, and the three webhook Deployments with their configurations.
+
+```sh
+kubectl -n tenant delete widgets.academy.k3ii.dev --all
+kubectl delete crd widgets.academy.k3ii.dev
+kubectl delete apiservice v1.toy.k3ii.dev --ignore-not-found
+kubectl delete validatingwebhookconfiguration academy-memlimit
+kubectl delete mutatingwebhookconfiguration academy-mutator
+kubectl -n academy-build delete deploy academy-webhook academy-mutator academy-converter
+```
+
+**Why:** [module 3.5 in lab 33](33-overflow-the-ring.md) needs a cluster whose watch traffic is yours, not your webhooks'. The topology stays up.

@@ -1,49 +1,120 @@
 <a id="the-same-failure-two-layers"></a>
-# Two `too old` errors, one wording, different causes
+# Two `too old` errors, one status code, different causes
 
-**Claim** — `410 too old resource version` from the apiserver and etcd's `ErrCompacted` are produced by different components for different reasons, and a client that sees the 410 cannot tell from the message which one happened; you can distinguish them from the server side, and you can produce each without the other.
+!!! abstract "At a glance"
+    **You will learn:** the watch cache and etcd each produce a `410 Expired`, for different reasons. The two messages are worded differently, but a client is meant to branch only on the code and reason, so it treats both the same way. The server can tell them apart. You produce each one without the other.
 
-**Rests on** — [the ring overflow](33-overflow-the-ring.md), which produced the cache-layer one, and [P2's compaction work](../../phases/02-etcd.md#m2-2), which produced the etcd-layer one on an etcd with no Kubernetes near it. This is the exercise where the phase's write-down for [module 3.5](../../phases/03-api-machinery.md#m3-5) gets its second half.
+    **Before you start:** [the ring overflow](33-overflow-the-ring.md) gave you the cache-layer error. [Phase 2's compaction work](../../phases/02-etcd.md#m2-2) gave you the etcd-layer one, on an etcd with no Kubernetes near it. This lab finishes the write-down for [module 3.5](../../phases/03-api-machinery.md#m3-5). It runs on [`pair`](../../strands/lab-topologies.md#pair), continued.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued.
+## Why this matters
 
-**Do**
+When a client sees `410`, two very different things could have happened. Either the apiserver's watch cache moved on, or etcd threw the history away. The fix on the client side is the same: re-list and resume. The diagnosis on the server side is not. This lab puts the two errors side by side so you know which component said what, and where to look to tell them apart.
 
-1. Produce the cache-layer error **without any compaction**: repeat [the previous exercise](33-overflow-the-ring.md)'s steps 1–3, and immediately record etcd's current compaction state on `.130`:
+## Setup
 
-   ```sh
-   ssh zain@10.10.10.130 "sudo ETCDCTL_API=3 etcdctl \
-     --cacert /etc/kubernetes/pki/etcd/ca.crt --cert /etc/kubernetes/pki/etcd/server.crt \
-     --key /etc/kubernetes/pki/etcd/server.key endpoint status -w json" | jq '.[0].Status.header.revision'
-   ```
+### 1. Define an `etcdctl` helper and a proxy
 
-2. Produce the etcd-layer error, deliberately, at a revision the watch cache would still have served. Compact by hand well past a recorded revision, then ask for it with a **quorum** read that must go to etcd rather than to the cache:
-
-   ```sh
-   kubectl get --raw "/api/v1/namespaces/ring/configmaps?resourceVersion=$RV&resourceVersionMatch=Exact"
-   ```
-
-   Work out from [module 3.5's reading](../../phases/03-api-machinery.md#m3-5) which request parameters force the storage layer and which are served from cache, and write down how you knew before you ran it.
-
-3. Read `storage/etcd3/watcher.go` for where etcd's compaction error is caught and what it is turned into on the way out. Then read `storage/cacher/cacher.go` for where the cache's own version is raised. Two call sites, one wire format.
-
-4. Compare the two responses byte for byte:
-
-   ```sh
-   diff <(jq -S . /tmp/cache-410.json) <(jq -S . /tmp/etcd-410.json)
-   ```
-
-**Observe** — the apiserver log at `-v=4` for each, and:
+Every etcd command below runs on `.130` with the kubeadm etcd certs. A proxy lets `curl` show you the raw response body, which `kubectl get --raw` hides on errors.
 
 ```sh
-kubectl get --raw /metrics | grep -E 'apiserver_watch_cache_events_(dispatched|received)_total'
-ssh zain@10.10.10.130 'sudo crictl logs $(sudo crictl ps -q --name kube-apiserver) 2>&1 | grep -i compact | tail'
+E() { ssh zain@10.10.10.130 "sudo ETCDCTL_API=3 etcdctl \
+  --cacert /etc/kubernetes/pki/etcd/ca.crt --cert /etc/kubernetes/pki/etcd/server.crt \
+  --key /etc/kubernetes/pki/etcd/server.key $*"; }
+kubectl proxy --port=8001 >/dev/null 2>&1 &
 ```
 
-**Expect** — the two `Status` bodies are close enough that a client library cannot branch on them, and the numbers in the message are the only thing that differs in kind: the cache reports the oldest revision *it* still holds, etcd reports the compaction revision. Neither says which component answered.
+:white_check_mark: **Expect:** `E endpoint status -w table` prints one row, and `curl -s localhost:8001/version` prints JSON.
 
-The server side does distinguish them, in the logs and in which metrics move. That asymmetry is the point: **the diagnosis lives on the server, and the client is expected to do the same thing either way** — re-list and resume. Every informer in Kubernetes is written to that contract, which is why [P4](../../phases/04-controllers.md) can treat both as "start over" without establishing which happened.
+## Steps
 
-**Write down** — the sentence [the module's write-down](../../phases/03-api-machinery.md#m3-5) asks for: the ring-buffer origin with its `watch_cache.go` citation, tied to `ErrCompacted`, naming which component raises each and why the wire format cannot tell them apart. Add the pair to [the running list of look-alike failures](04-mis-sign-a-client-cert.md) — this is the sixth entry and the first where both sides are *correct* behaviour.
+### 1. Produce the cache-layer error, with no compaction involved
 
-**Teardown** — `kubectl delete ns ring churn` if they survived. Note that the compaction in step 2 is not reversible and is now part of this cluster's history; nothing later in the phase depends on old revisions. **The topology stays.**
+Repeat steps 1–3 of [the ring overflow](33-overflow-the-ring.md). Keep the evicted resource version in `$RV`. Then save the error event and read etcd's compaction state:
+
+```sh
+curl -sN "localhost:8001/api/v1/namespaces/ring/configmaps?watch=true&resourceVersion=$RV" \
+  | head -1 > /tmp/cache-410.json
+jq . /tmp/cache-410.json
+E get compact_rev_key --print-value-only
+E endpoint status -w json | jq '.[0].Status.header.revision'
+```
+
+:white_check_mark: **Expect:**
+
+- One `ERROR` event. Its `object` is a `Status` with `code: 410`, `reason: Expired` and a message like `too old resource version: 51234 (51800)`.
+- The `compact_rev_key` value is **lower** than `$RV`. etcd still has that revision. Only the cache has dropped it.
+
+**Why:** the first number is the version you asked for. The second is one less than the oldest version the cache still holds. The cache wrote this message in `storage/cacher/watch_cache.go`. etcd was never asked.
+
+:warning: **If `compact_rev_key` is already above `$RV`**, too much time passed. A kubeadm apiserver compacts etcd every 5 minutes on its own. Run the ring overflow again and check straight away.
+
+### 2. Produce the etcd-layer error
+
+Compact etcd past `$RV` by hand. Then ask for `$RV` exactly, with a request that must go to etcd:
+
+```sh
+REV=$(E endpoint status -w json | jq '.[0].Status.header.revision')
+E compact $REV
+curl -s "localhost:8001/api/v1/namespaces/ring/configmaps?resourceVersion=$RV&resourceVersionMatch=Exact" \
+  > /tmp/etcd-410.json
+jq . /tmp/etcd-410.json
+```
+
+Before you run it, work out from [module 3.5's reading](../../phases/03-api-machinery.md#m3-5) why this request reaches etcd. Write down how you knew.
+
+:white_check_mark: **Expect:** a `Status` with `code: 410`, `reason: Expired` and the message `The resourceVersion for the provided list is too old.`
+
+**Why:** an `Exact` list is served from a cache snapshot only if the cache still has one at or below that version. `$RV` was already evicted in step 1, so the request falls through to etcd, and etcd answers "compacted".
+
+:warning: **A manual `etcdctl compact` does not update `compact_rev_key`.** The apiserver doesn't know about it. Its next 5-minute compaction may log a harmless "compacted" error.
+
+### 3. Find both call sites in the source
+
+Read `storage/etcd3/errors.go` for `interpretListError` and `interpretWatchError`. Find where `store.go` and `watcher.go` call them. Then read `storage/cacher/watch_cache.go` for where the cache builds its own `too old resource version` error.
+
+:white_check_mark: **Expect:** two different files, two different messages, and the same status code and reason in both.
+
+### 4. Compare the two bodies
+
+The cache error arrived inside a watch event. The etcd error arrived as the response body. Compare the `Status` objects:
+
+```sh
+diff <(jq -S .object /tmp/cache-410.json) <(jq -S . /tmp/etcd-410.json)
+```
+
+:white_check_mark: **Expect:** `code`, `reason`, `kind` and `apiVersion` match. Only `message` differs. Neither message names the component that produced it.
+
+### 5. Tell them apart from the server side
+
+```sh
+kubectl get --raw /metrics | grep -E '^etcd_request_errors_total|^apiserver_watch_cache_events_(dispatched|received)_total' | grep configmaps
+```
+
+:white_check_mark: **Expect:** `etcd_request_errors_total{operation="list",...resource="configmaps"}` went up after step 2. Step 1 didn't move it.
+
+**Why:** only the etcd path counts as a failed etcd request. That's how an operator tells the two apart. A client can't, and doesn't need to.
+
+## Takeaway
+
+> Both errors mean "start over from a fresh list". The diagnosis lives on the server, and the client is expected to do the same thing either way.
+
+Every informer in Kubernetes is written to that contract. That's why [Phase 4](../../phases/04-controllers.md) can treat both as "re-list" without working out which happened.
+
+## Write down
+
+- [ ] The sentence [the module's write-down](../../phases/03-api-machinery.md#m3-5) asks for: the ring-buffer origin with its `watch_cache.go` citation, tied to etcd compaction (`errors.go`), naming which component raises each.
+- [ ] Both messages, word for word.
+- [ ] The metric that tells them apart on the server.
+- [ ] Add the pair to [the running list of look-alike failures](04-mis-sign-a-client-cert.md). It's the first entry where both sides are *correct* behaviour.
+
+??? question "Check yourself"
+    A client sees `410 Expired` on a watch. Which two things could have happened, and what should it do in each case?
+
+    ??? success "Answer"
+        Either the watch cache no longer holds that version, or etcd has compacted it. In both cases the client should re-list and start a new watch from the list's resource version.
+
+## Clean up
+
+Stop the proxy (`kill %1`). Run `kubectl delete ns ring churn` if they still exist. The compaction in step 2 can't be undone and is now part of this cluster's history. Nothing later in the phase needs old revisions.
+
+**Keep `pair` running.**

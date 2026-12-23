@@ -25,6 +25,8 @@ ssh hopper
 qm set 125 --memory 2560 && qm reboot 125
 ```
 
+:white_check_mark: **Expect:** after the reboot, `free -m` on `forge` shows about 2.5GB total.
+
 ??? info "Why 2560MB, and why it's safe"
     A `kube-scheduler` link [was measured](../../strands/build-mechanics.md#measurements) at 1535 MiB. `kube-apiserver` is bigger, and `-N -l` makes it bigger still. Later in the phase, `pair` (5.0GB) plus `forge` (2.5GB) comes to 7.5GB, which leaves 2.0GB of headroom under the [9.5GB ceiling](../../strands/lab-topologies.md#ceiling). [Lab 45](45-the-capstone-trace.md) puts the memory back to the default.
 
@@ -35,13 +37,18 @@ qm set 125 --memory 2560 && qm reboot 125
 Run a single member. In this lab etcd is only somewhere to store data. You studied it properly in Phase 2.
 
 ```sh
-V=$(curl -Ls https://api.github.com/repos/etcd-io/etcd/releases/latest | grep -m1 tag_name | cut -d'"' -f4)
+V=$(git ls-remote --tags https://github.com/etcd-io/etcd 'v3.6.*' | grep -v '\^{}' | sed 's|.*tags/||' | sort -V | tail -1)   # newest 3.6, as in Phase 2
 cd ~ && curl -LO https://github.com/etcd-io/etcd/releases/download/$V/etcd-$V-linux-amd64.tar.gz
 tar xzf etcd-$V-linux-amd64.tar.gz
 sudo install -m0755 etcd-$V-linux-amd64/etcd etcd-$V-linux-amd64/etcdctl /usr/local/bin/
-etcd --data-dir /tmp/apiserver-etcd --listen-client-urls http://127.0.0.1:2379 \
+mkdir -p ~/apiserver
+etcd --data-dir $HOME/apiserver/etcd-data --listen-client-urls http://127.0.0.1:2379 \
      --advertise-client-urls http://127.0.0.1:2379 >/tmp/etcd.log 2>&1 &
 ```
+
+:white_check_mark: **Expect:** `etcdctl endpoint health` prints `127.0.0.1:2379 is healthy`.
+
+**Why:** the data directory is in your home directory, not `/tmp`. Debian 13's `/tmp` is a tmpfs, and the state you build in labs 5–16 should survive a reboot of `forge`.
 
 ### 2. Install a separate `kubectl`
 
@@ -51,6 +58,8 @@ Use a released `kubectl` so that a broken build can't break your client too:
 curl -LO "https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
 sudo install -m0755 kubectl /usr/local/bin/
 ```
+
+:white_check_mark: **Expect:** `kubectl version --client` prints a released version, not a `-dirty` or `+` build from your checkout.
 
 ## Steps
 
@@ -62,6 +71,10 @@ Optimisation and inlining are off, so a debugger can step through it later:
 cd ~/src/kubernetes
 GOGC=50 go build -gcflags=all="-N -l" -o ~/kube-apiserver ./cmd/kube-apiserver
 ```
+
+:white_check_mark: **Expect:** after several minutes, `~/kube-apiserver` exists and `~/kube-apiserver --version` prints the version of your checkout.
+
+:warning: **If the build is killed**, `forge` ran out of memory. Check that step 0 raised it to 2560MB.
 
 ### 2. Create two credentials
 
@@ -76,6 +89,8 @@ s3cr3t-admin,admin,1001,"system:masters"
 s3cr3t-nobody,nobody,1002
 CSV
 ```
+
+:white_check_mark: **Expect:** `sa.key`, `sa.pub` and `tokens.csv` in `~/apiserver`.
 
 !!! note
     `--token-auth-file` is for development only. Real clusters don't use it. It's used here because it gives you two users in two lines. The `nobody` user has no permissions on purpose, and [lab 7](07-rejected-at-authorization-not-admission.md) uses it.
@@ -110,6 +125,8 @@ kubectl config set-context admin  --cluster=forge --user=admin
 kubectl config set-context nobody --cluster=forge --user=nobody
 kubectl config use-context admin
 ```
+
+:white_check_mark: **Expect:** `kubectl --context=admin get ns` lists `default`, `kube-node-lease`, `kube-public` and `kube-system`. `kubectl --context=nobody get ns` is refused with `Forbidden`, which proves the token was accepted and only authorization said no.
 
 ### 5. Look around
 
@@ -151,4 +168,4 @@ kubectl get namespace probe
 
 ## Clean up
 
-**Leave everything running.** Labs 6 to 16 use this etcd and apiserver. If you stop them, restart them with the same `--data-dir` and flags and everything comes back. [Lab 17](17-a-ca-and-a-serving-cert-by-hand.md) stops both processes and deletes `/tmp/apiserver-etcd`.
+**Leave everything running.** Labs 6 to 16 use this etcd and apiserver. If you stop them, restart them with the same `--data-dir` and flags and everything comes back. [Lab 17](17-a-ca-and-a-serving-cert-by-hand.md) stops both processes and deletes `~/apiserver/etcd-data`.

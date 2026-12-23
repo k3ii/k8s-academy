@@ -1,70 +1,141 @@
 <a id="k0s-in-one-binary"></a>
 # One binary, four components, no manifests you wrote
 
-**Artifact** — a serving k0s control plane on a fresh guest, plus a process tree and a table mapping each component you hand-started in [module 3.1](05-hand-start-an-apiserver.md) to where it now lives and what supervises it.
+!!! abstract "At a glance"
+    **You will build:** a serving k0s control plane on a fresh guest. You'll also build a table that maps each component you started by hand in [module 3.1](05-hand-start-an-apiserver.md) to where it now lives and what supervises it.
 
-**Rests on** — [the hand-started apiserver](05-hand-start-an-apiserver.md) and the whole of [module 3.0](01-hand-wire-the-control-plane.md). The contrast only lands because you did those first, which is [why the phase orders them this way](../../phases/03-api-machinery.md#m3-6).
+    **You will learn:** k0s hasn't removed the components. It hides them. They are separate processes, started by one supervisor, from binaries you can list on disk.
 
-**Topology** — [`k0s-light`](../../strands/lab-topologies.md#k0s-light), provisioned fresh. The [`pair`](../../strands/lab-topologies.md#pair) cluster was destroyed at [the end of module 3.5](41-3c5-an-expired-component-certificate.md); provision per [the strand](../../strands/lab-topologies.md#provision). A baselined guest has no container runtime on it and step 1 does not need one: k0s ships its own.
+    **Before you start:** [the hand-started apiserver](05-hand-start-an-apiserver.md) and all of [module 3.0](01-hand-wire-the-control-plane.md). The contrast only works because you did those first. That's [why the phase orders them this way](../../phases/03-api-machinery.md#m3-6). This lab runs on [`k0s-light`](../../strands/lab-topologies.md#k0s-light), provisioned fresh. `pair` was destroyed at [the end of module 3.5](41-3c5-an-expired-component-certificate.md). Provision per [the strand](../../strands/lab-topologies.md#provision). A baselined guest has no container runtime, and you don't need one: k0s ships its own.
 
-**Do**
+    **Keep it running:** labs 43 and 44 use this cluster.
 
-1. Install and start it. Time yourself from first command to serving cluster, and compare against the time [module 3.0](01-hand-wire-the-control-plane.md) took:
+## Why this matters
 
-   ```sh
-   curl -sSLf https://get.k0s.sh | sudo sh
-   sudo k0s install controller --single
-   sudo k0s start
-   sudo k0s status
-   sudo k0s kubectl get nodes
-   ```
+Many teams run a distribution like k0s, k3s or a managed service, and never see the control plane as separate parts. When something breaks, they have nothing to look at. You've wired each part by hand, so you can open k0s up and find each one. After this lab you'll know where k0s keeps the binaries, the config, the certificates and the data, and which process restarts what.
 
-2. Before reading any k0s documentation, look at the process tree and work out the architecture from it:
+## Steps
 
-   ```sh
-   ps -ef --forest | sed -n '/k0s/,$p'
-   sudo ls -l /var/lib/k0s/bin/
-   sudo ss -ltnp | grep -E '2379|2380|6443|10257|10259'
-   ```
+### 1. Install and start k0s
 
-   The `bin` directory is the answer to the question the phase's ecosystem note poses: are the components *gone*, or *hidden*?
-
-3. Build the mapping table. For each of `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `etcd`:
-
-   | Component | Separate process? | Parent | Config you would have written | Where k0s put that config |
-   |---|---|---|---|---|
-   
-   Find the last column by looking, not by guessing: `sudo find /var/lib/k0s -name '*.yaml' -o -name '*.conf' | head -40`, and `sudo k0s config create` to see the full default with everything it did not make you decide.
-
-4. Ask what happened to the certificates. You signed every one of them by hand in [module 3.0](01-hand-wire-the-control-plane.md) and [exercise 17](17-a-ca-and-a-serving-cert-by-hand.md):
-
-   ```sh
-   sudo ls -l /var/lib/k0s/pki/
-   sudo openssl x509 -in /var/lib/k0s/pki/apiserver.crt -noout -subject -ext subjectAltName -dates
-   ```
-
-   Compare the SAN list against the one you had to reason out by hand. Note what it included that you would have forgotten.
-
-5. Find the supervision. In the k0s source — clone it on the guest or read it on [`forge`](../../strands/lab-topologies.md#build-guest) — locate the supervisor type that starts these as child processes and answer: what does it do when a child exits, and does it have a backoff? Cite `file:line`.
-
-6. Run a workload, to confirm this is a real cluster and not a demo:
-
-   ```sh
-   sudo k0s kubectl create deploy web --image=nginx --replicas=2
-   sudo k0s kubectl get pods -o wide
-   ```
-
-**Observe** — the process tree above all. Then:
+Time yourself from the first command to a serving cluster. Compare it with how long [module 3.0](01-hand-wire-the-control-plane.md) took:
 
 ```sh
+curl -sSLf https://get.k0s.sh | sudo sh
+sudo k0s install controller --single
+sudo k0s start
+sudo k0s status
+sudo k0s kubectl get nodes
+```
+
+:white_check_mark: **Expect:** `k0s status` shows `Role: controller` and `Workloads: true`. Within a minute or two, one node is `Ready`.
+
+**Why:** `--single` runs the control plane and a worker on one machine. It also switches the default storage from etcd to **kine** backed by SQLite.
+
+### 2. Work out the architecture from the process tree
+
+Do this before reading any k0s documentation:
+
+```sh
+ps -ef --forest | sed -n '/k0s/,$p'
+sudo ls -l /var/lib/k0s/bin/
+sudo ss -ltnp | grep -E '2379|2380|6443|10257|10259'
+sudo ss -lxp | grep kine
+```
+
+:white_check_mark: **Expect:**
+
+- One `k0s controller --single` process. Its children include `kine`, `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `containerd` and `kubelet`.
+- `/var/lib/k0s/bin` holds the real upstream binaries.
+- Ports 6443, 10257 and 10259 are listening. **No** 2379 or 2380: there is no etcd.
+- `kine` listens on a Unix socket, `/run/k0s/kine/kine.sock`.
+
+**Why:** the `bin` directory answers the question the phase's ecosystem note asks. The components aren't *gone*. They are *hidden*.
+
+### 3. Build the mapping table
+
+Fill in one row each for `kube-apiserver`, `kube-controller-manager`, `kube-scheduler` and the datastore:
+
+| Component | Separate process? | Parent | Config you would have written | Where k0s put that config |
+|---|---|---|---|---|
+
+Find the last column by looking, not guessing:
+
+```sh
+sudo find /var/lib/k0s -name '*.yaml' -o -name '*.conf' | head -40
+sudo k0s config create
+ps -o args= -C kube-apiserver | tr ' ' '\n' | head -40
+```
+
+:white_check_mark: **Expect:**
+
+- Every flag you once typed is on the `kube-apiserver` command line, generated by k0s.
+- The kubeconfigs for the controller-manager and scheduler are `/var/lib/k0s/pki/ccm.conf` and `scheduler.conf`.
+- The datastore row says `kine`, with its data in `/var/lib/k0s/db/state.db`.
+- `k0s config create` prints the full default cluster config, including everything it didn't make you decide.
+
+### 4. Find the certificates
+
+You signed every one of them by hand in [module 3.0](01-hand-wire-the-control-plane.md) and [lab 17](17-a-ca-and-a-serving-cert-by-hand.md):
+
+```sh
+sudo ls -l /var/lib/k0s/pki/
+sudo openssl x509 -in /var/lib/k0s/pki/server.crt -noout -subject -ext subjectAltName -dates
+```
+
+Compare the SAN list with the one you worked out by hand. Note what it includes that you would have forgotten.
+
+:white_check_mark: **Expect:** the apiserver's serving cert is `server.crt`. Its SANs include `kubernetes`, `kubernetes.default`, `kubernetes.default.svc`, `kubernetes.default.svc.cluster.local`, the same name **with a trailing dot**, `localhost`, `127.0.0.1`, the first service IP (`10.96.0.1`) and the guest's own addresses.
+
+### 5. Find the supervisor in the source
+
+Clone k0s on the guest or read it on [`forge`](../../strands/lab-topologies.md#build-guest). Find the type that starts these as child processes. It's `Supervisor` in `internal/supervisor/supervisor.go`. Answer: what does it do when a child exits, and does it back off? Cite `file:line`.
+
+:white_check_mark: **Expect:** in `Supervise`, a child that exits is restarted after `TimeoutRespawn`, which defaults to 5 seconds. There is no backoff. A comment next to the respawn says one "would be nice".
+
+### 6. Run a workload
+
+Confirm this is a real cluster and not a demo:
+
+```sh
+sudo k0s kubectl create deploy web --image=nginx --replicas=2
+sudo k0s kubectl get pods -o wide
 sudo k0s kubectl get pods -n kube-system
 sudo journalctl -u k0scontroller -n 50
 ```
 
-**Expect** — `kube-system` contains coredns, kube-proxy and a CNI, and **no control-plane pods at all**. There is no `/etc/kubernetes/manifests`. The components you have spent a month starting by hand are child processes of one supervisor, visible in `ps` and invisible to the API. A learner who arrived at k0s first would conclude the control plane is a single program; you can say it is four programs with the seams pre-configured, and you can point at `/var/lib/k0s/bin` to prove it.
+:white_check_mark: **Expect:**
 
-The SAN comparison in step 4 usually produces one entry you would have missed. Write down which.
+- Two `web` pods `Running`.
+- `kube-system` holds coredns, kube-proxy, kube-router (the default CNI) and metrics-server. There are **no control-plane pods at all**.
+- There is no `/etc/kubernetes/manifests`.
 
-**Footprint note** — 2.0GB of [the 9.5GB ceiling](../../strands/lab-topologies.md#ceiling), the cheapest topology in the phase, and it is the only thing running: `pair` is gone and [`forge`](../../strands/lab-topologies.md#build-guest) is idle. If `forge` is still at the 2560MB [module 3.1](05-hand-start-an-apiserver.md) raised it to, that is fine here and nothing needs changing — but note that the phase's peak was module 3.3, not this.
+## Takeaway
 
-**Teardown** — delete the Deployment. **The topology stays** — [killing the process](43-kill-the-one-process.md) needs exactly this cluster.
+> k0s is the same programs with the seams pre-configured. You can point at `/var/lib/k0s/bin` to prove it.
+
+Someone who met k0s first would think the control plane is a single program. The components you spent a month starting by hand are child processes of one supervisor. They're visible in `ps` and invisible to the API.
+
+## Write down
+
+- [ ] Your time to a serving cluster, beside the module 3.0 time.
+- [ ] The mapping table from step 3.
+- [ ] The SAN you would have missed.
+- [ ] The supervisor's respawn behaviour, with `file:line`.
+
+??? question "Check yourself"
+    Why does `kubectl get pods -n kube-system` on k0s show no apiserver pod, when the same command on `pair` did?
+
+    ??? success "Answer"
+        On kubeadm, the control plane runs as static pods. The kubelet creates them from `/etc/kubernetes/manifests` and publishes mirror pods to the API. On k0s, the supervisor starts them as plain processes. No kubelet is involved, so there is nothing to publish.
+
+## Clean up
+
+```sh
+sudo k0s kubectl delete deploy web
+```
+
+**Keep `k0s-light` running.** [Killing the process](43-kill-the-one-process.md) needs exactly this cluster.
+
+??? info "Resource notes"
+    `k0s-light` uses 2.0GB of [the 9.5GB ceiling](../../strands/lab-topologies.md#ceiling). It's the cheapest topology in the phase, and it's the only thing running: `pair` is gone and [`forge`](../../strands/lab-topologies.md#build-guest) is idle. If `forge` is still at the 2560MB [module 3.1](05-hand-start-an-apiserver.md) set, that's fine here. The phase's peak was module 3.3, not this.

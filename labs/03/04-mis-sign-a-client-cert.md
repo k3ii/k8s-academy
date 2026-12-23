@@ -1,40 +1,69 @@
 <a id="mis-sign-a-client-cert"></a>
 # A wrong client cert fails at a nameable place
 
-**Claim** — a client certificate signed by the wrong CA is rejected at *authentication* with a distinct message, and a client certificate signed by the right CA but carrying the wrong `O` is accepted at authentication and rejected at *authorization* with a different one. Two failures that look the same to the user, at two different stages.
+!!! abstract "At a glance"
+    **You will learn:** a client cert signed by the wrong CA is rejected at *authentication*, with a `401`. A client cert signed by the right CA but carrying the wrong identity passes authentication and is rejected at *authorization*, with a `403`. The two look alike to the user, but they happen at two different stages.
 
-**Rests on** — [the hop table](01-hand-wire-the-control-plane.md) — specifically the CN/O column, and the `--client-ca-file` flag you [located in source](02-every-flag-located-in-source.md).
+    **Before you start:** no topology. You use the cluster you built in the browser playground in [lab 1](01-hand-wire-the-control-plane.md), and the CN/O column of its hop table. You also need the `--client-ca-file` flag you [found in source](02-every-flag-located-in-source.md).
 
-**Topology** — **none.** This runs inside the same browser-hosted playground as [the hand-wiring](01-hand-wire-the-control-plane.md), on the cluster you built there — which is the only cluster in this phase where breaking a component credential costs nothing to repair, because you have the CA and the openssl commands in your scrollback already.
+## Why this matters
 
-**Do**
+This is the only cluster in the phase where breaking a component credential costs nothing to repair. You have the CA, and the `openssl` commands are still in your scrollback. The difference between the two failures is [module 3.1](../../phases/03-api-machinery.md#m3-1)'s lesson about where a request is rejected. [Lab 7](07-rejected-at-authorization-not-admission.md) brings the same split back on your own apiserver, with a token instead of a cert.
 
-1. Take the controller-manager's kubeconfig and make **two** broken copies.
+## Steps
 
-2. **Copy A — wrong CA.** Generate a fresh CA and sign a new client cert for `system:kube-controller-manager` with it. Same CN, same O, different issuer. Point a kubeconfig at it.
+### 1. Make copy A: wrong CA
 
-3. **Copy B — wrong identity.** Sign a client cert with the *cluster's real CA*, but give it `CN=nobody` and no `O`.
+Take the controller-manager's kubeconfig as your template. Generate a fresh CA and sign a new client cert for `system:kube-controller-manager` with it. Same CN, same O, different issuer. Point a copy of the kubeconfig at it and save it as `/tmp/broken-a.conf`.
 
-4. Use each in turn, and watch the apiserver, not the client:
+:white_check_mark: **Expect:** a kubeconfig whose cert chains to a CA the cluster has never seen.
 
-   ```sh
-   kubectl --kubeconfig=/tmp/broken-a.conf get nodes
-   kubectl --kubeconfig=/tmp/broken-b.conf get nodes
-   ```
+### 2. Make copy B: wrong identity
 
-**Observe** — the apiserver's own log at `--v=4` or higher, and the response body in each case:
+Sign a client cert with the *cluster's real CA*, but give it `CN=nobody` and no `O`. Save the kubeconfig as `/tmp/broken-b.conf`.
+
+:white_check_mark: **Expect:** a kubeconfig whose cert was issued by the cluster's own CA, with subject `CN=nobody`.
+
+### 3. Use copy A
+
+Watch the apiserver's log at `--v=4` or higher while you run:
 
 ```sh
+kubectl --kubeconfig=/tmp/broken-a.conf get nodes
 kubectl --kubeconfig=/tmp/broken-a.conf get nodes -v=8 2>&1 | tail -20
+```
+
+:white_check_mark: **Expect:**
+
+- The client gets `401 Unauthorized`: `error: You must be logged in to the server (Unauthorized)`.
+- The apiserver logs `Unable to authenticate the request`, with an error that ends `x509: certificate signed by unknown authority`.
+
+**Why:** the TLS handshake succeeds. The apiserver only *requests* a client cert during the handshake, and checks it against `--client-ca-file` afterwards, in the x509 authenticator. A cert that fails that check is an authentication error. It isn't treated as anonymous, so it ends in `401`.
+
+### 4. Use copy B
+
+```sh
+kubectl --kubeconfig=/tmp/broken-b.conf get nodes
 kubectl --kubeconfig=/tmp/broken-b.conf get nodes -v=8 2>&1 | tail -20
 ```
 
-**Expect** — copy A never reaches an HTTP status you would recognise: the TLS handshake itself fails, and the message names a certificate, not a permission. Copy B gets a clean `403` naming `User "nobody"` and the resource it was refused — the apiserver has decided *who you are* successfully and is telling you that person may do nothing.
+:white_check_mark: **Expect:** a clean `403 Forbidden` naming `User "nobody"` and the resource it was refused: `nodes is forbidden: User "nobody" cannot list resource "nodes" ...`.
 
-That difference is the whole of [module 3.1](../../phases/03-api-machinery.md#m3-1)'s rejection-point lesson, met here on a cluster where you own the CA. When [the same distinction returns on a real cluster](07-rejected-at-authorization-not-admission.md) it will be a token rather than a cert, and the stage will be the same.
+**Why:** the apiserver worked out *who you are* and is telling you that person may do nothing.
 
-The likely surprise: copy B may not get `403` at all but a `401`, if you also managed to break the `O` in a way that makes the certificate fail *verification* rather than merely carry a useless identity. If so, you have accidentally reproduced copy A — check the issuer before concluding anything.
+:warning: **If copy B gets `401`**, you broke the cert itself, not just the identity in it, and you have reproduced copy A by accident. Check the issuer before you conclude anything.
 
-**Write down** — the two error strings verbatim, with which stage produced each, and the flag on the apiserver that decides stage one. This is the first entry in the running list of *failures that look identical from the client and are not*, which [the SAN break](19-change-one-san.md) and [the expired credential](41-3c5-an-expired-component-certificate.md) both add to.
+## Takeaway
 
-**Teardown** — delete both broken kubeconfigs and their keys; restore the controller-manager's real kubeconfig and confirm it reconciles again (`kubectl -n kube-system get events` should stop accumulating failures). The playground goes when the session does. **No topology is up in the homelab, and none has been all module.**
+> `401` means "I don't know who you are". `403` means "I know who you are, and you may not". They come from two different stages.
+
+## Write down
+
+- [ ] The two error strings, word for word, and the stage that produced each.
+- [ ] The flag on the apiserver that decides stage one.
+
+This starts the running list of *failures that look identical from the client and aren't*. [The SAN break](19-change-one-san.md) and [the expired credential](41-3c5-an-expired-component-certificate.md) both add to it.
+
+## Clean up
+
+Delete both broken kubeconfigs and their keys. Restore the controller-manager's real kubeconfig and confirm it reconciles again: `kubectl -n kube-system get events` should stop collecting failures. The playground goes when the session does. No topology is up in the homelab, and none has been in this module.
