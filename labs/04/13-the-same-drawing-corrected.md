@@ -1,36 +1,67 @@
 <a id="the-same-drawing-corrected"></a>
 # The same drawing, now with the file names checked
 
-**Artifact** — [objective 1's](../../phases/04-controllers.md#objectives) deliverable: the reflector → DeltaFIFO → indexer → workqueue diagram redrawn from memory with the implementing file named at every stage and no question marks left, **plus the diff against [the drawing you made before reading anything](01-draw-it-before-you-read-it.md)**. The diff is the artifact that matters; the corrected drawing is the easy half.
+!!! abstract "At a glance"
+    **You will build:** [objective 1's](../../phases/04-controllers.md#objectives) deliverable. It's the reflector → DeltaFIFO → indexer → workqueue diagram, redrawn from memory with the implementing file named at every stage and no question marks left, **plus the diff against [the drawing you made before reading anything](01-draw-it-before-you-read-it.md)**. The diff is the part that matters. The corrected drawing is the easy half.
 
-**Rests on** — the whole of module 4.2, exercises [6](06-the-same-key-a-hundred-times.md) through [12](12-4c4-act-before-the-cache-is-synced.md). Every box below is one you have now driven by hand.
+    **Before you start:** no topology. You've done the whole of module 4.2, [labs 6](06-the-same-key-a-hundred-times.md) to [12](12-4c4-act-before-the-cache-is-synced.md), so every box below is one you've driven by hand. Don't open the source while you draw. Open it afterwards to check.
 
-**Topology** — none. Do not open the source while drawing; open it afterwards to check.
+## Why this matters
 
-**Do**
+[Lab 1](01-draw-it-before-you-read-it.md) recorded what you believed before reading. Since then you've wired each stage yourself. Redrawing from memory shows what stuck, and the diff shows which lab changed your mind. This is [the checklist's](../../phases/04-controllers.md#checklist) 4.1 artifact in its finished form, and [the capstone](../../phases/04-controllers.md#capstone) assumes it exists.
 
-1. Redraw it from memory. Then fill the same table, and add a third column:
+## Steps
 
-   | Stage | File | The thing it does that nothing else does |
-   |---|---|---|
-   | LIST then WATCH, forever | | |
-   | holds what changed | | |
-   | holds what is | | |
-   | holds what to work on | | |
-   | calls your handlers | | |
+### 1. Redraw it from memory
 
-   The third column is the one that catches a shallow answer. "Holds objects" is true of two of these boxes and distinguishes neither.
+Draw the boxes and arrows again. Then fill the same table, with a third column:
 
-2. Check every file name against the tree, and every claim in column three against a function you can point at.
+| Stage | File | The thing it does that nothing else does |
+|---|---|---|
+| LIST then WATCH, forever | | |
+| holds what changed | | |
+| holds what is | | |
+| holds what to work on | | |
+| calls your handlers | | |
 
-3. Put the two drawings side by side and write the diff — not "I was wrong about X", but *what I believed the shape was, and which exercise changed it*.
+:white_check_mark: **Expect:** a drawing and a filled table, with no source open.
 
-**Expect** — the correction is rarely in the file names. It is usually in the arrows: the store being written by the consumer rather than by the reflector, the workqueue holding strings rather than objects, and the handler chain hanging off the informer rather than off the queue. Those three are the ones the pre-reading picture almost always gets wrong, and each has an exercise behind it now.
+**Why:** the third column catches a shallow answer. "Holds objects" is true of two of these boxes and tells neither apart.
 
-One box deserves a sentence of its own in the write-up, because it is the one the factory hides: **nothing keeps the indexer up to date except the code that pops the queue.** You wired that by hand in [exercise 8](08-deltas-are-per-key.md) and it was four lines. In a shared informer those four lines are `HandleDeltas`, and finding them is what makes the shared informer legible rather than magic.
+### 2. Check every entry against the tree
 
-**Write down** — both drawings and the diff, in `journal/04-controllers.md`. This is [the checklist's](../../phases/04-controllers.md#checklist) 4.1 artifact in its finished form, and [the capstone](../../phases/04-controllers.md#capstone) assumes it exists.
+Check every file name against `staging/src/k8s.io/client-go/`, and every claim in column three against a function you can point at.
 
-**Footprint note** — nothing running. This is the last exercise before the build modules, and a good moment to check `df -h` on [`forge`](../../strands/lab-topologies.md#build-guest): the k/k clone, the module cache and everything from here on share 25G.
+:white_check_mark: **Expect:** each row has a file and a function name. Two corrections are common in 1.35:
 
-**Teardown** — nothing to delete. **The topology stays**, idle, for [the operator](14-generate-the-clientset.md).
+- A shared informer's "holds what changed" queue is `RealFIFO` in `the_real_fifo.go`, not `DeltaFIFO`. The `InOrderInformers` feature has been on by default since 1.33. Your probe used `DeltaFIFO` because you built it by hand.
+- "Holds what to work on" is `util/workqueue/`, and in today's `sample-controller` the queue holds `cache.ObjectName` keys (namespace and name), not objects.
+
+### 3. Write the diff
+
+Put the two drawings side by side and write the diff. Don't write "I was wrong about X". Write *what I believed the shape was, and which lab changed it*.
+
+:white_check_mark: **Expect:** most corrections are in the arrows, not the file names. The usual three:
+
+- the store is written by the consumer of the queue, not by the reflector;
+- the workqueue holds keys, not objects;
+- the handler chain hangs off the informer, not off the queue.
+
+Each has a lab behind it now.
+
+**Why one box deserves its own sentence:** it's the one the factory hides. **Nothing keeps the indexer up to date except the code that pops the queue.** You wired that by hand in [lab 8](08-deltas-are-per-key.md), and it was four lines. In a shared informer those four lines are `HandleDeltas` (or `HandleBatchDeltas`), which call `processDeltas` in `controller.go`. Finding them is what makes the shared informer legible rather than magic.
+
+## Takeaway
+
+> The data flows one way, from reflector to queue to store, and your worker asks the store. Nothing hands your reconcile an object.
+
+## Write down
+
+- [ ] Both drawings and the diff, in `journal/04-controllers.md`.
+
+## Clean up
+
+Nothing to delete. The topology stays up, idle, for [the operator](14-generate-the-clientset.md).
+
+??? info "Resource notes"
+    Nothing running. This is the last lab before the build modules, so check `df -h` on [`forge`](../../strands/lab-topologies.md#build-guest) now. The k/k clone, the module cache and everything from here on share 25G.

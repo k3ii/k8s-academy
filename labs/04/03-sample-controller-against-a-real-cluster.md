@@ -1,75 +1,112 @@
 <a id="sample-controller-against-a-real-cluster"></a>
 # The Rosetta Stone, running against a cluster you can break
 
-**Artifact** — `sample-controller` compiled on [`forge`](../../strands/lab-topologies.md#build-guest) and running against a live cluster, with its `Foo` CRD installed, one `Foo` created, and the `Deployment` it produced running on the worker node. This process stays up for the next two exercises.
+!!! abstract "At a glance"
+    **You will build:** `sample-controller` compiled on [`forge`](../../strands/lab-topologies.md#build-guest) and running against a live cluster, with its `Foo` CRD installed, one `Foo` created, and the `Deployment` it produced running on the worker node.
 
-**Rests on** — [the two cited lines](02-the-line-that-enqueues-a-key.md). You have read this controller; now it runs, and every log line it prints maps to a line you can point at.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), **freshly provisioned. This is the phase's first cluster.** Provision it with [the commands in the strand](../../strands/lab-topologies.md#provision): `ssh hopper` is mandatory and `just gate` is not optional. [Kubernetes is yours to install on the guest](../../strands/lab-topologies.md#node-baseline-steps), as in [`labs/01/01`](../01/01-provision-and-kubeadm-init.md); that holds for every lab in this directory. You have read this controller and cited [its two lines](02-the-line-that-enqueues-a-key.md).
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), **freshly provisioned — this is the phase's first cluster.** The provisioning commands are [in the strand](../../strands/lab-topologies.md#provision) and are not repeated here; `ssh hopper` is mandatory and `just gate` is not optional. [Kubernetes is yours to install on the guest](../../strands/lab-topologies.md#node-baseline-steps), as it was in [`labs/01/01`](../01/01-provision-and-kubeadm-init.md). That applies to every exercise in this directory and is stated there once.
+    **Keep it running:** `pair` stays up until [the capstone](34-the-capstone-writeup.md). The controller and the `Foo` stay for labs 4 and 5.
 
-`pair` runs every exercise from here to [the capstone](34-the-capstone-writeup.md), with three exercises in between that use no cluster at all and say so.
+## Why this matters
 
-**Setup**
+You have read this controller. Now it runs, and every log line maps to a line you can point at. The test that separates a controller from a script is simple: delete what it made and watch it come back. This is the same resurrection [P1](../../phases/01-operate-shallow.md) showed from the outside when a Deployment's pods came back, and the one the Helm comparison in [the ecosystem note](../../phases/04-controllers.md#ecosystem) turns on. The difference is that you can now open the file that does it.
 
-1. Give `forge` a kubeconfig for the new cluster:
+## Setup
 
-   ```sh
-   ssh zain@10.10.10.125
-   mkdir -p ~/.kube && ssh zain@10.10.10.130 'sudo cat /etc/kubernetes/admin.conf' > ~/.kube/config
-   kubectl get nodes
-   ```
+### 1. Give `forge` a kubeconfig for the new cluster
 
-2. Build the controller from the tree you cited in [exercise 2](02-the-line-that-enqueues-a-key.md), so the running binary and the line numbers are the same code:
+```sh
+ssh zain@10.10.10.125
+mkdir -p ~/.kube && ssh zain@10.10.10.130 'sudo cat /etc/kubernetes/admin.conf' > ~/.kube/config
+kubectl get nodes
+```
 
-   ```sh
-   cd ~/src/kubernetes/staging/src/k8s.io/sample-controller
-   go build -o ~/sample-controller .
-   ```
+:white_check_mark: **Expect:** two nodes, both `Ready`.
 
-   The staging modules carry `replace` directives to their siblings, which is why this builds in place. If the module graph refuses, clone `kubernetes/sample-controller` at the tag matching your sha and build that — same code, different packaging.
+### 2. Build the controller from the tree you cited
 
-**Do**
+Build from the tree you cited in [lab 2](02-the-line-that-enqueues-a-key.md), so the running binary and the line numbers are the same code:
 
-1. Install the CRD and confirm the API server serves it:
+```sh
+cd ~/src/kubernetes/staging/src/k8s.io/sample-controller
+go build -o ~/sample-controller .
+```
 
-   ```sh
-   kubectl apply -f artifacts/examples/crd.yaml
-   kubectl api-resources --api-group=samplecontroller.k8s.io
-   ```
+:white_check_mark: **Expect:** no output, and a `~/sample-controller` binary.
 
-2. Start the controller in the foreground and keep the terminal:
+**Why:** the staging modules carry `replace` directives to their siblings, which is why this builds in place.
 
-   ```sh
-   ~/sample-controller -kubeconfig=$HOME/.kube/config -v=2
-   ```
+:warning: **If the module graph refuses,** clone `kubernetes/sample-controller` at the tag matching your sha and build that. Same code, different packaging.
 
-3. In a second session on `forge`, create a `Foo` asking for one replica:
+## Steps
 
-   ```sh
-   kubectl apply -f artifacts/examples/example-foo.yaml
-   kubectl get foo example-foo -o yaml
-   kubectl get deploy,pods -o wide
-   ```
+Run every command from the `sample-controller` directory, in both sessions, so the `artifacts/` paths resolve.
 
-4. Now do the thing that separates a controller from a script. Delete the `Deployment` it made, and do not touch the `Foo`:
+### 1. Install the CRD
 
-   ```sh
-   kubectl delete deploy example-foo && sleep 5 && kubectl get deploy
-   ```
+```sh
+kubectl apply -f artifacts/examples/crd-status-subresource.yaml
+kubectl api-resources --api-group=samplecontroller.k8s.io
+```
 
-**Observe** — the controller's log at each of the four moments: startup, `Foo` created, `Deployment` created, `Deployment` deleted by you.
+:white_check_mark: **Expect:** `customresourcedefinition.apiextensions.k8s.io/foos.samplecontroller.k8s.io created`, then one row: `foos`, `samplecontroller.k8s.io/v1alpha1`, namespaced, kind `Foo`.
 
-**Expect** — the `Deployment` comes back. Nothing you did asked for it: there was no create request, no retry loop of yours, and the `Foo` never changed. The delete produced a watch event on a *Deployment*, the controller's second event handler mapped that object to its owner's key, and the same `syncHandler` ran again and found actual ≠ desired.
+**Why:** use `crd-status-subresource.yaml`, as the `sample-controller` README does, not `crd.yaml`. The controller writes status with `UpdateStatus`, which needs the `/status` subresource. Without it, every status write fails with `404` and the key retries forever.
 
-Two details worth catching now, because they are load-bearing later:
+### 2. Start the controller
 
-- the pod count reported in `foo.status.availableReplicas` lags the `Deployment` by a moment and then settles — that is a **status subresource** being written by a second, later reconcile, not by the same one;
-- the log at startup shows a burst of activity *before* you created anything. That burst is the initial LIST arriving as events, and it is [exercise 11's](11-what-hassynced-actually-promises.md) subject.
+Start it in the foreground and keep the terminal:
 
-This resurrection is the same behaviour [P1](../../phases/01-operate-shallow.md) showed you from the outside when a Deployment's pods came back, and the same one the Helm comparison in [the ecosystem note](../../phases/04-controllers.md#ecosystem) turns on. The difference is that you can now open the file that does it.
+```sh
+~/sample-controller -kubeconfig=$HOME/.kube/config -v=2
+```
 
-**Write down** — nothing yet. [Exercise 4](04-five-log-lines-five-stages.md) is where this run produces its artifact.
+:white_check_mark: **Expect:** before you create anything, `Starting Foo controller` and `Waiting for informer caches to sync`, a `Caches populated` line for each of the `Foo` and `Deployment` informers, then `Starting workers` with `count=2`, and `Started workers`.
 
-**Footprint note** — [`pair`](../../strands/lab-topologies.md#pair) at 5.0GB plus [`forge`](../../strands/lab-topologies.md#build-guest) at 1536MB is 6.5GB of [the 9.5GB ceiling](../../strands/lab-topologies.md#ceiling), and that is the phase's steady state: no exercise in `labs/04/` adds a node, and the only thing that grows is the number of small Go processes on `forge`. The one place that gets tight is [`envtest`](16-envtest-is-a-real-apiserver.md), which has its own note.
+**Why:** the `Caches populated` lines are the informers' initial LIST, done before any worker starts. [Lab 11](11-what-hassynced-actually-promises.md) is about that moment. At `-v=4` you'd also see a `Processing object` line for every existing Deployment, such as CoreDNS.
 
-**Teardown** — leave the controller running and leave the `Foo` in place; [the next exercise](04-five-log-lines-five-stages.md) instruments this same binary. **The topology stays.**
+### 3. Create a `Foo`
+
+In a second session on `forge`, create a `Foo` asking for one replica:
+
+```sh
+kubectl apply -f artifacts/examples/example-foo.yaml
+kubectl get foo example-foo -o yaml
+kubectl get deploy,pods -o wide
+```
+
+:white_check_mark: **Expect:**
+
+- a `Deployment` named `example-foo` and one `nginx` pod, on the worker node;
+- the controller logs `Successfully synced` for `default/example-foo`;
+- `status.availableReplicas` on the `Foo` lags the Deployment for a moment, then settles at `1`.
+
+**Why:** the status is written by a second, later reconcile, not the first one. The first reconcile creates the Deployment and records `0`. The Deployment's own status changes, the controller is told, and a later pass writes `1` through the status subresource.
+
+### 4. Delete the Deployment, not the `Foo`
+
+This is what separates a controller from a script:
+
+```sh
+kubectl delete deploy example-foo && sleep 5 && kubectl get deploy
+```
+
+:white_check_mark: **Expect:** the `Deployment` comes back, with a new age.
+
+**Why:** nothing asked for it. There was no create request, no retry loop of yours, and the `Foo` never changed. The delete produced a watch event on a *Deployment*. The controller's second event handler, `handleObject`, mapped that object to its owner's key, and the same `syncHandler` ran again and found actual ≠ desired.
+
+## Takeaway
+
+> A controller doesn't remember what it did. It re-derives what should exist every time an event arrives, so whatever you delete comes back.
+
+## Write down
+
+- [ ] Nothing yet. [Lab 4](04-five-log-lines-five-stages.md) is where this run produces its artifact.
+
+## Clean up
+
+Leave the controller running and the `Foo` in place; [the next lab](04-five-log-lines-five-stages.md) instruments this same binary. The topology stays.
+
+??? info "Resource notes"
+    [`pair`](../../strands/lab-topologies.md#pair) at 5.0GB plus [`forge`](../../strands/lab-topologies.md#build-guest) at 1536MB is 6.5GB of [the 9.5GB ceiling](../../strands/lab-topologies.md#ceiling). That's the phase's steady state: no lab in `labs/04/` adds a node, and the only thing that grows is the number of small Go processes on `forge`. The one tight spot is [`envtest`](16-envtest-is-a-real-apiserver.md), which has its own note.

@@ -1,69 +1,118 @@
 <a id="why-the-renew-deadline-is-shorter"></a>
 # Why the renew deadline is shorter than the lease, and the window it does not close
 
-**Claim** — [the checklist's](../../phases/04-controllers.md#checklist) third falsifiable claim: `RenewDeadline` is shorter than `LeaseDuration` so that a leader **stops acting before anyone else is entitled to start**, and `client-go` refuses a configuration where that is not true. But the ordering is a bound on a window, not the removal of one: freeze a leader for longer than the lease and you can watch two processes both believe they lead, and the thing that actually stops the second write is not the lease at all.
+!!! abstract "At a glance"
+    **You will learn:** [the checklist's](../../phases/04-controllers.md#checklist) third falsifiable claim. `RenewDeadline` is shorter than `LeaseDuration` so that a leader **stops acting before anyone else is entitled to start**, and `client-go` refuses a configuration where that isn't true. But the ordering bounds a window; it doesn't remove it. Freeze a leader for longer than the lease and you can watch two processes both believe they lead. What stops the second write isn't the lease at all.
 
-**Rests on** — [the running two-replica operator](28-two-replicas-one-lease.md) with both replicas up, and [the 409 you asserted in `envtest`](16-envtest-is-a-real-apiserver.md), which is the mechanism this exercise ends on.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued, with [the two-replica operator from lab 28](28-two-replicas-one-lease.md) running. The lab ends on [the 409 you asserted in `envtest`](16-envtest-is-a-real-apiserver.md).
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued.
+## Why this matters
 
-**Setup**
+Leader election is easy to read as a guarantee that only one process ever writes. It isn't. A leader that stalls can wake up still believing it leads, and act before it notices. This lab makes that window happen on purpose, then shows what actually keeps it harmless: optimistic concurrency and deterministic names, which you already built. After this, [4.C3](30-4c3-two-replicas-no-leader-election.md) removes the lease entirely.
 
-The victim must be a process you can freeze, so find the leader's PID on the node it runs on:
+## Setup
+
+### 1. Find the leader's process
+
+The victim must be a process you can freeze, so find the leader's container and its PID on the worker. Both replicas run there, so select the holder's pod by name, not by container name:
 
 ```sh
-kubectl -n academy-build get lease academy-operator -o jsonpath='{.spec.holderIdentity}{"\n"}'
-kubectl -n academy-build get pod <holder> -o wide          # which node
-ssh zain@10.10.10.131 'sudo crictl ps --name operator -o json | grep -m1 "\"id\""'
-ssh zain@10.10.10.131 'sudo crictl inspect <id> | grep -m1 "\"pid\""'
+HOLDER=$(kubectl -n academy-build get lease academy-operator -o jsonpath='{.spec.holderIdentity}' | cut -d_ -f1)
+kubectl -n academy-build get pod $HOLDER -o wide          # which node
+CID=$(ssh zain@10.10.10.131 "sudo crictl ps -q --pod \$(sudo crictl pods -q --name $HOLDER)")
+PID=$(ssh zain@10.10.10.131 "sudo crictl inspect -o go-template --template '{{.info.pid}}' $CID")
+echo $PID
 ```
 
-`SIGSTOP` freezes the process without telling it anything — no signal handler runs, no context is cancelled, no lease is released. That is the point: it is the closest thing the lab has to a stop-the-world GC pause, a blocked syscall or a node that briefly stops being scheduled, which are the three ways this happens for real.
+:white_check_mark: **Expect:** the pod is on `10.10.10.131`, and `$PID` is a single number.
 
-**Do**
+**Why:** `SIGSTOP` freezes a process without telling it anything. No signal handler runs, no context is cancelled, no lease is released. It's the closest the lab gets to the three real causes: a stop-the-world GC pause, a blocked syscall, or a node that briefly stops scheduling the process.
 
-1. Answer from source first, and predict:
+## Steps
 
-   ```sh
-   cd ~/src/kubernetes && git grep -n 'renewDeadline\|leaseDuration must be greater\|RetryPeriod must be greater\|func NewLeaderElector' \
-     -- staging/src/k8s.io/client-go/tools/leaderelection/leaderelection.go
-   ```
+### 1. Answer from source, and predict
 
-   Find the three validation errors `NewLeaderElector` returns. Write down, before running anything, what happens if you set `LeaseDuration: 5s, RenewDeadline: 6s` — an error at construction, an error at acquisition, or a leader that thrashes.
+```sh
+cd ~/src/kubernetes && git grep -n 'must be greater\|JitterFactor =\|func NewLeaderElector' \
+  -- staging/src/k8s.io/client-go/tools/leaderelection/leaderelection.go
+```
 
-2. Try it. Set exactly that pair, redeploy one replica, and read what it says.
+Find the duration checks `NewLeaderElector` makes. Then, before running anything, predict what happens with `LeaseDuration: 5s, RenewDeadline: 6s`: an error at construction, an error at acquisition, or a leader that thrashes.
 
-3. Put the durations back, then freeze the leader and watch the standby:
+:white_check_mark: **Expect:** five checks. Two are about ordering: `leaseDuration must be greater than renewDeadline`, and `renewDeadline must be greater than retryPeriod*JitterFactor`, with `JitterFactor = 1.2`. The other three require each duration to be greater than zero.
 
-   ```sh
-   ssh zain@10.10.10.131 'sudo kill -STOP <pid>'
-   date +%T.%3N
-   kubectl -n academy-build get lease academy-operator -w
-   ```
+**Why:** the full ordering is `JitterFactor × RetryPeriod < RenewDeadline < LeaseDuration`. The jitter term matters because retries are spread out by up to that factor.
 
-4. When the standby has taken the lease, and **not before**, wake the old leader and watch both logs at once:
+### 2. Try the bad pair
 
-   ```sh
-   date +%T.%3N; ssh zain@10.10.10.131 'sudo kill -CONT <pid>'
-   kubectl -n academy-build logs -l app=academy-operator --prefix -f --tail=20
-   ```
+Set `LeaseDuration: 5s, RenewDeadline: 6s`, rebuild, redeploy one replica, and read its log.
 
-5. Do it again, and this time make the frozen leader have work to lose: `kubectl patch` an Ensemble's `spec.voices` while it is frozen, so both processes have a reason to write the moment it wakes.
+:white_check_mark: **Expect:** it fails at construction. `RunOrDie` panics with `leaseDuration must be greater than renewDeadline`, and the pod goes into `CrashLoopBackOff`.
 
-**Observe** — the two timestamps, the lease's `holderIdentity` and `leaseTransitions` across the freeze, and the woken process's last few lines before it exits.
+**Why:** the library refuses the configuration outright. That's a stronger guarantee than a runtime check, and it's worth citing exactly.
 
-**Expect** — step 2 fails at construction with a message naming the two durations. The library does not accept the configuration at all, which is a stronger guarantee than a runtime check and is worth citing exactly.
+### 3. Put the durations back, then freeze the leader
 
-Step 3: the standby acquires after roughly the lease duration, because a frozen process cannot release anything.
+Restore 15s/10s/2s, redeploy both replicas, and repeat the setup to find the new leader's PID. Then freeze it and watch the standby:
 
-Step 4 is the finding. The woken process has no way to tell that it lost. It resumes wherever it was, and depending on where that was it may run a reconcile — a full one, with writes — before its renewal loop next gets a turn, notices the lease has moved, calls `OnStoppedLeading` and exits. **For that window there were two leaders**, and no amount of duration tuning removes it, because the frozen process's clock was frozen too.
+```sh
+ssh zain@10.10.10.131 "sudo kill -STOP $PID"
+date +%T.%3N
+kubectl -n academy-build get lease academy-operator -w
+```
 
-Now the important half: in step 5, that second write mostly does not corrupt anything, and the reason is nothing to do with leader election. The wakened leader is holding a stale object, so its update carries a stale `resourceVersion` and the API server rejects it with a 409 — [the assertion you wrote in `envtest`](16-envtest-is-a-real-apiserver.md). Where it would have created a child, [the deterministic name](22-expectations-or-over-create.md) makes the second create an `AlreadyExists` rather than a duplicate.
+:white_check_mark: **Expect:** the standby takes the lease after roughly the lease duration. `holderIdentity` changes and `leaseTransitions` goes up by one.
 
-**So state the relationship plainly**: leader election reduces how often two writers collide; optimistic concurrency and deterministic naming are what make a collision harmless. A controller that relies on the lease for correctness is a controller with a bug that shows up on a bad afternoon rather than in a test. The ordering `RetryPeriod < RenewDeadline < LeaseDuration` buys you a *rare* window, and the rest of the operator has to survive it.
+**Why:** a frozen process can't release anything, so the standby has to wait for the lease to look stale.
 
-**Write down** — the construction error with its `file:line`, the two measured timestamps and the gap between waking and exiting, and one sentence naming what stopped the second writer in step 5.
+### 4. Wake the old leader
 
-**Footprint note** — no new workload; a frozen process holds its memory and releases nothing, which is the worst case for the arithmetic and is still one small Go binary.
+Only after the standby holds the lease, wake the old leader and watch both logs at once:
 
-**Teardown** — confirm no process is left stopped: `ssh zain@10.10.10.131 'ps -o pid,stat,cmd -p <pid>'` must not show `T`. Delete the Ensembles you patched. **The topology stays** — [the drill](30-4c3-two-replicas-no-leader-election.md) removes the lease next.
+```sh
+date +%T.%3N; ssh zain@10.10.10.131 "sudo kill -CONT $PID"
+kubectl -n academy-build logs -l app=academy-operator --prefix -f --tail=20
+```
+
+:white_check_mark: **Expect:** the woken process carries on where it was. It may run a reconcile, with writes, before its renewal loop gets a turn. Then the loop reads the Lease, sees another holder, calls `OnStoppedLeading`, and the process exits.
+
+**Why:** for that window there were two leaders. The woken process couldn't check anything while it was frozen. When it wakes, its workers and its renewal loop race, and the workers can win. No duration tuning removes that window.
+
+### 5. Freeze it again, with work to lose
+
+Repeat steps 3 and 4. This time, while the leader is frozen, `kubectl patch` an `Ensemble`'s `spec.voices`, so both processes have a reason to write the moment it wakes.
+
+:white_check_mark: **Expect:** the second write mostly doesn't corrupt anything. Look in the woken process's log for a `409 Conflict` (`the object has been modified`) or an `AlreadyExists`.
+
+**Why:** the reason has nothing to do with leader election. The woken leader holds a stale object, so its update carries a stale `resourceVersion` and the API server rejects it with a 409. That's [the assertion you wrote in `envtest`](16-envtest-is-a-real-apiserver.md). Where it would have created a child, [the deterministic name](22-expectations-or-over-create.md) turns the second create into an `AlreadyExists`, not a duplicate.
+
+## Takeaway
+
+> Leader election reduces how often two writers collide. Optimistic concurrency and deterministic naming are what make a collision harmless.
+
+A controller that relies on the lease for correctness has a bug that shows up on a bad afternoon, not in a test. The ordering `JitterFactor × RetryPeriod < RenewDeadline < LeaseDuration` makes the window *rare*. The rest of the operator has to survive it.
+
+## Write down
+
+- [ ] The construction error with its `file:line`.
+- [ ] The freeze and wake timestamps, and the gap between waking and exiting.
+- [ ] One sentence naming what stopped the second writer in step 5.
+
+??? question "Check yourself"
+    The lease doesn't fence writes: the API server never checks who holds it. What would a real fence need?
+
+    ??? success "Answer"
+        A token the server checks on every write, such as a number that only increases with each new holder, so a write from an old holder is rejected. The Lease API has nothing like that. `resourceVersion` gives you a fence per object, which is why the 409 is what saved step 5.
+
+## Clean up
+
+Make sure no process is left stopped. The old PID should be gone, because the woken process exited. If it still exists, it must not show `T`:
+
+```sh
+ssh zain@10.10.10.131 "ps -o pid,stat,cmd -p $PID"
+```
+
+Delete the Ensembles you patched. **The topology stays.** [The drill](30-4c3-two-replicas-no-leader-election.md) removes the lease next.
+
+??? info "Resource notes"
+    No new workload. A frozen process keeps its memory and releases nothing. That's the worst case for the arithmetic, and it's still one small Go binary.
