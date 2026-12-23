@@ -1,19 +1,26 @@
 <a id="defrag-frees-disk-and-blocks"></a>
 # Defrag returns the disk and stops the member while it does
 
-**Claim** — `defrag` rewrites the `db` file and **does** return bytes to the filesystem, and it **blocks the member it runs on** for the duration — so the same operation that fixes the disk problem is an availability event, and running it on all three members at once is a self-inflicted outage.
+!!! abstract "At a glance"
+    **You will learn:** `defrag` rewrites the `db` file and **does** return bytes to the filesystem. It also **blocks the member it runs on** while it works. The operation that fixes the disk problem is an availability event, so running it on all three members at once is a self-inflicted outage.
 
-**Rests on** — [exercise 20](20-compaction-frees-no-disk.md)'s inflated file, which must still be inflated, and [module 2.4's](../../phases/02-etcd.md#m2-4) `backend.go` question: where does `Defrag()` run, and why must it block?
+    **Before you start:** [`etcd-only`](../../strands/lab-topologies.md#etcd-only) is up, with the `db` from [lab 20](20-compaction-frees-no-disk.md) still inflated. Answer [module 2.4's](../../phases/02-etcd.md#m2-4) `backend.go` question first: where does `Defrag()` run, and why must it block?
 
-**Topology** — [`etcd-only`](../../strands/lab-topologies.md#etcd-only).
+## Why this matters
 
-**Setup**
+[Lab 20](20-compaction-frees-no-disk.md) showed that compaction moves `dbSizeInUse` and leaves `dbSize` alone. Defrag is the operation that moves `dbSize`. Two operations, two numbers: conflating them is the misconception [module 2.4](../../phases/02-etcd.md#m2-4) exists to remove. This lab also shows the cost, which is the reason you never defrag the whole cluster in one go.
 
-Record the three numbers again, and start a writer and a reader against **`.161`, the member you are not about to defrag**, plus one against `.160`, which you are:
+## Setup
+
+### 1. Record the numbers and start two loops
 
 ```sh
 etcdctl endpoint status --cluster -w json | python3 -m json.tool | grep -E 'dbSize|dbSizeInUse'
+```
 
+Start a reader against `.160`, the member you are about to defrag, and a writer against `.161`, which you are not:
+
+```sh
 # terminal A — against the member being defragged
 while true; do
   S=$( { time etcdctl --endpoints=http://10.10.10.160:2379 get /churn/0 ; } 2>&1 | grep real )
@@ -25,58 +32,108 @@ while true; do etcdctl --endpoints=http://10.10.10.161:2379 put /defrag/probe "$
   && echo "161 ok" || echo "161 FAIL"; sleep 0.2; done
 ```
 
-**Do**
+:white_check_mark: **Expect:** `dbSize` well above `dbSizeInUse` on all three. Terminal A prints short `real` times, and terminal B prints `161 ok`.
 
-1. Defrag **one member only**, and time it:
+## Steps
 
-   ```sh
-   time etcdctl --endpoints=http://10.10.10.160:2379 defrag
-   ```
+### 1. Defrag one member, and time it
 
-2. While it runs, watch both terminals. Note when `.160` stops answering and for how long, and whether `.161` ever misses a write.
+```sh
+time etcdctl --endpoints=http://10.10.10.160:2379 defrag
+```
 
-3. Measure afterwards:
+While it runs, watch both terminals. Note when `.160` stops answering and for how long, and whether `.161` ever misses a write.
 
-   ```sh
-   etcdctl endpoint status --cluster -w json | python3 -m json.tool | grep -E 'dbSize|dbSizeInUse'
-   ls -l /var/lib/etcd/member/snap/db
-   ```
+:white_check_mark: **Expect:**
 
-   Note that `.161` and `.162` are unchanged. **Defrag is not replicated** — it is a local file operation, and each member needs it separately. Say why that follows from what the file is.
+- `Finished defragmenting etcd member[http://10.10.10.160:2379]`.
+- Terminal A stalls for the length of the defrag, then shows one long `real` time.
+- Terminal B never fails.
 
-4. Defrag the other two, one at a time, waiting for each to finish:
+**Why:** two members are a quorum, and the third is merely absent. The cluster is exactly as available as [lab 15](15-partition-one-member.md) showed a two-of-three cluster to be.
 
-   ```sh
-   etcdctl --endpoints=http://10.10.10.161:2379 defrag
-   etcdctl --endpoints=http://10.10.10.162:2379 defrag
-   ```
+### 2. Measure afterwards
 
-5. Now find out what "blocks" means precisely. Read the code and answer with `file:line`:
+```sh
+etcdctl endpoint status --cluster -w json | python3 -m json.tool | grep -E 'dbSize|dbSizeInUse'
+ls -l /var/lib/etcd/member/snap/db
+```
 
-   ```sh
-   cd ~/src/etcd
-   git grep -n 'func (b \*backend) Defrag\|func (b \*backend) defrag' -A 40 -- server/storage/backend/backend.go
-   ```
+:white_check_mark: **Expect:** on `.160`, `dbSize` drops to near `dbSizeInUse`, and the file on disk drops with it. `.161` and `.162` are unchanged.
 
-   What lock does it take? What does it do to the existing bbolt handle? And the question that explains all of it: **bbolt permits one writer at a time** — given that, is there any implementation of defrag that would not block?
+**Why:** defrag is **not replicated**. It is a local file operation, not a Raft entry, so each member needs it separately. Say why that follows from what the file is.
 
-6. Consider the thing you did not do, and say what it would have cost:
+### 3. Defrag the other two, one at a time
 
-   ```sh
-   # do NOT run this
-   # etcdctl defrag --cluster
-   ```
+Wait for each to finish before you start the next:
 
-   With three members and one defrag taking `T` seconds, say what `--cluster` does to availability and why the ordering in step 4 was not fussiness.
+```sh
+etcdctl --endpoints=http://10.10.10.161:2379 defrag
+etcdctl --endpoints=http://10.10.10.162:2379 defrag
+```
 
-**Observe** — `.160` stops answering for the duration in terminal A. Terminal B never fails: two members are a quorum, the third is merely absent, and the cluster is exactly as available as [exercise 15](15-partition-one-member.md) showed a two-of-three cluster to be.
+:white_check_mark: **Expect:** a `Finished defragmenting` line for each, and all three `dbSize` values now close to `dbSizeInUse`.
 
-**Expect** — `dbSize` drops to near `dbSizeInUse` and the file on disk drops with it. That is the second half of the pair: **compaction moved `dbSizeInUse`, defrag moved `dbSize`.** Two operations, two numbers, and conflating them is the misconception [module 2.4](../../phases/02-etcd.md#m2-4) exists to remove.
+### 4. Find out what "blocks" means
 
-Step 5's answer is the mechanism: defrag rewrites the file by copying live pages into a new one and swapping it in, under a lock that excludes everything. With a single-writer B+tree there is no incremental version of that, which is why the operation is offline-by-construction rather than offline-by-neglect.
+Read the code and answer with `file:line`:
 
-**Footprint note** — the defrag rewrites the file, so **the guest needs free space for two copies at once**. On a 10G disk with a `db` of a few hundred MB this is comfortable; with a `db` at the default 2GB quota it would still be fine, and on a real cluster it is the check to make before starting. Time it on this hardware and note the number: a 35 W i5 with contended disk is the slow end, which makes it a useful upper bound rather than a bad measurement.
+```sh
+cd ~/src/etcd
+git grep -n 'func (b \*backend) Defrag\|func (b \*backend) defrag' -A 40 -- server/storage/backend/backend.go
+```
 
-**Write down** — the four numbers (`dbSize` and `dbSizeInUse`, before and after) and the blocked duration, plus one sentence each on why compaction did not move the first number and defrag did. That is [the checklist's](../../phases/02-etcd.md#checklist) two-measurements item, and with [exercise 20](20-compaction-frees-no-disk.md) it is [the capstone's](../../phases/02-etcd.md#capstone) defrag curve. Cite the `backend.go` `Defrag()` `file:line` — the capstone requires it.
+What locks does it take? What does it do to the existing bbolt handle? And the question that explains it all: **bbolt allows one writer at a time**. Given that, could any version of defrag avoid blocking?
 
-**Teardown** — `etcdctl del --prefix /defrag/`, `etcdctl del --prefix /churn/`, `etcdctl del --prefix /sync/` — the last of these has been carried since [exercise 17](17-synced-unsynced-victim.md) and this is where it is finally spent — and stop both loops. **The topology stays.**
+:white_check_mark: **Expect:**
+
+- `Defrag()` only calls `defrag()`, which does the work.
+- It takes the batch-transaction lock, the backend's `mu`, and the read-transaction lock (`// block concurrent read requests while resetting tx`).
+- It copies the live data into a temporary `db.tmp.*` file, then closes the old bbolt handle, swaps the new file in, and reopens it.
+
+**Why:** with a single-writer B+tree there is no incremental version of this. Defrag is offline by construction, not by neglect.
+
+### 5. Consider what you did not do
+
+```sh
+# do NOT run this
+# etcdctl defrag --cluster
+```
+
+With three members and one defrag taking `T` seconds, say what `--cluster` does to availability. Read `etcdctl/ctlv3/command/defrag_command.go` before you answer.
+
+:white_check_mark: **Expect:**
+
+- `--cluster` takes every member from the member list and defrags them in a loop, one after another, with no pause or health check between them.
+- Each call has the 5 s `--command-timeout`. If one member takes longer, the client gives up and moves to the next one, but the server keeps defragging. Now two members are blocked, and two of three blocked is no quorum.
+
+**Why:** in step 3 *you* waited for each member to finish and serve again. That wait is what keeps two members up at all times.
+
+## Takeaway
+
+> Compaction moved `dbSizeInUse`. Defrag moved `dbSize`. Defrag works on one member at a time, and it blocks that member while it runs.
+
+## Write down
+
+- [ ] The four numbers (`dbSize` and `dbSizeInUse`, before and after) and how long `.160` was blocked.
+- [ ] One sentence on why compaction did not move `dbSize`, and one on why defrag did. That is [the checklist's](../../phases/02-etcd.md#checklist) two-measurements item. With [lab 20](20-compaction-frees-no-disk.md) it is [the capstone's](../../phases/02-etcd.md#capstone) defrag curve.
+- [ ] The `backend.go` `defrag()` `file:line`. The capstone requires it.
+
+## Clean up
+
+Stop both loops, then delete this lab's keys and the ones carried since [lab 17](17-synced-unsynced-victim.md). This is where `/sync/` is finally spent:
+
+```sh
+etcdctl del --prefix /defrag/
+etcdctl del --prefix /churn/
+etcdctl del --prefix /sync/
+```
+
+The topology stays up.
+
+??? info "Resource notes"
+    Defrag writes a second copy of the live data before it removes the first, so **the guest needs free space for both at once**. On a 10G disk with a `db` of a few hundred MB this is easy. Even a `db` at the default 2 GiB quota would fit. On a real cluster, this is the check to make before you start.
+
+    Time the defrag on this hardware and note the number. A 35 W i5 with a contended disk is the slow end, so it is a useful upper bound, not a bad measurement.
+
+    `etcdctl defrag` has a 5 s client timeout by default. On a large `db`, pass `--command-timeout=60s` or the client gives up while the server keeps going. For a member that is stopped, `etcdutl defrag --data-dir /var/lib/etcd` does the same rewrite offline.

@@ -193,8 +193,8 @@ Three artifacts, one write-up:
 3. **The write-up must cite `file:line`** a hostile reader could check — at minimum:
    - the batched-delete loop in `server/storage/mvcc/kvstore_compaction.go` that frees revisions without freeing disk;
    - where `Defrag()` runs in the `server/storage/backend/` bbolt layer and why it blocks;
-   - the `ErrCompacted` site in `server/storage/mvcc/watchable_store.go`;
-   - the `revision{main, sub}` encoding in `server/storage/mvcc/revision.go`.
+   - where a compacted watcher is evicted in `server/storage/mvcc/watchable_store.go` (`syncWatchers` → `chooseAll`), and where the client turns its `CompactRevision` into `ErrCompacted`;
+   - the `Revision{Main, Sub}` encoding in `server/storage/mvcc/revision.go`.
    Every path stated here is one you must first have verified live in [module 2.0](#m2-0) — a citation you have not confirmed against the tree does not count.
 
 This is the phase where the citation standard becomes real: the write-up is graded as much on whether its `file:line` references survive checking as on whether the cluster came back.
