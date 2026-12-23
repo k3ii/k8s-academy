@@ -1,32 +1,94 @@
 <a id="drop-a-capability"></a>
 # Drop one capability, lose one syscall
 
-**Claim** — dropping `CAP_NET_RAW` from a process makes `ping` fail while TCP keeps working, and you can read the change directly out of `/proc/<pid>/status` as a bitmask before and after.
+!!! abstract "At a glance"
+    **You will learn:** dropping `CAP_NET_RAW` makes `ping` fail while TCP keeps working. You can read the change straight out of `/proc/<pid>/status` as a bitmask, before and after.
 
-**Rests on** — [Module 0.5's reading question](../../phases/00-linux-primitives.md#m0-5) on the permitted, effective and bounding sets. Step 4 asks which set a container's `drop: ALL` / `add: NET_BIND_SERVICE` manipulates, and the answer is not guessable from the command.
+    **Before you start:** [`bare`](../../strands/lab-topologies.md#bare) is still up, and you are root. Read [Module 0.5's reading question](../../phases/00-linux-primitives.md#m0-5) on the permitted, effective and bounding sets first. Step 4 asks which set a container's `drop: ALL` / `add: NET_BIND_SERVICE` changes, and you can't guess the answer from the command.
 
-**Topology** — [`bare`](../../strands/lab-topologies.md#bare), still up, still as root.
+## Why this matters
 
-**Do**
+"Root" is not one power. It is a bundle of about forty capabilities, and each one gates a few specific syscalls. Here you remove one and watch exactly one thing break. This is what `--cap-drop` on a container and `securityContext.capabilities.drop` in a Pod do. The next lab shows a second, independent gate: seccomp.
 
-1. As root, `ping -c1 10.10.10.1`. It works. `grep Cap /proc/self/status` and decode each of the five lines with `capsh --decode=<hex>`.
-2. `capsh --drop=cap_net_raw -- -c 'ping -c1 10.10.10.1'`. Read the failure.
-3. In the same dropped shell, prove TCP is unaffected: `capsh --drop=cap_net_raw -- -c 'curl -sI http://10.10.10.1 || nc -zv 10.10.10.1 22'`.
-4. Compare `grep Cap /proc/self/status` inside and outside the dropped shell. Identify which of `CapInh`, `CapPrm`, `CapEff`, `CapBnd` and `CapAmb` changed, and say which one `--drop` actually manipulates.
-5. Try to get it back inside the dropped shell. You cannot — establish from the reading why a capability removed from the bounding set is gone for the lifetime of the process tree.
-6. Check whether `ping` on this guest is a `setuid` binary or carries a file capability: `getcap $(which ping); ls -l $(which ping)`. That determines whether step 2's failure is about *your* capabilities or the binary's.
+## Steps
 
-**Observe**
+### 1. Ping as full root and decode your capabilities
 
 ```sh
+ping -c1 10.10.10.1
 grep ^Cap /proc/self/status
-capsh --decode=00000000a80425fb
-getcap /usr/bin/ping
+capsh --decode=00000000a80425fb    # repeat with each hex value you see
+```
+
+:white_check_mark: **Expect:** `ping` works. There are five `Cap` lines, and `capsh --decode` turns each hex mask into a list of capability names.
+
+### 2. Drop `CAP_NET_RAW` and ping again
+
+```sh
 capsh --drop=cap_net_raw -- -c 'ping -c1 -W1 10.10.10.1'; echo "exit=$?"
 ```
 
-**Expect** — `ping` fails with `socket: Operation not permitted` on the raw socket, and TCP connections are entirely unaffected, because only `SOCK_RAW` and packet sockets are gated by `CAP_NET_RAW`. `CapBnd` loses the bit and `CapEff`/`CapPrm` follow; nothing can add it back. If `ping` on this guest carries `cap_net_raw+ep` as a *file* capability, the drop still wins, because a file capability cannot exceed the bounding set — which is the mechanism that makes `--cap-drop` on a container meaningful even for setuid binaries inside the image.
+:white_check_mark: **Expect:** `ping` fails with `socket: Operation not permitted` and a non-zero exit.
 
-**Write down** — the capability, the syscall it gated, the exact error, and the four-word summary of the sets: *bounding caps the ceiling*. [The checklist](../../phases/00-linux-primitives.md#checklist) wants this as a falsifiable claim, so write it before you verify it.
+**Why:** `ping` needs a raw socket. `CAP_NET_RAW` gates only `SOCK_RAW` and packet sockets.
 
-**Teardown** — nothing persists; `capsh` changes only the process it starts. Guest stays up.
+### 3. Prove TCP still works
+
+```sh
+capsh --drop=cap_net_raw -- -c 'curl -sI http://10.10.10.1 || nc -zv 10.10.10.1 22'
+```
+
+:white_check_mark: **Expect:** the TCP connection succeeds. Ordinary sockets don't need `CAP_NET_RAW`.
+
+### 4. Compare the sets inside and outside
+
+```sh
+grep ^Cap /proc/self/status
+capsh --drop=cap_net_raw -- -c 'grep ^Cap /proc/self/status'
+```
+
+Find which of `CapInh`, `CapPrm`, `CapEff`, `CapBnd` and `CapAmb` changed, and which one `--drop` actually changes.
+
+:white_check_mark: **Expect:** `CapBnd` loses the bit, and `CapEff` and `CapPrm` follow.
+
+### 5. Try to get it back
+
+Inside the dropped shell, try to regain `CAP_NET_RAW`.
+
+:white_check_mark: **Expect:** you can't. Use the reading to explain why: a capability removed from the bounding set is gone for the lifetime of the process tree.
+
+### 6. Check how `ping` gets its privilege
+
+```sh
+getcap $(which ping); ls -l $(which ping)
+```
+
+This tells you whether step 2 failed because of *your* capabilities or the binary's.
+
+:white_check_mark: **Expect:** `getcap` shows any file capability, such as `cap_net_raw+ep`. An `s` in the `ls -l` mode means `ping` is `setuid`.
+
+**Why:** even with `cap_net_raw+ep` on the file, the drop still wins. A file capability can't exceed the bounding set. That's what makes `--cap-drop` on a container meaningful, even for setuid binaries inside the image.
+
+## Takeaway
+
+> The bounding set is the ceiling. Once a capability leaves it, nothing in that process tree can get it back.
+
+In short: *bounding caps the ceiling*.
+
+## Write down
+
+Write your claim down *before* you verify it. [The checklist](../../phases/00-linux-primitives.md#checklist) wants it as a claim you could prove wrong.
+
+- [ ] The capability, the syscall it gated, and the exact error.
+- [ ] Which `Cap*` line `--drop` changes, and which ones follow from it.
+- [ ] The four-word summary: *bounding caps the ceiling*.
+
+??? question "Check yourself"
+    A container image ships `ping` with `cap_net_raw+ep`, and the container runs with `--cap-drop NET_RAW`. Does `ping` work?
+
+    ??? success "Answer"
+        No. The file capability can't raise the process above its bounding set, and `NET_RAW` was removed from it.
+
+## Clean up
+
+Nothing to clean up. `capsh` changes only the process it starts. Keep the guest up for the next lab.

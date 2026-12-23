@@ -1,35 +1,141 @@
 <a id="pivot-root-vs-chroot"></a>
 # The old root has to become unreachable, not just unused
 
-**Claim** — `chroot` leaves the old root reachable and a process with `CAP_SYS_CHROOT` can walk back out of it; `pivot_root` in a private mount namespace, followed by unmounting the old root, leaves no path to it at all. You can demonstrate the escape and then demonstrate that it stops working.
+!!! abstract "At a glance"
+    **You will learn:** `chroot` leaves the old root reachable, and a process with `CAP_SYS_CHROOT` can walk back out of it. `pivot_root` in a private mount namespace, followed by unmounting the old root, leaves no path to it at all. You'll show the escape working, then show it failing.
 
-**Rests on** — [Module 0.4's reading question](../../phases/00-linux-primitives.md#m0-4) on which of the two changes `/` for the whole mount namespace. Answer it from `man 2 pivot_root` before step 5, not after.
+    **Before you start:** [`bare`](../../strands/lab-topologies.md#bare) is still up, and you are root. Read [Module 0.4's question](../../phases/00-linux-primitives.md#m0-4) on which of the two calls changes `/` for the whole mount namespace. Answer it from `man 2 pivot_root` before step 5, not after.
 
-**Topology** — [`bare`](../../strands/lab-topologies.md#bare), still up, still as root.
+## Why this matters
 
-**Setup** — a minimal root filesystem with a static binary in it. Fetch the `busybox-static` package and unpack a tree at `/root/rootfs` with `/bin/busybox` plus its symlinks, `/proc`, `/sys`, `/dev` and `/oldroot`. It needs nothing else, because a static binary needs no loader and no libc.
+A container's filesystem isolation is only as good as how it got there. `chroot` changes what one process calls `/`. It doesn't touch the mount tree, so the old root is still there to be found. `pivot_root` swaps the root of the whole mount namespace, and once you unmount the old root it has no name at all. That difference is what an attacker probes in [Phase 10](../../phases/10-security.md).
 
-**Do**
+## Setup
 
-1. `chroot /root/rootfs /bin/sh`. Confirm you cannot name `/etc/hostname` from the host. So far, so isolated.
-2. **Escape it.** From inside the `chroot`, run the classic: open a directory fd, `chroot` into a subdirectory, then `chdir` up past the new root repeatedly and `chroot .`. Do it with `busybox` or a five-line C program. Confirm you can read a host file.
-3. Explain, from the reading, why that works: `chroot` changes one process's idea of `/` and does not touch the mount tree, and the process's *current directory* can still sit outside the new root.
-4. Now the correct version. `unshare --mount --fork bash`, and inside it `mount --make-rprivate /` so nothing you do propagates back.
-5. `mount --bind /root/rootfs /root/rootfs` (`pivot_root` requires the new root to be a mount point), then `cd /root/rootfs && pivot_root . oldroot`.
-6. `umount -l /oldroot`, then `rmdir /oldroot`.
-7. Repeat the step-2 escape. It fails. Establish *why* by reading `/proc/self/mountinfo` from inside.
+Build a minimal root filesystem at `/root/rootfs` with a static binary in it. Fetch the `busybox-static` package and unpack a tree with `/bin/busybox` plus its symlinks, and empty `/proc`, `/sys`, `/dev` and `/oldroot` directories. It needs nothing else, because a static binary needs no loader and no libc.
 
-**Observe**
+??? tip "One way to do it on a Debian-family guest"
+    ```sh
+    cd /tmp && apt-get download busybox-static
+    dpkg -x busybox-static_*.deb /tmp/bb
+    mkdir -p /root/rootfs/{bin,proc,sys,dev,oldroot}
+    cp "$(find /tmp/bb -name busybox -type f)" /root/rootfs/bin/busybox
+    chroot /root/rootfs /bin/busybox --install -s /bin
+    ```
+
+:white_check_mark: **Expect:** `ls /root/rootfs/bin` shows `busybox` and a list of symlinks to it, such as `sh` and `ls`.
+
+## Steps
+
+### 1. Enter a `chroot`
 
 ```sh
-cat /proc/self/mountinfo        # inside: the old root's mounts are simply absent
-ls /                            # only the rootfs
-readlink /proc/self/root
-ls /oldroot 2>&1                # after umount + rmdir: No such file or directory
+chroot /root/rootfs /bin/sh
+cat /etc/hostname
 ```
 
-**Expect** — the `chroot` escape works and produces host file contents; a correct `pivot_root` plus `umount` makes the same code fail with `ENOENT`, because the old root is not merely forbidden, it is **not mounted anywhere in this namespace** and therefore has no name. `/proc/self/mountinfo` inside the pivoted namespace lists only your rootfs and what you mounted under it. The `--make-rprivate` in step 4 is load-bearing: without it, the unmount can propagate to the host and take the host's mounts with it.
+:white_check_mark: **Expect:** the `cat` fails. You can't name the host's `/etc/hostname` from in here. So far, it looks isolated.
 
-**Write down** — the one-sentence answer to [the checklist claim](../../phases/00-linux-primitives.md#checklist) on why a correct `pivot_root` resists an escape that `chroot` does not, phrased in terms of the mount namespace rather than permissions. You will need it verbatim as an [attacker in P10](../../phases/10-security.md).
+### 2. Escape it
 
-**Teardown** — `exit` the mount namespace; every mount you made inside it dies with it, which is the reason for step 4. Verify from the host: `findmnt | grep rootfs` returns nothing. Leave `/root/rootfs` on disk — [the capstone](20-container-from-scratch.md) uses it. Guest stays up.
+From inside the `chroot`, run the classic escape:
+
+1. Open a directory fd.
+2. `chroot` into a subdirectory.
+3. `chdir` up, past the new root, many times.
+4. `chroot .`
+
+Do it with `busybox` or a five-line C program, then read a host file.
+
+??? tip "A C sketch of the escape"
+    Compile it statically on the host (for example `gcc -static`) and copy the binary into `/root/rootfs`, because the rootfs has no compiler and no libc.
+
+    ```c
+    #include <unistd.h>
+    #include <sys/stat.h>
+    int main(void) {
+        mkdir("x", 0755); chroot("x");          /* cwd is now outside the root */
+        for (int i = 0; i < 64; i++) chdir("..");
+        chroot("."); execl("/bin/sh", "sh", (char *)0);
+    }
+    ```
+
+:white_check_mark: **Expect:** the escape works, and you can read host file contents.
+
+### 3. Explain why it worked
+
+Use your reading. `chroot` changes one process's idea of `/`. It doesn't touch the mount tree, and the process's *current directory* can still sit outside the new root.
+
+:white_check_mark: **Expect:** one or two sentences in your notes, in your own words. Then `exit` the `chroot`.
+
+### 4. Make a private mount namespace
+
+```sh
+unshare --mount --fork bash
+mount --make-rprivate /
+```
+
+:white_check_mark: **Expect:** a new shell. Nothing you mount or unmount in it propagates back to the host.
+
+**Why:** this step is essential. Without `--make-rprivate`, the unmount in step 6 can propagate to the host and take the host's mounts with it.
+
+### 5. Pivot into the rootfs
+
+`pivot_root` requires the new root to be a mount point, so bind-mount it onto itself first:
+
+```sh
+mount --bind /root/rootfs /root/rootfs
+cd /root/rootfs && pivot_root . oldroot
+ls /
+```
+
+:white_check_mark: **Expect:** `/` now shows only the rootfs. The host's root is still reachable at `/oldroot`.
+
+### 6. Remove the old root
+
+```sh
+umount -l /oldroot
+rmdir /oldroot
+ls /oldroot 2>&1
+```
+
+:white_check_mark: **Expect:** `No such file or directory`.
+
+### 7. Try the escape again
+
+Repeat the step 2 escape, then find out why it fails:
+
+```sh
+cat /proc/self/mountinfo
+readlink /proc/self/root
+```
+
+:white_check_mark: **Expect:**
+
+- The escape fails with `ENOENT`.
+- `/proc/self/mountinfo` lists only your rootfs and what you mounted under it. The old root's mounts are simply absent.
+
+**Why:** the old root isn't merely forbidden. It isn't mounted anywhere in this namespace, so it has no name.
+
+## Takeaway
+
+> `chroot` hides the old root from one process. `pivot_root` plus `umount` removes it from the mount namespace, so there is no path left to walk.
+
+## Write down
+
+- [ ] A one-sentence answer to [the checklist claim](../../phases/00-linux-primitives.md#checklist) on why a correct `pivot_root` resists an escape that `chroot` doesn't. Phrase it in terms of the mount namespace, not permissions. You'll need it word for word as an [attacker in Phase 10](../../phases/10-security.md).
+
+??? question "Check yourself"
+    You skip `umount -l /oldroot` after `pivot_root`. Does the escape work?
+
+    ??? success "Answer"
+        It doesn't need to: the host's root is still mounted at `/oldroot`, so any process in the namespace can just read it. Unmounting is what removes the last path to the old root.
+
+## Clean up
+
+```sh
+exit
+findmnt | grep rootfs
+```
+
+Exiting the mount namespace destroys every mount you made inside it. That's why step 4 made a new one. `findmnt | grep rootfs` on the host should return nothing. Leave `/root/rootfs` on disk, because [the capstone](20-container-from-scratch.md) uses it. Keep the guest up.

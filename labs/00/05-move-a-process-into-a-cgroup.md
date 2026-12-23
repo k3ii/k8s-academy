@@ -1,32 +1,110 @@
 <a id="move-a-process-into-a-cgroup"></a>
 # Membership is a write to a file
 
-**Claim** — a process's cgroup is set by writing its PID into `cgroup.procs`, one PID per write, and the tree will refuse the write if it would break the no-internal-processes rule.
+!!! abstract "At a glance"
+    **You will learn:** you put a process in a cgroup by writing its PID into `cgroup.procs`, one PID per write. The tree refuses the write if it would break the no-internal-processes rule.
 
-**Rests on** — [Module 0.2's reading question](../../phases/00-linux-primitives.md#m0-2) on `cgroup.controllers` versus `cgroup.subtree_control`. Steps 4 and 5 will not make sense without the answer, and will look like a permissions bug.
+    **Before you start:** [`bare`](../../strands/lab-topologies.md#bare) is still up, and you are root (`sudo -i`). Have the answer to [Module 0.2's reading question](../../phases/00-linux-primitives.md#m0-2) on `cgroup.controllers` versus `cgroup.subtree_control`. Without it, the last two steps look like a permissions bug.
 
-**Topology** — [`bare`](../../strands/lab-topologies.md#bare), still up, still as root.
+## Why this matters
 
-**Do**
+Namespaces hide things. Cgroups limit things. Every limit in the next three labs (memory, CPU, PIDs) is a file inside a cgroup directory, and none of them applies until a process is in that directory. This lab shows how a process gets there, and the two rules that decide which files exist and which writes succeed.
 
-1. Confirm you are on cgroup v2 only: `mount | grep cgroup` should show one `cgroup2` mount on `/sys/fs/cgroup` and no `cgroup` (v1) mounts. If there are v1 mounts, stop — the guest was not built to [the baseline](../../strands/lab-topologies.md#provision).
-2. `mkdir /sys/fs/cgroup/demo`. List what the kernel created inside it without you asking.
-3. Start `sleep 3600 &`, then `echo <pid> > /sys/fs/cgroup/demo/cgroup.procs`.
-4. Confirm the move from the other side: `cat /proc/<pid>/cgroup`.
-5. Now try to nest: `mkdir /sys/fs/cgroup/demo/inner`, and try to write a *second* PID into `demo/cgroup.procs` while `inner` also holds processes and a controller is enabled. Read the errno.
-6. Read `/sys/fs/cgroup/cgroup.controllers`, then `/sys/fs/cgroup/demo/cgroup.controllers`. Note that `demo` has none until you `echo "+memory +cpu +pids" > /sys/fs/cgroup/cgroup.subtree_control`.
+## Steps
 
-**Observe**
+### 1. Confirm you are on cgroup v2 only
 
 ```sh
-cat /proc/<pid>/cgroup                       # 0::/demo
+mount | grep cgroup
+```
+
+:white_check_mark: **Expect:** one `cgroup2` mount on `/sys/fs/cgroup`, and no `cgroup` (v1) mounts.
+
+:warning: **If you see v1 mounts**, stop. The guest was not built to [the baseline](../../strands/lab-topologies.md#provision).
+
+### 2. Create a cgroup
+
+```sh
+mkdir /sys/fs/cgroup/demo
+ls /sys/fs/cgroup/demo
+```
+
+:white_check_mark: **Expect:** the directory is already full of files. The kernel created them without you asking.
+
+### 3. Move a process into it
+
+```sh
+sleep 3600 &
+PID=$!
+echo $PID > /sys/fs/cgroup/demo/cgroup.procs
 cat /sys/fs/cgroup/demo/cgroup.procs
+```
+
+:white_check_mark: **Expect:** `cgroup.procs` lists the `sleep`'s PID.
+
+### 4. Confirm the move from the process's side
+
+```sh
+cat /proc/$PID/cgroup
+```
+
+:white_check_mark: **Expect:** `0::/demo`.
+
+**Why:** one line, one hierarchy. That is the whole difference from v1, where each controller had its own hierarchy.
+
+### 5. See which controllers `demo` can use
+
+```sh
+cat /sys/fs/cgroup/cgroup.controllers
 cat /sys/fs/cgroup/cgroup.subtree_control    # what the parent delegates down
 cat /sys/fs/cgroup/demo/cgroup.controllers   # what this cgroup can therefore use
 ```
 
-**Expect** — `/proc/<pid>/cgroup` reads `0::/demo`: one line, one hierarchy, which is the entire difference from v1's controller-per-hierarchy sprawl. A cgroup's `cgroup.controllers` is empty until the *parent* enables the controller in `subtree_control`, so `memory.max` does not exist as a file until you delegate `+memory` downward. And a cgroup with children may not itself hold processes once a controller is enabled — the write fails with `EBUSY`, not `EPERM`.
+`demo` has no controllers until the parent delegates them:
 
-**Write down** — the delegation direction in one line (*a parent enables controllers for its children, never for itself*), and what `0::/demo` in `/proc/<pid>/cgroup` tells you that a v1 listing would have spread over eight lines. Every limit in the next three exercises is a file inside this directory.
+```sh
+echo "+memory +cpu +pids" > /sys/fs/cgroup/cgroup.subtree_control
+cat /sys/fs/cgroup/demo/cgroup.controllers
+```
 
-**Teardown** — `kill %1`, then `rmdir /sys/fs/cgroup/demo/inner /sys/fs/cgroup/demo`. `rmdir` fails while any process remains in the cgroup, which is the check you want. Guest stays up.
+:white_check_mark: **Expect:** after the write, `demo/cgroup.controllers` lists `memory`, `cpu` and `pids`.
+
+**Why:** a cgroup's `cgroup.controllers` is empty until its *parent* enables the controller in `subtree_control`. So `memory.max` doesn't exist as a file until you delegate `+memory` downward.
+
+### 6. Break the no-internal-processes rule
+
+Make `demo` a parent:
+
+```sh
+mkdir /sys/fs/cgroup/demo/inner
+```
+
+Give `inner` processes and enable a controller in `demo`'s `subtree_control`. Then try to write a *second* PID into `demo/cgroup.procs`. Read the errno.
+
+:white_check_mark: **Expect:** the write fails with `EBUSY`, not `EPERM`.
+
+**Why:** once a controller is enabled, a cgroup with children may not hold processes itself.
+
+## Takeaway
+
+> A parent enables controllers for its children, never for itself.
+
+## Write down
+
+- [ ] The delegation direction in one line (the takeaway above).
+- [ ] What `0::/demo` in `/proc/<pid>/cgroup` tells you that a v1 listing would have spread over eight lines.
+
+??? question "Check yourself"
+    You create `/sys/fs/cgroup/app` and there is no `memory.max` file in it. What is missing?
+
+    ??? success "Answer"
+        The parent hasn't delegated memory. Add `+memory` to `/sys/fs/cgroup/cgroup.subtree_control`, and the file appears.
+
+## Clean up
+
+```sh
+kill %1
+rmdir /sys/fs/cgroup/demo/inner /sys/fs/cgroup/demo
+```
+
+Also kill any other process you started for step 6. `rmdir` fails while any process remains in the cgroup, and that is the check you want. Keep the guest up.
