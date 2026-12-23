@@ -1,32 +1,84 @@
 <a id="namespaces-are-inodes"></a>
 # A namespace is a file you can point at
 
-**Claim** — a namespace's identity is an inode under `/proc/<pid>/ns/`. Two processes are "in the same namespace" exactly when those inode numbers match, and joining one is an open-and-`setns` on that file — which is all `nsenter` does.
+!!! abstract "At a glance"
+    **You will learn:** a namespace is an inode under `/proc/<pid>/ns/`. Two processes share a namespace when their inode numbers match.
 
-**Rests on** — [Module 0.1's reading question](../../phases/00-linux-primitives.md#m0-1) on which namespace a process joins by writing to `/proc/<pid>/ns/*`, and the `man 7 user_namespaces` answer on UID/GID mapping.
+    **Before you start:** [`bare`](../../strands/lab-topologies.md#bare) is still up from [lab 1](01-uts-namespace.md), and you are root (`sudo -i`).
 
-**Topology** — [`bare`](../../strands/lab-topologies.md#bare), still up from [the UTS namespace](01-uts-namespace.md), still as root.
+## Why this matters
 
-**Do**
+People say two containers are "in the same namespace" as if it were a vague idea. It isn't. It's a number you can compare. Joining a namespace means opening a file and calling `setns()` on it, and that's all `nsenter` does. Once you've seen this, pod networking (several containers sharing one network namespace) stops being magic.
 
-1. `readlink /proc/self/ns/*` in your login shell. Record all seven inode numbers.
-2. Open a second SSH session and do the same. Compare: every number matches, because both shells are in the host's namespaces.
-3. Start a long-lived process in a new network namespace: `unshare --net --fork sleep 3600 &`, and note its host PID.
-4. `readlink /proc/<pid>/ns/net` for that process. It differs from yours; every other one matches.
-5. Join it: `nsenter -t <pid> -n ip addr`. You see one interface, `lo`, and it is down.
-6. Do the same from the other direction — `nsenter -t 1 -n ip addr` — and confirm you are back to the host's interfaces.
-7. `ls -l /proc/<pid>/ns/net` and note it is a symlink to a magic target, not a real path. You cannot `cat` it; you can only `open` it and hand the fd to `setns`.
+## Steps
 
-**Observe**
+### 1. Read your own namespace IDs
 
 ```sh
-readlink /proc/self/ns/net /proc/<pid>/ns/net
-lsns -t net                       # every net namespace on the box, with its users
-nsenter -t <pid> -n ip -br addr
+readlink /proc/self/ns/*
 ```
 
-**Expect** — `lsns` lists the new network namespace with exactly one process in it. The `sleep` has its own empty network stack and shares everything else with the host, which is why it is still visible in `ps` and still shares your hostname. Kill the `sleep` and the namespace disappears from `lsns` — a namespace with no processes and no bind-mounted reference does not exist.
+Write down the seven inode numbers. Open a second SSH session and run the same command.
 
-**Write down** — the mechanism in one line: *a namespace lives as long as something references it — a process, or a bind mount of its `/proc/<pid>/ns/` file.* That second half is how `ip netns add` makes a namespace that outlives every process in it, which is what [the veth exercise](09-link-address-route.md) depends on.
+:white_check_mark: **Expect:** both sessions show the same numbers, because both shells are in the host's namespaces.
 
-**Teardown** — `kill %1` to end the `sleep`. Confirm with `lsns -t net` that the namespace is gone. Guest stays up.
+### 2. Start a process in a new network namespace
+
+```sh
+unshare --net --fork sleep 3600 &
+PID=$(pgrep -n sleep)
+readlink /proc/self/ns/net /proc/$PID/ns/net
+```
+
+:white_check_mark: **Expect:** the two `net` inodes differ. If you run `readlink` on any other namespace type for `$PID`, it matches yours.
+
+**Why:** `unshare --net` creates a new namespace for one axis only, the network. The `sleep` still shares your PID, mount and UTS namespaces, so it shows up in `ps` and has your hostname.
+
+### 3. Join it, then leave it
+
+```sh
+nsenter -t $PID -n ip -br addr    # inside the new namespace
+nsenter -t 1    -n ip -br addr    # back in the host's namespace
+lsns -t net
+```
+
+:white_check_mark: **Expect:**
+
+- Inside, there is only `lo`, and it is `DOWN`.
+- From PID 1 you see the host's interfaces again.
+- `lsns` lists the new namespace with one process in it.
+
+`nsenter` opens the `/proc/<pid>/ns/net` file and passes it to `setns()`. That is all it does. Run `ls -l /proc/$PID/ns/net` and you'll see a symlink to a "magic" target. You can open it, but you can't `cat` it.
+
+### 4. Make the namespace disappear
+
+```sh
+kill $PID
+lsns -t net
+```
+
+:white_check_mark: **Expect:** the namespace is gone. Nothing references it any more, so it no longer exists.
+
+## Takeaway
+
+> A namespace lives as long as something references it: a process, or a bind mount of its `/proc/<pid>/ns/` file.
+
+The bind-mount half is how `ip netns add` creates a namespace that outlives its processes. [Lab 9](09-link-address-route.md) depends on that.
+
+## Write down
+
+- [ ] Your seven host namespace inodes, and the one `net` inode that differed.
+- [ ] The takeaway above, in your own words.
+
+??? question "Check yourself"
+    Two containers show the same inode for `/proc/<pid>/ns/net`. What does that tell you about them?
+
+    ??? success "Answer"
+        They share one network stack: the same interfaces, IPs and ports. This is how the containers in a Kubernetes pod share `localhost`.
+
+## Clean up
+
+Step 4 already killed `sleep`. Confirm that `lsns -t net` shows only the host's namespace. Keep the guest up for the next lab.
+
+??? info "Background reading"
+    [Module 0.1](../../phases/00-linux-primitives.md#m0-1) asks which namespace a process joins when it writes to `/proc/<pid>/ns/*`. `man 7 user_namespaces` covers UID/GID mapping.

@@ -1,29 +1,103 @@
 <a id="mount-propagation"></a>
 # Predict whether a mount crosses the namespace boundary
 
-**Claim** — for a given propagation mode you can predict, before mounting, whether a mount made inside a namespace appears on the host and whether a mount made on the host appears inside. `private`, `rshared` and `rslave` give three different answers and only one of them is symmetric.
+!!! abstract "At a glance"
+    **You will learn:** for a given propagation mode, predict before mounting whether a mount made inside a namespace appears on the host, and whether a mount made on the host appears inside. `private`, `rshared` and `rslave` give three different answers, and only one of them is symmetric.
 
-**Topology** — [`bare`](../../strands/lab-topologies.md#bare), still up, still as root.
+    **Before you start:** [`bare`](../../strands/lab-topologies.md#bare) is still up, and you are root.
 
-**Setup** — two directories to mount into, `/mnt/inside` and `/mnt/outside`, and a `tmpfs` to mount. Keep a second SSH session open as the host observer throughout; you will be reading `/proc/self/mountinfo` in both at once.
+## Why this matters
 
-**Do**
+A mount namespace doesn't have to be a wall. Propagation decides which mounts cross it, and in which direction. Get it wrong and nothing errors: the mount just lands where nobody is looking. Storage drivers in Kubernetes depend on getting this right.
 
-1. In the host session, `findmnt -o TARGET,PROPAGATION /` and record what `/` is set to by default on this guest.
-2. **Private.** `unshare --mount --propagation private --fork bash`. Inside, `mount -t tmpfs none /mnt/inside`. Check both sessions. Then, from the host, mount a `tmpfs` on `/mnt/outside` and check inside.
-3. **Slave.** Repeat with `--propagation slave`. Mount from the host; check inside. Mount from inside; check the host. Note which direction works.
-4. **Shared.** Repeat with `--propagation shared` (you may need `mount --make-rshared /` on the host first). Mount from each side and check the other.
-5. Now do it wrong on purpose, which is [the module's break](../../phases/00-linux-primitives.md#m0-4): mount inside a `private` namespace something you intended the host to see. Confirm the host does not see it and that there is **no error anywhere** — this is a silent failure, not a loud one.
-6. Read the propagation column for each mount you made: `findmnt -o TARGET,PROPAGATION,FS-OPTIONS`.
+## Setup
 
-**Observe**
+Make two directories to mount a `tmpfs` into, and count the `tmpfs` mounts so you can check clean-up later:
 
 ```sh
-findmnt -o TARGET,PROPAGATION                  # run in both sessions after each step
-grep /mnt/inside /proc/self/mountinfo          # the shared:N / master:N tags
+mkdir -p /mnt/inside /mnt/outside
+findmnt | grep -c tmpfs
 ```
 
-**Expect** — three distinct outcomes:
+Keep a second SSH session open as the host observer for the whole lab. You'll read the mounts in both sessions at once.
+
+## Steps
+
+After each mount below, run this in **both** sessions:
+
+```sh
+findmnt -o TARGET,PROPAGATION
+grep /mnt/inside /proc/self/mountinfo     # the shared:N / master:N tags
+```
+
+### 1. Record the host's default
+
+In the host session:
+
+```sh
+findmnt -o TARGET,PROPAGATION /
+```
+
+:white_check_mark: **Expect:** one line showing the propagation of `/` on this guest. Write it down.
+
+### 2. Private
+
+```sh
+unshare --mount --propagation private --fork bash
+mount -t tmpfs none /mnt/inside       # inside
+```
+
+Check both sessions. Then, from the host, mount on `/mnt/outside` and check inside:
+
+```sh
+mount -t tmpfs none /mnt/outside      # host
+```
+
+:white_check_mark: **Expect:** neither mount crosses. Inside's mount is invisible on the host, and the host's mount is invisible inside.
+
+### 3. Slave
+
+`exit` the namespace and repeat with `--propagation slave`:
+
+```sh
+unshare --mount --propagation slave --fork bash
+```
+
+Mount from the host and check inside. Then mount from inside and check the host.
+
+:white_check_mark: **Expect:** host to namespace is **visible**. Namespace to host is invisible. Note which direction works.
+
+### 4. Shared
+
+`exit` and repeat with `--propagation shared`. You may need to run `mount --make-rshared /` on the host first.
+
+```sh
+unshare --mount --propagation shared --fork bash
+```
+
+Mount from each side and check the other.
+
+:white_check_mark: **Expect:** both directions are visible. This is the only symmetric mode.
+
+### 5. Do it wrong on purpose
+
+This is [the module's break](../../phases/00-linux-primitives.md#m0-4). Inside a `private` namespace, mount something you meant the host to see.
+
+:white_check_mark: **Expect:** the host doesn't see it, and there is **no error anywhere**. The mount succeeds. It's just somewhere nobody else is looking.
+
+### 6. Read the propagation of each mount
+
+```sh
+findmnt -o TARGET,PROPAGATION,FS-OPTIONS
+```
+
+:white_check_mark: **Expect:** the tags in `mountinfo`'s optional fields match what you saw:
+
+- `shared:N` marks a peer group.
+- `master:N` marks a slave of group N.
+- A private mount has neither.
+
+## Takeaway
 
 | Mode | Host → namespace | Namespace → host |
 |---|---|---|
@@ -31,8 +105,28 @@ grep /mnt/inside /proc/self/mountinfo          # the shared:N / master:N tags
 | `slave` | **visible** | invisible |
 | `shared` | visible | **visible** |
 
-`mountinfo`'s optional fields carry the proof: `shared:N` marks a peer group, `master:N` marks a slave of group N, and a private mount has neither. Step 5 produces no error at all — the mount succeeds, and it is simply somewhere nobody else is looking.
+> Only `shared` lets a mount made inside a namespace reach the host, and getting it wrong fails silently.
 
-**Write down** — the table above from memory, and the answer to [the checklist claim](../../phases/00-linux-primitives.md#checklist) on which mode makes an in-namespace mount visible on the host. Then name the consumer: [P8's CSI node DaemonSet](../../phases/08-storage.md) sets `mountPropagation: Bidirectional`, which is `rshared`, because a volume the driver mounts inside its own container must reach the host to be bind-mounted into other pods. Get it wrong and the mount is invisible exactly where it is needed, with no error — which is step 5, in production.
+[Phase 8's CSI node DaemonSet](../../phases/08-storage.md) sets `mountPropagation: Bidirectional`, which is `rshared`. A volume the driver mounts inside its own container must reach the host, so it can be bind-mounted into other pods. Get it wrong and the mount is invisible exactly where it's needed, with no error. That's step 5, in production.
 
-**Teardown** — `exit` each namespace, then from the host `umount /mnt/outside` and confirm `findmnt | grep -c tmpfs` is back to its starting count. If you ran step 4, `mount --make-rprivate /` to put the host's propagation back the way you found it. Guest stays up.
+## Write down
+
+- [ ] The table above, from memory.
+- [ ] The answer to [the checklist claim](../../phases/00-linux-primitives.md#checklist) on which mode makes an in-namespace mount visible on the host.
+
+??? question "Check yourself"
+    A CSI driver mounts a volume inside its container, the mount succeeds, but the pod that needs it sees an empty directory. What's the likely cause?
+
+    ??? success "Answer"
+        The driver's mount isn't propagating to the host. Its container needs `mountPropagation: Bidirectional` (`rshared`). With `private` or `slave`, the mount stays inside the driver's namespace and no error is raised.
+
+## Clean up
+
+`exit` each namespace, then from the host:
+
+```sh
+umount /mnt/outside
+findmnt | grep -c tmpfs
+```
+
+The count should be back to what you recorded in Setup. If you ran `mount --make-rshared /` in step 4, run `mount --make-rprivate /` to put the host's propagation back the way you found it. Keep the guest up.

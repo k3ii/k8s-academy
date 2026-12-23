@@ -9,21 +9,22 @@ curriculum](#full-curriculum) below.
 
 ## Labs
 
-The labs hold 357 hands-on exercises, grouped by phase (`00`–`12`). Each exercise is
-one file. Each file gives you four things:
+The labs hold 357 hands-on exercises, grouped by phase (`00`–`12`). Each lab is one
+page with the same shape:
 
-- a claim to test, or an artifact to build
-- the exact commands
-- the result you should see
-- the resource cost and the teardown steps
+- **At a glance:** what you'll learn, and what must already be running
+- **Why this matters:** why the lab exists and where it leads
+- **Steps:** numbered commands, each with the result you should see
+- **Takeaway**, **Write down** and **Clean up**
 
-Start at [Phase 0 — Linux and container primitives](labs/00/). Then work up one phase
-at a time. Each exercise runs alone, so you can also start at the phase you want.
+Start at [Phase 0 — Linux and container primitives](labs/00/), or see the
+[labs overview](labs/README.md). Then work up one phase at a time. You can also start
+at the phase you want.
 
 Each lab links its [topology](strands/lab-topologies.md#topologies) instead of
-repeating a resource footprint, and ends with a teardown line. The framing for each
-phase — why a module exists, what to read, and the question to answer — stays in the
-[phase file](phases/).
+repeating a resource footprint. The framing for each phase — why a module exists,
+what to read, and the question to answer — stays in the [phase file](phases/). The
+page format is written down in [`labs/FORMAT.md`](labs/FORMAT.md).
 
 ## Blogwalk
 

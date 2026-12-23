@@ -1,31 +1,136 @@
 <a id="masquerade-out"></a>
 # The namespace reaches the internet through one NAT rule
 
-**Claim** — a namespace on a private bridge reaches the outside world when two things are added and not before: a default route pointing at the bridge, and a `MASQUERADE` rule that rewrites its source address on the way out. Remove either and you can name which one from the symptom.
+!!! abstract "At a glance"
+    **You will learn:** a namespace on a private bridge reaches the outside world only once you add two things: a default route that points at the bridge, and a `MASQUERADE` rule that rewrites its source address on the way out. Remove either one and you can name which from the symptom.
 
-**Topology** — [`bare`](../../strands/lab-topologies.md#bare), still up, still as root. The guest itself sits behind [`factory`'s own NAT](../../strands/lab-topologies.md#access), so you are about to build a second layer of exactly the same thing.
+    **Before you start:** [`bare`](../../strands/lab-topologies.md#bare) is still up, you are root, and you've built the bridge in [lab 10](10-a-bridge-for-three.md). The guest itself sits behind [`factory`'s own NAT](../../strands/lab-topologies.md#access), so you're about to build a second layer of exactly the same thing.
 
-**Do**
+## Why this matters
 
-1. Rebuild the bridge and one namespace `a` at `10.0.0.11/24`, as in [the bridge exercise](10-a-bridge-for-three.md).
-2. From inside `a`, `ping -c2 10.10.10.1` — the guest's own gateway. It fails. Read the error.
-3. Add the default route: `ip netns exec a ip route add default via 10.0.0.1`. Ping again. It *still* fails, but differently — this is the step worth slowing down for.
-4. Enable forwarding on the host: `sysctl -w net.ipv4.ip_forward=1`.
-5. Add the NAT rule: `iptables -t nat -A POSTROUTING -s 10.0.0.0/24 ! -o br0 -j MASQUERADE`. Ping again.
-6. `ping -c2 1.1.1.1` from inside `a`, and watch the counters on the rule move.
-7. Delete the `MASQUERADE` rule and ping again. Then put it back and instead set `ip_forward=0`. Two different failures.
+Lab 10's namespaces can talk to each other and to the host, but not beyond. Pod egress works the same way it will here: a default route to the node, and a NAT rule that makes the traffic look like it came from the node. The two failure modes look very different, and telling them apart quickly is a real debugging skill.
 
-**Observe**
+## Steps
+
+### 1. Rebuild the bridge and namespace `a`
+
+Same as [lab 10](10-a-bridge-for-three.md), with one namespace:
 
 ```sh
-iptables -t nat -L POSTROUTING -v -n      # packet and byte counters per rule
-sysctl net.ipv4.ip_forward
-ip netns exec a ip route
-tcpdump -ni br0 icmp                       # run during step 3 to see the reply that never comes back
+ip link add br0 type bridge
+ip link set br0 up
+ip addr add 10.0.0.1/24 dev br0
+ip netns add a
+ip link add veth-a type veth peer name eth0 netns a
+ip link set veth-a master br0
+ip link set veth-a up
+ip netns exec a ip link set lo up
+ip netns exec a ip link set eth0 up
+ip netns exec a ip addr add 10.0.0.11/24 dev eth0
 ```
 
-**Expect** — after step 3 the packets *leave*: `tcpdump` on `br0` shows ICMP echo requests with source `10.0.0.11` going out, and nothing coming back, because the far side has no route to `10.0.0.0/24`. That is the signature of missing NAT and it is completely different from `Network is unreachable`, which is the signature of a missing route. With `MASQUERADE`, the source is rewritten to the guest's own `10.10.10.192` and replies find their way home; the rule's counters increment once per connection.
+:white_check_mark: **Expect:** `ip netns exec a ping -c2 10.0.0.1` works.
 
-**Write down** — the two symptoms next to their causes: **`Network is unreachable` → no route, the packet was never sent**; **silence with visible egress → no NAT, the reply has nowhere to return to**. Then note that `-j MASQUERADE` here is the same target every CNI installs for pod egress, differing only in which chain it lands in and who wrote it.
+### 2. Try to reach the guest's gateway
 
-**Teardown** — `iptables -t nat -D POSTROUTING -s 10.0.0.0/24 ! -o br0 -j MASQUERADE`, `sysctl -w net.ipv4.ip_forward=0`, `ip netns del a`, `ip link del br0`. **Check `iptables -t nat -L -n` is back to empty** — an orphaned NAT rule survives every namespace you delete and will silently affect [the capstone](20-container-from-scratch.md). Guest stays up.
+```sh
+ip netns exec a ping -c2 10.10.10.1
+```
+
+:white_check_mark: **Expect:** it fails. Read the error: `Network is unreachable`.
+
+### 3. Add a default route
+
+Slow down here. This is the step that teaches the most.
+
+```sh
+ip netns exec a ip route add default via 10.0.0.1
+ip netns exec a ip route
+ip netns exec a ping -c2 10.10.10.1
+```
+
+In a second session, watch the bridge while the ping runs:
+
+```sh
+tcpdump -ni br0 icmp
+```
+
+:white_check_mark: **Expect:** the ping *still* fails, but differently. `tcpdump` shows ICMP echo requests from `10.0.0.11` going out, and nothing coming back.
+
+**Why:** the far side has no route to `10.0.0.0/24`, so the reply has nowhere to go. Silence with visible egress is the signature of missing NAT. `Network is unreachable` is the signature of a missing route.
+
+### 4. Turn on forwarding
+
+```sh
+sysctl -w net.ipv4.ip_forward=1
+```
+
+:white_check_mark: **Expect:** `sysctl net.ipv4.ip_forward` reads `1`.
+
+### 5. Add the NAT rule
+
+```sh
+iptables -t nat -A POSTROUTING -s 10.0.0.0/24 ! -o br0 -j MASQUERADE
+ip netns exec a ping -c2 10.10.10.1
+```
+
+:white_check_mark: **Expect:** the ping works.
+
+**Why:** `MASQUERADE` rewrites the source to the guest's own `10.10.10.192`, so the replies find their way home.
+
+### 6. Reach the internet and watch the counters
+
+```sh
+ip netns exec a ping -c2 1.1.1.1
+iptables -t nat -L POSTROUTING -v -n
+```
+
+:white_check_mark: **Expect:** the ping works, and the packet and byte counters on the rule go up once per connection, not once per packet.
+
+### 7. Break it two different ways
+
+Delete the rule and ping again:
+
+```sh
+iptables -t nat -D POSTROUTING -s 10.0.0.0/24 ! -o br0 -j MASQUERADE
+ip netns exec a ping -c2 1.1.1.1
+```
+
+Then put the rule back and turn forwarding off instead:
+
+```sh
+iptables -t nat -A POSTROUTING -s 10.0.0.0/24 ! -o br0 -j MASQUERADE
+sysctl -w net.ipv4.ip_forward=0
+ip netns exec a ping -c2 1.1.1.1
+```
+
+:white_check_mark: **Expect:** two different failures. Without the rule, requests leave and no reply returns, as in step 3. Note what you see with forwarding off, and where the packets stop.
+
+## Takeaway
+
+> `Network is unreachable` means no route: the packet was never sent. Silence with visible egress means no NAT: the reply has nowhere to return to.
+
+The `-j MASQUERADE` you wrote is the same target every CNI installs for pod egress. Only the chain it lands in, and who wrote it, differ.
+
+## Write down
+
+- [ ] The two symptoms next to their causes, as in the takeaway.
+- [ ] What you saw with forwarding off in step 7.
+
+??? question "Check yourself"
+    A pod can't reach the internet. `tcpdump` on the node's bridge shows its requests leaving with the pod's own IP as the source. What's missing?
+
+    ??? success "Answer"
+        NAT. The packets leave with a private source address that the far side can't route back to. A missing route would fail instantly with `Network is unreachable` and nothing would appear on the bridge.
+
+## Clean up
+
+```sh
+iptables -t nat -D POSTROUTING -s 10.0.0.0/24 ! -o br0 -j MASQUERADE
+sysctl -w net.ipv4.ip_forward=0
+ip netns del a
+ip link del br0
+iptables -t nat -L -n
+```
+
+:warning: **Check that `iptables -t nat -L -n` is back to empty.** A leftover NAT rule survives every namespace you delete and will silently affect [the capstone](20-container-from-scratch.md). Keep the guest up.

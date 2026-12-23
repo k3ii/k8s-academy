@@ -1,15 +1,38 @@
 <a id="hand-start-an-apiserver"></a>
 # An apiserver you built, started from flags, with nothing around it
 
-**Artifact** — a single-member etcd and a `kube-apiserver` **you compiled**, both running on [`forge`](../../strands/lab-topologies.md#build-guest), with `kubectl` talking to them. No scheduler, no controller-manager, no kubelet, no nodes. This is the instrument for [module 3.1](../../phases/03-api-machinery.md#m3-1) and [module 3.2](../../phases/03-api-machinery.md#m3-2): every exercise up to [the CA and serving cert](17-a-ca-and-a-serving-cert-by-hand.md) runs against it.
+!!! abstract "At a glance"
+    **You will build:** a single-member etcd plus a `kube-apiserver` you compiled yourself, running on [`forge`](../../strands/lab-topologies.md#build-guest), with `kubectl` connected to it. There's no scheduler, controller-manager, kubelet or node.
 
-**Rests on** — [the flags you located in source](02-every-flag-located-in-source.md). You are about to pass those exact flags to a binary whose source you have open, which is the arrangement [module 3.0's argument](../../phases/03-api-machinery.md#m3-0) exists to produce.
+    **You will learn:** an apiserver is a store with a schema and a policy engine in front of it. It doesn't need a cluster.
 
-**Topology** — **none.** `forge` only. Nothing is provisioned during modules 3.0, 3.1 or 3.2, and the phase's first cluster is [the one that dials your webhook](18-the-webhook-the-apiserver-dials.md).
+    **Before you start:** you need the Kubernetes clone from [lab 2](02-every-flag-located-in-source.md). No topology is used. Only `forge` runs.
 
-**Setup**
+    **Keep it running:** labs 6 to 16 use this apiserver.
 
-etcd first, single member, on the loopback — it is a store to be written to here, not a subject:
+## Why this matters
+
+In [lab 2](02-every-flag-located-in-source.md) you found where each flag is read in the source. Now you pass those same flags to a binary whose source you have open. When the apiserver does something surprising in the next eleven labs, you can open the code behind it. Running it with nothing around it also shows how much of "Kubernetes" is just the apiserver. You'll find it's less than most people expect.
+
+## Setup
+
+### 0. Give `forge` more memory
+
+The build below needs more than `forge`'s default 1536MB. Raise it once and leave it raised for the rest of Phase 3:
+
+```sh
+ssh hopper
+qm set 125 --memory 2560 && qm reboot 125
+```
+
+??? info "Why 2560MB, and why it's safe"
+    A `kube-scheduler` link [was measured](../../strands/build-mechanics.md#measurements) at 1535 MiB. `kube-apiserver` is bigger, and `-N -l` makes it bigger still. Later in the phase, `pair` (5.0GB) plus `forge` (2.5GB) comes to 7.5GB, which leaves 2.0GB of headroom under the [9.5GB ceiling](../../strands/lab-topologies.md#ceiling). [Lab 45](45-the-capstone-trace.md) puts the memory back to the default.
+
+    Disk can also get tight. After the build, check `du -sh ~/src/* $(go env GOCACHE)`. If you need space, run `docker system prune` before `go clean -cache`.
+
+### 1. Start etcd on loopback
+
+Run a single member. In this lab etcd is only somewhere to store data. You studied it properly in Phase 2.
 
 ```sh
 V=$(curl -Ls https://api.github.com/repos/etcd-io/etcd/releases/latest | grep -m1 tag_name | cut -d'"' -f4)
@@ -20,95 +43,112 @@ etcd --data-dir /tmp/apiserver-etcd --listen-client-urls http://127.0.0.1:2379 \
      --advertise-client-urls http://127.0.0.1:2379 >/tmp/etcd.log 2>&1 &
 ```
 
-And a `kubectl` that is not the one you are about to build, so a broken build cannot also break your client:
+### 2. Install a separate `kubectl`
+
+Use a released `kubectl` so that a broken build can't break your client too:
 
 ```sh
 curl -LO "https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
 sudo install -m0755 kubectl /usr/local/bin/
 ```
 
-**Do**
+## Steps
 
-1. Build the apiserver from [your clone](02-every-flag-located-in-source.md), with the optimiser and inlining off so a debugger can follow it later:
+### 1. Build the apiserver
 
-   ```sh
-   cd ~/src/kubernetes
-   GOGC=50 go build -gcflags=all="-N -l" -o ~/kube-apiserver ./cmd/kube-apiserver
-   ```
+Optimisation and inlining are off, so a debugger can step through it later:
 
-   Read the footprint note below **before** you run this. It is the largest single memory event in the phase.
+```sh
+cd ~/src/kubernetes
+GOGC=50 go build -gcflags=all="-N -l" -o ~/kube-apiserver ./cmd/kube-apiserver
+```
 
-2. Make the two credentials the apiserver needs to exist at all — a keypair for signing ServiceAccount tokens, and a static token file that stands in for the whole authentication story:
+### 2. Create two credentials
 
-   ```sh
-   mkdir -p ~/apiserver && cd ~/apiserver
-   openssl genrsa -out sa.key 2048
-   openssl rsa -in sa.key -pubout -out sa.pub
-   cat > tokens.csv <<'CSV'
-   s3cr3t-admin,admin,1001,"system:masters"
-   s3cr3t-nobody,nobody,1002
-   CSV
-   ```
+The apiserver needs a keypair to sign ServiceAccount tokens. It also needs a token file that defines two users:
 
-   **`--token-auth-file` is a development authenticator and no real cluster uses it** — it is here because it gives you two identities with one line each, one of which is deliberately bound to nothing. [The next-but-one exercise](07-rejected-at-authorization-not-admission.md) is what the second row is for.
+```sh
+mkdir -p ~/apiserver && cd ~/apiserver
+openssl genrsa -out sa.key 2048
+openssl rsa -in sa.key -pubout -out sa.pub
+cat > tokens.csv <<'CSV'
+s3cr3t-admin,admin,1001,"system:masters"
+s3cr3t-nobody,nobody,1002
+CSV
+```
 
-3. Start it, with the smallest flag set that serves:
+!!! note
+    `--token-auth-file` is for development only. Real clusters don't use it. It's used here because it gives you two users in two lines. The `nobody` user has no permissions on purpose, and [lab 7](07-rejected-at-authorization-not-admission.md) uses it.
 
-   ```sh
-   ~/kube-apiserver \
-     --etcd-servers=http://127.0.0.1:2379 \
-     --service-account-key-file=$HOME/apiserver/sa.pub \
-     --service-account-signing-key-file=$HOME/apiserver/sa.key \
-     --service-account-issuer=https://kubernetes.default.svc.cluster.local \
-     --token-auth-file=$HOME/apiserver/tokens.csv \
-     --authorization-mode=RBAC \
-     --cert-dir=$HOME/apiserver/certs \
-     --bind-address=127.0.0.1 \
-     --secure-port=6443 \
-     --v=4 >/tmp/apiserver.log 2>&1 &
-   ```
+### 3. Start the apiserver with the smallest set of flags that works
 
-   No `--tls-cert-file`: the apiserver generates a self-signed serving cert into `--cert-dir` when you do not give it one. Note that it did, and where.
+```sh
+~/kube-apiserver \
+  --etcd-servers=http://127.0.0.1:2379 \
+  --service-account-key-file=$HOME/apiserver/sa.pub \
+  --service-account-signing-key-file=$HOME/apiserver/sa.key \
+  --service-account-issuer=https://kubernetes.default.svc.cluster.local \
+  --token-auth-file=$HOME/apiserver/tokens.csv \
+  --authorization-mode=RBAC \
+  --cert-dir=$HOME/apiserver/certs \
+  --bind-address=127.0.0.1 \
+  --secure-port=6443 \
+  --v=4 >/tmp/apiserver.log 2>&1 &
+```
 
-4. Point `kubectl` at it twice — once as each identity:
+:white_check_mark: **Expect:** it starts. You didn't pass `--tls-cert-file`, so it generates a self-signed cert in `~/apiserver/certs`. Check that the cert is there.
 
-   ```sh
-   kubectl config set-cluster forge --server=https://127.0.0.1:6443 --insecure-skip-tls-verify=true
-   kubectl config set-credentials admin  --token=s3cr3t-admin
-   kubectl config set-credentials nobody --token=s3cr3t-nobody
-   kubectl config set-context admin  --cluster=forge --user=admin
-   kubectl config set-context nobody --cluster=forge --user=nobody
-   kubectl config use-context admin
-   ```
+:warning: **If it refuses to start**, check the ServiceAccount flags first. If the signing key flag is missing, the apiserver fails at startup with a validation error. It doesn't start and then fail later.
 
-**Observe**
+### 4. Point `kubectl` at it as each user
+
+```sh
+kubectl config set-cluster forge --server=https://127.0.0.1:6443 --insecure-skip-tls-verify=true
+kubectl config set-credentials admin  --token=s3cr3t-admin
+kubectl config set-credentials nobody --token=s3cr3t-nobody
+kubectl config set-context admin  --cluster=forge --user=admin
+kubectl config set-context nobody --cluster=forge --user=nobody
+kubectl config use-context admin
+```
+
+### 5. Look around
 
 ```sh
 kubectl get --raw='/healthz?verbose'
 kubectl api-resources | head -20
 kubectl get namespaces
-kubectl create namespace probe
 kubectl get nodes
 etcdctl --endpoints=http://127.0.0.1:2379 get --prefix --keys-only /registry | head
 ```
 
-**Expect** — `kubectl get nodes` returns `No resources found`, not an error: the resource exists, the registry serving it exists, and nothing has ever registered. That is the correct mental separation — **an apiserver is a store with a schema and a policy engine in front of it, and it does not need a cluster to be one of those things.**
+:white_check_mark: **Expect:**
 
-`kubectl get namespaces` shows `default` and `kube-system` and possibly `kube-public`/`kube-node-lease` — created by the apiserver's own bootstrap, not by any controller. `kubectl create namespace probe` succeeds and *stays* `Active` forever, because nothing is reconciling it. Watch what happens to `kubectl delete namespace probe`: it hangs in `Terminating`, and the reason is a finaliser with no controller behind it. Do not fix this; it is [P4](../../phases/04-controllers.md)'s subject and the cleanest possible preview of it.
+- `get nodes` returns `No resources found`, not an error. The resource type exists, but no node has ever registered.
+- `get namespaces` shows `default` and `kube-system`, and maybe also `kube-public` and `kube-node-lease`. The apiserver created them when it started. No controller did.
+- The etcd keys start with `/registry/`.
 
-The likely first failure is the ServiceAccount issuer: omit `--service-account-signing-key-file` and the binary refuses to start with a validation error rather than starting and failing later — which is the good kind of flag, and worth noting beside the one you [could not locate a consumer for](02-every-flag-located-in-source.md).
+**Why:** the apiserver serves every built-in resource type from its own registry as soon as it starts. Things like nodes, pods running and namespaces being cleaned up all come from *other* components, and none of those are running.
 
-**Write down** — the flag set that was actually sufficient, next to your [three-column inventory](03-local-up-cluster-as-inventory.md)'s "smallest set" answer. If they differ, one of them is wrong and the running binary is the arbiter.
-
-**Footprint note — this build does not fit `forge` at its default size, and that is a stated deviation.** [The build strand measured](../../strands/build-mechanics.md#measurements) a `cmd/kube-scheduler` link at **1535 MiB with DWARF kept**, on a guest sized 1536MB; `cmd/kube-apiserver` is the larger binary and `-gcflags=all="-N -l"` makes it larger still. The smallest change is the one [the strand already sanctions for P5](../../strands/build-mechanics.md#forge) — a `qm set` and a reboot — applied here as well:
+### 6. Make a namespace you can't delete
 
 ```sh
-ssh hopper
-qm set 125 --memory 2560 && qm reboot 125
+kubectl create namespace probe
+kubectl delete namespace probe --wait=false
+kubectl get namespace probe
 ```
 
-**Leave it at 2560MB for the whole of P3.** Resizing back before [`pair`](../../strands/lab-topologies.md#pair) arrives buys nothing: `pair` at 5.0GB plus `forge` at 2560MB is 7.5GB against [the 9.5GB ceiling](../../strands/lab-topologies.md#ceiling), a 2.0GB margin — wider than [`ha`](../../strands/lab-topologies.md#ha) ever gets. During this module and the next, nothing else is running at all.
+:white_check_mark: **Expect:** `probe` gets stuck in `Terminating` and stays there. A finalizer is blocking the delete, and no controller is running to clear it. Leave it stuck. [Phase 4](../../phases/04-controllers.md) explains why.
 
-Disk is the second half of the note: a blobless `k/k` clone plus a cold `GOCACHE` for it is several GB on a 25G guest that also holds the Go module cache, the registry and P2's clones. Check `du -sh ~/src/* $(go env GOCACHE)` after the first build and record the number; if the guest gets tight, `docker system prune` before `go clean -cache`, because the module cache is the expensive thing to lose.
+## Takeaway
 
-**Teardown** — **nothing here is torn down yet.** etcd and the apiserver stay running for the next eleven exercises; if you stop them, restart with the same `--data-dir` and the same flags and everything is where you left it. [The CA exercise](17-a-ca-and-a-serving-cert-by-hand.md) is where both processes are killed and `/tmp/apiserver-etcd` is deleted. **No topology is up.**
+> An apiserver is a store with a schema and a policy engine in front of it. It doesn't need a cluster to do either job.
+
+## Write down
+
+- [ ] The flags that turned out to be enough. Compare them with the "smallest set" from [lab 3](03-local-up-cluster-as-inventory.md). If the lists differ, one of them is wrong, and the running binary decides which.
+- [ ] Where the self-signed serving cert was written.
+- [ ] Any flag whose absence stopped startup, compared with the one you [couldn't find being read](02-every-flag-located-in-source.md) in lab 2.
+
+## Clean up
+
+**Leave everything running.** Labs 6 to 16 use this etcd and apiserver. If you stop them, restart them with the same `--data-dir` and flags and everything comes back. [Lab 17](17-a-ca-and-a-serving-cert-by-hand.md) stops both processes and deletes `/tmp/apiserver-etcd`.

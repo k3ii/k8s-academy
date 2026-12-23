@@ -1,37 +1,144 @@
 <a id="link-address-route"></a>
 # Three things must be true before a ping crosses
 
-**Claim** — a veth pair between two network namespaces carries traffic only when **link**, **address** and **route** are all correct, and each one fails differently when removed. You can name which of the three is missing from the error alone.
+!!! abstract "At a glance"
+    **You will learn:** a veth pair between two network namespaces carries traffic only when **link**, **address** and **route** are all correct. Each one fails in its own way when you remove it, so you can tell which is missing from the error alone.
 
-**Topology** — [`bare`](../../strands/lab-topologies.md#bare), still up, still as root.
+    **Before you start:** [`bare`](../../strands/lab-topologies.md#bare) is still up, and you are root.
 
-**Do**
+## Why this matters
 
-1. `ip netns add a` and `ip netns add b`. Inspect each: `ip netns exec a ip -br addr`. One interface, `lo`, and it is **down**.
-2. `ip link add veth-a type veth peer name veth-b`. Both ends are in the host namespace right now — confirm with `ip -br link`.
-3. Move the ends: `ip link set veth-a netns a`, `ip link set veth-b netns b`. Watch them vanish from the host's list. A veth end is *in* exactly one namespace.
-4. Bring everything up: in each namespace, `ip link set lo up` and `ip link set veth-x up`.
-5. Address them: `10.0.0.1/24` in `a`, `10.0.0.2/24` in `b`.
-6. `ip netns exec a ping -c2 10.0.0.2`. It works.
-7. **Now break each of the three, one at a time, and restore it before breaking the next.** Remove the route (`ip netns exec a ip route del 10.0.0.0/24`), then the address (`ip addr del`), then the link (`ip link set veth-a down`). Record the exact error text for each.
+Every pod network is built from these three pieces. When a pod can't reach another, the first question is which of the three is missing, and the error message usually tells you. [Lab 3](03-namespaces-are-inodes.md) showed that `ip netns add` keeps a namespace alive with no process in it. Here you use that to wire two namespaces together. [Lab 10](10-a-bridge-for-three.md) scales this up to three, and [lab 12](12-cut-a-link-then-slow-it.md) rebuilds this exact pair to break it.
 
-**Observe**
+## Steps
+
+### 1. Create two namespaces
 
 ```sh
-ip netns exec a ip -br link            # state: UP / DOWN / LOWERLAYERDOWN
+ip netns add a
+ip netns add b
 ip netns exec a ip -br addr
+```
+
+:white_check_mark: **Expect:** one interface, `lo`, and it is `DOWN`.
+
+### 2. Create a veth pair
+
+```sh
+ip link add veth-a type veth peer name veth-b
+ip -br link
+```
+
+:white_check_mark: **Expect:** both `veth-a` and `veth-b` show up in the host namespace.
+
+### 3. Move each end into its namespace
+
+```sh
+ip link set veth-a netns a
+ip link set veth-b netns b
+ip -br link
+```
+
+:white_check_mark: **Expect:** both ends vanish from the host's list.
+
+**Why:** a veth end lives in exactly one namespace.
+
+### 4. Bring everything up
+
+```sh
+ip netns exec a ip link set lo up
+ip netns exec a ip link set veth-a up
+ip netns exec b ip link set lo up
+ip netns exec b ip link set veth-b up
+```
+
+:white_check_mark: **Expect:** `ip netns exec a ip -br link` shows `veth-a` as `UP`.
+
+### 5. Give each end an address
+
+```sh
+ip netns exec a ip addr add 10.0.0.1/24 dev veth-a
+ip netns exec b ip addr add 10.0.0.2/24 dev veth-b
 ip netns exec a ip route
+```
+
+:white_check_mark: **Expect:** `a` now has a connected route for `10.0.0.0/24`. Adding the address created it.
+
+### 6. Ping across
+
+```sh
+ip netns exec a ping -c2 10.0.0.2
+```
+
+:white_check_mark: **Expect:** two replies.
+
+### 7. Break each of the three, one at a time
+
+Break one, record the exact error, then restore it before you break the next. Use this ping each time:
+
+```sh
 ip netns exec a ping -c2 -W1 10.0.0.2
 ```
 
-**Expect** — three distinct errors, and this is the point of the exercise:
+**Route.**
 
-- **No route** → `connect: Network is unreachable`, immediately, with no packet sent.
-- **No address** → also `Network is unreachable` on most kernels, because deleting the address deletes the connected route with it. Delete the route only and you see the pure case.
-- **Link down** → the peer's state reads `LOWERLAYERDOWN` rather than `DOWN`, because a veth end reflects its partner. Pings time out rather than failing fast.
+```sh
+ip netns exec a ip route del 10.0.0.0/24
+ip netns exec a ping -c2 -W1 10.0.0.2
+ip netns exec a ip route add 10.0.0.0/24 dev veth-a     # restore
+```
 
-`LOWERLAYERDOWN` on one end when you downed the *other* is the veth-specific detail worth carrying: the pair is a single cable, and each end reports on the far side.
+:white_check_mark: **Expect:** `connect: Network is unreachable`, straight away. No packet is sent.
 
-**Write down** — the three-line recipe as a checklist you can execute from memory — *link up, address, route* — plus the error each omission produces. [The checklist](../../phases/00-linux-primitives.md#checklist) asks for this build in **under 5 minutes with no notes**, so write the recipe as commands, not prose.
+**Address.**
 
-**Teardown** — `ip netns del a; ip netns del b`. Deleting a namespace deletes the veth ends inside it, and a veth pair with one end deleted takes the other with it, so this is complete. Confirm with `ip -br link` on the host. Guest stays up.
+```sh
+ip netns exec a ip addr del 10.0.0.1/24 dev veth-a
+ip netns exec a ping -c2 -W1 10.0.0.2
+ip netns exec a ip addr add 10.0.0.1/24 dev veth-a      # restore
+```
+
+:white_check_mark: **Expect:** also `Network is unreachable` on most kernels.
+
+**Why:** deleting the address deletes its connected route too. That's why you removed the route on its own first: it shows the pure case.
+
+**Link.**
+
+```sh
+ip netns exec a ip link set veth-a down
+ip netns exec a ping -c2 -W1 10.0.0.2
+ip netns exec b ip -br link
+ip netns exec a ip link set veth-a up                    # restore
+```
+
+:white_check_mark: **Expect:**
+
+- The peer, `veth-b`, reads `LOWERLAYERDOWN`, not `DOWN`.
+- Pings time out instead of failing fast.
+
+**Why:** a veth pair is one cable. Each end reports on the far side, so `LOWERLAYERDOWN` on one end means someone downed the *other* end.
+
+## Takeaway
+
+> Link up, address, route. Each missing piece has its own error, and you can name it from the error alone.
+
+## Write down
+
+- [ ] The recipe as commands, not prose: link up, address, route. [The checklist](../../phases/00-linux-primitives.md#checklist) asks you to build this in **under 5 minutes with no notes**.
+- [ ] The exact error each omission produced.
+
+??? question "Check yourself"
+    A ping fails with `Network is unreachable`, instantly. Which of the three is missing, and did any packet leave?
+
+    ??? success "Answer"
+        There's no route, either because it was deleted or because the address (and the route with it) is gone. The kernel refused to send, so no packet left the namespace. A down link looks different: the ping times out.
+
+## Clean up
+
+```sh
+ip netns del a
+ip netns del b
+ip -br link
+```
+
+Deleting a namespace deletes the veth end inside it. Deleting one end of a veth pair deletes the other, so nothing is left. The host's `ip -br link` should show no `veth`. Keep the guest up.
