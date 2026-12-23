@@ -1,13 +1,20 @@
 <a id="6c2-the-kubelet-stops-the-pods-do-not"></a>
 # 6.C2 — Stop the kubelet under load and time everything that does not happen
 
-**Claim** — the kubelet is not in the data path. Stop it and every container keeps running, every established connection keeps working, and the only thing that breaks is the cluster's *picture* of the node — on the schedule you computed from the lease.
+!!! abstract "At a glance"
+    **You will learn:** the kubelet isn't in the data path. Stop it and every container keeps running and keeps answering on its pod IP. What breaks is the cluster's *picture* of the node, on the schedule you computed from the Lease. That picture has teeth: once the node is `Unknown`, its pods are marked not ready and the Service stops sending them traffic, even though nothing on the node has changed.
 
-**Rests on** — [the two heartbeats](21-two-heartbeats-two-frequencies.md). This drill scores that arithmetic. It is [6.C2](../../phases/06-kubelet-node.md#chaos).
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued, with the default kubelet configuration restored. You need [the two heartbeats](21-two-heartbeats-two-frequencies.md): this drill scores that arithmetic.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued, default kubelet configuration restored.
+## Why this matters
 
-**Setup — put real load on the node first**, because "nothing broke" is only interesting if something was running:
+This is [drill 6.C2](../../phases/06-kubelet-node.md#chaos). It answers two questions: why pods keep running while their node is `NotReady`, and when eviction begins. The fault is [`systemctl stop`](../../strands/chaos.md#manual-drills), with no chaos tooling. Nothing a tool would inject here is more precise.
+
+## Setup
+
+### 1. Put real load on the worker
+
+"Nothing broke" is only interesting if something was running:
 
 ```sh
 kubectl create ns c2
@@ -15,68 +22,129 @@ kubectl -n c2 create deployment web --image=registry.k8s.io/e2e-test-images/agnh
 kubectl -n c2 patch deployment web -p '{"spec":{"template":{"spec":{"nodeSelector":{"kubernetes.io/hostname":"pair-worker"}}}}}'
 kubectl -n c2 expose deployment web --port=8080
 kubectl -n c2 rollout status deployment web
+kubectl -n c2 get svc web -o jsonpath='{.spec.clusterIP}{"\n"}'
+kubectl -n c2 get pods -o wide
 ```
 
-Drive traffic continuously from the control plane so an interruption is visible as a gap rather than as a memory:
+:white_check_mark: **Expect:** three `web` pods `Running` on `pair-worker`, and the Service's ClusterIP. Note one pod's IP for step 3.
+
+### 2. Drive traffic continuously
+
+In its own terminal, so an interruption shows up as a gap rather than a memory:
 
 ```sh
 ssh zain@10.10.10.130 'CLUSTERIP=<web service IP>; while :; do \
   printf "%s %s\n" "$(date +%T)" "$(curl -s -m 2 -o /dev/null -w %{http_code} http://$CLUSTERIP:8080/)"; sleep 1; done' | tee /tmp/c2-traffic.log
 ```
 
-**Do**
+:white_check_mark: **Expect:** one line a second, each ending in `200`.
 
-1. Note the wall-clock second, then stop the kubelet — and only the kubelet:
+## Steps
 
-   ```sh
-   ssh zain@10.10.10.131 'date +%T; sudo systemctl stop kubelet'
-   ```
+Record the wall-clock time at every step.
 
-2. Immediately, and then every 10 seconds, record three things: the node's `Ready` condition, the lease's `renewTime`, and whether traffic is still flowing.
+### 1. Stop the kubelet, and only the kubelet
 
-   ```sh
-   kubectl get nodes -w -o custom-columns=NAME:.metadata.name,READY:'.status.conditions[?(@.type=="Ready")].status',REASON:'.status.conditions[?(@.type=="Ready")].reason'
-   kubectl -n kube-node-lease get lease pair-worker -o jsonpath='{.spec.renewTime}{"\n"}'
-   ```
+```sh
+ssh zain@10.10.10.131 'date +%T; sudo systemctl stop kubelet'
+```
 
-3. On the node itself, confirm what is still true while the cluster believes otherwise:
+:white_check_mark: **Expect:** the stop time printed. The traffic log keeps printing `200`.
 
-   ```sh
-   ssh zain@10.10.10.131 'sudo crictl ps | head; systemctl is-active containerd kubelet'
-   ```
+### 2. Watch the node and the Lease
 
-4. Try to change something while the kubelet is down, and watch it not happen:
+Leave the watch running. Read the Lease every 10 seconds:
 
-   ```sh
-   kubectl -n c2 scale deployment web --replicas=5
-   kubectl -n c2 get pods -o wide
-   kubectl -n c2 delete pod <one of the running pods>
-   ```
+```sh
+kubectl get nodes -w -o custom-columns=NAME:.metadata.name,READY:'.status.conditions[?(@.type=="Ready")].status',REASON:'.status.conditions[?(@.type=="Ready")].reason'
+kubectl -n kube-node-lease get lease pair-worker -o jsonpath='{.spec.renewTime}{"\n"}'
+```
 
-5. Note the second the taints appear, then start the kubelet and time the recovery:
+:white_check_mark: **Expect:**
 
-   ```sh
-   kubectl get node pair-worker -o jsonpath='{range .spec.taints[*]}{.key}={.effect}{"\n"}{end}'
-   ssh zain@10.10.10.131 'date +%T; sudo systemctl start kubelet'
-   ```
+- `renewTime` stops moving at its last renewal before the stop.
+- At about the latency you computed in lab 21, `Ready` becomes **`Unknown`**, not `False`, with reason `NodeStatusUnknown`.
+- At about the same moment, the traffic log switches from `200` to `000`.
 
-**Expect** — traffic **uninterrupted** across the whole outage. The containers were started by the kubelet and are supervised by containerd; the kubelet's death is not their death, and `kube-proxy`'s rules on the other node were programmed from EndpointSlices that nothing has changed. That is the drill's claim and the log file is the evidence.
+**Why `Unknown`:** nobody has said the node is unhealthy, only that nobody has heard from it. That's the honest value.
 
-Expect `Ready` to become `Unknown` — not `False` — with a reason naming the missing status update, at roughly the latency you computed. `Unknown` is the honest value: nobody has said the node is unhealthy, only that nobody has heard from it.
+**Why the traffic stops:** when the node goes `Unknown`, the node-lifecycle controller marks every pod on it `Ready=False` (`MarkPodsNotReady`). The EndpointSlice controller then lists those endpoints as not ready, and `kube-proxy` stops routing to them. All three replicas are on this node, so the Service has no ready endpoints left.
 
-Expect the deleted pod to sit in `Terminating` and stay there. The API server accepted the delete and set a `deletionTimestamp`; the only component that can stop the container and confirm it is the one you stopped. **A `Terminating` pod that never terminates is a node problem, and this is the shortest path to internalising that.**
+### 3. Confirm what's still true on the node
 
-Expect the two new replicas from the scale-up to be scheduled **elsewhere or nowhere** once the node is tainted, and expect the whole picture to converge within seconds of the kubelet starting: it re-lists its pods, finds the running containers, adopts them, and completes the deletion it never saw.
+```sh
+ssh zain@10.10.10.131 'sudo crictl ps | head; systemctl is-active containerd kubelet'
+ssh zain@10.10.10.130 'curl -s -m 2 -o /dev/null -w "%{http_code}\n" http://<a web pod IP>:8080/'
+```
 
-**Write down** — the timeline with real timestamps: stop → last lease renewal → `Ready=Unknown` → taint → kubelet start → `Ready=True` → deletion completed. Beside each interval, the setting that governs it. Compare with [exercise 21's](21-two-heartbeats-two-frequencies.md) prediction and account for the difference.
+:white_check_mark: **Expect:**
 
-**Footprint note** — three small `agnhost` pods, a few tens of MB. No change to the 6.5GB steady state, and no chaos tooling is used: [the fault is `systemctl stop`](../../strands/chaos.md#manual-drills), which is more precise than anything a tool would inject here.
+- The `web` containers still running. `containerd` is `active`, `kubelet` is `inactive`.
+- `200` from the pod IP, while the ClusterIP returns `000`.
 
-**Teardown**
+**Why:** the kubelet started the containers, but containerd supervises them. The kubelet's death isn't theirs. The pods still serve; only the cluster's routing has given up on them.
+
+### 4. Try to change something
+
+```sh
+kubectl -n c2 scale deployment web --replicas=5
+kubectl -n c2 get pods -o wide
+kubectl -n c2 delete pod <one of the running pods> --wait=false
+kubectl -n c2 get pods
+```
+
+:white_check_mark: **Expect:**
+
+- The new pods stay `Pending`: two from the scale-up, and one the ReplicaSet creates to replace the pod you deleted. If the node wasn't tainted yet, they're bound to `pair-worker` and never start. If it was, they aren't scheduled at all: the `nodeSelector` allows only this node.
+- The deleted pod shows `Terminating`, and stays that way.
+
+**Why:** the API server accepted the delete and set a `deletionTimestamp`. The only component that can stop the container and confirm it is the one you stopped. **A `Terminating` pod that never terminates is a node problem.**
+
+### 5. Read the taints and the eviction timer
+
+```sh
+kubectl get node pair-worker -o jsonpath='{range .spec.taints[*]}{.key}={.effect}{"\n"}{end}'
+kubectl -n c2 get pods -o jsonpath='{.items[0].spec.tolerations}' | jq
+```
+
+:white_check_mark: **Expect:**
+
+- `node.kubernetes.io/unreachable=NoExecute` and `node.kubernetes.io/unreachable=NoSchedule`.
+- The pods tolerate `unreachable` for `tolerationSeconds: 300`. Eviction begins 300 seconds after the taint. If you start the kubelet before then, it never begins.
+
+### 6. Start the kubelet and time the recovery
+
+```sh
+ssh zain@10.10.10.131 'date +%T; sudo systemctl start kubelet'
+kubectl -n c2 get pods -o wide
+```
+
+:white_check_mark: **Expect:** within seconds:
+
+- `Ready=True` on the node, and the taints gone.
+- The traffic log back to `200`.
+- The `Terminating` pod gone, and five `web` pods `Running`.
+
+**Why:** the kubelet re-lists its pods, finds the running containers, adopts them, reports them ready, and completes the deletion it never saw.
+
+## Takeaway
+
+> Stopping the kubelet stops the cluster's view of the node, not its containers. After the grace period the Service stops using them anyway, and after 300 seconds more the pods would be evicted.
+
+## Write down
+
+- [ ] The timeline with real timestamps: stop → last Lease renewal → `Ready=Unknown` → traffic `000` → taint → kubelet start → `Ready=True` → traffic `200` → deletion completed.
+- [ ] Beside each interval, the setting that governs it.
+- [ ] The comparison with [lab 21's](21-two-heartbeats-two-frequencies.md) prediction, and the reason for any difference.
+
+## Clean up
 
 ```sh
 kubectl delete ns c2
 ssh zain@10.10.10.131 'systemctl is-active kubelet'
 ```
 
-Kill the traffic loop, keep `/tmp/c2-traffic.log`. **The topology stays.**
+The second command must print `active`. Kill the traffic loop, and keep `/tmp/c2-traffic.log`. **The topology stays.**
+
+??? info "Resource notes"
+    Three small `agnhost` pods, a few tens of MB. No change to the 6.5GB steady state.

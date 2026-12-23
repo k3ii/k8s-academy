@@ -1,72 +1,136 @@
 <a id="the-mirror-pod-that-will-not-die"></a>
 # Delete a pod through the API and watch it come back with no controller anywhere
 
-**Claim** — the kubelet accepts pods from three sources, and one of them does not involve the API server at all: a file on disk produces a running container plus a read-only *mirror* in the API, so deleting the API object cannot remove the container and the object returns.
+!!! abstract "At a glance"
+    **You will learn:** the kubelet accepts pods from three sources, and one of them doesn't involve the API server at all. A file on disk produces a running container plus a read-only *mirror* pod in the API. Deleting the API object can't remove the container, and the object comes back.
 
-**Rests on** — [the sub-manager inventory](01-the-sub-managers-named.md), where the three sources were named from the design document. This is where the file source becomes a file.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued. The worker `.131` gets the static pod; the control plane already has four, which you compare against. You need [the sub-manager inventory](01-the-sub-managers-named.md), where the three sources were named from the design document. Here the file source becomes a file.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued. The worker `.131` gets the static pod; the control plane already has four, which is the comparison.
+## Why this matters
 
-**Read** — `pkg/kubelet/config/file.go` and the source-merging in the same package (item 16): which directory is watched, how often it is re-read, and how the three sources are merged into one stream of pod updates. Then answer [module 6.5's question](../../phases/06-kubelet-node.md#m6-5): what makes a mirror pod different from a pod the API server owns?
+Every kubeadm control plane runs as static pods. This lab shows why that works: the kubelet can start a pod from a file with no API server running, then report it to the API server once there is one. It's [module 6.5's](../../phases/06-kubelet-node.md#m6-5) first reading, done by hand.
 
-**Do**
+## Steps
 
-1. Find the watched directory rather than assuming it:
+### 1. Read the file source
 
-   ```sh
-   kubectl get --raw "/api/v1/nodes/pair-worker/proxy/configz" | jq '.kubeletconfig.staticPodPath'
-   ```
+Read `pkg/kubelet/config/file.go` and the source merging in the same package (item 16). Answer:
 
-2. Drop a static pod into it:
+- Which directory is watched, and how often is it re-read?
+- How are the three sources merged into one stream of pod updates?
+- [Module 6.5's question](../../phases/06-kubelet-node.md#m6-5): what makes a mirror pod different from a pod the API server owns?
 
-   ```sh
-   ssh zain@10.10.10.131 'sudo tee /etc/kubernetes/manifests/hello-static.yaml >/dev/null <<EOF2
-   apiVersion: v1
-   kind: Pod
-   metadata:
-     name: hello-static
-     namespace: default
-   spec:
-     containers:
-     - name: c
-       image: registry.k8s.io/pause:3.10
-       resources: {requests: {memory: 16Mi}, limits: {memory: 32Mi}}
-   EOF2'
-   ```
+:white_check_mark: **Expect:** three answers with a `file:line` each.
 
-3. Watch it appear, and look at what appeared:
+### 2. Find the watched directory
 
-   ```sh
-   kubectl get pod hello-static-pair-worker -o yaml | grep -A6 -e ownerReferences -e 'kubernetes.io/config'
-   kubectl get pod hello-static-pair-worker -o jsonpath='{.spec.nodeName}{"\t"}{.metadata.annotations}{"\n"}'
-   ```
+Don't assume it:
 
-4. Try to kill it three ways, in order, recording what happens each time:
+```sh
+kubectl get --raw "/api/v1/nodes/pair-worker/proxy/configz" | jq '.kubeletconfig.staticPodPath'
+```
 
-   ```sh
-   kubectl delete pod hello-static-pair-worker
-   sleep 15; kubectl get pod hello-static-pair-worker
-   kubectl patch pod hello-static-pair-worker --type=merge -p '{"spec":{"containers":[{"name":"c","image":"busybox:1.36"}]}}'
-   ssh zain@10.10.10.131 'sudo crictl ps | grep -e hello -e NAME'
-   ```
+:white_check_mark: **Expect:** `"/etc/kubernetes/manifests"`.
 
-5. Kill it the only way that works: `ssh zain@10.10.10.131 'sudo rm /etc/kubernetes/manifests/hello-static.yaml'`.
+### 3. Drop a static pod into it
 
-6. Compare with the control plane's own static pods:
+```sh
+ssh zain@10.10.10.131 'sudo tee /etc/kubernetes/manifests/hello-static.yaml >/dev/null <<EOF2
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hello-static
+  namespace: default
+spec:
+  containers:
+  - name: c
+    image: registry.k8s.io/pause:3.10
+    resources: {requests: {memory: 16Mi}, limits: {memory: 32Mi}}
+EOF2'
+```
 
-   ```sh
-   ssh zain@10.10.10.130 'ls /etc/kubernetes/manifests/'
-   kubectl -n kube-system get pods -o custom-columns=NAME:.metadata.name,OWNER:'.metadata.ownerReferences[*].kind' | head -20
-   ```
+:white_check_mark: **Expect:** within seconds, `kubectl get pod hello-static-pair-worker` shows it `Running`. The node name is appended to the pod name.
 
-**Expect** — the mirror to carry an owner reference to the **Node**, a `kubernetes.io/config.source: file` annotation and a mirror-pod hash annotation. Expect the `DELETE` to succeed — the API server has no reason to refuse it — and the pod to reappear within seconds with a **new UID**. Nothing recreated it; the kubelet simply re-published a mirror for a container that never stopped, which is why `crictl ps` shows the same container ID across the whole episode.
+### 4. Look at what appeared
 
-Expect the patch to be accepted by the API server and to change nothing at all on the node. **The mirror is a report, not a spec**, and this is the one place in Kubernetes where writing to `spec` is genuinely inert.
+```sh
+kubectl get pod hello-static-pair-worker -o yaml | grep -A6 -e ownerReferences -e 'kubernetes.io/config'
+kubectl get pod hello-static-pair-worker -o jsonpath='{.spec.nodeName}{"\t"}{.metadata.annotations}{"\n"}'
+```
 
-Expect the control plane's four static pods to have exactly the same shape — which is the real payoff: `kube-apiserver` is a static pod, so the mechanism you just poked is what makes it possible to start a control plane with no control plane running. [P3's hand-wiring](../../phases/03-api-machinery.md#m3-1) and this file are the same bootstrap problem, solved.
+:white_check_mark: **Expect:**
 
-**Write down** — the three deletion attempts with their outcomes, the mirror's annotations and owner reference, and one sentence on why `kubeadm` uses this source for the control plane rather than a DaemonSet.
+- An owner reference to the **Node** `pair-worker`.
+- A `kubernetes.io/config.source: file` annotation.
+- A `kubernetes.io/config.mirror` annotation holding the pod's hash. That annotation is what makes it a mirror.
 
-**Footprint note** — one `pause` pod at 32Mi on the worker. Negligible, but **remove the manifest file in step 5**: a forgotten static pod survives every `kubectl delete`, outlives the namespace, and confuses the next exercise's node accounting because nothing in the API can remove it.
+### 5. Try to remove it through the API
 
-**Teardown** — the `rm` in step 5 is the teardown; confirm with `kubectl get pods | grep hello-static` returning nothing. **The topology stays.**
+Note the UID and the container ID first, then delete the pod:
+
+```sh
+kubectl get pod hello-static-pair-worker -o jsonpath='{.metadata.uid}{"\n"}'
+ssh zain@10.10.10.131 'sudo crictl ps | grep -e hello -e NAME'
+kubectl delete pod hello-static-pair-worker
+sleep 15; kubectl get pod hello-static-pair-worker -o jsonpath='{.metadata.uid}{"\n"}'
+ssh zain@10.10.10.131 'sudo crictl ps | grep -e hello -e NAME'
+```
+
+:white_check_mark: **Expect:**
+
+- The `DELETE` succeeds. The API server has no reason to refuse it.
+- The pod is back within seconds, with a **new UID**.
+- `crictl ps` shows the **same container ID** before and after.
+
+**Why:** nothing recreated the container. The kubelet re-published a mirror for a container that never stopped.
+
+### 6. Try to change it through the API
+
+```sh
+kubectl patch pod hello-static-pair-worker -p '{"spec":{"containers":[{"name":"c","image":"busybox:1.36"}]}}'
+kubectl get pod hello-static-pair-worker -o jsonpath='{.spec.containers[0].image}{"\n"}'
+ssh zain@10.10.10.131 'sudo crictl ps | grep -e hello -e NAME'
+```
+
+:white_check_mark: **Expect:** the API server accepts the patch and the mirror now says `busybox:1.36`. On the node, the same `pause` container is still running.
+
+**Why:** **the mirror is a report, not a spec.** This is the one place in Kubernetes where writing to `spec` does nothing.
+
+:warning: **If the patch is `Forbidden`** with "pod updates may not change fields other than…", you used `--type=merge`. A JSON merge patch replaces the whole `containers` list and drops `resources`. Use the default strategic merge patch, as above.
+
+### 7. Remove it the only way that works
+
+```sh
+ssh zain@10.10.10.131 'sudo rm /etc/kubernetes/manifests/hello-static.yaml'
+sleep 15; kubectl get pods | grep hello-static
+```
+
+:white_check_mark: **Expect:** the `grep` returns nothing, and the container is gone from `crictl ps`.
+
+### 8. Compare with the control plane's static pods
+
+```sh
+ssh zain@10.10.10.130 'ls /etc/kubernetes/manifests/'
+kubectl -n kube-system get pods -o custom-columns=NAME:.metadata.name,OWNER:'.metadata.ownerReferences[*].kind' | head -20
+```
+
+:white_check_mark: **Expect:** four manifests (`etcd`, `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`), and their pods owned by a `Node`, the same shape as `hello-static`. The DaemonSet and Deployment pods are owned by other kinds.
+
+**Why:** `kube-apiserver` is a static pod. The mechanism you just poked is what lets a control plane start with no control plane running. [P3's hand-wiring](../../phases/03-api-machinery.md#m3-1) and this file solve the same bootstrap problem.
+
+## Takeaway
+
+> A static pod lives in a file. Its API object is a mirror the kubelet keeps publishing, so the API can neither delete it nor change it.
+
+## Write down
+
+- [ ] The three attempts (delete, patch, `rm`) with their outcomes.
+- [ ] The mirror's annotations and owner reference.
+- [ ] One sentence on why `kubeadm` uses this source for the control plane rather than a DaemonSet.
+
+## Clean up
+
+The `rm` in step 7 is the clean-up. Confirm `kubectl get pods | grep hello-static` returns nothing. **The topology stays.**
+
+??? info "Resource notes"
+    One `pause` pod at 32Mi on the worker. Negligible, but **remove the manifest file in step 7**. A forgotten static pod survives every `kubectl delete` and outlives the namespace. Nothing in the API can remove it, and it confuses the next lab's node accounting.

@@ -1,57 +1,96 @@
 <a id="the-metric-is-the-file"></a>
 # node-exporter's "available memory" is not the number the kubelet evicts on
 
-**Claim** — the obvious PromQL for "is this node about to evict" is wrong. `node_memory_MemAvailable_bytes` and the kubelet's `memory.available` are computed from different inputs, differ by hundreds of megabytes on a busy node, and only one of them is compared against your threshold. You can produce both numbers at the same instant and account for the gap.
+!!! abstract "At a glance"
+    **You will learn:** the obvious PromQL for "is this node about to evict" is wrong. `node_memory_MemAvailable_bytes` and the kubelet's `memory.available` come from different inputs, differ by hundreds of megabytes on a busy node, and only one of them is compared against your threshold. You'll take both numbers at the same instant and account for the gap.
 
-**Rests on** — [the stack](25-the-stack-that-must-not-be-evicted.md) for the metrics and [the allocatable arithmetic](17-where-the-ram-went.md) for the threshold. This is [the module's write-down](../../phases/06-kubelet-node.md#m6-6), done as a disagreement rather than as a query.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued, with [the stack](25-the-stack-that-must-not-be-evicted.md) up and its `/metrics/resource` target `up`. You need [the allocatable arithmetic](17-where-the-ram-went.md) for the threshold.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued.
+## Why this matters
 
-**Read** — the eviction signal's definition in `pkg/kubelet/eviction/helpers.go`: which of the summary API's fields becomes `memory.available`, and what is subtracted from what. Then find the same quantity's source in node-exporter — it reads `/proc/meminfo` and exports the fields verbatim, which is [the ecosystem note's claim](../../phases/06-kubelet-node.md#ecosystem) that the metric *is* the file.
+This is [the module's write-down](../../phases/06-kubelet-node.md#m6-6), done as a disagreement rather than a query. The default node-exporter memory panel is what everyone builds first, and on a node with warm page cache it says "plenty of memory" while the kubelet is evicting. [The next lab](27-an-eviction-as-a-slope.md) graphs the honest version against a real eviction.
 
-**Do**
+## Steps
 
-1. Take all three numbers within a few seconds of each other:
+### 1. Read where each number comes from
 
-   ```sh
-   ssh zain@10.10.10.131 'grep -e MemTotal -e MemFree -e MemAvailable -e "^Cached" /proc/meminfo'
-   kubectl get --raw "/api/v1/nodes/pair-worker/proxy/stats/summary" \
-     | jq '.node.memory | {availableBytes, usageBytes, workingSetBytes, rssBytes}'
-   ssh zain@10.10.10.131 'cat /sys/fs/cgroup/memory.stat | grep -e "^inactive_file" -e "^active_file" -e "^file "'
-   ```
+In the kubelet: `makeSignalObservations` in `pkg/kubelet/eviction/helpers.go` calls `makeMemoryAvailableSignalObservation` in `helpers_others.go`. Find which summary API fields become `memory.available`. Then find how those fields are computed in `pkg/kubelet/stats/helper.go`.
 
-2. **Account for the gap.** `MemAvailable` and `availableBytes` will not match. Write the arithmetic that gets from one to the other, using the cgroup numbers from step 1. The kernel's estimate and the kubelet's estimate disagree about page cache, and the two treatments are both defensible — that is why this is a gap to explain rather than a bug to report.
+In node-exporter: it reads `/proc/meminfo` and exports the fields verbatim. That's [the ecosystem note's claim](../../phases/06-kubelet-node.md#ecosystem) that the metric *is* the file.
 
-3. Now write the query the module asks for, twice. First the wrong one, so you have it to compare against:
+:white_check_mark: **Expect:** `memory.available` is the summary's `node.memory.availableBytes`, which is the root cgroup's limit (the machine's memory) minus its `workingSetBytes`. node-exporter's number is the kernel's `MemAvailable` estimate.
 
-   ```promql
-   node_memory_MemAvailable_bytes
-   ```
+### 2. Take all three numbers within a few seconds
 
-   Then the honest one, built from what the kubelet actually compares — node capacity minus the root cgroup's working set:
+```sh
+ssh zain@10.10.10.131 'grep -e MemTotal -e MemFree -e MemAvailable -e "^Cached" /proc/meminfo'
+kubectl get --raw "/api/v1/nodes/pair-worker/proxy/stats/summary" \
+  | jq '.node.memory | {availableBytes, usageBytes, workingSetBytes, rssBytes}'
+ssh zain@10.10.10.131 'cat /sys/fs/cgroup/memory.stat | grep -e "^anon " -e "^inactive_file" -e "^active_file" -e "^file "'
+```
 
-   ```promql
-   node_memory_MemTotal_bytes - on(node) group_left container_memory_working_set_bytes{id="/"}
-   ```
+:white_check_mark: **Expect:** `MemAvailable` and `availableBytes` don't match.
 
-   That join will probably fail on first try, because the two series come from different scrape jobs with different labels. **Fixing it is part of the exercise**: find the label they have in common, and if there is none, use `label_replace` to make one. Check the result against `availableBytes` from step 1 before trusting it.
+### 3. Account for the gap
 
-4. Turn it into the alerting expression — available memory approaching the configured hard threshold:
+Write the arithmetic that gets from one to the other, using the cgroup numbers from step 2.
 
-   ```promql
-   (<your honest expression>) < 300 * 1024 * 1024
-   ```
+:white_check_mark: **Expect:** `usageBytes` ≈ `anon + file`, `workingSetBytes` ≈ `usageBytes − inactive_file`, and `availableBytes` = `MemTotal − workingSetBytes`, each to within a few MB.
 
-**Observe** — run both queries while the node is doing nothing, then re-run them while something is reading a large file (`ssh zain@10.10.10.131 'cat /var/lib/containerd/**/* > /dev/null 2>&1'` will do). Watch the two numbers move apart.
+**Why `anon + file`:** on cgroup v2 the root cgroup has no `memory.current`, so the runtime library builds the root's usage from its `memory.stat`. The kernel's estimate and the kubelet's disagree about page cache: `MemAvailable` counts most of the file cache as available, and the kubelet's working set excludes only the *inactive* part. Both are defensible. That's why this is a gap to explain, not a bug to report.
 
-**Expect** — the two to agree within a few tens of MB on an idle node and to diverge sharply once page cache fills, because `MemAvailable` counts reclaimable cache as available and the kubelet's working-set calculation excludes only the *inactive* part of it. On a node whose cache is warm, **the obvious query says there is plenty of memory at the moment the kubelet starts evicting.**
+### 4. Write the wrong query, then the honest one
 
-That is the finding, and it is the reason this exercise exists at all: the dashboard everyone builds from the default node-exporter panel does not predict eviction on the node it is drawn for. Expect your honest expression to track `availableBytes` closely enough to alert on.
+The wrong one, kept for comparison:
 
-Expect the `id="/"` cAdvisor series to exist and be the root cgroup — the top of [the tree you walked](15-the-cgroup-tree-under-one-pod.md), now arriving as a metric.
+```promql
+node_memory_MemAvailable_bytes
+```
 
-**Write down** — the three numbers at one instant with the arithmetic reconciling them, both PromQL expressions, and one sentence on which file each side reads. Keep the honest expression: [the next exercise](27-an-eviction-as-a-slope.md) graphs it against a real eviction.
+The honest one, built from what the kubelet actually compares: node capacity minus the kubelet's node working set, from its `/metrics/resource` endpoint:
 
-**Footprint note** — queries only; the stack is already running.
+```promql
+node_memory_MemTotal_bytes - on(node) node_memory_working_set_bytes
+```
 
-**Teardown** — nothing created. **The topology stays.**
+That join will probably fail the first time, because the two series come from different scrape jobs with different labels. **Fixing it is part of the lab.** Find the label they share. If there is none, make one with `label_replace`.
+
+:white_check_mark: **Expect:** your fixed expression returns one series for `pair-worker`, close to `availableBytes` from step 2. Check that before you trust it.
+
+### 5. Turn it into the alerting expression
+
+Available memory approaching the configured hard threshold:
+
+```promql
+(<your honest expression>) < 300 * 1024 * 1024
+```
+
+:white_check_mark: **Expect:** no result on an idle node. It returns a series only when the node is within 300Mi.
+
+### 6. Make the two numbers move apart
+
+Run both queries while the node is idle. Then read a large set of files on the worker **twice**. The first read puts the pages on the inactive list; the second promotes them to active, which is the part the kubelet counts:
+
+```sh
+ssh zain@10.10.10.131 'for i in 1 2; do sudo find /var/lib/containerd -type f -exec cat {} + > /dev/null; done'
+```
+
+Re-run both queries.
+
+:white_check_mark: **Expect:** the two agree within a few tens of MB on the idle node, then diverge sharply once the cache is warm. **The obvious query says there is plenty of memory at the moment the kubelet starts evicting.**
+
+**Why:** this is the finding the lab exists for. The dashboard everyone builds from the default node-exporter panel doesn't predict eviction on the node it is drawn for. Your honest expression tracks `availableBytes` closely enough to alert on.
+
+## Takeaway
+
+> Alert on what the kubelet compares: capacity minus working set. `MemAvailable` is the kernel's opinion, and the kubelet doesn't share it.
+
+## Write down
+
+- [ ] The three numbers at one instant, with the arithmetic that reconciles them.
+- [ ] Both PromQL expressions. Keep the honest one: [the next lab](27-an-eviction-as-a-slope.md) graphs it.
+- [ ] One sentence on which file each side reads.
+
+## Clean up
+
+Nothing was created. **The topology stays.**

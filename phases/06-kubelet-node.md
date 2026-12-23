@@ -1,6 +1,6 @@
 # Phase 6 — kubelet, the node, and observability
 
-> **3–4 weeks.** The hardest area to read in the whole tree — `kubelet.go` is 156 KB with no readable main loop — so the approach changes: enter through the SIG doc and the archived design proposals, then through the small sub-managers, with **exactly one function** assigned from `kubelet.go`. This is also where **Chaos Mesh arrives**, deliberately after four phases of hand-driven failure, and where observability lands because eviction is only legible with a time series in front of you.
+> **3–4 weeks.** The hardest area to read in the whole tree — `kubelet.go` is over 140 KB with no readable main loop — so the approach changes: enter through the SIG doc and the archived design proposals, then through the small sub-managers, with **exactly one function** assigned from `kubelet.go`. This is also where **Chaos Mesh arrives**, deliberately after four phases of hand-driven failure, and where observability lands because eviction is only legible with a time series in front of you.
 > The range is planning information. **The gate at the bottom decides when the phase is finished.**
 
 | | |
@@ -64,7 +64,7 @@ The mechanism by which the kernel — not Kubernetes — kills your BestEffort p
 
 | Item | Answer from it |
 |---|---|
-| `node/resource-qos.md` (item 7) + `qos/qos.go` `GetPodQOS` (item 8) | **The classification algorithm in 4.6 KB.** What exact combination of requests/limits yields each class? Classify three pods by hand, then check against the function. |
+| `node/resource-qos.md` (item 7) + `qos/qos.go` `ComputePodQOS` (item 8; `GetPodQOS` now only returns the stored status) | **The classification algorithm in one short function.** What exact combination of requests/limits yields each class? Classify three pods by hand, then check against the function. |
 | `pkg/kubelet/qos/policy.go` (item 9) | OOM-score-adj per class. What score does each class get, and why does that make the kernel pick BestEffort first under global pressure? |
 
 **Labs** — [6](../labs/06/06-three-pods-three-classes.md) five pods classified from the algorithm · [7](../labs/06/07-oom-score-adj-from-the-formula.md) the score predicted, then read from `/proc` · [8](../labs/06/08-chaos-mesh-at-582mi.md) Chaos Mesh installed and its capabilities read · [9](../labs/06/09-6c3-who-killed-the-pod.md) drill 6.C3.
@@ -81,9 +81,9 @@ The heart of the phase: how the kubelet reclaims a node *before* the kernel has 
 | `node/kubelet-eviction.md` (item 10, **before the code**) | Signals (`memory.available`, `nodefs.available`, `imagefs.available`, `pid.available`), hard vs soft thresholds, grace periods, `evictionMinimumReclaim`, victim ranking. Which signal has no grace period, and why? |
 | `eviction/types.go` then `eviction_manager.go` `synchronize()` (item 11) | The threshold-evaluation and pod-ranking loop. In what order are pods ranked for eviction, and how does QoS enter that order? **Objective 3.** |
 | `eviction/defaults_linux.go` (item 12) | **The actual default thresholds.** What is the default `memory.available` hard threshold? (Treat `helpers.go` as reference only.) |
-| `eviction/memory_threshold_notifier.go` (item 13) + KEP-4205 PSI metrics (item 14) | cgroup pressure notification via `eventfd`, and PSI as a first-class signal. How does the kubelet react *faster* than its housekeeping interval? |
+| `eviction/memory_threshold_notifier.go` (item 13) + KEP-4205 PSI metrics (item 14) | cgroup pressure notification via `eventfd`, and PSI as a first-class signal. Can the kubelet react *faster* than its housekeeping interval on this node? (On cgroup v2 the `eventfd` notifier is a stub, so here it cannot; PSI is reported, not acted on.) |
 
-**Labs** — [10](../labs/06/10-the-signals-before-the-code.md) the signals predicted before the code · [11](../labs/06/11-synchronize-and-the-ranking.md) `synchronize()` and the comparator order · [12](../labs/06/12-an-eviction-you-configured.md) an eviction you configured and drove · [13](../labs/06/13-faster-than-housekeeping.md) faster than housekeeping · [14](../labs/06/14-evicted-or-oomkilled.md) evicted or OOMKilled, told apart.
+**Labs** — [10](../labs/06/10-the-signals-before-the-code.md) the signals predicted before the code · [11](../labs/06/11-synchronize-and-the-ranking.md) `synchronize()` and the comparator order · [12](../labs/06/12-an-eviction-you-configured.md) an eviction you configured and drove · [13](../labs/06/13-faster-than-housekeeping.md) why it is no faster than housekeeping here · [14](../labs/06/14-evicted-or-oomkilled.md) evicted or OOMKilled, told apart.
 
 <a id="m6-4"></a>
 ### Module 6.4 — cgroups v2 and node-allocatable (~4 days)
@@ -112,7 +112,7 @@ Static pods, node-level admission, status, heartbeats — and the single `kubele
 | `kubelet/config/file.go` (item 21) | **Static pods**: three pod sources merged into one stream, and why a static pod has a mirror pod. Every kubeadm control plane depends on this — which directory does `file.go` watch? (P1's kubeadm static-pod manifests, now explained.) |
 | `kubelet/lifecycle/predicate.go` (item 22) | **Node-level admission**: the kubelet's last-chance check *after* the scheduler decided. What produces an `OutOfmemory`/`OutOfcpu` pod failure, and why can the node reject what the scheduler accepted? |
 | `status/status_manager.go` (item 23) + `component-helpers/.../lease/controller.go` + KEP-589 (items 25–26) | The write side of `kubectl get pod`, and **why `Lease` objects exist** — full NodeStatus every 10 s was an etcd write-amplification disaster. What is the real node-failure detection latency (lease duration vs `node-status-update-frequency`)? |
-| `kubelet.go` `syncLoopIteration` **only** (item 29) | The ~100-line channel-multiplexing core — the single function assigned from the 156 KB file. Which channels does the `select` read, and what does each deliver? **Objective 6. Never read this file linearly.** |
+| `kubelet.go` `syncLoopIteration` **only** (item 29) | The ~120-line channel-multiplexing core — the single function assigned from the 140-plus KB file. Which channels does the `select` read, and what does each deliver? **Objective 6. Never read this file linearly.** |
 
 **Labs** — [19](../labs/06/19-the-mirror-pod-that-will-not-die.md) the static pod that will not die · [20](../labs/06/20-the-node-refuses-what-the-scheduler-allowed.md) node-level admission refusing a scheduled pod · [21](../labs/06/21-two-heartbeats-two-frequencies.md) the detection latency computed first · [22](../labs/06/22-6c2-the-kubelet-stops-the-pods-do-not.md) drill 6.C2 · [23](../labs/06/23-6c1-the-node-vanishes.md) drill 6.C1 · [24](../labs/06/24-one-hundred-lines-of-select.md) `syncLoopIteration`, alone.
 
@@ -130,7 +130,7 @@ The drill is **deliberately out of module order**: 6.C4 belongs to [module 6.3](
 <a id="chaos"></a>
 ## 3. Chaos drills
 
-**Chaos Mesh is introduced here** — [installed minimised at 582 Mi](../strands/chaos.md#install), dashboard off (that switch is also the [P10](10-security.md) CVE surface — you re-enable it there deliberately). It arrives now, after four phases of hand-driven failure, so it reads as **a scripted wrapper over the [Linux primitives](../strands/chaos.md#mechanisms) met in [P0](00-linux-primitives.md)** — `StressChaos` is `stress-ng` in the target's cgroup (so the OOMKill is *real*), `PodChaos` is three different layers of "the pod died," and the daemon enters the target with `setns(2)`. Reading *why `chaos-daemon` needs each capability* is a better privilege lesson than any policy exercise. `KernelChaos` is a [verify-first stretch goal](../strands/chaos.md#verify-first), not required.
+**Chaos Mesh is introduced here** — [installed minimised at 582 Mi](../strands/chaos.md#install), dashboard off (that switch is also the [P10](10-security.md) CVE surface — you re-enable it there deliberately). It arrives now, after four phases of hand-driven failure, so it reads as **a scripted wrapper over the [Linux primitives](../strands/chaos.md#mechanisms) met in [P0](00-linux-primitives.md)** — `StressChaos` is `stress-ng` (CPU) or `memStress` (memory) in the target's cgroup (so the OOMKill is *real*), `PodChaos` is three different layers of "the pod died," and the daemon enters the target with `setns(2)`. Reading *why `chaos-daemon` needs each capability* is a better privilege lesson than any policy exercise. `KernelChaos` is a [verify-first stretch goal](../strands/chaos.md#verify-first), not required.
 
 | # | Drill | What you must produce afterwards |
 |---|---|---|
@@ -215,6 +215,6 @@ You may advance to [P7](07-networking.md) when:
 
 1. **Corpus trace #2 is traced end to end** — the near half cited to Area-7 `file:line`, the far half shown with `nft list ruleset` before/after, and the deferred P7 citations named as owed. If any hop is asserted rather than observed, the seam did not land — **stay here**.
 2. **OOMKill forensics is reflexive** — given a dead pod, you name the killer (kernel vs kubelet) from `dmesg`, cgroup `memory.events` and QoS, without guessing. This is the CKA Troubleshooting fluency the [chaos strand](../strands/chaos.md#install) has been building since [P0](00-linux-primitives.md).
-3. **Chaos Mesh is understood as a wrapper, not a black box** — for every fault class you used, you can name the [Linux primitive](../strands/chaos.md#mechanisms) underneath (`stress-ng` in a cgroup, `setns` into a namespace, `netem` on a qdisc). If the tool is magic, [P0](00-linux-primitives.md) did not land.
+3. **Chaos Mesh is understood as a wrapper, not a black box** — for every fault class you used, you can name the [Linux primitive](../strands/chaos.md#mechanisms) underneath (`stress-ng` or `memStress` in a cgroup, `setns` into a namespace, `netem` on a qdisc). If the tool is magic, [P0](00-linux-primitives.md) did not land.
 
 The kubelet makes a scheduled pod real on the node. [P7](07-networking.md) opens the wire between nodes — the CNI plugin the kubelet delegated to, the veth pair behind every pod IP, and the EndpointSlice/kube-proxy far end this phase's trace could only *watch*.

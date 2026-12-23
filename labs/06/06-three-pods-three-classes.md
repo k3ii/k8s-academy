@@ -1,91 +1,144 @@
 <a id="three-pods-three-classes"></a>
 # Classify five pods from the algorithm, then let the API server mark your paper
 
-**Claim** — QoS class is a pure function of requests and limits with no node state in it at all, so you can classify any pod correctly from `GetPodQOS` alone — including the three cases where people reliably get it wrong.
+!!! abstract "At a glance"
+    **You will learn:** QoS class is a pure function of requests and limits, with no node state in it. You can classify any pod from `ComputePodQOS` alone, including the three cases people reliably get wrong.
 
-**Rests on** — nothing in this phase; it rests on [P5's resource arithmetic](../../phases/05-scheduler.md#m5-3), where requests were promises the scheduler counted. Here the same two fields decide who dies.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued, though only the API server matters: **classification never reaches the node**, and proving that is part of the lab. Nothing earlier in this phase is needed. It rests on [P5's resource arithmetic](../../phases/05-scheduler.md#m5-3), where requests were promises the scheduler counted.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued, though only the API server is needed: **classification never reaches the node**, and proving that is part of the exercise.
+## Why this matters
 
-**Read** — `~/src/design-proposals-archive/node/resource-qos.md` (item 7) for the *why*, then the algorithm itself:
+In P5 requests and limits decided where a pod could go. Here the same two fields decide who dies first. The class you compute here is the input to [lab 7's OOM score](07-oom-score-adj-from-the-formula.md) and to [the eviction ranking](11-synchronize-and-the-ranking.md).
+
+## Steps
+
+### 1. Read the algorithm
+
+Read `~/src/design-proposals-archive/node/resource-qos.md` (item 7) for the *why*. Then the code:
 
 ```sh
-sed -n '/func GetPodQOS/,/^}/p' ~/src/kubernetes/pkg/apis/core/v1/helper/qos/qos.go
+sed -n '/^func GetPodQOS/,/^}/p;/^func ComputePodQOS/,/^}/p' ~/src/kubernetes/pkg/apis/core/v1/helper/qos/qos.go
 ```
 
-4.6 KB, one function, no dependencies worth chasing. Answer [module 6.2's question](../../phases/06-kubelet-node.md#m6-2) from the code: what exact combination of requests and limits yields each class?
+`GetPodQOS` returns `status.qosClass` if it is already set, and otherwise calls `ComputePodQOS`, which holds the algorithm. Answer [module 6.2's question](../../phases/06-kubelet-node.md#m6-2) from the code: what exact combination of requests and limits gives each class?
 
-**Do**
+:white_check_mark: **Expect:** three rules. BestEffort: no requests and no limits anywhere. Guaranteed: every container (init containers included) has cpu *and* memory limits, and the summed requests equal the summed limits. Burstable: everything else.
 
-1. **Predict before applying.** Write your five answers down first:
+### 2. Predict, then apply
 
-   ```sh
-   kubectl create ns qos-lab
-   kubectl -n qos-lab apply -f - <<'EOF2'
-   apiVersion: v1
-   kind: Pod
-   metadata: {name: a-limits-only}
-   spec:
-     nodeSelector: {node-role.kubernetes.io/control-plane: ""}
-     tolerations: [{operator: Exists}]
-     containers:
-     - {name: c, image: registry.k8s.io/pause:3.10, resources: {limits: {cpu: 100m, memory: 64Mi}}}
-   ---
-   apiVersion: v1
-   kind: Pod
-   metadata: {name: b-equal-both}
-   spec:
-     nodeSelector: {node-role.kubernetes.io/control-plane: ""}
-     tolerations: [{operator: Exists}]
-     containers:
-     - {name: c, image: registry.k8s.io/pause:3.10, resources: {requests: {cpu: 100m, memory: 64Mi}, limits: {cpu: 100m, memory: 64Mi}}}
-   ---
-   apiVersion: v1
-   kind: Pod
-   metadata: {name: c-cpu-only}
-   spec:
-     nodeSelector: {node-role.kubernetes.io/control-plane: ""}
-     tolerations: [{operator: Exists}]
-     containers:
-     - {name: c, image: registry.k8s.io/pause:3.10, resources: {requests: {cpu: 100m}, limits: {cpu: 100m}}}
-   ---
-   apiVersion: v1
-   kind: Pod
-   metadata: {name: d-two-containers}
-   spec:
-     nodeSelector: {node-role.kubernetes.io/control-plane: ""}
-     tolerations: [{operator: Exists}]
-     containers:
-     - {name: strict, image: registry.k8s.io/pause:3.10, resources: {requests: {cpu: 50m, memory: 32Mi}, limits: {cpu: 50m, memory: 32Mi}}}
-     - {name: loose, image: registry.k8s.io/pause:3.10, resources: {requests: {cpu: 50m, memory: 32Mi}}}
-   ---
-   apiVersion: v1
-   kind: Pod
-   metadata: {name: e-nothing}
-   spec:
-     nodeSelector: {node-role.kubernetes.io/control-plane: ""}
-     tolerations: [{operator: Exists}]
-     containers:
-     - {name: c, image: registry.k8s.io/pause:3.10}
-   EOF2
-   ```
+Write your five answers down first. Then:
 
-2. Mark your paper:
+```sh
+kubectl create ns qos-lab
+kubectl -n qos-lab apply -f - <<'EOF2'
+apiVersion: v1
+kind: Pod
+metadata: {name: a-limits-only}
+spec:
+  nodeSelector: {node-role.kubernetes.io/control-plane: ""}
+  tolerations: [{operator: Exists}]
+  containers:
+  - {name: c, image: registry.k8s.io/pause:3.10, resources: {limits: {cpu: 100m, memory: 64Mi}}}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: b-equal-both}
+spec:
+  nodeSelector: {node-role.kubernetes.io/control-plane: ""}
+  tolerations: [{operator: Exists}]
+  containers:
+  - {name: c, image: registry.k8s.io/pause:3.10, resources: {requests: {cpu: 100m, memory: 64Mi}, limits: {cpu: 100m, memory: 64Mi}}}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: c-cpu-only}
+spec:
+  nodeSelector: {node-role.kubernetes.io/control-plane: ""}
+  tolerations: [{operator: Exists}]
+  containers:
+  - {name: c, image: registry.k8s.io/pause:3.10, resources: {requests: {cpu: 100m}, limits: {cpu: 100m}}}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: d-two-containers}
+spec:
+  nodeSelector: {node-role.kubernetes.io/control-plane: ""}
+  tolerations: [{operator: Exists}]
+  containers:
+  - {name: strict, image: registry.k8s.io/pause:3.10, resources: {requests: {cpu: 50m, memory: 32Mi}, limits: {cpu: 50m, memory: 32Mi}}}
+  - {name: loose, image: registry.k8s.io/pause:3.10, resources: {requests: {cpu: 50m, memory: 32Mi}}}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: e-nothing}
+spec:
+  nodeSelector: {node-role.kubernetes.io/control-plane: ""}
+  tolerations: [{operator: Exists}]
+  containers:
+  - {name: c, image: registry.k8s.io/pause:3.10}
+EOF2
+```
 
-   ```sh
-   kubectl -n qos-lab get pods -o custom-columns=NAME:.metadata.name,QOS:.status.qosClass
-   ```
+:white_check_mark: **Expect:** five pods `Running` on the control plane, and five written predictions.
 
-3. For every pod you got wrong, find the branch in `GetPodQOS` that decided it and quote the line.
+### 3. Mark your paper
 
-4. Prove classification is node-independent. Pick the pod you were most confident about, delete it, change nothing but the node it lands on, re-apply to the worker, and compare the class. Then find the field: is `status.qosClass` written by the API server or by the kubelet? Answer it with evidence — `kubectl -n qos-lab get pod e-nothing -o yaml | grep -A2 qosClass` on a pod that is still `Pending` because it fits nowhere will settle it.
+```sh
+kubectl -n qos-lab get pods -o custom-columns=NAME:.metadata.name,QOS:.status.qosClass
+```
 
-**Expect** — the limits-only pod to come back **Guaranteed**, which is the first surprise: limits with no requests are defaulted to equal the limits, so the loosest-looking spec produces the strictest class. The cpu-only pod is **Burstable** even though its cpu is exactly equal, because the class is decided across *all* resources and memory is unset. And `d-two-containers` is **Burstable** — one loose container is enough, so a Guaranteed pod is an all-or-nothing property of the whole pod, which is exactly why a sidecar can silently downgrade a workload someone carefully tuned.
+:white_check_mark: **Expect:**
 
-Expect `status.qosClass` to be populated before any node accepts the pod. That is the evidence that this is API-level, not node-level, and it is why [the next exercise](07-oom-score-adj-from-the-formula.md) is where the node finally gets a say.
+- `a-limits-only` is **Guaranteed**. This is the first surprise.
+- `b-equal-both` is Guaranteed, `e-nothing` is BestEffort.
+- `c-cpu-only` is **Burstable**, even though its cpu request equals its limit.
+- `d-two-containers` is **Burstable**.
 
-**Write down** — the five predictions against the five answers, the `qos.go` line for each mistake, and the one-line rule per class, which [the phase's checklist](../../phases/06-kubelet-node.md#checklist) asks for and [the eviction ranking](11-synchronize-and-the-ranking.md) will consume.
+**Why:**
 
-**Footprint note** — five `pause` pods pinned to the control plane, a few MB in total. They sit on `.130` deliberately: everything from [the OOM work](09-6c3-who-killed-the-pod.md) onward treats the worker's 2048MB as the instrument, and leaving stray pods there costs you the baseline you are about to measure.
+- Limits with no requests are defaulted to equal the limits when the pod is created. The loosest-looking spec gets the strictest class.
+- The class is decided across *all* resources, and `c-cpu-only` has no memory limit.
+- One loose container is enough. Guaranteed is an all-or-nothing property of the whole pod, which is why one sidecar can quietly downgrade a carefully tuned workload.
 
-**Teardown** — `kubectl delete ns qos-lab`. **The topology stays.**
+### 4. Quote the branch for each mistake
+
+For every pod you got wrong, find the branch in `ComputePodQOS` that decided it.
+
+:white_check_mark: **Expect:** one quoted line per mistake.
+
+### 5. Prove classification is node-independent
+
+Pick the pod you were most confident about. Delete it, change only where it lands (drop the `nodeSelector` and `tolerations` so it goes to the worker), and re-apply it. Compare the class.
+
+Then find who writes `status.qosClass`. Create a pod that fits on no node, so no kubelet ever sees it:
+
+```sh
+kubectl -n qos-lab run f-fits-nowhere --image=registry.k8s.io/pause:3.10 --restart=Never \
+  --overrides='{"spec":{"containers":[{"name":"c","image":"registry.k8s.io/pause:3.10","resources":{"requests":{"memory":"64Gi"}}}]}}'
+kubectl -n qos-lab get pod f-fits-nowhere -o jsonpath='{.status.phase} {.status.qosClass}{"\n"}'
+```
+
+:white_check_mark: **Expect:** the same class on the worker as on the control plane, and `Pending Burstable` for `f-fits-nowhere`.
+
+**Why:** `status.qosClass` is set before any node accepts the pod, so the API server writes it, not the kubelet. Classification is API-level. [Lab 7](07-oom-score-adj-from-the-formula.md) is where the node finally gets a say.
+
+## Takeaway
+
+> QoS class comes from requests and limits alone. Limits-only is Guaranteed, and one loose container makes the whole pod Burstable.
+
+## Write down
+
+- [ ] Your five predictions against the five answers.
+- [ ] The `qos.go` line for each mistake.
+- [ ] A one-line rule per class. [The phase's checklist](../../phases/06-kubelet-node.md#checklist) asks for it and [the eviction ranking](11-synchronize-and-the-ranking.md) uses it.
+
+## Clean up
+
+```sh
+kubectl delete ns qos-lab
+```
+
+**The topology stays.**
+
+??? info "Resource notes"
+    Five `pause` pods pinned to the control plane, a few MB in total. They sit on `.130` on purpose. From [the OOM drill](09-6c3-who-killed-the-pod.md) on, the worker's 2048MB is the instrument, and stray pods there would cost you the baseline you are about to measure.
