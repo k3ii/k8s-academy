@@ -3,7 +3,7 @@
 795 blog posts, March 2015 to December 2026, censused one by one. Some of them are still
 exercises you can run. Most of them broke, and the ones that broke are the valuable ones.
 
-This is **supplementary**. It gates no phase; [P0–P12](../README.md) are complete without it.
+This is **supplementary**. It gates no phase; [P0–P12](../labs/README.md) are complete without it.
 It has [its own reading order](#where-to-start) and links into `phases/` nowhere.
 
 ## Where to start
