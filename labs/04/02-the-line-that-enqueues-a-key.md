@@ -1,49 +1,84 @@
 <a id="the-line-that-enqueues-a-key"></a>
 # The line that enqueues a key, and the line that pays for it
 
-**Claim** — in `sample-controller/controller.go` the event handler puts a `namespace/name` string on the workqueue and discards the object it was handed, and the worker then re-reads that object from the lister; you can cite both lines, and you can name the specific failure that the other design — enqueueing the object — produces.
+!!! abstract "At a glance"
+    **You will learn:** in `sample-controller/controller.go`, the event handler puts a `namespace/name` key on the workqueue and drops the object it was handed. The worker then re-reads the object from the lister. You'll cite both lines, and name the failure the other design (enqueueing the object) produces.
 
-**Rests on** — [module 4.1's](../../phases/04-controllers.md#m4-1) third reading question, which asks for exactly this line. This exercise makes the answer falsifiable and adds its consequence.
+    **Before you start:** no topology. This is a reading lab against the Kubernetes clone on [`forge`](../../strands/lab-topologies.md#build-guest) that [P3](../../phases/03-api-machinery.md) left there. It answers [module 4.1's](../../phases/04-controllers.md#m4-1) third reading question.
 
-**Topology** — none. This is a reading exercise against the clone on [`forge`](../../strands/lab-topologies.md#build-guest), the same tree [P3](../../phases/03-api-machinery.md) left there.
+## Why this matters
 
-**Setup**
+Module 4.1 asks which line enqueues a *key* rather than the object, and why. This lab makes the answer falsifiable: two line numbers and a consequence. It is the [checklist's](../../phases/04-controllers.md#checklist) first falsifiable claim and one of [the capstone's](../../phases/04-controllers.md#capstone) required citations. [Lab 3](03-sample-controller-against-a-real-cluster.md) then runs the same code.
+
+## Setup
+
+### 1. Record the commit
 
 ```sh
 ssh zain@10.10.10.125
 cd ~/src/kubernetes && git log -1 --format='%H %cd' && git status --short
 ```
 
-Record that sha. Every `file:line` below is only true against it, which is [the archaeology standard](../../strands/source-archaeology.md#drills) and the reason the capstone re-checks its citations.
+:white_check_mark: **Expect:** one sha and date, and a clean (or known) working tree.
 
-**Do**
+**Why:** every `file:line` below is only true against that sha. That's [the archaeology standard](../../strands/source-archaeology.md#drills), and the reason the capstone re-checks its citations.
 
-1. Find the enqueue:
+## Steps
 
-   ```sh
-   git grep -n 'MetaNamespaceKeyFunc\|workqueue.TypedRateLimitingInterface\|c.workqueue.Add' \
-     -- staging/src/k8s.io/sample-controller/controller.go
-   ```
+### 1. Find the enqueue
 
-2. Find the re-read. It is in `syncHandler`, and it is a lister call, not a client call:
+```sh
+git grep -n 'ObjectToName\|workqueue.TypedRateLimitingInterface\|c.workqueue.Add' \
+  -- staging/src/k8s.io/sample-controller/controller.go
+```
 
-   ```sh
-   git grep -n 'Lister()\|\.Get(name)\|SplitMetaNamespaceKey' \
-     -- staging/src/k8s.io/sample-controller/controller.go
-   ```
+:white_check_mark: **Expect:**
 
-3. Now find the line that makes step 2 *necessary rather than merely tidy*: the handler registered for updates receives both the old and the new object, and hands neither of them onward. Read what it does with them.
+- the `workqueue` field, typed `workqueue.TypedRateLimitingInterface[cache.ObjectName]`;
+- in `enqueueFoo`, `cache.ObjectToName(obj)` followed by `c.workqueue.Add(objectRef)`;
+- one `c.workqueue.AddRateLimited(objRef)` in the worker's error path.
 
-4. Write the claim out in full, in this shape, with real line numbers:
+**Why:** the queue's element type is `cache.ObjectName`, a namespace and a name. It has no field that could hold an object. Older trees used `cache.MetaNamespaceKeyFunc` and a `string` key; the idea is the same.
 
-   > `controller.go:NNN` puts the key on the queue. `controller.go:NNN` reads the object back from the lister. Between those two lines the object may have changed ⟨how many⟩ times, and the worker will act on ⟨which version⟩.
+### 2. Find the re-read
 
-**Expect** — the enqueue site converts through `cache.MetaNamespaceKeyFunc` and adds a string. The `syncHandler` splits that string and asks the lister. Nothing in between carries a pointer to an object.
+It's in `syncHandler`, and it's a lister call, not a client call:
 
-The failure the other design produces has a name worth writing down: **the worker acts on a version of the object that no longer exists**. If the queue held objects, a burst of five updates would enqueue five objects and your handler would run five times, four of them on state that is already historical — and the fifth is not guaranteed to be last, because the queue is not ordered by object version. Enqueueing the key collapses those five into one unit of work whose input is read at the moment the work runs. That collapse is [exercise 6](06-the-same-key-a-hundred-times.md); the freshness is this one.
+```sh
+git grep -n 'func (c \*Controller) syncHandler\|Lister\.[A-Za-z]*(objectRef' \
+  -- staging/src/k8s.io/sample-controller/controller.go
+```
 
-**Write down** — the two-line claim with its sha, into `journal/04-controllers.md`. It is [the checklist's](../../phases/04-controllers.md#checklist) first falsifiable claim and one of [the capstone's](../../phases/04-controllers.md#capstone) required citations, so write it once, here, in the form the capstone wants.
+:white_check_mark: **Expect:** `syncHandler` takes an `objectRef cache.ObjectName`, and its first real line is `c.foosLister.Foos(objectRef.Namespace).Get(objectRef.Name)`.
 
-**Footprint note** — nothing running; `forge` is at its normal 1536MB and stays there for the whole phase.
+### 3. Read what the update handler does with two objects
 
-**Teardown** — nothing to delete. **No topology yet.**
+Find the line that makes step 2 *necessary rather than merely tidy*. The `UpdateFunc` registered for `Foo` receives both the old and the new object. Read what it does with them.
+
+:white_check_mark: **Expect:** it ignores `old` and passes `new` to `enqueueFoo`, which reduces it to a key. Neither object reaches the worker.
+
+### 4. Write the claim with real line numbers
+
+Use this shape:
+
+> `controller.go:NNN` puts the key on the queue. `controller.go:NNN` reads the object back from the lister. Between those two lines the object may have changed ⟨how many⟩ times, and the worker will act on ⟨which version⟩.
+
+:white_check_mark: **Expect:** two real line numbers. The answers are "any number of" and "whatever the cache holds when the worker runs".
+
+**Why:** this is the failure the other design produces. If the queue held objects, a burst of five updates would enqueue five objects, and your handler would run five times, four of them on state that's already history. With several workers, two of those versions could be processed at once and finish in either order. **The worker would act on a version of the object that no longer exists.** Enqueueing the key collapses the five into one unit of work, whose input is read when the work runs. The collapse is [lab 6](06-the-same-key-a-hundred-times.md); the freshness is this one.
+
+## Takeaway
+
+> The queue carries a name, not an object. The worker reads the object at the moment it works, so it never acts on a version that's already gone.
+
+## Write down
+
+- [ ] The two-line claim with its sha, in `journal/04-controllers.md`.
+- [ ] Write it once, here, in the form the capstone wants.
+
+## Clean up
+
+Nothing to delete. No topology is up yet.
+
+??? info "Resource notes"
+    Nothing runs. `forge` stays at its normal 1536MB for the whole phase.

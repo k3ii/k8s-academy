@@ -1,67 +1,121 @@
 <a id="expectations-or-over-create"></a>
 # Make your own operator over-create, then name the two defences against it
 
-**Claim** — a diff-driven reconcile that counts children in a cache it has just written to will create them twice, and you can produce that on demand. **There are exactly two defences and your operator is already using one of them by accident**: deterministic child names, or `ControllerExpectations`. You can say which one applies to which kind of controller and why ReplicaSet cannot use the first.
+!!! abstract "At a glance"
+    **You will learn:** a diff-driven reconcile that counts children in a cache it has just written to will create them twice, and you can make it happen on demand. **There are exactly two defences, and your operator already uses one by accident:** deterministic child names, or `ControllerExpectations`. You'll say which fits which kind of controller, and why ReplicaSet can't use the first.
 
-**Rests on** — [the read-your-own-write gap](12-4c4-act-before-the-cache-is-synced.md), which established that the cache does not contain your write yet, and [module 4.4's](../../phases/04-controllers.md#m4-4) `Expectations` reading question. This is [objective 5](../../phases/04-controllers.md#objectives).
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued, with the operator running as `go run` on [`forge`](../../strands/lab-topologies.md#build-guest). You need [the read-your-own-write gap](12-4c4-act-before-the-cache-is-synced.md), which showed the cache doesn't contain your write yet. This is [objective 5](../../phases/04-controllers.md#objectives) and [module 4.4's](../../phases/04-controllers.md#m4-4) `Expectations` reading question.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued, operator running as `go run` on [`forge`](../../strands/lab-topologies.md#build-guest).
+## Why this matters
 
-**Do**
+Your reconcile creates a child, then the next reconcile counts children in the informer cache. If the watch event for the first create hasn't arrived yet, the count is short and you create again. Under load this isn't rare: a second event arriving during the first reconcile is the normal case. This lab makes the bug, shows why your operator survives it, and reads the mechanism ReplicaSet needs because it can't.
 
-1. Add `--double-enqueue`: after a successful reconcile, re-add the key immediately rather than only on error. This is not a contrivance — **it is what a second event arriving during the first reconcile does**, which under load is the normal case rather than the exception.
+## Steps
 
-2. Run with it, on an `Ensemble` with `voices: 4`. Count the ConfigMaps. Then change one line — children created with `GenerateName: "beta-voice-"` instead of `Name: fmt.Sprintf("beta-voice-%d", i)` — and run it again.
+### 1. Add `--double-enqueue`
 
-   ```sh
-   kubectl -n academy-lab apply -f - <<'EOF'
-   apiVersion: academy.k3ii.dev/v1alpha1
-   kind: Ensemble
-   metadata: {name: beta}
-   spec: {voices: 4, registryNamespace: academy-registry}
-   EOF
-   kubectl -n academy-lab get configmaps | grep beta-voice | wc -l
-   ```
+After a successful reconcile, re-add the key immediately, not only on error.
 
-3. Read what the tree does instead, and find the three places it has to appear:
+:white_check_mark: **Expect:** with the flag set, every reconcile of a key is followed at once by a second one.
 
-   ```sh
-   cd ~/src/kubernetes
-   git grep -n 'type ControllerExpectations\|func (r \*ControllerExpectations) SatisfiedExpectations\|ExpectCreations\|CreationObserved' \
-     -- pkg/controller/controller_utils.go
-   git grep -n 'expectations\.' -- pkg/controller/replicaset/replica_set.go
-   ```
+**Why:** this isn't a contrivance. **It is exactly what a second event arriving during the first reconcile does.**
 
-   Answer: **where is the expectation set, where is it satisfied, and what happens on the reconcile that finds it unsatisfied?** The third is the interesting one — it does not block, and it does not retry immediately.
+### 2. Count children under both naming schemes
 
-4. Reproduce the same pressure against a ReplicaSet and confirm it does not over-create: scale one to 10 and delete its pods repeatedly while it works.
+Run with the flag, on an `Ensemble` with `voices: 4`:
 
-**Observe** — the ConfigMap count in both naming schemes, and the pod count on the ReplicaSet.
+```sh
+kubectl -n academy-lab apply -f - <<'EOF'
+apiVersion: academy.k3ii.dev/v1alpha1
+kind: Ensemble
+metadata: {name: beta}
+spec: {voices: 4, registryNamespace: academy-registry}
+EOF
+kubectl -n academy-lab get configmaps | grep beta-voice | wc -l
+```
 
-**Expect** — deterministic names give four ConfigMaps and a stream of `AlreadyExists` errors, which are noise but not damage. `GenerateName` gives eight, or twelve, and **nothing ever cleans them up**: the next reconcile counts twelve, wants four, and if your reconcile deletes surplus children it will now oscillate, and if it does not, the surplus is permanent.
+Then change one thing: create children with `GenerateName: "beta-voice-"` instead of `Name: fmt.Sprintf("beta-voice-%d", i)`. Delete `beta`, and run it again.
 
-The mechanism the tree uses is a counter per controller key, decremented by the informer event for each child it created. A reconcile that finds its expectations unsatisfied **returns without acting** and waits for its own writes to come back through the watch — with a timeout, so a create that produced no event does not wedge the controller forever. That timeout is not a detail: it is the admission that the cache may never deliver, and it is what stops the mechanism from being a distributed lock.
+:white_check_mark: **Expect:**
 
-The comparison to write down:
+- Deterministic names: **4** ConfigMaps, and a stream of `AlreadyExists` errors in the log. Noise, not damage.
+- `GenerateName`: **8, or 12**, and nothing ever cleans them up while `beta` exists.
+
+**Why:** with generated names, the next reconcile counts twelve and wants four. If your reconcile deletes surplus children, it now oscillates. If it doesn't, the surplus is permanent.
+
+:warning: **If you get exactly four with `GenerateName`,** the cache caught up before the second reconcile counted. It's a race; run it again.
+
+### 3. Read what the tree does instead
+
+Find the three places the mechanism has to appear:
+
+```sh
+cd ~/src/kubernetes
+git grep -n 'type ControllerExpectations\|func (r \*ControllerExpectations) SatisfiedExpectations\|ExpectCreations\|CreationObserved\|ExpectationsTimeout' \
+  -- pkg/controller/controller_utils.go
+git grep -n 'expectations\.' -- pkg/controller/replicaset/replica_set.go
+```
+
+Answer: **where is the expectation set, where is it satisfied, and what happens on the reconcile that finds it unsatisfied?**
+
+:white_check_mark: **Expect:**
+
+- **Set:** `ExpectCreations` in `manageReplicas`, just before the creates.
+- **Satisfied:** `CreationObserved` in `addPod`, when the informer delivers each new pod.
+- **Checked:** `SatisfiedExpectations` near the top of `syncReplicaSet`. While it's unsatisfied, the sync skips `manageReplicas` entirely. It still writes status, it doesn't block, and it doesn't retry immediately.
+
+**Why:** the sync waits for its own writes to come back through the watch, and each `addPod` enqueues the ReplicaSet again. The 5-minute `ExpectationsTimeout` stops a lost event from wedging the controller forever. That timeout admits the cache may never deliver, and it's what stops the mechanism from being a distributed lock.
+
+### 4. Put the same pressure on a ReplicaSet
+
+Scale one to 10 and delete its pods repeatedly while it works:
+
+```sh
+kubectl -n academy-lab create deployment steady --image=registry.k8s.io/pause:3.10 --replicas=10
+for i in 1 2 3 4 5; do kubectl -n academy-lab delete pod -l app=steady --wait=false; sleep 1; done
+kubectl -n academy-lab get pods -l app=steady --no-headers | grep -vc Terminating
+```
+
+:white_check_mark: **Expect:** never more than 10 pods that aren't `Terminating`, and exactly 10 once it settles.
+
+**Why:** pods with a `deletionTimestamp` don't count as active, so the total can briefly pass 10. That isn't over-creation. The active count never does.
+
+## Takeaway
+
+> Your operator's immunity comes from its API, not from care taken in its reconcile. Four voices are four *named* children; four replicas are four *interchangeable* ones, and interchangeable things can't be counted by name.
 
 | | Deterministic names | `ControllerExpectations` |
 |---|---|---|
 | makes creates | idempotent | counted |
 | costs | you must be able to name every child | a counter, a timeout, and three call sites to keep correct |
 | fails when | two children are genuinely identical and both needed | the informer misses an event and the timeout is what saves you |
-| available to ReplicaSet | **no** — pod names are generated, precisely so two identical pods can coexist | yes, and this is why it exists |
+| available to ReplicaSet | **no**: pod names are generated, so two identical pods can coexist | yes, and this is why it exists |
 
-**Your operator's immunity is a consequence of its API**, not of care taken in its reconcile. An `Ensemble` with four voices has four *named* children; a ReplicaSet with four replicas has four *interchangeable* ones, and interchangeability is exactly what makes them uncountable by name. Say which kind of controller yours is, in one sentence, in the write-up.
+## Write down
 
-**Write down** — the counts under both naming schemes, the three `Expectations` call sites with `file:line`, and the table above with your operator's row filled in. This is [the checklist's](../../phases/04-controllers.md#checklist) claim about over-creation, and it is one of [the capstone's](../../phases/04-controllers.md#capstone) four citations.
+- [ ] The counts under both naming schemes.
+- [ ] The three `Expectations` call sites, with `file:line`.
+- [ ] The table above, with your operator's row filled in, and one sentence on which kind of controller yours is.
 
-**Footprint note** — a dozen ConfigMaps and ten `pause` pods, briefly.
+This is [the checklist's](../../phases/04-controllers.md#checklist) claim about over-creation, and one of [the capstone's](../../phases/04-controllers.md#capstone) four citations.
 
-**Teardown**
+??? question "Check yourself"
+    A ReplicaSet's sync finds its expectations unsatisfied. Does it requeue itself?
+
+    ??? success "Answer"
+        No. It skips `manageReplicas`, updates status and returns. It's woken again by the pod events it's waiting for, or, if those never come, the expectations expire after five minutes and a later sync acts.
+
+## Clean up
 
 ```sh
 kubectl -n academy-lab delete ensemble beta
 kubectl -n academy-lab delete configmap -l academy.k3ii.dev/ensemble=beta --ignore-not-found
+kubectl -n academy-lab delete deployment steady
 ```
 
-The second line is the one that matters: the orphans from the `GenerateName` run have owner references and *should* go with the parent — check that they did, and if any survived, you have found a second bug worth a line in the journal. Restore deterministic naming before continuing. **The topology stays.**
+The second line is the one that matters. The extras from the `GenerateName` run have owner references and *should* go with the parent. Check that they did. If any survived, you've found a second bug worth a line in the journal.
+
+Restore deterministic naming before continuing. The topology stays up.
+
+??? info "Resource notes"
+    A dozen ConfigMaps and ten `pause` pods, briefly.
