@@ -1,13 +1,20 @@
 <a id="bind-a-pod-with-one-post"></a>
 # Scheduling, minus the scheduler: one POST to a subresource
 
-**Claim** — everything a scheduler does ends in a single write, and that write is a `Binding` POSTed to the pod's `binding` subresource; a pod nobody is scheduling will start running the moment you send it by hand, and the kubelet cannot tell the difference between your `curl` and `kube-scheduler`.
+!!! abstract "At a glance"
+    **You will learn:** everything a scheduler does ends in a single write: a `Binding` POSTed to the pod's `binding` subresource. A pod nobody is scheduling starts running the moment you send one by hand, and the kubelet can't tell your request from `kube-scheduler`'s.
 
-**Rests on** — [`pair`](06-three-rejections-three-plugins.md) being up. Nothing else. This is deliberately the smallest possible thing before [the from-scratch scheduler](09-two-hundred-lines-that-schedule.md), so that the program you write next is demystified before it exists.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) is up from [lab 6](06-three-rejections-three-plugins.md), with the `sched-lab` namespace. `forge` is at 2560MB from [lab 7](07-fifteen-thirty-six-will-not-link-a-scheduler.md). Nothing else.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued.
+## Why this matters
 
-**Setup** — a pod that no scheduler will ever touch, because it names one that does not exist:
+This is the smallest possible thing before [the from-scratch scheduler](09-two-hundred-lines-that-schedule.md), so the program you write next is demystified before it exists. It also produces the 409 Conflict that [drill 5.C4](10-5c4-two-schedulers-one-pod.md) depends on.
+
+## Setup
+
+### 1. Create a pod no scheduler will touch
+
+It names a scheduler that doesn't exist:
 
 ```sh
 kubectl -n sched-lab apply -f - <<'EOF'
@@ -22,51 +29,85 @@ kubectl -n sched-lab get pod manual -o wide
 kubectl -n sched-lab describe pod manual | sed -n '/Events/,$p'
 ```
 
-**Do**
+:white_check_mark: **Expect:** the pod is `Pending` with no node, and `Events` is empty.
 
-1. Confirm the negative result first: the pod is `Pending`, `spec.nodeName` is empty, and there is **no `FailedScheduling` event** — nothing refused it, because nothing looked at it. That absence is a different state from [the three refusals](06-three-rejections-three-plugins.md) and telling them apart on sight is worth thirty seconds now.
+## Steps
 
-2. Send the binding:
+### 1. Confirm the negative result
 
-   ```sh
-   NODE=<worker-node>
-   cat > /tmp/binding.json <<EOF
-   {"apiVersion":"v1","kind":"Binding",
-    "metadata":{"name":"manual","namespace":"sched-lab"},
-    "target":{"apiVersion":"v1","kind":"Node","name":"$NODE"}}
-   EOF
-   kubectl create --raw /api/v1/namespaces/sched-lab/pods/manual/binding -f /tmp/binding.json
-   ```
+:white_check_mark: **Expect:** `Pending`, `spec.nodeName` empty, and **no `FailedScheduling` event**.
 
-3. Watch what happens without touching anything else:
+**Why:** nothing refused this pod, because nothing looked at it. That's a different state from [the three refusals in lab 6](06-three-rejections-three-plugins.md), and telling them apart on sight is worth thirty seconds now.
 
-   ```sh
-   kubectl -n sched-lab get pod manual -o wide -w
-   ```
+### 2. Send the binding
 
-4. Send it a second time, to the *other* node:
+```sh
+NODE=<worker-node>
+cat > /tmp/binding.json <<EOF
+{"apiVersion":"v1","kind":"Binding",
+ "metadata":{"name":"manual","namespace":"sched-lab"},
+ "target":{"apiVersion":"v1","kind":"Node","name":"$NODE"}}
+EOF
+kubectl create --raw /api/v1/namespaces/sched-lab/pods/manual/binding -f /tmp/binding.json
+```
 
-   ```sh
-   sed -i "s/$NODE/<cp-node>/" /tmp/binding.json
-   kubectl create --raw /api/v1/namespaces/sched-lab/pods/manual/binding -f /tmp/binding.json
-   ```
+:white_check_mark: **Expect:** the API server echoes back a `Status` with `"status":"Success"`.
 
-5. Find where the API server implements this, so the subresource is a code path rather than a URL:
+### 3. Watch the pod start
 
-   ```sh
-   grep -rn 'Binding' pkg/registry/core/pod/storage/storage.go | head -20
-   ```
+Don't touch anything else:
 
-   Answer one question from it: what does the handler set on the pod, and what does it refuse to do if that field is already set?
+```sh
+kubectl -n sched-lab get pod manual -o wide -w
+```
 
-**Observe** — `spec.nodeName` before and after, the transition from `Pending` to `ContainerCreating` to `Running`, and the exact HTTP status of the second POST.
+:white_check_mark: **Expect:** `spec.nodeName` set to the worker, then `ContainerCreating`, then `Running`, within a couple of seconds. Stop the watch with `Ctrl-C`.
 
-**Expect** — a pod running within a couple of seconds of a POST that carries no scheduling logic whatsoever. The second POST fails with **409 Conflict** and a message saying the pod is already assigned; that refusal is the API server's, not the scheduler's, and it is the entire mechanism that makes running two schedulers merely wasteful rather than corrupting. [Exercise 10](10-5c4-two-schedulers-one-pod.md) is where that matters.
+**Why:** the POST carried no scheduling logic at all. The kubelet runs whatever pod names its node.
 
-Expect the storage code to show `binding` as a write of one field with a precondition on it, which is the same shape as [the conflict machinery met in P3](../../phases/03-api-machinery.md#m3-5) rather than anything scheduler-specific.
+### 4. Send it again, to the other node
 
-**Write down** — the 409's full message, and one sentence naming what a scheduler is, given this exercise: *a program that decides which node name to put in that JSON.* Everything else in this phase is about how that decision is made well and fast.
+```sh
+sed -i "s/$NODE/<cp-node>/" /tmp/binding.json
+kubectl create --raw /api/v1/namespaces/sched-lab/pods/manual/binding -f /tmp/binding.json
+```
 
-**Footprint note** — one pause pod. No build. `pair` 5.0GB plus `forge` 2560MB, unchanged from [exercise 7](07-fifteen-thirty-six-will-not-link-a-scheduler.md).
+:white_check_mark: **Expect:** **409 Conflict**: `Operation cannot be fulfilled on pods/binding "manual": pod manual is already assigned to node "<worker-node>"`.
 
-**Teardown** — `kubectl -n sched-lab delete pod manual`, `rm /tmp/binding.json`. **The topology stays.**
+**Why:** that refusal is the API server's, not the scheduler's. It's the whole mechanism that makes two schedulers merely wasteful rather than corrupting. [Lab 10](10-5c4-two-schedulers-one-pod.md) is where that matters.
+
+### 5. Find the code behind the subresource
+
+So the subresource is a code path, not just a URL:
+
+```sh
+cd ~/src/kubernetes
+grep -rn 'Binding' pkg/registry/core/pod/storage/storage.go | head -20
+```
+
+Read `BindingREST.Create` and `setPodNodeAndMetadata`. Answer one question: what does the handler set on the pod, and what does it refuse to do if that field is already set?
+
+:white_check_mark: **Expect:** a guarded update inside `GuaranteedUpdate`. It refuses if `spec.nodeName` is already set (or the pod is being deleted, or still has scheduling gates). Otherwise it sets `spec.nodeName` and the `PodScheduled=True` condition. The error is wrapped as a Conflict.
+
+**Why:** this is the same optimistic-concurrency shape as [the conflict machinery from P3](../../phases/03-api-machinery.md#m3-5), not anything scheduler-specific.
+
+## Takeaway
+
+> A scheduler is a program that decides which node name to put in that JSON. Everything else in this phase is about making that decision well and fast.
+
+## Write down
+
+- [ ] The 409's full message.
+- [ ] One sentence naming what a scheduler is, given this lab.
+
+## Clean up
+
+```sh
+kubectl -n sched-lab delete pod manual
+rm /tmp/binding.json
+```
+
+The topology stays.
+
+??? info "Resource notes"
+    One pause pod. No build. `pair` at 5.0GB plus `forge` at 2560MB, unchanged from [lab 7](07-fifteen-thirty-six-will-not-link-a-scheduler.md).

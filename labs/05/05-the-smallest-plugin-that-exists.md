@@ -1,39 +1,84 @@
 <a id="the-smallest-plugin-that-exists"></a>
 # A `Filter` plugin is two methods and a string
 
-**Claim** — the smallest working scheduler plugin in the tree is under fifty lines including the licence header, and the thing that makes it a plugin is not a base class, a registration annotation or a lifecycle: it is that it satisfies an interface and appears in a map.
+!!! abstract "At a glance"
+    **You will learn:** the smallest scheduler plugins in the tree are under a hundred lines, licence header included. What makes one a plugin isn't a base class, a registration annotation or a lifecycle. It satisfies an interface and appears in a map.
 
-**Rests on** — [the default set](04-what-actually-runs-by-default.md). You have the list of what runs; this is the shape of one of them, and it is the shape [build artifact 2](28-the-out-of-tree-plugin.md) must reproduce from outside the tree.
+    **Before you start:** no topology. You need [the default set from lab 4](04-what-actually-runs-by-default.md).
 
-**Topology** — none.
+## Why this matters
 
-**Do**
+Lab 4 gave you the list of what runs. This is the shape of one of them, and it's the shape [build artifact 2](28-the-out-of-tree-plugin.md) must reproduce from outside the tree. The rejection strings you collect here are what [lab 6](06-three-rejections-three-plugins.md) produces on a live cluster.
 
-1. Read all three of the tiny filters end to end. They are [item 7 of the area](../../strands/source-reading.md#area-3-scheduler) and the whole point of assigning three is that the third one is boring:
+## Steps
 
-   ```sh
-   wc -l pkg/scheduler/framework/plugins/nodename/*.go \
-         pkg/scheduler/framework/plugins/nodeunschedulable/*.go \
-         pkg/scheduler/framework/plugins/tainttoleration/*.go | grep -v _test
-   cat pkg/scheduler/framework/plugins/nodeunschedulable/node_unschedulable.go
-   ```
+All commands run in `~/src/kubernetes`.
 
-2. For each, write down four things: the `Name()` string, the interfaces it satisfies, the exact condition under which it returns a refusal, and **which refusal code** it uses. Two of the three refuse in a way that means "this will never work for this pod as written"; note which and why that is the correct choice there.
+### 1. Read the three tiny filters
 
-3. Find the rejection *message* each one produces — the human-readable string, not the code. Grep for it as a literal:
+They are [item 7 of the area](../../strands/source-reading.md#area-3-scheduler). The point of assigning three is that the third one is boring.
 
-   ```sh
-   grep -rn 'ErrReason' pkg/scheduler/framework/plugins/nodeunschedulable/ pkg/scheduler/framework/plugins/tainttoleration/
-   ```
+```sh
+wc -l pkg/scheduler/framework/plugins/nodename/*.go \
+      pkg/scheduler/framework/plugins/nodeunschedulable/*.go \
+      pkg/scheduler/framework/plugins/tainttoleration/*.go | grep -v _test
+cat pkg/scheduler/framework/plugins/nodeunschedulable/node_unschedulable.go
+```
 
-   Those strings are what a pod's event will say. Write them down verbatim; [the next exercise](06-three-rejections-three-plugins.md) produces them on a live cluster and the comparison is the check.
+Read all three end to end.
 
-4. Answer the phase's question: what would you have to add to one of these files to make it also score nodes? Do not write it — name the interface and the method signature.
+:white_check_mark: **Expect:** three files of roughly 100, 165 and 245 lines. `node_name.go` is the smallest. Besides the struct, `Name()` and a one-line `Filter`, it carries `EventsToRegister` (for the queue) and `SignPod` (for batching). `taint_toleration.go` is the largest because it also scores.
 
-**Expect** — three files where the largest is dominated by the taint-matching helper and the smallest is almost entirely the struct, the `Name()` and one `if`. Expect the refusal codes to differ between the three, and expect that difference to line up exactly with the queue behaviour you will meet in [module 5.4](18-find-the-queue-yourself.md): a pod refused as unresolvable does not get retried on the same trigger as one refused as merely unschedulable.
+### 2. Describe each plugin
 
-**Write down** — the four-item description of each plugin, the three verbatim rejection strings, and the one-line answer to the scoring question.
+For each, write down four things: the `Name()` string, the interfaces it satisfies, the exact condition under which it refuses, and **which refusal code** it uses.
 
-**Footprint note** — reading only. This is the last exercise before the phase's first cluster.
+:white_check_mark: **Expect:** all three refuse with `UnschedulableAndUnresolvable`.
 
-**Teardown** — nothing created. **No topology to release** — [the next exercise provisions one](06-three-rejections-three-plugins.md).
+**Why:** that code tells `PostFilter` that preemption can't help. Evicting pods from a node won't change its name, uncordon it or remove its taint, so the scheduler shouldn't try. Write one sentence on why that's the right choice for each.
+
+### 3. Find each rejection message
+
+Find the human-readable string each one produces, not the code:
+
+```sh
+grep -rn 'ErrReason\|NewStatus(fwk\.' pkg/scheduler/framework/plugins/nodename/ \
+  pkg/scheduler/framework/plugins/nodeunschedulable/ pkg/scheduler/framework/plugins/tainttoleration/ | grep -v _test
+```
+
+:white_check_mark: **Expect:** each `Filter`'s `NewStatus` line with its message:
+
+- `nodename`: `node(s) didn't match the requested node name`
+- `nodeunschedulable`: `node(s) were unschedulable`
+- `tainttoleration`: `node(s) had untolerated taint(s)`
+
+:warning: **Read the `NewStatus` line, not the constant.** `tainttoleration` still declares `ErrReasonNotMatch` (*"had taints that the pod didn't tolerate"*), but its `Filter` returns a literal string instead, and nothing in the scheduler uses the constant. The literal is what a pod's event will say.
+
+### 4. Answer the scoring question
+
+What would you have to add to `node_name.go` to make it also score nodes? Don't write it. Name the interface and its method signatures. `taint_toleration.go` already does this, so you can check your answer there.
+
+:white_check_mark: **Expect:** `fwk.ScorePlugin`: `Score(ctx context.Context, state fwk.CycleState, p *v1.Pod, nodeInfo fwk.NodeInfo) (int64, *fwk.Status)` plus `ScoreExtensions() fwk.ScoreExtensions`.
+
+## Takeaway
+
+> A plugin is a type that satisfies an interface and has a name in the registry. Nothing else makes it one.
+
+## Write down
+
+- [ ] The four-item description of each plugin.
+- [ ] The three rejection strings, verbatim.
+- [ ] The one-line answer to the scoring question.
+
+??? question "Check yourself"
+    A plugin refuses a node with `Unschedulable` when it should have used `UnschedulableAndUnresolvable`. What does the scheduler waste?
+
+    ??? success "Answer"
+        A preemption attempt. `DefaultPreemption` considers that node as a candidate and simulates evicting pods from it, though no eviction could make the pod fit there.
+
+## Clean up
+
+Nothing created. No topology to release; [the next lab provisions one](06-three-rejections-three-plugins.md).
+
+??? info "Resource notes"
+    Reading only. This is the last lab before the phase's first cluster.

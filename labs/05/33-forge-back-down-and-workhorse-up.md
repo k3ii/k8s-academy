@@ -1,86 +1,143 @@
 <a id="forge-back-down-and-workhorse-up"></a>
 # The revert: 2560MB back to 1536MB, and the third node it pays for
 
-**Artifact** — the ceiling arithmetic written out **before** anything is provisioned, showing that [`workhorse` at 7.0GB](../../strands/lab-topologies.md#workhorse) plus `forge` at 1536MB fits and that the same sum with `forge` at 2560MB does not; then the revert, the teardown, the disk reclamation and the provision, in that order.
+!!! abstract "At a glance"
+    **You will build:** the ceiling arithmetic, written out **before** anything is provisioned. It shows that [`workhorse` at 7.0GB](../../strands/lab-topologies.md#workhorse) plus `forge` at 1536MB fits with margin, and that the same sum with `forge` at 2560MB leaves none. Then the revert, the teardown, the disk reclamation and the provision, in that order.
 
-**Rests on** — [the resize](07-fifteen-thirty-six-will-not-link-a-scheduler.md), which is what is being undone, and [the pushed images](32-the-lease-changes-hands.md), which are the only thing that survives this exercise.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair) goes and [`workhorse`](../../strands/lab-topologies.md#workhorse) comes up. This is the phase's split point, and [the strand explains why it exists](../../strands/build-mechanics.md#p5-split). You're undoing [the resize](07-fifteen-thirty-six-will-not-link-a-scheduler.md). [The pushed images](32-the-lease-changes-hands.md) are the only thing that survives this lab.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair) goes; [`workhorse`](../../strands/lab-topologies.md#workhorse) comes up. This is the phase's split point and [the strand explains why it exists](../../strands/build-mechanics.md#p5-split).
+    **Keep it running:** `workhorse`. The rest of the phase runs on it.
 
-**Do**
+## Why this matters
 
-1. **Do the arithmetic first, on paper.** Three sums, against [the ceiling](../../strands/lab-topologies.md#ceiling):
+From here to the end of the phase, nothing compiles. The registry images are all you have, so you check them before the cluster that built them is gone. The revert is also the tightest memory configuration in the phase, so you do the arithmetic before touching anything, and you verify the resize from inside the guest.
 
-   | Configuration | Total | Margin |
-   |---|---|---|
-   | `workhorse` + `forge` at 2560MB | | |
-   | `workhorse` + `forge` at 1536MB | | |
-   | `workhorse` alone | | |
+## Steps
 
-   Fill them in. The first row is the one that explains why this exercise is not optional, and the number in its margin column should be written down rather than described.
+### 1. Do the arithmetic first, on paper
 
-2. **Confirm the images are where you think they are.** This is the last moment when rebuilding is possible:
+Three sums, against [the ceiling](../../strands/lab-topologies.md#ceiling):
 
-   ```sh
-   curl -s http://forge.lab:5000/v2/_catalog
-   curl -s http://forge.lab:5000/v2/academy/concentrate-scheduler/tags/list
-   curl -s http://forge.lab:5000/v2/academy/toy-scheduler/tags/list
-   ```
+| Configuration | Total | Margin |
+|---|---|---|
+| `workhorse` + `forge` at 2560MB | | |
+| `workhorse` + `forge` at 1536MB | | |
+| `workhorse` alone | | |
 
-   If either is missing, go back to [exercise 28](28-the-out-of-tree-plugin.md) now. **Nothing in module 5.6 can compile a scheduler**, and discovering a missing tag after `pair` is destroyed costs a full round trip through this exercise.
+Fill them in. The first row explains why this lab isn't optional. Write its margin down as a number.
 
-3. **Reclaim disk on `forge` while it is still the machine that has it.** Two k/k-scale module graphs and a build cache have accumulated since [exercise 7](07-fifteen-thirty-six-will-not-link-a-scheduler.md); compare against the baseline you recorded there:
+:white_check_mark: **Expect:** 9.5GB with **0** margin, 8.5GB with 1.0GB, and 7.0GB with 2.5GB.
 
-   ```sh
-   ssh zain@10.10.10.125 'df -h /; du -sh ~/go/pkg/mod ~/.cache/go-build /var/lib/docker'
-   ssh zain@10.10.10.125 'go clean -modcache && go clean -cache && docker system prune -af --volumes'
-   ssh zain@10.10.10.125 'df -h /'
-   ```
+**Why:** the first row sits exactly on the ceiling. Zero margin isn't a configuration to run a cluster and a registry in.
 
-   Keep the registry's data: `docker system prune` does not touch a running registry's volume, but check that the catalog still answers after the prune rather than assuming it.
+### 2. Confirm the images are where you think they are
 
-4. **Destroy `pair`**, [the standard way](../../strands/lab-topologies.md#teardown). Confirm it is gone before touching memory — a stopped-but-present guest still holds its allocation on the host.
+This is the last moment when rebuilding is possible:
 
-5. **Revert `forge`**, the same operation as [exercise 7](07-fifteen-thirty-six-will-not-link-a-scheduler.md) with the numbers swapped:
+```sh
+curl -s http://forge.lab:5000/v2/_catalog
+curl -s http://forge.lab:5000/v2/academy/concentrate-scheduler/tags/list
+curl -s http://forge.lab:5000/v2/academy/toy-scheduler/tags/list
+```
 
-   ```sh
-   ssh hopper
-   qm shutdown <forge-vmid> && sleep 20 && qm status <forge-vmid>
-   qm set <forge-vmid> --memory 1536
-   qm start <forge-vmid>
-   ```
+:white_check_mark: **Expect:** both repositories in the catalog, each with its tag.
 
-   Then verify from inside, because a `qm set` that silently did not apply is the failure mode this whole exercise exists to prevent:
+:warning: **If either is missing**, go back to [lab 28](28-the-out-of-tree-plugin.md) now. **Nothing in module 5.6 can compile a scheduler.** Discovering a missing tag after `pair` is destroyed costs a full round trip through this lab.
 
-   ```sh
-   ssh zain@10.10.10.125 'free -m'
-   ```
+### 3. Reclaim disk on `forge` while it's still the machine that has it
 
-6. **Provision `workhorse`**, [the standard way](../../strands/lab-topologies.md#provision), and confirm the node count and the shape:
+Two k/k-scale module graphs and a build cache have built up since [lab 7](07-fifteen-thirty-six-will-not-link-a-scheduler.md). Compare against the baseline you recorded there:
 
-   ```sh
-   kubectl get nodes -o custom-columns=NAME:.metadata.name,CPU:.status.allocatable.cpu,MEM:.status.allocatable.memory,TAINTS:.spec.taints
-   ```
+```sh
+ssh zain@10.10.10.125 'df -h /; du -sh ~/go/pkg/mod ~/.cache/go-build /var/lib/docker'
+ssh zain@10.10.10.125 'go clean -modcache && go clean -cache && docker system prune -af --volumes'
+ssh zain@10.10.10.125 'df -h /'
+curl -s http://forge.lab:5000/v2/_catalog
+```
 
-7. **Confirm the cluster can pull from the registry.** The nodes are new and nothing has told them where `forge.lab` is:
+:white_check_mark: **Expect:** several gigabytes reclaimed, and the catalog still lists both images.
 
-   ```sh
-   kubectl run pulltest --image=forge.lab:5000/academy/toy-scheduler:v1 --restart=Never --command -- sleep 5
-   kubectl describe pod pulltest | sed -n '/Events/,$p'
-   ```
+**Why:** [disk is this phase's binding constraint, not RAM](../../strands/build-mechanics.md#p5-split). `docker system prune` doesn't touch a running registry's volume, but check that the catalog still answers rather than assuming it.
 
-   If the pull fails, fix it now with [the registry conventions](../../strands/build-mechanics.md#registry) rather than in the middle of a drill.
+### 4. Destroy `pair`
 
-**Observe** — the three sums, the reclaimed disk in gigabytes, `free -m` after the revert, and the three-node listing with **1 CPU per worker**, which is what makes contention on this topology real rather than arranged.
+Use [the standard teardown](../../strands/lab-topologies.md#teardown). Confirm it's gone before touching memory.
 
-**Expect** — the first row of your table to be over the ceiling, and by enough that it is not a judgement call. Expect the disk reclamation to be substantial — a two-module-graph Go cache is measured in gigabytes, and [disk is the binding constraint on this phase rather than RAM](../../strands/build-mechanics.md#p5-split).
+:white_check_mark: **Expect:** no `pair` guests left on the host.
 
-Expect the two workers to have **one core each** and expect that to be the whole reason module 5.6 works: a pod requesting a few hundred millicores is a meaningful fraction of a node, so scarcity is genuine and preemption has real victims rather than arranged ones.
+**Why:** a stopped-but-present guest still holds its allocation.
 
-Expect the control-plane node to be tainted and to stay that way. Three nodes with two schedulable is the topology; do not untaint it to make a drill easier, because a two-worker spread is what [5.C3](36-5c3-a-spread-nobody-can-satisfy.md) is built on.
+### 5. Revert `forge`
 
-**Write down** — the completed table, the reclaimed disk figure, and a one-line confirmation that both images pull on the new cluster.
+It's the same operation as [lab 7](07-fifteen-thirty-six-will-not-link-a-scheduler.md), with the numbers swapped:
 
-**Footprint note — this exercise *is* the footprint work.** After it: `workhorse` 7.0GB plus `forge` 1536MB = **8.5GB against the 9.5GB ceiling, 1.0GB of margin** — the tightest configuration in the phase and the reason nothing compiles from here to the end of it. If a later exercise needs a rebuild, the honest sequence is: destroy `workhorse`, resize `forge` up, build, push, resize down, re-provision. That is fifteen minutes, which is why [exercise 28](28-the-out-of-tree-plugin.md) asked you to put every argument you might want into the image the first time.
+```sh
+ssh hopper
+qm shutdown <forge-vmid> && sleep 20 && qm status <forge-vmid>
+qm set <forge-vmid> --memory 1536
+qm start <forge-vmid>
+```
 
-**Teardown** — `kubectl delete pod pulltest`. **The topology stays** — [the rest of the phase](34-placement-that-differs-measurably.md) runs here, and it is destroyed at [the capstone](37-the-capstone-narrative.md).
+Then verify from inside:
+
+```sh
+ssh zain@10.10.10.125 'free -m'
+```
+
+:white_check_mark: **Expect:** a `total` of roughly 1.4–1.5GB, not 2.4GB.
+
+**Why:** a `qm set` that silently didn't apply is the failure this whole lab exists to prevent.
+
+### 6. Provision `workhorse`
+
+Use [the standard provision](../../strands/lab-topologies.md#provision), then confirm the node count and the shape:
+
+```sh
+kubectl get nodes -o custom-columns=NAME:.metadata.name,CPU:.status.allocatable.cpu,MEM:.status.allocatable.memory,TAINTS:.spec.taints
+```
+
+:white_check_mark: **Expect:**
+
+- Three nodes. The two workers have **1 CPU each**.
+- The control-plane node is tainted, and stays that way.
+
+**Why:** one core per worker is the whole reason module 5.6 works. A pod requesting a few hundred millicores is a real fraction of a node, so scarcity is genuine and preemption has real victims. Don't untaint the control plane to make a drill easier. A two-worker spread is what [5.C3](36-5c3-a-spread-nobody-can-satisfy.md) is built on.
+
+### 7. Confirm the cluster can pull from the registry
+
+The nodes are new, and nothing has told them where `forge.lab` is. Pull each image once:
+
+```sh
+for img in toy-scheduler concentrate-scheduler; do
+  kubectl run pull-$img --image=forge.lab:5000/academy/$img:v1 --restart=Never
+done
+sleep 30
+kubectl get events --field-selector reason=Pulled -o custom-columns=POD:.involvedObject.name,MSG:.message
+```
+
+:white_check_mark: **Expect:** a `Pulled` event for each pod. What the container does afterwards doesn't matter: with no config and no in-cluster permissions it may exit or crash.
+
+**Why:** the images are built `FROM scratch` (see [the base image](../../strands/build-mechanics.md#base-image)), so there's no shell or `sleep` to run a test command with. The pull is the test.
+
+:warning: **If the pull fails**, fix it now with [the registry conventions](../../strands/build-mechanics.md#registry), not in the middle of a drill.
+
+## Takeaway
+
+> The build half leaves through the registry. Check the images, reclaim the disk, shrink `forge`, then provision. In that order.
+
+## Write down
+
+- [ ] The completed table.
+- [ ] The reclaimed disk figure.
+- [ ] A one-line confirmation that both images pull on the new cluster.
+
+## Clean up
+
+```sh
+kubectl delete pod pull-toy-scheduler pull-concentrate-scheduler
+```
+
+**The topology stays.** [The rest of the phase](34-placement-that-differs-measurably.md) runs here, and it's destroyed at [the capstone](37-the-capstone-narrative.md).
+
+??? info "Resource notes"
+    **This lab *is* the footprint work.** After it, `workhorse` at 7.0GB plus `forge` at 1536MB is **8.5GB against the 9.5GB ceiling, 1.0GB of margin**. That's the tightest configuration in the phase, and the reason nothing compiles from here to the end. If a later lab needs a rebuild, the honest sequence is: destroy `workhorse`, resize `forge` up, build, push, resize down, re-provision. That's fifteen minutes, which is why [lab 28](28-the-out-of-tree-plugin.md) asked you to put every argument you might want into the image the first time.
