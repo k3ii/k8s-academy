@@ -1,69 +1,132 @@
 <a id="throttled-instead-of-killed"></a>
 # Write one number into a cgroup by hand and turn an OOMKill into a slowdown
 
-**Claim** — cgroup v2 has a throttle for memory as well as a wall, and the difference is one file: `memory.high` makes a process stall under reclaim pressure while `memory.max` has it killed. Kubernetes sets only the second by default, and you can demonstrate what the first would do before deciding whether you want the feature gate that sets it for you.
+!!! abstract "At a glance"
+    **You will learn:** cgroup v2 has a throttle for memory as well as a wall, and the difference is one file. `memory.high` makes a process stall under reclaim. `memory.max` gets it killed. By default Kubernetes sets only `memory.max`, so you write `memory.high` by hand and see what the `MemoryQoS` feature gate would give you.
 
-**Rests on** — [the cgroup tree](15-the-cgroup-tree-under-one-pod.md); you need the pod's directory path and the `cgroups` namespace still up.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued, on the worker `.131`. You need [the cgroup tree](15-the-cgroup-tree-under-one-pod.md): its method for finding a pod's cgroup directory, and the `cgroups` namespace still up.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued. Worker `.131`.
+## Why this matters
 
-**Read** — KEP-2570, Memory QoS with cgroups v2, for two answers: what formula does it use to derive `memory.high` from a pod's requests and limits, and what is the argument for a *throttle* over a *kill* for a workload that briefly overshoots? Then find whether this node would do it for you:
+[Lab 14](14-evicted-or-oomkilled.md) ended with a kill. This lab is its contained counterpart: the same kind of overshoot, slowed down instead of killed, inside one pod's cgroup. Seeing both behaviours on one pod tells you what you'd gain from turning the throttle on, before you decide whether you want it.
+
+## Steps
+
+### 1. Read the KEP and check this node's gate
+
+Read KEP-2570, Memory QoS with cgroups v2, for two answers:
+
+- What formula does it use to derive `memory.high` from a pod's requests and limits?
+- Why is a *throttle* better than a *kill* for a workload that briefly overshoots?
+
+Then check whether this node would set it for you:
 
 ```sh
 grep -rn 'MemoryQoS' ~/src/kubernetes/pkg/features/kube_features.go
 kubectl get --raw "/api/v1/nodes/pair-worker/proxy/configz" | jq '.kubeletconfig.featureGates'
 ```
 
-**Do**
+:white_check_mark: **Expect:**
 
-1. Replace the Burstable pod from the previous exercise with one that actually allocates, keeping the same 128Mi limit:
+- The formula: `memory.high = requests + memoryThrottlingFactor × (limits − requests)`, rounded down to a page. The factor defaults to 0.9. It's written on the *container's* cgroup, and not for Guaranteed pods.
+- `MemoryQoS` is still Alpha and off by default, as it has been since 1.22. `featureGates` on this node is empty or doesn't name it, so the gate is off.
 
-   ```sh
-   kubectl -n cgroups delete pod b --now
-   kubectl -n cgroups apply -f - <<'EOF2'
-   apiVersion: v1
-   kind: Pod
-   metadata: {name: b}
-   spec:
-     nodeName: pair-worker
-     containers:
-     - name: c
-       image: busybox:1.36
-       command: ["sh","-c","i=0; while true; do dd if=/dev/zero of=/fill/$i bs=1M count=8 2>/dev/null; i=$((i+1)); sleep 2; done"]
-       volumeMounts: [{name: fill, mountPath: /fill}]
-       resources: {requests: {memory: 32Mi}, limits: {memory: 128Mi}}
-     volumes: [{name: fill, emptyDir: {medium: Memory}}]
-   EOF2
-   ```
+### 2. Replace pod `b` with one that allocates
 
-2. Find its cgroup directory (the method is [exercise 15's](15-the-cgroup-tree-under-one-pod.md)), then set the throttle by hand, well under the limit:
+Keep the same 128Mi limit. The `sleep 60` gives you a minute to set the throttle before the pod starts filling memory:
 
-   ```sh
-   ssh zain@10.10.10.131 'CG=<the pod cgroup path>; \
-     echo 64M | sudo tee $CG/memory.high; \
-     while :; do printf "cur=%-10s high=%-10s max=%-10s\n" \
-       "$(cat $CG/memory.current)" "$(cat $CG/memory.high)" "$(cat $CG/memory.max)"; \
-       cat $CG/memory.events | tr "\n" " "; echo; sleep 2; done'
-   ```
+```sh
+kubectl -n cgroups delete pod b --now
+kubectl -n cgroups apply -f - <<'EOF2'
+apiVersion: v1
+kind: Pod
+metadata: {name: b}
+spec:
+  nodeName: pair-worker
+  containers:
+  - name: c
+    image: busybox:1.36
+    command: ["sh","-c","sleep 60; i=0; while true; do dd if=/dev/zero of=/fill/$i bs=1M count=8 2>/dev/null; i=$((i+1)); sleep 2; done"]
+    volumeMounts: [{name: fill, mountPath: /fill}]
+    resources: {requests: {memory: 32Mi}, limits: {memory: 128Mi}}
+  volumes: [{name: fill, emptyDir: {medium: Memory}}]
+EOF2
+```
 
-3. Watch `kubectl -n cgroups get pod b -w` at the same time.
+Print its cgroup directory straight away. The new pod has a new UID, so the path from lab 15 no longer applies:
 
-4. Now remove the throttle and let it run into the wall:
+```sh
+echo /sys/fs/cgroup/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod$(kubectl -n cgroups get pod b -o jsonpath='{.metadata.uid}' | tr - _).slice
+```
 
-   ```sh
-   ssh zain@10.10.10.131 'CG=<the pod cgroup path>; echo max | sudo tee $CG/memory.high'
-   ```
+:white_check_mark: **Expect:** pod `b` `Running`, and a path ending in `kubepods-burstable-pod<uid>.slice`.
 
-**Observe** — the `memory.events` counters specifically, one line at a time. There are separate counters for `high`, `max`, `oom` and `oom_kill`, and the whole exercise is visible in which of them moves.
+**Why:** the emptyDir is `tmpfs`, so every file `dd` writes is memory charged to the pod. Without swap, the kernel can't reclaim it.
 
-**Expect** — with `memory.high` set: `memory.current` hovering at or just above the throttle, the `high` counter climbing steadily, the `dd` loop visibly slower, and **the pod still `Running` with `restartCount` at zero**. The process is being made to wait for reclaim on every allocation — a workload that is slow rather than dead, which for a cache or a JVM heap is usually the outcome you would have chosen.
+:warning: **If more than a minute has passed** before you reach step 3, the pod has already hit its limit and is restarting. Recreate it and move faster.
 
-With `memory.high` back to `max`: `memory.current` climbs to the limit, `max` and `oom_kill` move, the container restarts. Same pod, same spec, same limit — the difference is one file that Kubernetes did not write.
+### 3. Set the throttle by hand, well under the limit
 
-Expect the kubelet to eventually restore `memory.high` to its own idea of the value when it next syncs the pod's cgroup. If it does, note when: it is the clearest demonstration in the phase that these directories are **reconciled state**, not configuration you own — and it is [P4's level-triggered loop](../../phases/04-controllers.md) reaching all the way down to a file in `/sys`.
+Use the path you printed. Leave this loop running:
 
-**Write down** — the `memory.events` deltas for both halves, the observed behaviour of each, the KEP's formula, and whether the gate is on for this node. Add one sentence on when you would want the throttle and when you would not.
+```sh
+ssh zain@10.10.10.131 'CG=<the pod cgroup path>; \
+  echo 64M | sudo tee $CG/memory.high; \
+  while :; do printf "cur=%-10s high=%-10s max=%-10s\n" \
+    "$(cat $CG/memory.current)" "$(cat $CG/memory.high)" "$(cat $CG/memory.max)"; \
+    cat $CG/memory.events | tr "\n" " "; echo; sleep 2; done'
+```
 
-**Footprint note** — capped at 128Mi by the pod's own limit; nothing reaches the node. This is deliberately the *contained* counterpart to [exercise 14](14-evicted-or-oomkilled.md).
+In a second terminal, watch the pod:
 
-**Teardown** — `kubectl -n cgroups delete pod b --now`. **Keep the `cgroups` namespace** for [exercise 18](18-cpu-max-and-the-throttle-counter.md). **The topology stays.**
+```sh
+kubectl -n cgroups get pod b -w
+```
+
+Watch the `memory.events` line. It has separate counters for `high`, `max`, `oom` and `oom_kill`, and the whole lab is in which of them moves.
+
+:white_check_mark: **Expect:**
+
+- `memory.current` reaches about 64M, then creeps past it slowly instead of jumping ahead 8MB every 2 seconds.
+- The `high` counter climbing steadily. `max`, `oom` and `oom_kill` stay at zero.
+- The pod still `Running`, with `RESTARTS` at 0, for as long as you watch.
+- `high=67108864` on every line. Nothing puts the old value back.
+
+**Why:** each allocation over `memory.high` makes the process wait while the kernel tries to reclaim. The workload is slow, not dead. For a cache or a JVM heap, that's usually the outcome you'd choose. `tmpfs` pages can't be reclaimed without swap, so the throttle only slows this pod down. It doesn't stop the climb. The kernel docs say it directly: `memory.high` may be breached, and it never calls the OOM killer.
+
+**Why the value stays:** with `MemoryQoS` off, the kubelet never writes `memory.high`. The kubelet writes `memory.max` from the spec. This file is yours.
+
+### 4. Remove the throttle and let it hit the wall
+
+```sh
+ssh zain@10.10.10.131 'CG=<the pod cgroup path>; echo max | sudo tee $CG/memory.high'
+```
+
+:white_check_mark: **Expect:**
+
+- `memory.current` climbs to the 128Mi limit within seconds.
+- The `max` and `oom_kill` counters move.
+- The container is OOM-killed and `RESTARTS` goes up. It keeps restarting, because the `tmpfs` files survive the restart and still count against the limit.
+
+**Why:** same pod, same spec, same limit. The only difference is one file that Kubernetes didn't write.
+
+## Takeaway
+
+> `memory.max` kills. `memory.high` makes the process wait. Kubernetes writes only the first unless you turn on `MemoryQoS`.
+
+## Write down
+
+- [ ] The `memory.events` deltas for both halves, and what the pod did in each.
+- [ ] The KEP's formula, and whether the gate is on for this node.
+- [ ] One sentence on when you'd want the throttle and when you wouldn't.
+
+## Clean up
+
+```sh
+kubectl -n cgroups delete pod b --now
+```
+
+**Keep the `cgroups` namespace** for [lab 18](18-cpu-max-and-the-throttle-counter.md). **The topology stays.**
+
+??? info "Resource notes"
+    Capped at 128Mi by the pod's own limit. Nothing reaches the node. This is the *contained* counterpart to [lab 14](14-evicted-or-oomkilled.md).

@@ -1,58 +1,115 @@
 <a id="where-the-ram-went"></a>
 # Account for every megabyte between 2048MB of RAM and what a pod may request
 
-**Artifact** — a five-line subtraction for the worker `.131` that starts at the guest's physical memory and ends at `status.allocatable.memory`, with each subtraction named and sourced — plus the same arithmetic done a second time after you change one setting, proving the formula rather than fitting it.
+!!! abstract "At a glance"
+    **You will build:** a five-line subtraction for the worker `.131`. It starts at the guest's physical memory and ends at `status.allocatable.memory`, with each term named and sourced. Then you change one setting and do the arithmetic again, which proves the formula rather than fitting it.
 
-**Rests on** — [the eviction threshold you configured](12-an-eviction-you-configured.md), which is one of the terms and is the one people leave out.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued. The worker's 2048MB is the subject. You need [the eviction threshold you configured in lab 12](12-an-eviction-you-configured.md): it's one of the terms, and the one people leave out. This is [objective 5](../../phases/06-kubelet-node.md#objectives).
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued. **The worker's 2048MB is the subject** — this is [objective 5](../../phases/06-kubelet-node.md#objectives), done on a node small enough that every term is a visible fraction of the total.
+## Why this matters
 
-**Read** — the node-allocatable design document (item 15) for the four-way split — capacity, `kubeReserved`, `systemReserved`, eviction threshold — and the enforcement question: which of those reservations are *enforced* by a cgroup, and which are only arithmetic?
+On a node this small, every term in the allocatable formula is a visible fraction of the total. The eviction threshold turns out to be a permanent tax on what pods can request, not just a runtime behaviour. [Lab 20](20-the-node-refuses-what-the-scheduler-allowed.md) compares a pod against the number you compute here.
 
-**Do**
+## Steps
 
-1. Collect the terms:
+### 1. Read the design document
 
-   ```sh
-   ssh zain@10.10.10.131 'awk "/MemTotal/ {print}" /proc/meminfo'
-   kubectl get node pair-worker -o jsonpath='{.status.capacity.memory}{"\t"}{.status.allocatable.memory}{"\n"}'
-   kubectl get --raw "/api/v1/nodes/pair-worker/proxy/configz" \
-     | jq '.kubeletconfig | {kubeReserved, systemReserved, evictionHard, enforceNodeAllocatable, kubeReservedCgroup, systemReservedCgroup}'
-   ```
+Read the node-allocatable design document (item 15) for the four-way split: capacity, `kubeReserved`, `systemReserved`, and the eviction threshold. Answer the enforcement question: which of those reservations is *enforced* by a cgroup, and which is only arithmetic?
 
-2. **Write the subtraction out before comparing.** Five lines: `MemTotal` → `capacity` → minus `kubeReserved` → minus `systemReserved` → minus the `memory.available` hard threshold → `allocatable`. Predict each intermediate value.
+:white_check_mark: **Expect:** `allocatable = capacity − kubeReserved − systemReserved − eviction-hard`. A reservation is enforced only when `enforceNodeAllocatable` names it and its cgroup is configured.
 
-3. Check the first line, which is the one that surprises people:
+### 2. Collect the terms
 
-   ```sh
-   ssh zain@10.10.10.131 'free -m; cat /proc/meminfo | head -3'
-   ```
+```sh
+ssh zain@10.10.10.131 'awk "/MemTotal/ {print}" /proc/meminfo'
+kubectl get node pair-worker -o jsonpath='{.status.capacity.memory}{"\t"}{.status.allocatable.memory}{"\n"}'
+kubectl get --raw "/api/v1/nodes/pair-worker/proxy/configz" \
+  | jq '.kubeletconfig | {kubeReserved, systemReserved, evictionHard, enforceNodeAllocatable, kubeReservedCgroup, systemReservedCgroup}'
+```
 
-   `MemTotal` is already less than 2048MB before Kubernetes has done anything. Find out what took it — the kernel image, reserved regions, the virtio balloon — and note the amount.
+:white_check_mark: **Expect:**
 
-4. **Now prove the formula.** Change the eviction threshold on the worker and watch `allocatable` follow:
+- `capacity.memory` equal to `MemTotal`, in Ki.
+- `evictionHard` with `memory.available: 700Mi` from lab 12.
+- No `kubeReserved` or `systemReserved`, and `enforceNodeAllocatable` naming only `pods`.
 
-   ```sh
-   ssh zain@10.10.10.131 'sudo sed -i "s/memory.available: \"700Mi\"/memory.available: \"200Mi\"/" /var/lib/kubelet/config.yaml && sudo systemctl restart kubelet'
-   sleep 20; kubectl get node pair-worker -o jsonpath='{.status.allocatable.memory}{"\n"}'
-   ```
+### 3. Write the subtraction before comparing
 
-   Then put it back to `700Mi` and restart again — [exercise 20](20-the-node-refuses-what-the-scheduler-allowed.md) needs the aggressive value.
+Five lines: `MemTotal` → `capacity` → minus `kubeReserved` → minus `systemReserved` → minus the `memory.available` hard threshold → `allocatable`. Predict each value, then compare with what you collected.
 
-5. Cross-check against the scheduler's view, which is a different number again:
+:white_check_mark: **Expect:** the subtraction closes exactly. Here it comes down to `allocatable = capacity − 700Mi`.
 
-   ```sh
-   kubectl describe node pair-worker | sed -n '/Allocated resources/,/^Events/p'
-   ```
+### 4. Account for the first line
 
-**Expect** — the subtraction to close exactly, and the eviction threshold to move `allocatable` by precisely the amount you changed it. That is the finding: **the eviction threshold is not only a runtime behaviour, it is a permanent tax on schedulable memory**, so a conservative threshold quietly shrinks the cluster's capacity and nobody attributes the missing gigabytes to it.
+```sh
+ssh zain@10.10.10.131 'free -m; cat /proc/meminfo | head -3'
+```
 
-Expect `Allocated resources` in `describe node` to report *requests and limits*, not usage, and to bear no relation to what the node is actually using. Three numbers — capacity, allocatable, allocated — three different questions; [P5](../../phases/05-scheduler.md#m5-3) used the third and this phase uses the first two.
+`MemTotal` is already less than 2048MB before Kubernetes has done anything. Find out what took it (the kernel image, reserved regions, the virtio balloon) and note the amount.
 
-Expect `enforceNodeAllocatable` to name `pods`, which tells you the reservations for the kubelet and the system are enforced by arithmetic and by nothing else unless the corresponding cgroups are configured. On this node they are not — so an over-eager system daemon can take memory the kubelet believed it had reserved, and the eviction manager finds out afterwards like everyone else.
+:white_check_mark: **Expect:** `MemTotal` below 2048MB, and a named cause for the gap. This is the line that surprises people.
 
-**Write down** — the five-line subtraction with sources, the before/after `allocatable` for the threshold change, and one sentence on the difference between a reservation that is enforced and one that is asserted. [The module's write-down](../../phases/06-kubelet-node.md#m6-4) is this arithmetic.
+### 5. Prove the formula by changing a term
 
-**Footprint note** — two kubelet restarts on the worker; pods keep running across them, which you may as well confirm while you are here, because it is [drill 6.C2's](22-6c2-the-kubelet-stops-the-pods-do-not.md) claim arriving early and for free.
+Lower the eviction threshold and watch `allocatable` follow:
 
-**Teardown** — nothing created. **Confirm the threshold is back at `700Mi`.** **The topology stays.**
+```sh
+ssh zain@10.10.10.131 'sudo sed -i "s/memory.available: \"700Mi\"/memory.available: \"200Mi\"/" /var/lib/kubelet/config.yaml && sudo systemctl restart kubelet'
+sleep 20; kubectl get node pair-worker -o jsonpath='{.status.allocatable.memory}{"\n"}'
+```
+
+:white_check_mark: **Expect:** `allocatable` up by exactly 500Mi (512000Ki).
+
+**Why:** **the eviction threshold is a permanent tax on schedulable memory.** A conservative threshold quietly shrinks the cluster, and nobody attributes the missing memory to it.
+
+Then put it back, because [lab 20](20-the-node-refuses-what-the-scheduler-allowed.md) needs the aggressive value:
+
+```sh
+ssh zain@10.10.10.131 'sudo sed -i "s/memory.available: \"200Mi\"/memory.available: \"700Mi\"/" /var/lib/kubelet/config.yaml && sudo systemctl restart kubelet'
+sleep 20; kubectl get node pair-worker -o jsonpath='{.status.allocatable.memory}{"\n"}'
+```
+
+:white_check_mark: **Expect:** `allocatable` back to the value from step 2.
+
+### 6. Check what the cgroup actually enforces
+
+```sh
+ssh zain@10.10.10.131 'cat /sys/fs/cgroup/kubepods.slice/memory.max'
+```
+
+:white_check_mark: **Expect:** `capacity` in bytes, not `allocatable`. This answers [lab 15's](15-the-cgroup-tree-under-one-pod.md) fourth question.
+
+**Why:** the kubelet sizes `kubepods.slice` as capacity minus `kubeReserved` and `systemReserved` (`getNodeAllocatableAbsoluteImpl` in `pkg/kubelet/cm/node_container_manager_linux.go`). The eviction threshold isn't subtracted there. Both reservations are zero on this node, and neither has a cgroup of its own. So they're asserted by arithmetic and enforced by nothing. A greedy system daemon can take memory the kubelet thought was reserved, and the eviction manager finds out afterwards like everyone else.
+
+### 7. Compare with the scheduler's view
+
+```sh
+kubectl describe node pair-worker | sed -n '/Allocated resources/,/^Events/p'
+```
+
+:white_check_mark: **Expect:** requests and limits, not usage. They bear no relation to what the node is actually using.
+
+**Why:** capacity, allocatable and allocated are three numbers for three questions. [P5](../../phases/05-scheduler.md#m5-3) used the third; this phase uses the first two.
+
+## Takeaway
+
+> Allocatable is capacity minus the reservations minus the hard eviction threshold. The threshold is a tax you pay whether or not anything is ever evicted.
+
+## Write down
+
+- [ ] The five-line subtraction with sources. [The module's write-down](../../phases/06-kubelet-node.md#m6-4) is this arithmetic.
+- [ ] The before and after `allocatable` for the threshold change.
+- [ ] One sentence on the difference between a reservation that is enforced and one that is only asserted.
+
+## Clean up
+
+Nothing was created. **Confirm the threshold is back at `700Mi`:**
+
+```sh
+kubectl get --raw "/api/v1/nodes/pair-worker/proxy/configz" | jq '.kubeletconfig.evictionHard'
+```
+
+**The topology stays.**
+
+??? info "Resource notes"
+    Two kubelet restarts on the worker. Pods keep running across them. Confirm it while you're here: it's [drill 6.C2's](22-6c2-the-kubelet-stops-the-pods-do-not.md) claim, arriving early and for free.

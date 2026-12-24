@@ -1,13 +1,18 @@
 <a id="pleg-is-not-healthy"></a>
 # Produce the error everybody has seen and nobody has caused on purpose
 
-**Claim** — `PLEG is not healthy` is the runtime being unreachable, not the kubelet being slow: stop containerd and the message appears on a deadline you can predict to within a few seconds from the constant you cited, taking the node `NotReady` while every already-running container keeps running.
+!!! abstract "At a glance"
+    **You will learn:** stop containerd and the worker goes `NotReady` on one deadline, then reports `PLEG is not healthy` on a second, later one. You can predict both from constants in the source. Every container already running keeps running.
 
-**Rests on** — [the threshold you cited](03-relist-and-the-threshold-it-checks.md). This exercise is worth nothing without that number written down first, because the whole result is *"it appeared when the constant said it would"*.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued. You need [the threshold you cited in lab 3](03-relist-and-the-threshold-it-checks.md), written down. The break happens on the worker `.131`; the control plane keeps working, so you watch from the Mac. Replace `pair-worker` with your worker's node name.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued. The break happens on the worker `.131`; the control plane keeps working throughout, which is what makes the observation possible from the Mac.
+## Why this matters
 
-**Setup** — put something on the worker that you can watch survive, and record the wall-clock:
+This lab is worth nothing without the number from [lab 3](03-relist-and-the-threshold-it-checks.md), because the result is "it appeared when the constant said it would". It also teaches the phase's first diagnostic reflex: the PLEG message names the *observer*, not the thing that broke. [Lab 5](05-what-the-node-actually-runs-for-pleg.md) uses this failure to argue why relist is never removed.
+
+## Setup
+
+### 1. Put a pod on the worker to watch survive
 
 ```sh
 kubectl create ns pleg-break
@@ -16,54 +21,108 @@ kubectl -n pleg-break run survivor --image=registry.k8s.io/pause:3.10 \
 date -u +%T
 ```
 
-**Do**
+:white_check_mark: **Expect:** `survivor` `Running` on the worker, and the wall-clock time noted.
 
-1. Predict, in writing, two times: when the node condition will flip, and what happens to `survivor` when it does.
+## Steps
 
-2. Stop the runtime — not the kubelet:
+### 1. Predict two deadlines
 
-   ```sh
-   ssh zain@10.10.10.131 'sudo systemctl stop containerd'
-   ssh zain@10.10.10.131 'sudo systemctl is-active kubelet containerd'
-   ```
+The kubelet checks the runtime two ways. A status call runs every 5 seconds, and the node is marked down when it has not succeeded for `maxWaitForContainerRuntime`. PLEG fails when relist has not completed for the threshold you cited. Find the first constant:
 
-3. Watch from the Mac and time it:
+```sh
+grep -n 'maxWaitForContainerRuntime' ~/src/kubernetes/pkg/kubelet/kubelet.go
+```
 
-   ```sh
-   kubectl get nodes -w
-   ```
+Write down when the node will go `NotReady`, when `PLEG is not healthy` will appear, and what happens to `survivor`.
 
-4. When the condition flips, take the message verbatim:
+:white_check_mark: **Expect:** three written predictions. The constant is `30 * time.Second`.
 
-   ```sh
-   kubectl get node pair-worker -o jsonpath='{.status.conditions[?(@.type=="Ready")].message}{"\n"}'
-   ```
+### 2. Stop the runtime, not the kubelet
 
-5. Ask the node what is still true while it is `NotReady`:
+```sh
+ssh zain@10.10.10.131 'sudo systemctl stop containerd'
+ssh zain@10.10.10.131 'sudo systemctl is-active kubelet containerd'
+```
 
-   ```sh
-   ssh zain@10.10.10.131 'ps -o pid=,comm= -C pause | head; sudo crictl ps 2>&1 | head -3'
-   ```
+:white_check_mark: **Expect:** `active` then `inactive`. The kubelet keeps running.
 
-6. Recover, and time the recovery too:
+:warning: **Finish within about four minutes.** Once the node is `NotReady`, the node controller taints it, and pods tolerate that taint for 300 seconds by default. Wait longer and `survivor` is evicted, which muddles the result.
 
-   ```sh
-   ssh zain@10.10.10.131 'sudo systemctl start containerd'
-   kubectl get nodes -w
-   ```
+### 3. Watch the node and time it
 
-**Observe** — the kubelet log across the whole window, which is the only place the relist failure itself is visible:
+```sh
+kubectl get nodes -w
+```
+
+:white_check_mark: **Expect:** the worker goes `NotReady` about 30 to 45 seconds after the stop.
+
+### 4. Take the message verbatim, twice
+
+Read it as soon as the node is `NotReady`, and again just after the 3-minute mark:
+
+```sh
+kubectl get node pair-worker -o jsonpath='{.status.conditions[?(@.type=="Ready")].message}{"\n"}'
+```
+
+:white_check_mark: **Expect:**
+
+- First: `container runtime is down`.
+- After 3 minutes: the same, plus `PLEG is not healthy: pleg was last seen active 3m…s ago; threshold is 3m0s`.
+
+**Why:** the runtime status check trips first, on its 30-second deadline. PLEG trips only when its own 3-minute threshold passes. The PLEG message names a duration and the kubelet's own loop, not containerd. In real incidents the runtime is often hung rather than stopped, so the status check can pass while relist stalls, and the PLEG line is all you get. It sends people to read kubelet source when the answer is `systemctl status containerd`.
+
+### 5. Ask the node what is still true
+
+```sh
+ssh zain@10.10.10.131 'ps -o pid=,comm= -C pause | head; sudo crictl ps 2>&1 | head -3'
+```
+
+:white_check_mark: **Expect:** `ps` still shows the `pause` processes. `crictl ps` fails to connect.
+
+**Why:** nothing killed the containers. With containerd gone nobody *supervises* them, but each one is still a running process in its namespaces, kept alive by its shim.
+
+### 6. Read the kubelet log for the window
+
+This is the only place the relist failure itself is visible:
 
 ```sh
 ssh zain@10.10.10.131 'sudo journalctl -u kubelet --since "-6 min" | grep -iE "pleg|relist|not healthy|runtime" | tail -30'
 ```
 
-**Expect** — the flip to land within a few seconds of your predicted deadline, and the message to name PLEG and a duration rather than containerd. That gap between cause and message is the operational lesson of this exercise: the error names the *observer*, not the thing that broke, which is why it sends people to read kubelet source when the answer is `systemctl status containerd`.
+:white_check_mark: **Expect:** repeated relist errors, and `Skipping pod synchronization` lines whose error lists `container runtime is down` and, later, `PLEG is not healthy`.
 
-Expect `ps` to still show the `pause` processes. Nothing killed them: containerd's absence means nobody is *supervising* them, and a container with no supervisor is still a running process with a namespace. Recovery should be fast — one successful relist is enough to restore `Ready`, so the recovery is not symmetrical with the failure and the reason is in the same `Healthy()` you read.
+### 7. Recover, and time it
 
-**Write down** — the predicted and observed flip times, the verbatim message, and one sentence for the phase's forensic checklist: given `PLEG is not healthy`, the first command to run on the node. [Objective 4's forensics](../../phases/06-kubelet-node.md#objectives) is built out of exactly this kind of one-line reflex.
+```sh
+ssh zain@10.10.10.131 'sudo systemctl start containerd'
+kubectl get nodes -w
+```
 
-**Footprint note** — nothing is added. A stopped containerd *frees* memory on the worker for the duration, which is worth noticing: if you use this drill later as a way to make room, you are hiding a resource problem behind a broken node.
+:white_check_mark: **Expect:** the worker `Ready` again within seconds.
 
-**Teardown** — confirm `systemctl is-active containerd kubelet` is `active active` on `.131` and the node is `Ready`, then `kubectl delete ns pleg-break`. **The topology stays.** A node left `NotReady` here is a phase's worth of confusing results later.
+**Why:** recovery is not symmetrical with failure. One successful status call and one successful relist clear both errors. The reason is in the same `Healthy()` you read: it only looks at the last successful relist.
+
+## Takeaway
+
+> `PLEG is not healthy` names the observer, not the cause. The first command to run is `systemctl status containerd`.
+
+## Write down
+
+- [ ] The predicted and observed times for `NotReady` and for the PLEG message.
+- [ ] Both verbatim messages.
+- [ ] One line for the phase's forensic checklist: given `PLEG is not healthy`, the first command to run on the node. [Objective 4's forensics](../../phases/06-kubelet-node.md#objectives) is built from this kind of reflex.
+
+## Clean up
+
+Confirm the worker is healthy before you delete anything:
+
+```sh
+ssh zain@10.10.10.131 'systemctl is-active containerd kubelet'
+kubectl get nodes
+kubectl delete ns pleg-break
+```
+
+You want `active active` and the worker `Ready`. **The topology stays.** A node left `NotReady` here causes a phase's worth of confusing results later.
+
+??? info "Resource notes"
+    Nothing is added. A stopped containerd *frees* memory on the worker while it is down. If you ever use this drill to make room, you are hiding a resource problem behind a broken node.

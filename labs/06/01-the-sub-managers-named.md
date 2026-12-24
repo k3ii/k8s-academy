@@ -1,35 +1,74 @@
 <a id="the-sub-managers-named"></a>
 # The kubelet has no main loop, so start with the list of things it is instead
 
-**Artifact** — a one-page inventory of the kubelet's sub-managers: for each one, the package that owns it, the one sentence of what it is responsible for, and **whether this phase reads it, watches it, or never touches it**. Written before any `pkg/kubelet/` file is opened.
+!!! abstract "At a glance"
+    **You will build:** a one-page inventory of the kubelet's sub-managers. For each one: the package that owns it, one sentence on what it does, and whether this phase reads it, watches it, or never touches it. You write it before you open any file in `pkg/kubelet/`.
 
-**Rests on** — nothing in this phase. It rests on [Area 7's rule](../../strands/source-reading.md#area-7-kubelet), which is the strongest in the corpus and is the reason this exercise exists at all: there is no file to enter through, so the map comes from the SIG's prose first.
+    **Before you start:** no topology. Two clones and a text editor. Work on [`forge`](../../strands/lab-topologies.md#build-guest) beside the `~/src/kubernetes` clone [P5 made](../../phases/05-scheduler.md#m5-1), or on the Mac. Nothing in this phase comes before this lab. It rests on [Area 7's rule](../../strands/source-reading.md#area-7-kubelet): the kubelet has no file to enter through, so the map comes from the SIG's prose first.
 
-**Topology** — **none.** Two clones and a text editor. Do this on [`forge`](../../strands/lab-topologies.md#build-guest) beside the `~/src/kubernetes` clone [P5 made](../../phases/05-scheduler.md#m5-1), or on the Mac; nothing here needs a cluster and the next exercise is expensive enough to want the ceiling free.
+## Why this matters
 
-**Setup** — the two narrative sources for this phase live in two repositories that are not `kubernetes/kubernetes`, and both are needed for the whole phase:
+`kubelet.go` is over 140 KB, and nearly all of it wires the sub-managers together. Read it from line 1 and you read the wiring, which explains nothing about any one branch. This lab builds the map first, so you know which five branches this phase reads and why you can ignore the rest. [The next lab](02-one-pod-is-how-many-cri-calls.md) checks your first answer against a running node.
+
+## Setup
+
+### 1. Clone the two narrative sources
+
+Both live outside `kubernetes/kubernetes`, and you need both for the whole phase:
 
 ```sh
 ls ~/src/community || git clone --filter=blob:none https://github.com/kubernetes/community ~/src/community
 ls ~/src/design-proposals-archive || git clone --filter=blob:none https://github.com/kubernetes/design-proposals-archive ~/src/design-proposals-archive
 ```
 
-The archive is not maintained and that is the point: for PLEG, eviction and the cgroup hierarchy it holds the **only** narrative descriptions that exist, which is why [Area 7](../../strands/source-reading.md#area-7-kubelet) leads with it rather than with code.
+:white_check_mark: **Expect:** both directories exist under `~/src`.
 
-**Do**
+**Why:** the archive is no longer maintained. For PLEG, eviction and the cgroup hierarchy it still holds the **only** narrative descriptions there are, which is why [Area 7](../../strands/source-reading.md#area-7-kubelet) starts with it rather than with code.
 
-1. Read `~/src/community/contributors/devel/sig-node/kubelet.md` (item 1) end to end. It is 9.6 KB and it is the map.
+## Steps
 
-2. Build the inventory as a table. One row per manager the doc names — pod workers, PLEG, the status manager, the probe manager, the volume manager, the container manager (cgroups), the eviction manager, the image manager, the pod-source config layer. For each, fill three columns: **package**, **one sentence**, and **this phase**.
+### 1. Read the SIG's map
 
-3. Fill the third column from [the phase's module list](../../phases/06-kubelet-node.md#modules), not from a guess. Exactly one function is assigned from `kubelet.go` in this whole phase; find which one and mark every other row of that file's contents as out of scope. Two managers on your list are read in [P8](../../phases/08-storage.md) instead — mark them as owed rather than as gaps.
+Read `~/src/community/contributors/devel/sig-node/kubelet.md` (item 1) end to end. It is 9.6 KB.
 
-4. Read `~/src/community/contributors/devel/sig-node/container-runtime-interface.md` (item 2) and add a second small table: `RuntimeService` versus `ImageService`, and which of your managers talks to which.
+:white_check_mark: **Expect:** you can name the path a pod takes from the API to its pod worker, then through `SyncPod`, PLEG and the probes.
 
-5. Answer [module 6.1's first reading question](../../phases/06-kubelet-node.md#m6-1) — what the sandbox (pause) container is *for* — in one line, in your own words, from the doc. You will check that line against a running node in [the next exercise](02-one-pod-is-how-many-cri-calls.md).
+### 2. Build the inventory
 
-**Expect** — a map with roughly nine rows in which most rows are marked *not read this phase*. That proportion is the finding, not a disappointment: the kubelet is a supervisor tree, this phase reads five of its branches, and the reason [`kubelet.go` is 156 KB](../../strands/source-reading.md#area-7-kubelet) is that it wires all of them together. A reader who starts at line 1 of that file is reading the wiring, which explains nothing about any branch.
+Make a table with one row per manager: pod workers, PLEG, the status manager, the probe manager, the volume manager, the container manager (cgroups), the eviction manager, the image manager, and the pod-source config layer. Fill three columns: **package**, **one sentence**, **this phase**. The doc covers most of these directly. Fill the rest from this list.
 
-**Write down** — the inventory, and the sandbox answer as a single sentence you are willing to be wrong about in public. Keep it; [exercise 2](02-one-pod-is-how-many-cri-calls.md) either confirms it or gives you a better one.
+:white_check_mark: **Expect:** about nine rows with the first two columns filled.
 
-**Teardown** — nothing to delete. Keep both clones for the whole phase; the design-proposals archive is cited by four of the six modules. **No topology to release** — none was taken.
+### 3. Fill the third column from the phase, not from a guess
+
+Use [the phase's module list](../../phases/06-kubelet-node.md#modules). Exactly one function from `kubelet.go` is assigned in the whole phase. Find which one, and mark everything else in that file out of scope. Two managers on your list are read in [P8](../../phases/08-storage.md) instead. Mark them as owed, not as gaps.
+
+:white_check_mark: **Expect:** most rows marked *not read this phase*.
+
+**Why:** that proportion is the finding, not a disappointment. The kubelet is a supervisor tree, and this phase reads five of its branches.
+
+### 4. Add the CRI split
+
+Read `~/src/community/contributors/devel/sig-node/container-runtime-interface.md` (item 2). Add a second small table: `RuntimeService` versus `ImageService`, and which of your managers talks to which.
+
+:white_check_mark: **Expect:** a two-row table. Image pulls go through `ImageService`; sandboxes and containers go through `RuntimeService`.
+
+### 5. Answer what the sandbox is for
+
+Answer [module 6.1's first reading question](../../phases/06-kubelet-node.md#m6-1): what is the sandbox (pause) container *for*? One line, in your own words, from the doc.
+
+:white_check_mark: **Expect:** one sentence you are willing to be wrong about. [Lab 2](02-one-pod-is-how-many-cri-calls.md) either confirms it or gives you a better one.
+
+## Takeaway
+
+> The kubelet is a supervisor tree of sub-managers, not a program with a main loop. Map the branches before you read any of them.
+
+## Write down
+
+- [ ] The inventory, with the third column filled.
+- [ ] The `RuntimeService` / `ImageService` table.
+- [ ] Your one-line sandbox answer.
+
+## Clean up
+
+Nothing to delete. Keep both clones for the whole phase; four of the six modules cite the design-proposals archive. No topology was taken, so there is none to release.
