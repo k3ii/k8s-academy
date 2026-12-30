@@ -1,15 +1,29 @@
 <a id="the-api-that-is-being-deleted"></a>
 # Point a Service at an address outside the cluster, twice: the deprecated way and the way that replaces it
 
-**Artifact** — the same result produced through `v1.Endpoints` and through `discovery/v1.EndpointSlice`, with the `endpointslice.kubernetes.io/managed-by` label recorded for every object involved, and a two-line statement of what KEP-4974 removes and what has to change in your notes when it lands.
+!!! abstract "At a glance"
+    **You will build:** the same result through `v1.Endpoints` and through `discovery/v1.EndpointSlice`, with the `endpointslice.kubernetes.io/managed-by` label recorded for every object involved, and a two-line statement of what KEP-4974 changes and what it changes in your notes.
 
-**Rests on** — [exercise 4](04-eleven-kilobytes-of-endpointslice.md). The reason this is an exercise rather than a footnote: **hand-writing an `Endpoints` object is the one place `Endpoints` is still routinely taught**, so it is the one place a deprecation actually costs the reader something.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued. You need [lab 4](04-eleven-kilobytes-of-endpointslice.md).
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued.
+## Why this matters
 
-**Read** — KEP-4974, and answer two questions from it: which controllers go away, and what happens to an `Endpoints` object a client writes after they do.
+Hand-writing an `Endpoints` object for a selectorless Service is the one place `Endpoints` is still routinely taught, so it is the one place its deprecation costs you something. KEP-4974 deprecated `v1.Endpoints` in 1.33: every read or write now returns a warning. The API itself stays, because Kubernetes' API guarantees don't allow removing it. What the KEP moves toward is clusters that run with the two controllers behind it switched off.
 
-**Do — part 1, the old way.** A Service with **no selector**, and an `Endpoints` object you write yourself. The target is the control-plane node's own SSH port, so that reachability is checkable and needs nothing installed:
+## Steps
+
+### 1. Read KEP-4974
+
+Answer two questions from it: which controllers does it want clusters to be able to run without, and what happens to an `Endpoints` object a client writes when they are off?
+
+:white_check_mark: **Expect:**
+
+- The Endpoints controller and the EndpointSlice mirroring controller. Disabling them with kube-controller-manager's `--controllers` flag becomes a supported, conforming setup. Deleting the API, or the controllers' code, is a non-goal.
+- Nothing mirrors it. kube-proxy only reads EndpointSlices, so a hand-written `Endpoints` object carries no traffic.
+
+### 2. The old way: a selectorless Service and your own `Endpoints`
+
+The target is the control-plane node's own SSH port, so reachability is checkable and needs nothing installed:
 
 ```sh
 kubectl create ns mirror
@@ -30,7 +44,23 @@ YAML
 kubectl -n mirror get endpointslice -o json | jq -c '.items[]|{n:.metadata.name, mgr:.metadata.labels."endpointslice.kubernetes.io/managed-by", e:[.endpoints[].addresses[0]]}'
 ```
 
-**Do — part 2, the way that replaces it.** Delete the `Endpoints` object, and write the slice directly:
+:white_check_mark: **Expect:**
+
+- A `Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice` from the apply.
+- One slice you didn't write, carrying `managed-by: endpointslicemirroring-controller.k8s.io` and the address `10.10.10.130`.
+
+### 3. Check that it carries traffic
+
+Both versions must actually carry traffic, or the comparison is about YAML, not networking:
+
+```sh
+kubectl -n mirror run t --rm -it --restart=Never --image=busybox:1.37 -- \
+  sh -c 'nc -z -w3 outside 22 && echo REACHED'
+```
+
+:white_check_mark: **Expect:** `REACHED`.
+
+### 4. The new way: delete the `Endpoints` and write the slice yourself
 
 ```sh
 kubectl -n mirror delete endpoints outside
@@ -50,27 +80,41 @@ YAML
 kubectl -n mirror get endpointslice -o json | jq -c '.items[]|{n:.metadata.name, mgr:.metadata.labels."endpointslice.kubernetes.io/managed-by"}'
 ```
 
-**Verify from outside** — both versions must actually carry traffic, or the comparison is about YAML rather than about networking:
+:white_check_mark: **Expect:** the mirrored slice is gone. Only `outside-manual` is left, with **no `managed-by` label at all** (`mgr: null`).
+
+### 5. Check traffic again, and read a third value
+
+Run step 3's command again. Then read the label on a Service *with* a selector, such as cluster DNS:
 
 ```sh
-kubectl -n mirror run t --rm -it --restart=Never --image=busybox:1.37 -- \
-  sh -c 'nc -z -w3 outside 22 && echo REACHED'
+kubectl -n kube-system get endpointslice -l kubernetes.io/service-name=kube-dns -o json | jq -r '.items[].metadata.labels."endpointslice.kubernetes.io/managed-by"'
 ```
 
-**Expect** — in part 1, a slice you did not write, carrying `managed-by: endpointslicemirroring-controller.k8s.io`; in part 2, only the slice you did write, with **no `managed-by` label at all**, and traffic working identically. Expect a Service *with* a selector (any of the ones from earlier exercises) to carry `managed-by: endpointslice-controller.k8s.io` — a third value, from a third controller.
+:white_check_mark: **Expect:**
 
-Expect the mirroring path to have one property the direct path does not: **it is the reason a fifteen-year-old runbook still works.** Naming that property is the honest reason a deprecation with no functional gap still takes a KEP and several releases.
+- `REACHED`, exactly as before.
+- For `kube-dns`, `endpointslice-controller.k8s.io`: a third case, from a different controller.
 
-**Expect the label to be the thing worth remembering.** Three controllers can write objects of this type, and `managed-by` is how a fourth — [kube-proxy](14-the-model-files-before-the-machine.md), or Cilium at [exercise 31](31-kube-proxy-replaced-by-map-lookups.md) — avoids fighting them. There is no field named "owner"; there is a label, by convention.
+**Why:** the mirroring path has one thing the direct path doesn't: it is why a runbook from Kubernetes 1.0 still works. That is the honest reason a deprecation with no functional gap still takes a KEP and several releases.
 
-**Write down** — the three `managed-by` values with which controller writes each, and one line naming what in your own notes from [exercise 4](04-eleven-kilobytes-of-endpointslice.md) becomes wrong the day KEP-4974 lands.
+## Takeaway
 
-**Footprint note** — one short-lived `busybox` pod. Nothing.
+> `managed-by` is how writers of EndpointSlices stay out of each other's way. Each controller only touches slices that carry its own value; consumers like kube-proxy read them all, whoever wrote them.
 
-**Teardown**
+[Lab 14](14-the-model-files-before-the-machine.md) reads kube-proxy's side of this, and Cilium replaces kube-proxy at [lab 31](31-kube-proxy-replaced-by-map-lookups.md).
+
+## Write down
+
+- [ ] The two controller `managed-by` values, which controller writes each, and the third case: a slice with no label, written by you.
+- [ ] One line: what in your [lab 4](04-eleven-kilobytes-of-endpointslice.md) notes stops working on a cluster that has turned the Endpoints controller off (the `kubectl get endpoints` check finds nothing).
+
+## Clean up
 
 ```sh
 kubectl delete ns mirror --wait=true
 ```
 
-**The topology stays** — the CNI plugin work begins at [exercise 7](07-what-replaces-stage-1.md), on `forge` first.
+**The topology stays.** The CNI plugin work starts at [lab 7](07-what-replaces-stage-1.md), on `forge` first.
+
+??? info "Resource notes"
+    One short-lived `busybox` pod. Nothing else.

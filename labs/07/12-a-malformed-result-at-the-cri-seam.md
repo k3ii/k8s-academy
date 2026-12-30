@@ -1,23 +1,34 @@
 <a id="a-malformed-result-at-the-cri-seam"></a>
 # Break `ADD` on purpose and follow the error back across the seam P6 could only name
 
-**Claim** — the error text your plugin writes to stdout appears in **containerd's** log first and in the kubelet's pod event second, in that order, with the kubelet never having executed your binary at all. Stating it that way round is the point: [P6](../../phases/06-kubelet-node.md) named `kubelet-cri-networking.md` as the seam it could not open, and the shape of this failure is what opens it.
+!!! abstract "At a glance"
+    **You will learn:** a CNI failure appears in **containerd's** log first and in the kubelet's pod event second, in that order, and the kubelet never executes your binary at all. [P6](../../phases/06-kubelet-node.md) named `kubelet-cri-networking.md` as the seam it could not open. The shape of this failure opens it.
 
-**Rests on** — [exercise 11](11-two-nodes-two-pod-cidrs-no-route.md)'s working state. A break is only legible against something that worked ten minutes ago.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued. You need [lab 11](11-two-nodes-two-pod-cidrs-no-route.md)'s working state: a break is only legible against something that worked ten minutes ago. The break stays on `.131`. The control plane keeps working, so `kubectl` works while pod networking on the worker is dead.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued. The break is confined to `.131`; the control plane keeps working, which is what lets you keep using `kubectl` while pod networking on the worker is dead.
+## Why this matters
 
-**Read** — `kubelet-cri-networking.md`, and answer three questions before breaking anything:
+In P6 you watched the kubelet ask for a sandbox and get one back. Here you make that request fail inside the runtime and read the error at each hop. The two breaks you make are the two a plugin author actually ships: a result that parses but says nothing, and a stray debug line on stdout.
+
+## Steps
+
+### 1. Predict from the doc before breaking anything
+
+Read `kubelet-cri-networking.md` and answer three questions:
 
 | Question | Where the answer is |
 |---|---|
-| Which process executes the CNI binary — the kubelet or the container runtime? | the doc's division of responsibility |
+| Which process executes the CNI binary: the kubelet or the container runtime? | the doc's division of responsibility |
 | How does the pod's IP get from the plugin's result back to `pod.status.podIP`? | the CRI `PodSandboxStatus` network field |
-| What is the kubelet's remaining networking responsibility, once the runtime owns CNI? | the short list at the end, and it is shorter than most people expect |
+| What is the kubelet's remaining networking responsibility, once the runtime owns CNI? | the short list at the end, shorter than most people expect |
 
-Write the three answers down now. The reason to answer them from the doc first is that the log evidence you are about to collect confirms or refutes them, and a prediction that survives is worth more than an observation you had no expectation about.
+:white_check_mark: **Expect:** three written answers.
 
-**Do — break it in the two distinct ways, and note that they are distinct.** First, a result that is well-formed JSON and not a valid CNI result:
+**Why:** the logs you collect next confirm or refute them. A prediction that survives is worth more than an observation you had no expectation about.
+
+### 2. Break it the first way: valid JSON, empty result
+
+Make `ADD` print `{"cniVersion":"1.0.0"}` and exit 0, with no interfaces and no `ips`:
 
 ```sh
 cd ~/src/k8s-academy/build/07-cni-academy
@@ -29,13 +40,13 @@ kubectl -n mynet get pods -o wide
 kubectl -n mynet describe pod <one of them> | sed -n '/Events/,$p'
 ```
 
-Then, a plugin that is not producing JSON at all — the failure a stray `fmt.Println` debugging line produces, which is why it is worth having seen:
+:white_check_mark: **Expect:** pods stuck in `ContainerCreating`, and repeated `FailedCreatePodSandBox` events reading `Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox "<id>": failed to find network info for sandbox "<id>"`.
 
-```sh
-# make ADD write "reserving address\n" to stdout before the result
-```
+**Why:** your plugin exited 0, so there is no plugin error text. containerd wrote this message itself: after `ADD` it looks for an address on `eth0` in the result, and fails the sandbox when there is none. It is the same error the omitted-`ips` row in [lab 10](10-the-plugin-the-kubelet-calls.md) produces.
 
-**Observe** — collect in this order, and keep the timestamps:
+### 3. Collect the evidence in order
+
+Keep the timestamps:
 
 ```sh
 ssh zain@10.10.10.131 'sudo journalctl -u containerd -o short-precise --since "-3 min" | grep -i -e cni -e network -e sandbox | tail -20'
@@ -43,13 +54,31 @@ ssh zain@10.10.10.131 'sudo journalctl -u kubelet    -o short-precise --since "-
 ssh zain@10.10.10.131 'sudo crictl pods | head; sudo crictl inspectp <the failing sandbox id> | jq .status.network'
 ```
 
-**Expect** — pods stuck in `ContainerCreating`, an event on the pod naming the sandbox setup failure, and **your plugin's error text quoted inside containerd's log line**. Expect the kubelet's line to be a wrapper around a CRI `RunPodSandbox` error, with your text carried through it — the kubelet is repeating what it was told.
+:white_check_mark: **Expect:**
 
-Expect the second break to be *worse than the first and to look the same from `kubectl`*. Extra bytes on stdout make the result unparseable, so the runtime reports a JSON error rather than your message, and the diagnostic path from the pod event to the actual cause gets one hop longer. **A plugin's stdout is a protocol, and logging is what stderr is for** — that is the whole lesson, and it costs one line of code to get wrong.
+- containerd's `RunPodSandbox ... failed` line first, carrying the `failed to setup network for sandbox` text;
+- the kubelet's line a moment later: a wrapper around the CRI `RunPodSandbox` error, with containerd's text carried through it. The kubelet is repeating what it was told.
+- the failing sandbox id **not** in `crictl pods`, and `crictl inspectp` answering with a `NotFound` error.
 
-Expect `crictl inspectp`'s network stanza to be empty on the failing sandbox, and expect that to be the same absence you produced deliberately at [exercise 10](10-the-plugin-the-kubelet-calls.md) by omitting `ips`. One is a plugin that lied and one is a plugin that failed; from `pod.status.podIP` they are indistinguishable, which is worth a sentence.
+**Why:** containerd cleans up a sandbox whose network setup failed. It tears the network down, which calls your plugin's `DEL`, and deletes the sandbox. The kubelet then retries with a new sandbox id. So each failed `ADD` is followed by a `DEL`, and the only lasting evidence is the log line.
 
-**Do — fix it, and confirm the repair path is not blocked.** Unlike [P3's `caBundle` drill](../../phases/03-api-machinery.md#chaos), nothing here wedges the thing you need to fix it: the API server is on the other node and `kubectl` never stopped working.
+### 4. Break it the second way: a stray line on stdout
+
+Make `ADD` write `reserving address\n` to stdout before the result. This is what a leftover `fmt.Println` debug line does:
+
+```sh
+# make ADD write "reserving address\n" to stdout before the result
+```
+
+Rebuild, reinstall, delete the pods and collect the same evidence as in steps 2 and 3.
+
+:white_check_mark: **Expect:** the same `ContainerCreating` from `kubectl`, but the event now ends `plugin type="academy" failed (add): failed to unmarshal raw result: invalid character 'r' looking for beginning of value`.
+
+**Why:** extra bytes on stdout make the result unparseable, so the runtime reports a JSON error instead of anything about your network. The path from the pod event to the real cause gets one hop longer. **A plugin's stdout is a protocol; logging is what stderr is for.** It costs one line of code to get wrong.
+
+### 5. Fix it and confirm the repair path was never blocked
+
+Unlike [P3's `caBundle` drill](../../phases/03-api-machinery.md#chaos), nothing here wedges what you need to fix it. The API server is on the other node and `kubectl` never stopped working.
 
 ```sh
 # restore the correct ADD, rebuild, reinstall
@@ -57,8 +86,21 @@ kubectl -n mynet delete pod -l app=web
 kubectl -n mynet get pods -o wide
 ```
 
-**Write down** — the three predictions with the log evidence that confirmed or refuted each, and one sentence naming which process P6's trace would have had to instrument to see the CNI call at all. That sentence is the seam closed.
+:white_check_mark: **Expect:** three `web` pods `Running` again, with addresses in `10.98.0.0/24`.
 
-**Footprint note** — nothing. A rebuild and a `scp`.
+## Takeaway
 
-**Teardown** — the plugin is back to working and the three pods are back. **The topology stays**; [exercise 13](13-a-second-plugin-in-the-chain.md) goes back to `forge` for one more thing artifact 1 needs.
+> The kubelet never runs a CNI plugin. It asks containerd for a sandbox, and every CNI error it reports is containerd's error, passed back across the CRI.
+
+## Write down
+
+- [ ] The three predictions from step 1, with the log evidence that confirmed or refuted each.
+- [ ] The two error texts, and which one came from containerd rather than from libcni.
+- [ ] One sentence naming which process P6's trace would have had to instrument to see the CNI call at all. That sentence closes the seam.
+
+## Clean up
+
+The plugin is back to working and the three pods are back. **The topology stays.** [Lab 13](13-a-second-plugin-in-the-chain.md) goes back to `forge` for one more thing artifact 1 needs.
+
+??? info "Resource notes"
+    Nothing. A rebuild and an `scp`.
