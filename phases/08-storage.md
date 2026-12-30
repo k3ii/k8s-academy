@@ -88,7 +88,7 @@ Then item 13's `assume_cache.go` — how the scheduler acts on binds that are no
 - `pkg/kubelet/volumemanager/` — the node-side half, including `populator/` turning the pod list into desired state.
 - `pkg/volume/csi/csi_client.go` **first** of that group — it maps one-to-one onto the RPCs from module 8.1, which makes it the easiest bridge between spec and implementation in the whole area.
 
-> **Question to answer from the source:** find where `--attach-detach-reconcile-sync-period` is consumed. What happens to a *stuck* detach as that period elapses, and what does that imply about how long a node failure takes to release a volume?
+> **Question to answer from the source:** find where `--attach-detach-reconcile-sync-period` is consumed, and where `maxWaitForUnmountDuration` is checked. The period only sets how often the reconciler looks. What decides when a *stuck* detach is forced, is that duration a flag, and what does that imply about how long a node failure takes to release a volume?
 
 Also read Area 6 item 23, **KEP-625 (in-tree to CSI migration)** — not for the migration itself, but to know **what to ignore in `pkg/volume/`**. Without this you will waste days on dead plugin scaffolding.
 
@@ -136,7 +136,7 @@ Storage failures are slow, which makes them a different diagnostic skill from th
 | 8.C1 | [**Slow disk under a workload**](../labs/08/14-chaos-slow-disk.md) | Which layer surfaced the symptom first, and why a pod can be `Running` and useless simultaneously |
 | 8.C2 | [**I/O errors**](../labs/08/15-chaos-io-errors.md) | What the application saw versus what the kubelet reported. Partial failure is harder than total failure |
 | 8.C3 | [**Volume detach failure**](../labs/08/16-chaos-detach-failure.md) | Where the retry loop lives, its period, and what the `VolumeAttachment` looks like while stuck |
-| 8.C4 | [**Node loss with a volume attached**](../labs/08/19-chaos-node-loss.md) | How long until the cluster gives up on the volume, which flag governs that, and why it does not come back elsewhere on this lab. This is drill 8.C4 *and* the answer to module 8.4's reading question |
+| 8.C4 | [**Node loss with a volume attached**](../labs/08/19-chaos-node-loss.md) | How long until the cluster gives up on the volume, what governs that (a hard-coded timeout, not a flag), and why it does not come back elsewhere on this lab. This is drill 8.C4 *and* the answer to module 8.4's reading question |
 | 8.C5 | [**Disk fill**](../labs/08/17-chaos-disk-fill.md) | The eviction path for disk pressure versus memory pressure — connects to P6 |
 | 8.C6 | [**Kubelet restart with mounts held**](../labs/08/18-chaos-kubelet-restart.md) | What reconstruction recovers and what it cannot (KEP-3756) |
 
@@ -212,7 +212,7 @@ Concrete demonstrable outputs. No item says *understand* or *know*; each is eith
 
 **Produce from a blank cluster, under time:**
 - [ ] A StorageClass with dynamic provisioning, a PVC, and a pod consuming it — **under 4 minutes**, from memory, no docs.
-- [ ] Diagnose a `Pending` PVC and state the cause from `describe` output alone — **under 90 seconds** — across all four causes you induced: no matching PV, no provisioner, `WaitForFirstConsumer` with an unschedulable pod, and exhausted capacity.
+- [ ] Diagnose a `Pending` PVC and state the cause from `describe` output alone — **under 90 seconds** — across all four causes you induced: no matching PV, no provisioner, `WaitForFirstConsumer` with an unschedulable pod, and a provisioner that accepts the claim and then fails.
 - [ ] Recover a PVC stuck in `Terminating` **without stripping the finalizer**.
 
 **Produce as a written artifact:**
@@ -225,7 +225,7 @@ Concrete demonstrable outputs. No item says *understand* or *know*; each is eith
 - [ ] `csi-sanity` passes clean against your driver. Output committed.
 
 **Falsifiable claims — write the answer, then verify against source:**
-- [ ] Which flag governs how long a stuck detach takes to resolve, and its default.
+- [ ] What governs how long a stuck detach takes to resolve, its value, and the one flag that can turn it off.
 - [ ] Which phase of expansion sets `FileSystemResizePending`, and which clears it.
 - [ ] Which four scheduler extension points `volumebinding` implements, and what each does.
 - [ ] Why `mountPropagation: Bidirectional` is required on a CSI node DaemonSet.
