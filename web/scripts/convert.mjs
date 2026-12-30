@@ -111,6 +111,7 @@ function takeBody(lines, i, indent) {
   return [body, i];
 }
 
+const EXPECT = /^(\s*)(?::white_check_mark:|✅)\s*\*\*(Expect[^*]*?)\*\*\s*(.*)$/;
 function convertBlocks(lines) {
   const res = [];
   let fence = null;
@@ -120,7 +121,32 @@ function convertBlocks(lines) {
     if (fence) { res.push(ln); if (f && f[1][0] === fence[0] && f[1].length >= fence.length && ln.trim() === f[1]) fence = null; i++; continue; }
     if (f) { fence = f[1]; res.push(ln); i++; continue; }
 
-    let m = ln.match(ADMON);
+    // "✅ **Expect:** …" gives away the answer, so it starts collapsed. When the paragraph
+    // ends with ":" the output block after it is part of the expectation too.
+    let m = ln.match(EXPECT);
+    if (m) {
+      const [, sp, label, first] = m;
+      const para = [sp + first];
+      let j = i + 1;
+      while (j < lines.length && lines[j].trim() !== "" && !/^\s*(```|~~~)/.test(lines[j])) para.push(lines[j++]);
+      let k = j;
+      while (k < lines.length && lines[k].trim() === "") k++;
+      const fm = /:\s*$/.test(para.at(-1)) && lines[k]?.match(/^(\s*)(```+|~~~+)/);
+      if (fm && fm[1] === sp) {
+        para.push("");
+        for (k++, para.push(lines[k - 1]); k < lines.length; k++) {
+          para.push(lines[k]);
+          if (lines[k].trim() === fm[2]) { k++; break; }
+        }
+        j = k;
+      }
+      const summary = escapeHtml(label.replace(/:$/, "")).replace(/`([^`]+)`/g, "<code>$1</code>");
+      res.push(`${sp}<details class="expect">`, `${sp}<summary>${summary}</summary>`, "", ...para, "", `${sp}</details>`, "");
+      i = j;
+      continue;
+    }
+
+    m = ln.match(ADMON);
     if (m) {
       const [, sp, kind, type, title] = m;
       const [body, next] = takeBody(lines, i + 1, sp.length);
