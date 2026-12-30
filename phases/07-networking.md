@@ -1,6 +1,6 @@
 # Phase 7 — Networking, L3/L4 datapath
 
-> **4–5 weeks.** The area where the *specs* are more readable than the code — the CNI spec is clear prose, `proxier.go` is a 61 KB rule-generation machine — so you lead with specs and API types and enter the dataplane code only through `syncProxyRules`. The build track resumes here with **two artifacts loaded into a real kernel**, and this phase repays a debt: [P6](06-kubelet-node.md)'s capstone trace could only *watch* the EndpointSlice/kube-proxy far end; here you read it in source.
+> **4–5 weeks.** The area where the *specs* are more readable than the code — the CNI spec is clear prose, `proxier.go` is a 66 KB rule-generation machine — so you lead with specs and API types and enter the dataplane code only through `syncProxyRules`. The build track resumes here with **two artifacts loaded into a real kernel**, and this phase repays a debt: [P6](06-kubelet-node.md)'s capstone trace could only *watch* the EndpointSlice/kube-proxy far end; here you read it in source.
 > The range is planning information. **The gate at the bottom decides when the phase is finished.**
 
 | | |
@@ -88,7 +88,7 @@ The semantics live in the type comments; enforcement lives in the CNI, not in Ku
 | Item | Answer from it |
 |---|---|
 | `networking/v1/types.go` NetworkPolicy types (item 20) + `network-policy.md` (item 21) | **The normative semantics are the comments:** the default-allow→default-deny flip on selection, ingress/egress rule *union*, and `podSelector`+`namespaceSelector` **AND-vs-OR** — the classic mistake. Where does the doc say **k8s ships no enforcer**? |
-| KEP-2091 AdminNetworkPolicy (item 22) | Cluster-scoped, explicitly-ordered Allow/Deny/Pass — fixing NetworkPolicy's inability to express a real deny. **Strong [CKS](10-security.md) material** — banked toward P10. |
+| KEP-2091 AdminNetworkPolicy (item 22; since network-policy-api v0.2.0 the API is `ClusterNetworkPolicy`, `policy.networking.k8s.io/v1beta1`, with tiers) | Cluster-scoped, explicitly-ordered Allow/Deny/Pass — fixing NetworkPolicy's inability to express a real deny. **Strong [CKS](10-security.md) material** — banked toward P10. |
 | CoreDNS + the *It Wasn't DNS* method (talk) | How a pod resolves a Service name: `resolv.conf`, the `ndots` trap, the CoreDNS Service behind it. What are the first three things the diagnostic method checks? |
 
 **Labs** — [23](../labs/07/23-a-policy-nobody-enforces.md) a policy nobody enforces · [24](../labs/07/24-the-semantics-are-in-the-comments.md) ten questions sealed before an enforcer exists · [25](../labs/07/25-a-name-resolved-in-five-hops.md) a name resolved in five hops · [26](../labs/07/26-7c2-it-was-dns.md) drill 7.C2 · [27](../labs/07/27-adminnetworkpolicy-read-and-banked.md) AdminNetworkPolicy, read and banked.

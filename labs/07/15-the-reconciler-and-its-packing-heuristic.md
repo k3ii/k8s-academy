@@ -1,13 +1,20 @@
 <a id="the-reconciler-and-its-packing-heuristic"></a>
 # The first debt repaid: `reconciler.go`, cited, against the packing you already watched
 
-**Artifact** — the pod→endpoint mapping in `staging/src/k8s.io/endpointslice/reconciler.go` cited as `file:line`, **verified live** on the commit your clone is at, and matched against the four changes recorded in [exercise 5](05-make-the-packing-visible.md). This is the first of [P6's three owed citations](../../phases/06-kubelet-node.md#capstone).
+!!! abstract "At a glance"
+    **You will build:** the pod-to-endpoint mapping behind `staging/src/k8s.io/endpointslice/reconciler.go`, cited as `file:line`, **verified live** on the commit your clone is at, and matched against the four changes you recorded in [lab 5](05-make-the-packing-visible.md). This is the first of [P6's three owed citations](../../phases/06-kubelet-node.md#capstone).
 
-**Rests on** — [exercise 5](05-make-the-packing-visible.md), whose `--max-endpoints-per-slice=5` is still in place and whose observations are the evidence this reading is checked against; and [exercise 14](14-the-model-files-before-the-machine.md) for the consumer's side of the same data.
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued. Reading is on `forge`, with one confirmation run on the cluster. You need [lab 5](05-make-the-packing-visible.md): its `--max-endpoints-per-slice=5` is still in place, and its observations are the evidence you check this reading against. [Lab 14](14-the-model-files-before-the-machine.md) gives you the consumer's side of the same data.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued. Reading on `forge`, one confirmation run on the cluster.
+## Why this matters
 
-**Read** — 28 KB, and the most readable substantial piece of networking code in the tree, which is why it is the one place in this phase where reading a whole file is the right call. Four things to come out with, each as a `file:line`:
+`reconciler.go` is 28 KB and the most readable substantial piece of networking code in the tree. That is why it is the one place in this phase where reading a whole file is the right call. In lab 5 you watched what it does; here you find the lines that do it.
+
+## Steps
+
+### 1. Read the file for four things
+
+Come out with each as a `file:line`. Some of the helpers `reconciler.go` calls live next to it in `utils.go`, in the same directory:
 
 | Find | The question it settles |
 |---|---|
@@ -16,7 +23,11 @@
 | whatever the code calls the "leave it partly full" decision | your change B: a slice left below the limit rather than repacked |
 | where the limit itself is read | that the flag you set is read here and not in the controller |
 
-**Verify the citations rather than trusting them**, [to P2's standard](../../strands/source-archaeology.md#drills) — these are staging-repo paths that move between releases, and the phase's own capstone says a copied line number rots fast:
+:white_check_mark: **Expect:** four `file:line` citations. The pod-to-endpoint conversion and the slice-picking helper are in `utils.go`, called from `reconciler.go`.
+
+### 2. Verify the citations against the commit
+
+Don't trust them, [check them to P2's standard](../../strands/source-archaeology.md#drills). These are staging-repo paths that move between releases, and the phase's own capstone says a copied line number rots fast:
 
 ```sh
 ssh zain@10.10.10.125
@@ -25,9 +36,13 @@ kubectl version -o json | jq -r '.serverVersion.gitVersion'
 git describe --tags --abbrev=0
 ```
 
-If the clone and the cluster are not the same minor version, say so in the write-up beside every line number. That is not pedantry: `reconciler.go` moved into staging under KEP-3685 precisely so that other projects could vendor it, so it moves.
+:white_check_mark: **Expect:** a commit hash and a tag for the clone, and a server version for the cluster.
 
-**Do — score the four changes against the code.** For each of A through D from [exercise 5](05-make-the-packing-visible.md), name the function that produced the outcome you recorded, and mark the row *explained* or *unexplained*:
+:warning: **If the clone and the cluster are not the same minor version,** say so in the write-up beside every line number. `reconciler.go` moved into staging under KEP-3685 precisely so that other projects could vendor it, so it moves.
+
+### 3. Score the four changes against the code
+
+For each of A to D from [lab 5](05-make-the-packing-visible.md), name the function that produced the outcome you recorded, and mark the row *explained* or *unexplained*:
 
 ```sh
 kubectl create ns pack2
@@ -37,22 +52,36 @@ kubectl -n pack2 get endpointslice -o json | jq -c '.items[]|{n:.metadata.name,c
 kubectl -n kube-system logs -l component=kube-controller-manager --tail=40 | grep -i endpointslice
 ```
 
-Then the one observation the reading predicts and [exercise 5](05-make-the-packing-visible.md) did not produce: **delete a slice by hand** and watch the reconciler notice that its own output is missing.
+:white_check_mark: **Expect:** three slices for thirteen endpoints, and four rows marked. Expect one row to be harder to explain than the others.
+
+**Why:** whichever row it is, the honest write-up says *unexplained* with the counts attached, rather than reaching for a plausible function name. That distinction is what makes the citation checkable.
+
+### 4. Delete a slice by hand
+
+This is the one observation the reading predicts and lab 5 did not produce. Watch the reconciler notice that its own output is missing:
 
 ```sh
 kubectl -n pack2 delete endpointslice <one of the three>
 sleep 3; kubectl -n pack2 get endpointslice -o json | jq -c '.items[]|{n:.metadata.name,count:(.endpoints|length)}'
 ```
 
-**Expect** — a *new* slice with a new name, not the old one recreated, and the surviving slices untouched. Expect the total endpoint count to return to thirteen. That is level-triggered reconciliation on an object whose name is generated, and it is worth pausing on: the reconciler does not remember what it created, it compares what exists to what should exist — the same shape as [P4's controllers](../../phases/04-controllers.md) and the same shape as your own `CHECK` in [exercise 8](08-add-and-del-that-cnitool-accepts.md).
+:white_check_mark: **Expect:** a *new* slice with a new name, not the old one recreated, the surviving slices untouched, and the total back to thirteen endpoints.
 
-Expect one of the four rows to be harder to explain than the others. Whichever it is, the honest write-up says *unexplained* with the counts attached rather than reaching for a plausible function name — that distinction is what makes the citation checkable.
+**Why:** this is level-triggered reconciliation on an object whose name is generated. The reconciler doesn't remember what it created. It compares what exists to what should exist. That is the same shape as [P4's controllers](../../phases/04-controllers.md) and as your own `CHECK` in [lab 8](08-add-and-del-that-cnitool-accepts.md).
 
-**Write down** — the four `file:line` citations with the commit they were read at, the four changes marked explained or not, and the sentence P6 asked for: *the EndpointSlice reconciler removes the endpoint* — now with a line number under it. One debt down, two to go ([exercise 16](16-a-clusterip-followed-to-its-kube-sep.md) and [exercise 18](18-the-tracker-between-two-syncs.md)).
+## Takeaway
 
-**Footprint note** — thirteen `pause` pods again, under 50 MiB, on the worker. Note that they are getting their addresses from **your** CNI plugin now, which is a quiet piece of evidence for [exercise 10](10-the-plugin-the-kubelet-calls.md) that costs nothing to collect.
+> The EndpointSlice reconciler doesn't remember its slices; it compares what exists to what should exist, and packs new endpoints into existing slices before it makes new ones.
 
-**Teardown** — clean up, and **put the control-plane flag back**, because everything from [exercise 16](16-a-clusterip-followed-to-its-kube-sep.md) onward should see a default cluster:
+## Write down
+
+- [ ] The four `file:line` citations, with the commit they were read at.
+- [ ] The four changes, each marked explained or unexplained.
+- [ ] The sentence P6 asked for, *the EndpointSlice reconciler removes the endpoint*, now with a line number under it. One debt down, two to go ([lab 16](16-a-clusterip-followed-to-its-kube-sep.md) and [lab 18](18-the-tracker-between-two-syncs.md)).
+
+## Clean up
+
+Clean up, and **put the control-plane flag back**, because everything from [lab 16](16-a-clusterip-followed-to-its-kube-sep.md) onward should see a default cluster:
 
 ```sh
 kubectl delete ns pack2 --wait=true
@@ -62,4 +91,7 @@ kubectl -n kube-system get pod -l component=kube-controller-manager \
   -o jsonpath='{.items[0].spec.containers[0].command}' | tr ',' '\n' | grep -c max-endpoints    # must be 0
 ```
 
-**The topology stays.**
+:white_check_mark: **Expect:** `0`. **The topology stays.**
+
+??? info "Resource notes"
+    Thirteen `pause` pods again, under 50 MiB, on the worker. They get their addresses from **your** CNI plugin now, which is a quiet piece of evidence for [lab 10](10-the-plugin-the-kubelet-calls.md) that costs nothing to collect.

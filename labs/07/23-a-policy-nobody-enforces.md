@@ -1,24 +1,43 @@
 <a id="a-policy-nobody-enforces"></a>
 # Apply a deny-all policy, watch nothing happen, and find the sentence that says it will not
 
-**Claim** — a `NetworkPolicy` that selects every pod in a namespace and permits no ingress can be accepted by the API server, be visible in `kubectl get`, be syntactically perfect, and **change nothing about which packets arrive**. Further: there is no field anywhere in the object or the cluster that reports this. Both halves are checkable in ten minutes and together they are the phase's third [falsifiable claim](../../phases/07-networking.md#checklist).
+!!! abstract "At a glance"
+    **You will learn:** that a `NetworkPolicy` selecting every pod and permitting no ingress can be accepted by the API server, show up in `kubectl get`, be syntactically perfect, and **change nothing about which packets arrive**. And that no field anywhere in the object or the cluster reports this. Together these are the phase's third [falsifiable claim](../../phases/07-networking.md#checklist).
 
-**Rests on** — [exercise 10](10-the-plugin-the-kubelet-calls.md), and this is the one place your own plugin's incompleteness is the *instrument*: the pods on `.131` are wired by a plugin you wrote, which certainly does not enforce policy, so the negative result on that node is guaranteed rather than hoped for.
+    **You will build:** before and after `curl` results on both nodes, four checks for a status that doesn't exist, and the claim written as one paragraph.
 
-**Topology** — [`pair`](../../strands/lab-topologies.md#pair), continued, with `svc`'s two `web` pods spread one per node from [exercise 20](20-7c1-a-partition-named-by-path.md).
+    **Before you start:** [`pair`](../../strands/lab-topologies.md#pair), continued, with `svc`'s two `web` pods spread one per node from [lab 20](20-7c1-a-partition-named-by-path.md). You need [lab 10](10-the-plugin-the-kubelet-calls.md): the pods on `.131` are wired by a plugin you wrote, which certainly does not enforce policy, so the negative result on that node is guaranteed rather than hoped for.
 
-**Read** — `network/network-policy.md`, and find the sentence that says Kubernetes ships no enforcer. Quote it exactly, with the heading it sits under. It is the single most load-bearing sentence in the document and it is easy to read past, because the rest of the document describes semantics in the confident voice of something that is implemented.
+    **Keep it running:** the policy and the client pod stay for [lab 24](24-the-semantics-are-in-the-comments.md) and [lab 32](32-the-prediction-scored-at-the-datapath.md).
 
-**Do — part 1, establish the baseline.** Prove connectivity works *now*, from two different sources, because a policy exercise that starts from an unmeasured baseline proves nothing either way:
+## Why this matters
+
+This is the one place your own plugin's incompleteness is the *instrument*. The finding is operationally serious, not a curiosity: a security control that is accepted, displayed and described, but not enforced, and nothing says so. Seeing the silence for yourself is what makes the claim *NetworkPolicy needs a CNI to enforce it* stick.
+
+## Steps
+
+### 1. Find the sentence that says it will not
+
+Read `network/network-policy.md` and find the sentence that says Kubernetes ships no enforcer. Quote it exactly, with the heading it sits under.
+
+:white_check_mark: **Expect:** one quoted sentence and its heading. It is the most load-bearing sentence in the document and easy to read past, because the rest describes semantics in the confident voice of something that is implemented.
+
+### 2. Measure the baseline
+
+Prove connectivity works *now*, to pods on both nodes. A policy lab that starts from an unmeasured baseline proves nothing either way:
 
 ```sh
 kubectl -n svc get pods -o wide
-kubectl -n svc run client --image=registry.k8s.io/e2e-test-images/agnhost:2.47 -- sleep 3600
+kubectl -n svc run client --image=registry.k8s.io/e2e-test-images/agnhost:2.47 --command -- sleep 3600
 kubectl -n svc exec client -- sh -c 'for ip in <web pod on .130> <web pod on .131>; do
   printf "%s " $ip; curl -s -m2 -o /dev/null -w "%{http_code}\n" http://$ip:8080/ || echo FAIL; done'
 ```
 
-**Do — part 2, the deny-all.** The canonical four lines:
+:white_check_mark: **Expect:** `200` from both pods.
+
+### 3. Apply the deny-all
+
+The canonical four lines:
 
 ```sh
 kubectl -n svc apply -f - <<'YAML'
@@ -36,23 +55,54 @@ kubectl -n svc exec client -- sh -c 'for ip in <web pod on .130> <web pod on .13
   printf "%s " $ip; curl -s -m2 -o /dev/null -w "%{http_code}\n" http://$ip:8080/ || echo FAIL; done'
 ```
 
-**Do — part 3, look for the report that does not exist.** This is the part that makes the finding operationally serious rather than a curiosity:
+:white_check_mark: **Expect:**
+
+- `kubectl describe` renders the rules as a friendly summary that reads exactly as it would on a cluster where the policy works.
+- `200` from **both** pods, as before.
+
+**Why both nodes:** that is the reason the pods were spread. Your plugin owns `.131`. Flannel owns `.130`, and Flannel has no policy engine either, so the policy is ignored on both. Record what you saw per node. If you ever run this on a CNI that enforces on one node only, you get the same policy enforced on one node and not the other, which is a better version of this lab and should be written up as such.
+
+### 4. Look for the report that does not exist
 
 ```sh
 kubectl -n svc get networkpolicy default-deny-ingress -o yaml | grep -c '^status:'
-kubectl api-resources --api-group=networking.k8s.io -o wide | grep -i networkpolicies
+kubectl get --raw /apis/networking.k8s.io/v1 | jq -r '.resources[].name'
 kubectl -n svc get events --field-selector involvedObject.kind=NetworkPolicy
 kubectl explain networkpolicy.status 2>&1 | tail -2
 ```
 
-**Expect** — `200` from both pods, before and after. Expect `kubectl describe` to render the policy's rules in a friendly summary that reads exactly as it would on a cluster where the policy works. Expect **no `status` field, no condition, no event, and no `SubResources` entry** — the API has no vocabulary for *nobody is implementing this*.
+:white_check_mark: **Expect:** four empty answers.
 
-**Expect the result to depend on the node, and check both**, because that is the whole reason the pods were spread. Whatever the cluster's stock CNI does on `.130` is a fact about that CNI, and if it *does* enforce, then you have a two-node cluster where the same policy is enforced on one node and not the other — which is a better version of this exercise than a uniform negative and should be written up as such. Record which happened.
+- `0` for `status:`.
+- A resource list with `networkpolicies` and no `networkpolicies/status`.
+- `No resources found` for events.
+- An error from `kubectl explain` saying the field does not exist.
 
-**Expect the comparison with admission to be the sentence worth keeping.** A `ValidatingWebhookConfiguration` whose webhook is unreachable [fails loudly](../../phases/03-api-machinery.md#chaos) and can wedge a cluster; a `NetworkPolicy` with no enforcer fails **silently and permissively**. One of those designs tells you it is broken and one does not, and the difference is not accidental — a policy engine that failed closed on absence would mean any cluster without a CNI policy implementation could serve no traffic at all.
+**Why:** the API has no vocabulary for *nobody is implementing this*. A `status` field for NetworkPolicy was drafted once; in `networking/v1/types.go` it is still there, commented out.
 
-**Write down** — the quoted sentence from the design doc with its heading, the before/after `curl` results per node, the four empty checks from part 3, and the claim as one paragraph: *why NetworkPolicy needs a CNI to enforce it*, with the observation that the failure mode is permissive and unreported. Then note the debt: **the semantics in [exercise 24](24-the-semantics-are-in-the-comments.md) cannot be tested until [exercise 31](31-kube-proxy-replaced-by-map-lookups.md) installs something that enforces them**, which is why the next exercise is a prediction and not a measurement.
+### 5. Compare it with admission
 
-**Footprint note** — one `agnhost` client pod, ~15 MiB.
+:white_check_mark: **Expect:** one sentence in your notes contrasting the two failure modes.
 
-**Teardown** — leave the policy and the client pod. [Exercise 24](24-the-semantics-are-in-the-comments.md) adds to the policy set on paper and [exercise 32](32-the-prediction-scored-at-the-datapath.md) scores the lot; deleting them now means writing them twice. **The topology stays.**
+**Why:** a `ValidatingWebhookConfiguration` whose webhook is unreachable [fails loudly](../../phases/03-api-machinery.md#chaos) and can wedge a cluster. A `NetworkPolicy` with no enforcer fails **silently and permissively**. One design tells you it is broken and one does not, and the difference is not an accident: a policy engine that failed closed when absent would mean any cluster without a policy-capable CNI could serve no traffic at all.
+
+## Takeaway
+
+> The API server stores NetworkPolicy; only the CNI enforces it. With no enforcer, the policy fails open, and nothing in the cluster reports it.
+
+## Write down
+
+- [ ] The quoted sentence from the design doc, with its heading.
+- [ ] The before and after `curl` results, per node.
+- [ ] The four empty checks from step 4.
+- [ ] The claim as one paragraph: *why NetworkPolicy needs a CNI to enforce it*, noting that the failure mode is permissive and unreported.
+- [ ] The debt: **the semantics in [lab 24](24-the-semantics-are-in-the-comments.md) can't be tested until [lab 31](31-kube-proxy-replaced-by-map-lookups.md) installs something that enforces them.** That is why the next lab is a prediction, not a measurement.
+
+## Clean up
+
+Leave the policy and the client pod. [Lab 24](24-the-semantics-are-in-the-comments.md) adds to the policy set on paper and [lab 32](32-the-prediction-scored-at-the-datapath.md) scores the lot; deleting them now means writing them twice.
+
+**The topology stays.**
+
+??? info "Resource notes"
+    One `agnhost` client pod, about 15 MiB.
