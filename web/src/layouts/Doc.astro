@@ -1,0 +1,27 @@
+---
+import Base from "./Base.astro";
+import Outline from "../components/Outline.astro";
+import { ICON } from "../components/Icons";
+import { REPO, SECTION, type Doc } from "../lib/site";
+interface Props { doc: Doc; headings: { depth: number; slug: string; text: string }[] }
+const { doc, headings } = Astro.props;
+const d = doc.data;
+const home = d.section === "home";
+---
+<Base title={home ? "k8s-academy" : d.title} section={d.section}>
+  <main class={home ? "frame frame--wide" : "frame"}>
+    {!home && <Outline doc={doc} headings={headings} />}
+    <article class="card" data-pagefind-body>
+      {!home && (
+        <div class="cardbar">
+          <b><Fragment set:html={ICON.book} />{SECTION[d.section] ?? d.section}</b>
+          <a href={`${REPO}/blob/main/${d.source}`} style="color:inherit">Edit source</a>
+        </div>
+      )}
+      <div class="card__body">
+        <div class="title"><h1 data-pagefind-meta="title">{d.title}</h1></div>
+        <div class="prose"><slot /></div>
+      </div>
+    </article>
+  </main>
+</Base>

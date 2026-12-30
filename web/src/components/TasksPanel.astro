@@ -1,0 +1,146 @@
+---
+// The challenge rail: Problem/Solution nav, the task list, and the buttons that talk to
+// `bin/lab serve` on 127.0.0.1:7171.
+import { ICON } from "./Icons";
+import { md } from "../lib/site";
+interface Props { lab: string; tasks: string[]; groups?: number[] }
+const { lab, tasks, groups = [] } = Astro.props;
+---
+<aside class="panel" id="panel" data-lab={lab} data-groups={groups.join(",")} data-count={tasks.length}>
+  <div class="panel__bar"><span>Challenge progress</span><span class="count">0/{tasks.length}</span></div>
+  <div class="panel__progress"><i></i></div>
+  <div class="panel__body">
+    <nav class="panel__nav">
+      <button data-tab-of="challenge" data-tab="0"><Fragment set:html={ICON.puzzle} />Problem</button>
+      <button data-tab-of="challenge" data-tab="1"><Fragment set:html={ICON.bulb} />Solution</button>
+    </nav>
+    <div class="panel__label">Tasks</div>
+    <ol class="tasks">
+      {tasks.map((t) => <li><span class="dot" /><span set:html={md(t)} /></li>)}
+    </ol>
+    <div class="panel__status" role="status"></div>
+  </div>
+  <div class="panel__foot">
+    <button class="btn btn--primary" data-act="up">Start solving</button>
+    <button class="btn" data-act="check" hidden>Check now</button>
+    <button class="btn btn--ghost" data-act="reset" hidden>Reset</button>
+  </div>
+</aside>
+
+<script>
+  import { ICON } from "./Icons";
+  // On hopper, `lab serve --site` serves this page and the API from one address. On the
+  // Pages site or `astro dev`, the API is a local `bin/lab serve` on 7171.
+  const SAME = new URL("/api", location.origin).href, LOCAL = "http://127.0.0.1:7171/api";
+  let API = LOCAL;
+  async function findApi() {
+    for (const a of [SAME, LOCAL]) {
+      try { const r = await fetch(`${a}/ping`); if (r.ok && (await r.json()).ok) return (API = a); } catch {}
+    }
+    throw new Error("no bridge");
+  }
+  type Line = { ok: boolean; text: string };
+  type Check = { tasks: Line[]; started?: number; now: number; error?: string };
+
+  const panel = document.getElementById("panel")!;
+  const id = panel.dataset.lab!;
+  const total = +panel.dataset.count!;
+  const groups = (panel.dataset.groups || "").split(",").filter(Boolean).map(Number);
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => panel.querySelector<T>(s)!;
+  const pill = document.getElementById("timer")!;
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const store = {
+    get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} },
+  };
+
+  // groups=[4,1,1] folds several check-script lines into one task.
+  const fold = (lines: Line[]) => {
+    if (!groups.length) return lines.map((l) => ({ ok: l.ok }));
+    let i = 0;
+    return groups.map((n) => { const p = lines.slice(i, (i += n)); return p.length === n ? { ok: p.every((t) => t.ok) } : undefined; });
+  };
+  const status = (html: string, cls = "") => { const s = $(".panel__status"); s.className = "panel__status " + cls; s.innerHTML = html; };
+  const show = (running: boolean) => {
+    $<HTMLButtonElement>('[data-act="up"]').hidden = running;
+    $<HTMLButtonElement>('[data-act="check"]').hidden = !running;
+    $<HTMLButtonElement>('[data-act="reset"]').hidden = !running;
+  };
+
+  let started: number | null = null, offset = 0, polling: number | undefined, busy = false;
+  const elapsed = () => Math.max(0, Math.floor(Date.now() / 1000) - offset - (started ?? 0));
+  const tick = () => {
+    pill.hidden = !started;
+    if (started) pill.innerHTML = ICON.timer + fmt(elapsed());
+  };
+  setInterval(tick, 1000);
+
+  function render(lines: Line[]) {
+    const tasks = fold(lines);
+    panel.querySelectorAll(".tasks li").forEach((li, i) => li.classList.toggle("ok", !!tasks[i]?.ok));
+    const passed = tasks.filter((t) => t?.ok).length;
+    $(".count").textContent = `${passed}/${total}`;
+    $(".panel__progress i").style.width = `${(100 * passed) / total}%`;
+    document.querySelectorAll<HTMLDetailsElement>("details[data-unlock]").forEach((d) => {
+      const open = !!tasks[+d.dataset.unlock! - 1]?.ok;
+      d.classList.toggle("locked", !open);
+      if (!open) d.open = false;
+    });
+    const done = tasks.length === total && tasks.every((t) => t?.ok);
+    if (done) {
+      const took = started ? fmt(elapsed()) : null;
+      status(`🎉 Solved${took ? ` in ${took}` : ""}. Open the Solution and compare.`, "done");
+      store.set(`lab-solved-${id}`, took || "yes");
+      const rec = document.getElementById("record");
+      if (rec) rec.innerHTML = `solved${took ? ` in <b>${took}</b>` : ""}`;
+      started = null; tick(); stopPoll();
+    }
+    return done;
+  }
+
+  async function call(path: string, method = "GET") {
+    const r = await fetch(`${API}/${path}/${id}`, { method });
+    return r.json();
+  }
+  async function check() {
+    if (busy) return;
+    busy = true; panel.classList.add("checking");
+    try {
+      const r: Check = await call("check");
+      if (r.started) { started = r.started; offset = Math.floor(Date.now() / 1000) - r.now; show(true); }
+      if (r.error) status("Couldn't reach the cluster: " + r.error, "err");
+      else if (!render(started ? r.tasks : [])) status(started ? "Checking every 5 seconds…" : "Press <b>Start solving</b> to break the cluster.");
+    } catch { offline(); }
+    busy = false; panel.classList.remove("checking");
+  }
+  function poll() { stopPoll(); polling = window.setInterval(check, 5000); }
+  function stopPoll() { clearInterval(polling); polling = undefined; }
+  function offline() {
+    stopPoll(); show(false);
+    $<HTMLButtonElement>('[data-act="up"]').disabled = true;
+    status(`Live checks need the lab bridge. Open this page on hopper, or run <code>bin/lab serve</code> in the academy repo and reload. In a terminal: <code>bin/lab up ${id}</code>, then <code>bin/lab check ${id}</code>.`, "err");
+  }
+
+  panel.addEventListener("click", async (ev) => {
+    const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>("button[data-act]");
+    if (!btn) return;
+    const act = btn.dataset.act!;
+    if (act === "check") return check();
+    btn.disabled = true;
+    status(act === "up" ? "Breaking the cluster… this takes up to a minute." : "Resetting…");
+    try {
+      const r = await call(act, "POST");
+      if (!r.ok) status("Failed:<pre>" + String(r.log || "").slice(-600).replace(/</g, "&lt;") + "</pre>", "err");
+      else if (act === "up") { await check(); poll(); }
+      else { stopPoll(); started = null; tick(); show(false); render([]); status("Reset. The cluster is clean."); }
+    } catch { offline(); }
+    btn.disabled = false;
+  });
+
+  // Jump to the card when switching Problem/Solution from the rail.
+  panel.querySelectorAll(".panel__nav button").forEach((b) =>
+    b.addEventListener("click", () => document.querySelector(".card")?.scrollIntoView({ behavior: "smooth", block: "start" })));
+
+  render([]);
+  findApi().then(() => check().then(() => { if (started) poll(); })).catch(offline);
+</script>

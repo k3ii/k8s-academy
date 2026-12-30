@@ -1,0 +1,72 @@
+---
+import "../styles/site.css";
+import { ICON } from "../components/Icons";
+import { url, REPO } from "../lib/site";
+interface Props { title: string; description?: string; section?: string }
+const { title, description = "A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams.", section } = Astro.props;
+const nav = [["labs/", "Labs", "labs"], ["strands/", "Strands", "strands"], ["blogwalk/", "Blogwalk", "blogwalk"]];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === "k8s-academy" ? title : `${title} · k8s-academy`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={url("favicon.svg")} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" />
+    <script is:inline>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top__in">
+        <a class="brand" href={url("")}><Fragment set:html={ICON.logo} />k8s-academy</a>
+        <nav>
+          {nav.map(([p, label, s]) => <a href={url(p)} class={section === s || (s === "strands" && (section === "phases" || section === "research")) ? "on" : ""}>{label}</a>)}
+          <a href={REPO}>GitHub</a>
+        </nav>
+        <div class="top__end">
+          <span class="timer" id="timer" hidden></span>
+          <button class="search-btn" id="search-open" title="Search (/)"><Fragment set:html={ICON.search} /><span>Search</span><kbd>/</kbd></button>
+          <button class="icon-btn" id="theme" title="Toggle dark mode">◐</button>
+        </div>
+      </div>
+    </header>
+    <slot />
+    <dialog id="search" class="search">
+      <div id="search-ui"></div>
+    </dialog>
+    <script is:inline define:vars={{ base: url("") }}>
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    </script>
+    <script>
+      import "../scripts/tabs";
+    </script>
+  </body>
+</html>

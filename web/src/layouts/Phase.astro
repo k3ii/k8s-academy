@@ -1,0 +1,48 @@
+---
+import Base from "./Base.astro";
+import { ICON } from "../components/Icons";
+import { docs, href, labsOf, REPO, type Doc } from "../lib/site";
+interface Props { doc: Doc }
+const { doc } = Astro.props;
+const d = doc.data;
+const phases = (await docs()).filter((x) => x.data.kind === "phase");
+const labs = await labsOf(d.phase!);
+const challenges = labs.filter((l) => l.data.kind === "challenge").length;
+---
+<Base title={d.title} section="labs">
+  <main class="frame">
+    <nav class="rail outline" aria-label="Phases">
+      <div class="panel__bar"><span>Phases</span><span>{phases.length}</span></div>
+      <ol>{phases.map((p) => <li><a href={href(p)} class={p.id === doc.id ? "on" : ""}><span class="n">{+p.data.phase!}</span><span>{p.data.topic}</span></a></li>)}</ol>
+    </nav>
+    <article class="card" data-pagefind-body>
+      <div class="cardbar">
+        <b><Fragment set:html={ICON.map} />Phase {+d.phase!}</b>
+        <a href={`${REPO}/blob/main/${d.source}`} style="color:inherit">Edit source</a>
+      </div>
+      <div class="card__body">
+        <div class="title">
+          <h1>{d.topic}</h1>
+          <div class="byline"><span class="chip">{labs.length} labs</span>{challenges > 0 && <span class="chip">{challenges} challenge{challenges > 1 ? "s" : ""}</span>}</div>
+          <div class="meter"><i id="meter" /></div>
+          <div class="byline" id="meter-label">0 of {labs.length} done</div>
+        </div>
+        <div class="prose"><slot /></div>
+      </div>
+    </article>
+  </main>
+  <script is:inline>
+    (function () {
+      const cards = document.querySelectorAll(".lab[data-key]");
+      const seen = new Set(); let n = 0;
+      cards.forEach((c) => {
+        let on = false; try { on = !!localStorage.getItem(c.dataset.key); } catch (e) {}
+        c.classList.toggle("done", on);
+        if (on && !seen.has(c.dataset.key)) { seen.add(c.dataset.key); n++; }
+      });
+      const total = new Set([...cards].map((c) => c.dataset.key)).size || 1;
+      document.getElementById("meter").style.width = (100 * n / total) + "%";
+      document.getElementById("meter-label").textContent = n + " of " + total + " done";
+    })();
+  </script>
+</Base>

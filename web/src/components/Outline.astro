@@ -1,0 +1,26 @@
+---
+// Left rail for reading pages: the folder's pages, then this page's headings.
+import { href, outline, SECTION, type Doc } from "../lib/site";
+interface Props { doc: Doc; headings: { depth: number; slug: string; text: string }[] }
+const { doc, headings } = Astro.props;
+const { index, list } = await outline(doc);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const label = (d: Doc) => d.data.title.replace(/^Labs\s+[—-]\s+/, "").split(" — ")[0];
+---
+<nav class="rail outline" aria-label="Section">
+  {list.length > 0 && (
+    <>
+      <div class="panel__bar">
+        {index ? <a href={href(index)} style="color:inherit">{label(index)}</a> : <span>{SECTION[doc.data.section]}</span>}
+        <span>{list.length}</span>
+      </div>
+      <ol>{list.map((d) => <li><a href={href(d)} class={d.id === doc.id ? "on" : ""}>{label(d)}</a></li>)}</ol>
+    </>
+  )}
+  {toc.length > 1 && (
+    <>
+      <div class="outline__label">On this page</div>
+      <ol class="toc">{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text.replace(/#$/, "")}</a></li>)}</ol>
+    </>
+  )}
+</nav>

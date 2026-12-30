@@ -1,0 +1,19 @@
+---
+import { render } from "astro:content";
+import Challenge from "../layouts/Challenge.astro";
+import Lab from "../layouts/Lab.astro";
+import Phase from "../layouts/Phase.astro";
+import Doc from "../layouts/Doc.astro";
+import { docs } from "../lib/site";
+
+export async function getStaticPaths() {
+  return (await docs()).map((doc) => ({ params: { route: doc.data.route.replace(/\/$/, "") || undefined }, props: { doc } }));
+}
+const { doc } = Astro.props;
+const { Content, headings } = await render(doc);
+const kind = doc.data.kind;
+---
+{kind === "challenge" ? <Challenge doc={doc}><Content /></Challenge>
+  : kind === "lab" ? <Lab doc={doc}><Content /></Lab>
+  : kind === "phase" ? <Phase doc={doc}><Content /></Phase>
+  : <Doc doc={doc} headings={headings}><Content /></Doc>}
