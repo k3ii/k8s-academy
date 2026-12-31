@@ -3,7 +3,7 @@
 20 hands-on labs, meant to be done in order. You predict PV binding before you read the logs, watch delayed binding delay something, and follow one volume down to a line in the node's mount table. Then you write a CSI driver that passes `csi-sanity` with no Kubernetes anywhere, deploy it behind its sidecars, and break storage six ways, slowly. The phase ends with a timed CKA drill block on a cluster you didn't build.
 
 !!! tip "How each lab works"
-    Each lab starts with an **At a glance** box that lists what you'll learn and what must already be running, followed by a short **Why this matters**. Next come numbered **steps**. Each step is followed by an :white_check_mark: **Expect** line so you can check your result before moving on, and the key results get a one-line **Why**. Each lab ends with a **Takeaway**, a **Write down** checklist for your notes, and a **Clean up** section.
+    Each lab starts with an **At a glance** box that lists what you'll learn and what must already be running, followed by a short **Why this matters**. Next come numbered **steps**. Each step is followed by a collapsed :white_check_mark: **Expect**: run the step, predict the result, then open it to check before moving on, and the key results get a one-line **Why**. Each lab ends with a **Takeaway**, a **Write down** checklist for your notes, and a **Clean up** section.
 
     Background on why each module exists is in the [Phase 8 reading](../../phases/08-storage.md). These pages hold only what you type and what you should see.
 

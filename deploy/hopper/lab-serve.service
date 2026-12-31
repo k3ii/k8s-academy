@@ -1,0 +1,21 @@
+# The academy site plus live lab checks, on hopper.
+# Install: see deploy/hopper/README.md.
+[Unit]
+Description=k8s-academy site and lab API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=zain
+WorkingDirectory=/home/zain/k8s-academy
+# LAB_ROOT finds scenarios/; LAB_HOST is the control-plane node the scenarios ssh to.
+Environment=LAB_ROOT=/home/zain/k8s-academy
+Environment=LAB_HOST=zain@10.10.10.130
+# Every origin is same-origin on hopper; this also lets the Pages copy reach it.
+Environment=LAB_ORIGINS=http://hopper:7171,http://10.10.10.110:7171,https://k3ii.github.io
+ExecStart=/home/zain/k8s-academy/bin/.lab serve --addr 0.0.0.0:7171 --site /home/zain/k8s-academy-site
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -8,7 +8,7 @@ Every lab page follows this shape. The worked examples are
 
 - **Concise, not sparse.** Cut repetition, asides and over-linking. Keep the *why*.
 - **Feedback at every step.** Each step ends with its own ✅ **Expect** line, so the learner sees a mistake at the step where it happens.
-- **Scannable.** Real `##` and `###` headings, so the MkDocs sidebar works as a table of contents.
+- **Scannable.** Real `##` and `###` headings, so the site's "On this page" rail works as a table of contents.
 - **Optional detail is collapsed.** Resource and memory notes, background reading and side explanations go in `???` boxes.
 
 ## Skeleton

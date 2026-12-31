@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# lab: start, check and reset k8s-academy challenges. The real tool is Go, in cmd/lab;
+# this shim rebuilds it when the source changes. `lab help` shows the commands.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+bin="$root/bin/.lab"
+if [ ! -x "$bin" ] || [ -n "$(find "$root/cmd/lab" "$root/go.mod" -newer "$bin" 2>/dev/null | head -1)" ]; then
+  (cd "$root" && go build -o "$bin" ./cmd/lab)
+fi
+LAB_ROOT="${LAB_ROOT:-$root}" exec "$bin" "$@"

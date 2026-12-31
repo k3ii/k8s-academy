@@ -1,0 +1,44 @@
+---
+import Base from "./Base.astro";
+import TasksPanel from "../components/TasksPanel.astro";
+import { ICON } from "../components/Icons";
+import type { Doc } from "../lib/site";
+interface Props { doc: Doc }
+const { data: d } = Astro.props.doc;
+const diff = (d.difficulty ?? "Medium").toLowerCase();
+---
+<Base title={d.title} description={d.lead} section="labs">
+  <main class="frame">
+    <div class="rail"><TasksPanel lab={d.lab!} tasks={d.tasks} groups={d.groups} /></div>
+    <article class="card" data-pagefind-body>
+      <div class="cardbar">
+        <b><Fragment set:html={ICON.check} />Challenge</b>
+        {d.updated && <span>Last updated: {d.updated}</span>}
+      </div>
+      <div class="card__body">
+        <div class="stats">
+          <div><div class="stats__k">Difficulty</div><div class={`stats__v diff--${diff}`}><span class="bars"><i /><i /><i /></span>{d.difficulty}</div></div>
+          <div class="stats__sep" />
+          <div><div class="stats__k">Your record</div><div class="stats__v" id="record">not solved yet</div></div>
+          {d.exam && <><div class="stats__sep" /><div><div class="stats__k">Exam</div><div class="stats__v"><b>{d.exam}</b></div></div></>}
+        </div>
+        <div>
+          <div class="seg">
+            <button data-tab-of="challenge" data-tab="0" class="on"><Fragment set:html={ICON.puzzle} />Problem</button>
+            <button data-tab-of="challenge" data-tab="1"><Fragment set:html={ICON.bulb} />Solution</button>
+          </div>
+        </div>
+        <div class="title">
+          <h1>{d.title}</h1>
+          <div class="byline">by <b>k8s-academy</b> · on {d.categories.map((c) => <span class="chip">{c}</span>)}</div>
+          {d.lead && <p class="lead">{d.lead}</p>}
+          <div class="tags">{d.tags.map((t) => <span class="tag"><i>#</i>{t}</span>)}</div>
+        </div>
+        <div class="prose" data-challenge><slot /></div>
+      </div>
+    </article>
+  </main>
+  <script is:inline define:vars={{ key: `lab-solved-${d.lab}` }}>
+    try { const v = localStorage.getItem(key); if (v) document.getElementById("record").innerHTML = "solved" + (v !== "yes" ? " in <b>" + v + "</b>" : ""); } catch (e) {}
+  </script>
+</Base>

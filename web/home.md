@@ -1,9 +1,3 @@
----
-hide:
-  - navigation
-  - toc
----
-
 # k8s-academy
 
 **A self-paced Kubernetes curriculum, from zero to control-plane depth.** You take Kubernetes apart one layer at a time with your own hands, follow one request down the whole stack, and then put it back together as a platform.

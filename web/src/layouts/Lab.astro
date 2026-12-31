@@ -1,0 +1,60 @@
+---
+import Base from "./Base.astro";
+import { ICON } from "../components/Icons";
+import { labsOf, href, doneKey, url, REPO, type Doc } from "../lib/site";
+interface Props { doc: Doc }
+const { doc } = Astro.props;
+const d = doc.data;
+const all = await labsOf(d.phase!);
+const i = all.findIndex((l) => l.id === doc.id);
+const prev = all[i - 1], next = all[i + 1];
+---
+<Base title={`${d.order}. ${d.title}`} section="labs">
+  <main class="frame">
+    <nav class="rail outline" aria-label="Phase labs">
+      <div class="panel__bar"><a href={url(`labs/${d.phase}/`)} style="color:inherit">Phase {+d.phase!} labs</a><span class="count" id="phase-count"></span></div>
+      <ol>
+        {all.map((l) => (
+          <li><a href={href(l)} class={l.id === doc.id ? "on" : ""} data-key={doneKey(l)}>
+            <span class="n">{l.data.order}</span><span>{l.data.title}</span>
+            {l.data.kind === "challenge" && <span class="kind-dot" title="Challenge" />}
+          </a></li>
+        ))}
+      </ol>
+    </nav>
+    <article class="card" data-pagefind-body>
+      <div class="cardbar">
+        <b><Fragment set:html={ICON.book} />Tutorial · Lab {+d.phase!}.{d.order}</b>
+        <a href={`${REPO}/blob/main/${d.source}`} style="color:inherit">Edit source</a>
+      </div>
+      <div class="card__body">
+        <div class="title"><h1>{d.title}</h1></div>
+        <div class="prose"><slot /></div>
+        <div class="donebar">
+          <button class="btn btn--primary" id="done" data-key={doneKey(doc)} style="flex:0 0 auto">Mark as done</button>
+          <span class="donebar__nav">
+            {prev && <a href={href(prev)}>← {prev.data.order}. {prev.data.title}</a>}
+            {next && <a href={href(next)}>{next.data.order}. {next.data.title} →</a>}
+          </span>
+        </div>
+      </div>
+    </article>
+  </main>
+  <script is:inline>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script>
+</Base>
