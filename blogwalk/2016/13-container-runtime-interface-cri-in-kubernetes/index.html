@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Both switches this post asks you to set have been removed — one because what it enabled became mandatory, the other because what it enabled was abandoned · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2016/" style="color:inherit">2016</a><span>15</span></div><ol><li><a href="/k8s-academy/blogwalk/2016/01-simple-leader-election-with-kubernetes/" class>The trick in this post is now an API kind, and the object it borrowed is deprecated</a></li><li><a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/" class>The label in this post is still served, the name is gone, and the spreading it calls automatic is not a guarantee</a></li><li><a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/" class>Nothing in this post&#39;s fences ran as printed, and the manifest they were meant to create is three kinds of dead</a></li><li><a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/" class>Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone</a></li><li><a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/" class>Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes</a></li><li><a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/" class>The annotation in this post still applies cleanly and has never done anything, and the architecture it describes is now on the API&#39;s own list of what it cannot do</a></li><li><a href="/k8s-academy/blogwalk/2016/07-autoscaling-in-kubernetes/" class>The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms</a></li><li><a href="/k8s-academy/blogwalk/2016/08-security-best-practices-kubernetes-deployment/" class>The project marked this post partly obsolete without saying which part, its one still-exact snippet is the one nobody should use, and its example manifest contradicts its own table</a></li><li><a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/" class>The three stages in this post are still exactly right, all five of its own links are dead, and the hole its join command left open was renamed rather than closed</a></li><li><a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/" class>This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them</a></li><li><a href="/k8s-academy/blogwalk/2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes/" class>The canonical location this post promoted is unreachable from every page of the current documentation, and what outlived it is a label set the same documentation says nothing reads</a></li><li><a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/" class>The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha</a></li><li><a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/" class="on">Both switches this post asks you to set have been removed</a></li><li><a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/" class>Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates</a></li><li><a href="/k8s-academy/blogwalk/2016/15-kubernetes-supports-openapi/" class>The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#streamingproxyredirects">StreamingProxyRedirects</a></li><li class="d2"><a href="#validateproxyredirects">ValidateProxyRedirects</a></li><li class="d2"><a href="#criliststreaming">CRIListStreaming</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Both switches this post asks you to set have been removed — one because what it enabled became mandatory, the other because what it enabled was abandoned</h1></div><div class="prose"><p><a id="container-runtime-interface-cri-in-kubernetes"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2016/12/container-runtime-interface-cri-in-kubernetes/">Introducing Container Runtime Interface (CRI) in Kubernetes</a>,
+2016-12-19, Kubernetes v1.5 — Yu-Ju Hong of Google, for SIG Node, part of the <em>Five Days of
+Kubernetes 1.5</em> series. Of everything announced in this year, this is the piece that most
+completely won, which is why it is the hardest to see: there is no CRI setting to inspect any more.</p>
+<p><strong>As written</strong> — CRI is a gRPC plugin interface so the kubelet can drive any runtime <em>“without the
+need to recompile”</em>. It ships as <strong>Alpha</strong> in v1.5. The post is candid about why it exists:</p>
+<blockquote>
+<p>However, both Docker and rkt were integrated directly and deeply into the kubelet source code
+through an internal and volatile interface. […] These factors form high barriers to entry for
+nascent container runtimes.</p>
+</blockquote>
+<p>Two services, <code>ImageService</code> and <code>RuntimeService</code>, over one or two Unix sockets:</p>
+<blockquote>
+<p>The sockets can be set in Kubelet by —container-runtime-endpoint and —image-service-endpoint
+flags.</p>
+</blockquote>
+<p>The post prints the RPC list, and the list is worth keeping in view because it comes back at the
+end of this exercise:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>    // Sandbox operations.</span></span>
+<span class="line"><span>    rpc RunPodSandbox(...)   rpc StopPodSandbox(...)   rpc RemovePodSandbox(...)</span></span>
+<span class="line"><span>    rpc PodSandboxStatus(...)   rpc ListPodSandbox(...)</span></span>
+<span class="line"><span>    // Container operations.</span></span>
+<span class="line"><span>    rpc CreateContainer(...)   rpc StartContainer(...)   rpc StopContainer(...)</span></span>
+<span class="line"><span>    rpc RemoveContainer(...)   rpc ListContainers(...)   rpc ContainerStatus(...)</span></span></code></pre>
+<p>It names the abstraction it is introducing and deliberately underspecifies it:</p>
+<blockquote>
+<p>A Pod is composed of a group of application containers in an isolated environment with resource
+constraints. In CRI, this environment is called PodSandbox. We intentionally leave some room for
+the container runtimes to interpret the PodSandbox differently based on how they operate
+internally. For hypervisor-based runtimes, PodSandbox might represent a virtual machine.</p>
+</blockquote>
+<p>It explains why the interface is imperative and container-centric rather than declarative and
+Pod-shaped — <em>“the Pod specification was (and is) still evolving rapidly”</em> — and it makes one
+further design claim, about streaming:</p>
+<blockquote>
+<p>Another potential issue with the kubelet implementation today is that kubelet handles the
+connection of all streaming requests, so it can become a bottleneck for the network traffic on
+the node. When designing CRI, we incorporated this feedback to allow runtimes to eliminate the
+middleman. The container runtime can start a separate streaming server upon request (and can
+potentially account the resource usage to the pod!), and return the location of the server to
+kubelet. Kubelet then returns this information to the Kubernetes API server, which opens a
+streaming connection directly to the runtime-provided server and connects it to the client.</p>
+</blockquote>
+<p>Then four projects — <code>cri-o</code>, <code>rktlet</code>, <code>frakti</code>, and the built-in <code>dockershim</code> — and a forecast:</p>
+<blockquote>
+<p>Kubelet does not yet use CRI by default, but we are actively working on making this happen.</p>
+</blockquote>
+<p>with the instruction that follows from it, which is where the exercise starts:</p>
+<blockquote>
+<p>you simply have to start the Kubernetes API server with
+<code>--feature-gates=StreamingProxyRedirects=true</code> to enable the new streaming redirect feature, and
+then start the kubelet with <code>--experimental-cri=true</code>.</p>
+</blockquote>
+<p><strong>As it runs now</strong> — take the two switches in that sentence one at a time, because they are the two
+halves of the post’s fate.</p>
+<p><code>--experimental-cri</code> has <strong>zero</strong> occurrences under <code>docs/</code> at the pin. So does <code>EnableCRI</code>, the
+minikube spelling the post’s recipe uses. There is no flag, no gate, no configuration field that
+turns CRI on or off. What there is instead is a precondition:</p>
+<blockquote>
+<p>For Kubernetes v1.26 and later, the kubelet requires that the container runtime supports the <code>v1</code>
+CRI API. If a container runtime does not support the <code>v1</code> API, the kubelet will not register the
+node.</p>
+<p>— <code>docs/concepts/containers/cri.md:33-35</code>, on a page that declares the API
+<code>{{&#x3C; feature-state for_k8s_version="v1.23" state="stable" >}}</code></p>
+</blockquote>
+<p>Not a default: a requirement. A runtime that does not speak CRI does not produce a Node object.</p>
+<p><code>StreamingProxyRedirects</code> is gone in the other direction, and its gate file records the shape of
+the retreat — see <a href="#the-ladder">the ladder</a> below. The design the post described, in which the API
+server connects <em>“directly to the runtime-provided server”</em>, was switched off before the switch was
+deleted.</p>
+<p>The post’s two socket flags both survive, but only one is still the recommended way to set
+anything:</p>
+<blockquote>
+<p><code>--image-service-endpoint string</code> — The endpoint of container image service. If not specified, it
+will be the same with —container-runtime-endpoint by default. […] (DEPRECATED: This parameter
+should be set via the config file specified by the Kubelet’s <code>--config</code> flag.)</p>
+<p>— <code>docs/reference/command-line-tools-reference/kubelet.md:459-462</code></p>
+</blockquote>
+<p><code>--container-runtime-endpoint</code> appears across five pages and is the flag the migration
+documentation still tells you to look for. Its sibling <code>--container-runtime</code> did not survive at
+all: <em>“The <code>--container-runtime</code> command line argument is not available in Kubernetes v1.27 and
+later”</em> (<code>docs/tasks/administer-cluster/migrating-from-dockershim/find-out-runtime-you-use.md:92-93</code>).</p>
+<p>Of the post’s four integrations, one is left. <code>cri-o</code> appears across fourteen files. <code>rktlet</code>,
+<code>frakti</code> and <code>rktnetes</code> have <strong>zero</strong> occurrences each. <code>dockershim</code> appears across thirteen files
+and every one of them is about its absence:</p>
+<blockquote>
+<p>The dockershim is a component of Kubernetes version 1.23 and earlier. […] Starting with version
+1.24, dockershim has been removed from Kubernetes.</p>
+<p>— <code>docs/reference/glossary/dockershim.md</code></p>
+</blockquote>
+<p>which is the note <a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/">09</a> left for this exercise to
+pick up: the reason the pin tells a kubeadm reader that <em>“Docker Engine does not implement the CRI
+which is a requirement for a container runtime to work with Kubernetes”</em> and points at
+<code>cri-dockerd</code>, <em>“a project based on the legacy built-in Docker Engine support that was removed from
+the kubelet in version 1.24”</em> (<code>install-kubeadm.md:139-144</code>). The shim the post shipped inside the
+kubelet now lives outside it, maintained by a vendor, and the post’s fourth bullet is the only one
+of the four whose code still runs.</p>
+<p>The post’s <code>--network-plugin=kubenet</code> has also gone quiet, in a way worth one line. Grep the pin for
+<code>kubenet</code> and you get exactly one hit, and it is not kubenet: <code>kubenetesAPICall</code>, a misspelling of
+<code>kubernetesAPICall</code> inside a copy-pasteable sample configuration in kubeadm’s v1beta4 reference
+(<code>docs/reference/config-api/kubeadm-config.v1beta4.md:220</code>, against the correctly-spelled field
+definition at <code>:1847</code>). The network plugin the post recommended is undocumented; the only thing
+left carrying its letters is a typo.</p>
+<p>And there is a hole where the page defining all this should be reachable from. The concept page is
+<code>docs/concepts/containers/cri.md</code>, and exactly one file in the corpus links to it
+(<code>concepts/services-networking/_index.md</code>). Six link to <code>/docs/concepts/architecture/cri/</code>:
+<code>install-kubeadm.md:139</code>, <code>find-out-runtime-you-use.md:64</code>,
+<code>migrating-telemetry-and-security-agents.md:37</code>, <code>volumes.md:1231</code>, <code>cgroups.md:147</code>, and — the one
+that matters most — the <code>full_link</code> of the glossary term itself:</p>
+<blockquote>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>title: Container Runtime Interface (CRI)</span></span>
+<span class="line"><span>id: cri</span></span>
+<span class="line"><span>full_link: /docs/concepts/architecture/cri</span></span></code></pre>
+<p>— <code>docs/reference/glossary/cri.md:2-4</code></p>
+</blockquote>
+<p>There is no <code>concepts/architecture/cri.md</code> in the pinned tree, no <code>aliases:</code> entry in <code>cri.md</code>
+claiming that path, no CRI rule in <code>hugo.toml</code>, and no <code>[[redirects]]</code> block anywhere in
+<code>netlify.toml</code>. Meanwhile <code>cri.md</code> opens by pulling its own definition out of that glossary entry
+with <code>{{&#x3C; glossary_definition term_id="cri" >}}</code>. The page and the glossary cite each other, and
+one of the two citations has no target.</p>
+<p><strong>The diff, and why</strong> — this is two of the seven cases at once, and the pair is the point.</p>
+<p>The first switch is <strong>the post was right, and being right removed the switch</strong>. <code>--experimental-cri</code>
+did not become the default; it stopped existing. That is a stronger outcome than defaulting, and a
+different one. A defaulted flag leaves a seam: something you could still turn off, a code path that
+must keep working for whoever turns it off, a compatibility promise. Removing the flag says the
+alternative is not supported, and the pin says exactly that in the harshest available terms — no CRI
+<code>v1</code>, no Node object. The interface stopped being a feature and became the definition of what a
+node <em>is</em>. You cannot run an exercise that observes CRI being switched on for the same reason you
+cannot run one that observes TCP being switched on.</p>
+<p>The second switch is <strong>the post describes a plan the project abandoned</strong>. Re-read the streaming
+paragraph and notice that it is not describing CRI; it is describing a consequence the authors
+expected CRI to unlock. Runtimes would stand up their own streaming servers, the API server would
+dial them directly, and the kubelet would stop carrying <code>exec</code> traffic — with a parenthetical
+hoping the bytes could then be billed to the pod. Every part of that needed the API server to
+follow a redirect it received from the kubelet, which is precisely what <code>StreamingProxyRedirects</code>
+controlled. That gate spent twelve releases on by default, four releases deprecated-but-on, three
+releases deprecated-and-off, and was then deleted. The middleman is still the middleman.</p>
+<p>The two outcomes have the same visible signature — a flag that no longer exists — and opposite
+meanings, and nothing in the corpus distinguishes them. This is the practical lesson the exercise
+is built to teach: <strong>absence of a switch is not evidence about the feature.</strong> A reader who greps
+today’s documentation for either name finds nothing and can conclude nothing. The gate files are
+where the difference is written down, and they are the only place it is written down, which is why
+the ladder below is not decoration here but the whole argument.</p>
+<p>Notice also which half of the post aged best, because it is not the half that shipped hardware. The
+<code>PodSandbox</code> paragraph — <em>“we intentionally leave some room for the container runtimes to interpret
+the PodSandbox differently”</em> — is still exactly right, and it is right in a way that had to be
+designed for rather than discovered. The reasoning for an imperative interface is likewise intact:
+the Pod spec did keep evolving rapidly, and the runtimes did not have to be changed for most of it.
+The post’s durable content is its <em>refusals</em> — what it declined to specify, and what it declined to
+push down into the runtime. Its perishable content is its optimism about what a good interface would
+let somebody else build.</p>
+<p>One last thing, and it closes the loop on the RPC list printed above. The three <code>List</code> calls in that
+block have outgrown themselves:</p>
+<blockquote>
+<p>The standard CRI list RPCs (<code>ListContainers</code>, <code>ListPodSandbox</code>, <code>ListImages</code>) return all results
+in a single unary response. On nodes with a large number of containers (for example, more than
+roughly 10,000 including both running and stopped), these responses can exceed gRPC’s default
+16 MiB message size limit, causing the kubelet to fail when reconciling state with the container
+runtime.</p>
+<p>— <code>docs/concepts/containers/cri.md:48-53</code></p>
+</blockquote>
+<p>Two of those three RPC names are in the code block the post printed. Ten years in, the interface’s
+first breaking scale limit is not in the design the post argued about for six paragraphs; it is in
+the two most boring calls on the list.</p>
+<p><a id="the-ladder"></a>
+<strong>The ladder</strong> — the gate the post tells you to enable, the gate that was added to guard it, and
+the gate now amending the RPC list the post printed. The first two are the evidence for the
+abandonment claim above.</p>
+<h2 id="streamingproxyredirects">StreamingProxyRedirects<a class="hl" href="#streamingproxyredirects" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.5 – v1.5</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.6 – v1.17</td>
+</tr>
+<tr>
+<td>deprecated</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.18 – v1.21</td>
+</tr>
+<tr>
+<td>deprecated</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.22 – v1.24</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code> at file level. Three things to read off this. It has <strong>no alpha stage at all</strong> — it
+enters the ladder at beta, in the post’s own release, defaulting <code>false</code>, which is why the post has
+to tell you to set it. Its <code>deprecated</code> stages <strong>do</strong> carry a <code>defaultValue</code>, and the value
+<em>changes</em> between them: deprecated-and-on for four releases, then deprecated-and-off for three. A
+<code>deprecated</code> stage is therefore not the absence of a default — compare
+<a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/">10</a>, where two <code>deprecated</code> stages carry no
+<code>defaultValue</code> and the cell transcribes as an em-dash. Both shapes are legal, and only reading the
+file tells you which one you have. Third, the flip from <code>true</code> to <code>false</code> at v1.22 is the actual
+moment the design was given up; the removal at v1.25 is bookkeeping.</p>
+<h2 id="validateproxyredirects">ValidateProxyRedirects<a class="hl" href="#validateproxyredirects" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.12 – v1.13</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.14 – v1.21</td>
+</tr>
+<tr>
+<td>deprecated</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.22 – v1.24</td>
+</tr>
+</tbody>
+</table>
+<p>Also <code>removed: true</code>. Its description is <em>“This flag controls whether the API server should
+validate that redirects are only followed to the same host. Only used if the
+<code>StreamingProxyRedirects</code> flag is enabled.”</em> It arrived six releases after the feature to constrain
+where the API server would follow a kubelet’s redirect to, and its final stage is
+deprecated-with-default-<code>true</code> — a guard left switched on over a feature that by then defaulted off.
+The file describing it still names the other gate in the present tense, and that other gate no
+longer exists.</p>
+<h2 id="criliststreaming">CRIListStreaming<a class="hl" href="#criliststreaming" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.36 –</td>
+</tr>
+</tbody>
+</table>
+<p>No <code>removed</code>, no closing release, alpha at the pin and one release old. This is the amendment to the
+post’s RPC list: <code>StreamContainers</code>, <code>StreamPodSandboxes</code>, <code>StreamImages</code>, added because the unary
+<code>List</code> calls hit gRPC’s 16 MiB ceiling. The pin notes the compatibility arrangement — <em>“If the
+container runtime does not support streaming RPCs, the kubelet automatically falls back to the
+standard unary RPCs”</em> — which is the same shape of promise the post made about runtimes providing
+one socket or two.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, fresh. Two nodes, because the
+central experiment breaks a node’s runtime endpoint on purpose and you want a control plane that is
+still answering while you do it. Bring both guests up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=pair</code>, install Kubernetes on both with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, then bring up
+the cluster as usual and confirm two <code>Ready</code> nodes before starting.</p>
+<p>Do not install a second runtime. The exercise is about the interface between the kubelet and the one
+you already have.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Find the socket the post’s two flags name, without assuming which mechanism set it. On the
+control-plane node:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\0'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ' '</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /proc/"$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">pgrep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubelet --')"/cmdline</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> containerRuntimeEndpoint</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> imageServiceEndpoint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml</span></span></code></pre>
+<p>The migration page tells you to <em>“look for the <code>--container-runtime</code> flag and the
+<code>--container-runtime-endpoint</code> flag”</em>. Report which of the post’s two flags appear on the command
+line, which appear in the config file, and which appear in neither — then say what the kubelet is
+using for the image service given that neither file mentions it.</p>
+</li>
+<li>
+<p>Establish that there is no switch to find:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubelet</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> experimental-cri</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> enable-cri</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get node </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].metadata.name}')/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cri</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtime</span></span></code></pre>
+<p>Nothing named after CRI is configurable. Contrast that with what step 6 will show about a gate
+that <em>is</em> configurable, and keep the distinction: a missing flag and a disabled flag look
+identical here.</p>
+</li>
+<li>
+<p>Ask the runtime the post’s own RPCs, using the tool the pin documents for it. Install <code>crictl</code>
+from your distribution or the Kubernetes release tooling, point it at the socket from step 1, and
+run the read-only half of the post’s list:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --runtime-endpoint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> unix:///run/containerd/containerd.sock</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ps</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> images</span></span></code></pre>
+<p><code>crictl version</code> prints the CRI API version the runtime negotiated. Check it against
+<code>cri.md</code>’s requirement that the kubelet needs <code>v1</code>, and note which of the post’s two services
+each of the last three commands is exercising.</p>
+</li>
+<li>
+<p>Look at the abstraction the post said it was leaving underspecified, and see what containerd
+chose:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sandbox-probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=registry.k8s.io/pause:3.10</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/sandbox-probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">POD</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sandbox-probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -q</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> inspectp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$POD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -60</span></span></code></pre>
+<p>One <code>PodSandbox</code>, and containers inside it. Find in that output what this runtime decided a
+PodSandbox <em>is</em> — the post offered “a virtual machine” and “Linux namespaces” as two legal
+readings. Name which one you are looking at and the field that told you.</p>
+</li>
+<li>
+<p>Confirm the sandbox is the pod’s resource boundary, which is the one thing the post said a
+PodSandbox <em>must</em> do:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> inspectp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$POD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cgroup</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cgroupParent</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$POD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -q</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> while</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> read</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> inspect</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cgroupsPath</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<p>The post says this is <em>“achieved by launching all the processes within the pod-level cgroup that
+kubelet creates and passes to the runtime”</em>. Say which side created the path you are looking at,
+and what would go wrong if the runtime chose its own.</p>
+</li>
+<li>
+<p>Test the post’s other switch, which is the one that was abandoned:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> feature-gates</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-apiserver.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubernetes_feature_enabled.*StreamingProxyRedirects'</span></span></code></pre>
+<p>Zero and zero. Then check the post’s instruction directly, without editing the static manifest —
+read what the API server accepts:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-apiserver</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --tail=5</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kube-apiserver</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A20</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'feature-gates'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> Streaming</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> Redirect</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+<p>If <code>kube-apiserver</code> is not on your PATH, the same answer is available from the ladder above. Say
+what would happen if you added the post’s <code>--feature-gates=StreamingProxyRedirects=true</code> to the
+static manifest, and which of the two failure modes it would be: refused as unrecognised, or
+accepted and ignored.</p>
+</li>
+<li>
+<p>Now show that streaming still goes through the kubelet, which is the abandoned design’s
+observable consequence. From the control-plane node, watch the worker’s kubelet while exec’ing
+into a pod on it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> shell</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=registry.k8s.io/e2e-test-images/agnhost:2.53</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'{"spec":{"nodeName":"'"$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get node </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[1].metadata.name}')"'"}}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 3600</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/shell</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=180s</span></span></code></pre>
+<p>then on the <strong>worker</strong>, in one terminal:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ss</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -tnp</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span></span></code></pre>
+<p>and from the control plane, in another, run <code>kubectl exec shell -- sleep 30</code> while re-running the
+<code>ss</code> count on the worker. Report whether the connection count on the kubelet moves. Then explain
+what the post predicted would happen to that count and why it did not.</p>
+</li>
+<li>
+<p>Break the interface rather than the runtime, and watch what the post’s forecast actually bought.
+On the <strong>worker only</strong>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml.bak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's#^containerRuntimeEndpoint:.*#containerRuntimeEndpoint: unix:///run/nothing/here.sock#'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> journalctl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 40</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --no-pager</span></span></code></pre>
+<p>From the control plane, <code>kubectl get nodes -w</code>. The worker does not merely go <code>NotReady</code> in the
+ordinary way — read the kubelet’s own log lines and say at which step it stops. Match that
+against <code>cri.md</code>’s sentence about node registration and state precisely what “the flag was
+removed rather than defaulted” costs you operationally.</p>
+</li>
+<li>
+<p>Restore it, and verify the restoration the way the pin’s troubleshooting page would:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml.bak</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --runtime-endpoint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> unix:///run/containerd/containerd.sock</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> info</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -20</span></span></code></pre>
+<p>Then, from the control plane, confirm both nodes are <code>Ready</code> again before continuing.</p>
+</li>
+<li>
+<p>Close on the RPC list. Check whether your runtime offers the streaming variants, and whether
+your kubelet would use them:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get node </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].metadata.name}')/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> CRIListStreaming</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> featureGates</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -a</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span></code></pre>
+<p>Given the ladder above, say whether <code>CRIListStreaming</code> is on, and what the pin promises happens
+if you enable it against a runtime that has not implemented <code>StreamContainers</code>. Then estimate,
+from the container count on your node, how far you are from the roughly-ten-thousand figure the
+pin names — and say what that tells you about who the gate is for.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ps</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubelet</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> experimental-cri</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> enable-cri</span></span></code></pre>
+<p>Two <code>Ready</code> nodes, a runtime reporting CRI <code>v1</code>, one sandbox per pod on the node, and a zero from
+the last command. That zero is the exercise: the interface this post introduced as alpha behind a
+flag is now the thing whose absence stops a node from existing, and there is nothing left to toggle.</p>
+<p>By the end you should be able to give two different accounts of a missing flag — one where the
+feature won and one where it lost — and say which piece of the corpus is the only place that
+distinguishes them. You should also be able to name what a <code>PodSandbox</code> is on <em>your</em> node, from the
+runtime’s own answer rather than from the post’s two examples.</p>
+<p><strong>Read on</strong> — the pin’s
+<a href="https://kubernetes.io/docs/concepts/containers/cri/">CRI concept page</a> is short, and it is the page
+the glossary term for CRI fails to reach. Read its <em>Upgrading</em> section against step 8, then answer:
+if you upgrade a node’s Kubernetes version and its container runtime on the same afternoon, in which
+order must the two restarts happen, and what does the page say you might have to do a second time?</p>
+<p><strong>Teardown</strong> — <code>kubectl delete pod sandbox-probe shell --ignore-not-found</code>, and confirm
+<code>/var/lib/kubelet/config.yaml</code> on the worker no longer has a <code>.bak</code> beside it, otherwise
+<a href="/k8s-academy/strands/lab-topologies/#teardown">the teardown step</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

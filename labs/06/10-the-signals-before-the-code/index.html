@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>10. Four signals, eight predictions, written before you open the kubelet · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/06/" style="color:inherit">Phase 6 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/06/01-the-sub-managers-named/" class data-key="lab-done-06-1"><span class="n">1</span><span>The kubelet has no main loop, so start with the list of things it is instead</span></a></li><li><a href="/k8s-academy/labs/06/02-one-pod-is-how-many-cri-calls/" class data-key="lab-done-06-2"><span class="n">2</span><span>Predict the CRI calls that start one pod, then count them</span></a></li><li><a href="/k8s-academy/labs/06/03-relist-and-the-threshold-it-checks/" class data-key="lab-done-06-3"><span class="n">3</span><span>The one loop in the kubelet that fits in your head, and the deadline it holds itself to</span></a></li><li><a href="/k8s-academy/labs/06/04-pleg-is-not-healthy/" class data-key="lab-done-06-4"><span class="n">4</span><span>Produce the error everybody has seen and nobody has caused on purpose</span></a></li><li><a href="/k8s-academy/labs/06/05-what-the-node-actually-runs-for-pleg/" class data-key="lab-done-06-5"><span class="n">5</span><span>Which PLEG is on this node, and why the polling loop never leaves</span></a></li><li><a href="/k8s-academy/labs/06/06-three-pods-three-classes/" class data-key="lab-done-06-6"><span class="n">6</span><span>Classify five pods from the algorithm, then let the API server mark your paper</span></a></li><li><a href="/k8s-academy/labs/06/07-oom-score-adj-from-the-formula/" class data-key="lab-done-06-7"><span class="n">7</span><span>Compute the number the kernel will use, then read it out of /proc</span></a></li><li><a href="/k8s-academy/labs/06/08-chaos-mesh-at-582mi/" class data-key="lab-done-06-8"><span class="n">8</span><span>Install the injector once, and read every capability it asks for</span></a></li><li><a href="/k8s-academy/labs/06/09-6c3-who-killed-the-pod/" class data-key="lab-done-06-9"><span class="n">9</span><span>6.C3 — Two OOM kills that look the same from kubectl and were done by different machines</span></a></li><li><a href="/k8s-academy/labs/06/10-the-signals-before-the-code/" class="on" data-key="lab-done-06-10"><span class="n">10</span><span>Four signals, eight predictions, written before you open the kubelet</span></a></li><li><a href="/k8s-academy/labs/06/11-synchronize-and-the-ranking/" class data-key="lab-done-06-11"><span class="n">11</span><span>One function decides who dies, and the order is not the one people quote</span></a></li><li><a href="/k8s-academy/labs/06/12-an-eviction-you-configured/" class data-key="lab-done-06-12"><span class="n">12</span><span>Set the threshold yourself, cross it on purpose, read the decision back</span></a></li><li><a href="/k8s-academy/labs/06/13-faster-than-housekeeping/" class data-key="lab-done-06-13"><span class="n">13</span><span>The kubelet cannot react before its own timer here, because cgroup v2 has no eventfd to wake it</span></a></li><li><a href="/k8s-academy/labs/06/14-evicted-or-oomkilled/" class data-key="lab-done-06-14"><span class="n">14</span><span>The same node, the same pod spec, two different killers — decided by allocation speed</span></a></li><li><a href="/k8s-academy/labs/06/15-the-cgroup-tree-under-one-pod/" class data-key="lab-done-06-15"><span class="n">15</span><span>Walk from the node&#39;s root cgroup down to one container, naming every level</span></a></li><li><a href="/k8s-academy/labs/06/16-throttled-instead-of-killed/" class data-key="lab-done-06-16"><span class="n">16</span><span>Write one number into a cgroup by hand and turn an OOMKill into a slowdown</span></a></li><li><a href="/k8s-academy/labs/06/17-where-the-ram-went/" class data-key="lab-done-06-17"><span class="n">17</span><span>Account for every megabyte between 2048MB of RAM and what a pod may request</span></a></li><li><a href="/k8s-academy/labs/06/18-cpu-max-and-the-throttle-counter/" class data-key="lab-done-06-18"><span class="n">18</span><span>A CPU limit is a quota per period, and the counter that proves you set it too low</span></a></li><li><a href="/k8s-academy/labs/06/19-the-mirror-pod-that-will-not-die/" class data-key="lab-done-06-19"><span class="n">19</span><span>Delete a pod through the API and watch it come back with no controller anywhere</span></a></li><li><a href="/k8s-academy/labs/06/20-the-node-refuses-what-the-scheduler-allowed/" class data-key="lab-done-06-20"><span class="n">20</span><span>Bypass the scheduler entirely and meet the node&#39;s own admission check</span></a></li><li><a href="/k8s-academy/labs/06/21-two-heartbeats-two-frequencies/" class data-key="lab-done-06-21"><span class="n">21</span><span>Predict how long a dead node stays Ready, from four numbers you can read</span></a></li><li><a href="/k8s-academy/labs/06/22-6c2-the-kubelet-stops-the-pods-do-not/" class data-key="lab-done-06-22"><span class="n">22</span><span>6.C2 — Stop the kubelet under load and time everything that does not happen</span></a></li><li><a href="/k8s-academy/labs/06/23-6c1-the-node-vanishes/" class data-key="lab-done-06-23"><span class="n">23</span><span>6.C1 — Power off the machine and measure the two timers nobody notices until now</span></a></li><li><a href="/k8s-academy/labs/06/24-one-hundred-lines-of-select/" class data-key="lab-done-06-24"><span class="n">24</span><span>The whole kubelet, as one select over eight channels</span></a></li><li><a href="/k8s-academy/labs/06/25-the-stack-that-must-not-be-evicted/" class data-key="lab-done-06-25"><span class="n">25</span><span>Install the metrics stack on the node it is not measuring</span></a></li><li><a href="/k8s-academy/labs/06/26-the-metric-is-the-file/" class data-key="lab-done-06-26"><span class="n">26</span><span>node-exporter&#39;s &quot;available memory&quot; is not the number the kubelet evicts on</span></a></li><li><a href="/k8s-academy/labs/06/27-an-eviction-as-a-slope/" class data-key="lab-done-06-27"><span class="n">27</span><span>The same eviction you already caused, this time as four lines on one graph</span></a></li><li><a href="/k8s-academy/labs/06/28-6c4-disk-pressure-cascade/" class data-key="lab-done-06-28"><span class="n">28</span><span>6.C4 — Fill the disk and watch the kubelet try three things before it evicts anyone</span></a></li><li><a href="/k8s-academy/labs/06/29-the-capstone-trace/" class data-key="lab-done-06-29"><span class="n">29</span><span>The capstone: a pod dies, and a Service stops sending it traffic — half cited, half owed</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 6.10</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/06/10-the-signals-before-the-code.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Four signals, eight predictions, written before you open the kubelet</h1></div><div class="prose"><p><a id="the-signals-before-the-code"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will build:</strong> a prediction table covering every eviction signal the kubelet observes: what it measures, how hard and soft thresholds behave, and whether there is a grace period. You write it from the design document alone, file it without checking the code, and score it in <a href="/k8s-academy/labs/06/12-an-eviction-you-configured/">lab 12</a>.</p>
+<p><strong>Before you start:</strong> nothing. No topology is needed; <code>pair</code> may stay up. This is the first lab of <a href="/k8s-academy/phases/06-kubelet-node/#m6-3">module 6.3</a>.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The code is far easier to read once you have committed to an answer it can contradict. <a href="/k8s-academy/labs/06/11-synchronize-and-the-ranking/">Lab 11</a> reads <code>eviction_manager.go</code> against this table, and lab 12 scores it against a real eviction.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-read-the-design-document">1. Read the design document<a class="hl" href="#1-read-the-design-document" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Read <code>~/src/design-proposals-archive/node/kubelet-eviction.md</code> (item 10), end to end. It is the document the implementation was written from, and it is still the clearest statement of the model.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>a signal table, hard and soft thresholds, grace periods, minimum reclaim, a pod ranking, and admission rules. The document has no <code>pid.available</code>; that signal came later.</p>
+</details>
+<h3 id="2-fill-in-the-signal-table">2. Fill in the signal table<a class="hl" href="#2-fill-in-the-signal-table" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>One row per signal. Fill the <code>pid.available</code> row from <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/">the node-pressure eviction page</a>, since the design document predates it.</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>What it measures</th>
+<th>Hard threshold behaviour</th>
+<th>Soft threshold behaviour</th>
+<th>Grace period?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory.available</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>nodefs.available</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>nodefs.inodesFree</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>imagefs.available</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>pid.available</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<details class="expect">
+<summary>Expect</summary>
+<p>every cell filled, from the documents only.</p>
+</details>
+<h3 id="3-answer-four-questions-in-writing">3. Answer four questions in writing<a class="hl" href="#3-answer-four-questions-in-writing" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>From the same document:</p>
+<ol>
+<li>Every soft threshold needs a grace period, for every signal, and a hard threshold never has one. So which part of the kubelet acts on a crossed soft threshold <strong>without</strong> waiting for its grace period, and why does it treat memory and disk differently there? <a href="/k8s-academy/phases/06-kubelet-node/#m6-3">Module 6.3</a> asks this as its grace-period question. The answer is a property of the resource, not a default someone chose.</li>
+<li>What does <code>evictionMinimumReclaim</code> change about <em>when the kubelet stops evicting</em>, as opposed to when it starts?</li>
+<li>Two pods are over their requests by the same absolute amount and are in the same QoS class. What decides which one goes?</li>
+<li>Reclaiming disk has a step that reclaiming memory does not. What is it, and why does it change which pods get evicted for <code>imagefs.available</code>?</li>
+</ol>
+<details class="expect">
+<summary>Expect</summary>
+<p>four written answers. The document is explicit about ranking and vague about exact numbers. That is the right split: the numbers are per-platform and live in code.</p>
+</details>
+<h3 id="4-predict-the-defaults">4. Predict the defaults<a class="hl" href="#4-predict-the-defaults" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Guess the shipped hard threshold for <code>memory.available</code> and for <code>nodefs.available</code>, before reading any code.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>two guesses written down. <a href="/k8s-academy/labs/06/11-synchronize-and-the-ranking/">Lab 11</a> locates the real ones. Looking for them in a design doc is the mistake this lab lets you make cheaply.</p>
+</details>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>Commit to an answer before you read the code, so the code can prove you wrong.</p>
+</blockquote>
+<p>Expect at least one of your four answers to be wrong in a way you can name after lab 12. That is what the table is for.</p>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The table.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The four answers.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The two guessed defaults. Keep the file; three later labs score against it.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Nothing to delete. <strong>The topology stays</strong> if you left it up.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-06-10" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/06/09-6c3-who-killed-the-pod/">← 9. 6.C3 — Two OOM kills that look the same from kubectl and were done by different machines</a><a href="/k8s-academy/labs/06/11-synchronize-and-the-ranking/">11. One function decides who dies, and the order is not the one people quote →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

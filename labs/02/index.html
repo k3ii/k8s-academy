@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 2 · etcd internals · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phases"><div class="panel__bar"><span>Phases</span><span>13</span></div><ol><li><a href="/k8s-academy/labs/00/" class><span class="n">0</span><span>Linux and container primitives</span></a></li><li><a href="/k8s-academy/labs/01/" class><span class="n">1</span><span>Operate a cluster (deliberately shallow)</span></a></li><li><a href="/k8s-academy/labs/02/" class="on"><span class="n">2</span><span>etcd internals</span></a></li><li><a href="/k8s-academy/labs/03/" class><span class="n">3</span><span>API machinery</span></a></li><li><a href="/k8s-academy/labs/04/" class><span class="n">4</span><span>Controllers &amp; reconciliation</span></a></li><li><a href="/k8s-academy/labs/05/" class><span class="n">5</span><span>Scheduler</span></a></li><li><a href="/k8s-academy/labs/06/" class><span class="n">6</span><span>kubelet, the node and observability</span></a></li><li><a href="/k8s-academy/labs/07/" class><span class="n">7</span><span>Networking, the L3/L4 datapath</span></a></li><li><a href="/k8s-academy/labs/08/" class><span class="n">8</span><span>Storage</span></a></li><li><a href="/k8s-academy/labs/09/" class><span class="n">9</span><span>Service mesh &amp; L7</span></a></li><li><a href="/k8s-academy/labs/10/" class><span class="n">10</span><span>Security &amp; supply chain + CKS</span></a></li><li><a href="/k8s-academy/labs/11/" class><span class="n">11</span><span>Synthesis</span></a></li><li><a href="/k8s-academy/labs/12/" class><span class="n">12</span><span>GitOps &amp; platform engineering</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Phase 2</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/02/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>etcd internals</h1><div class="byline"><span class="chip">29 labs</span></div><div class="meter"><i id="meter"></i></div><div class="byline" id="meter-label">0 of 29 done</div></div><div class="prose"><p>29 hands-on labs, meant to be done in order. You learn to cite etcd’s source by commit, wire a three-member cluster by hand, and then take it apart: MVCC revisions, Raft, watch, compaction and defrag. The phase ends by corrupting, partitioning and restoring the cluster on purpose.</p>
+<div class="admonition tip">
+<p class="admonition-title">How each lab works</p>
+<p>Each lab starts with an <strong>At a glance</strong> box that lists what you’ll learn and what must already be running, followed by a short <strong>Why this matters</strong>. Next come numbered <strong>steps</strong>. Each step is followed by a collapsed ✅ <strong>Expect</strong>: run the step, predict the result, then open it to check before moving on, and the key results get a one-line <strong>Why</strong>. Each lab ends with a <strong>Takeaway</strong>, a <strong>Write down</strong> checklist for your notes, and a <strong>Clean up</strong> section.</p>
+<p>Background on why each module exists is in the <a href="/k8s-academy/phases/02-etcd/">Phase 2 reading</a>. These pages hold only what you type and what you should see.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">No Kubernetes in this phase</p>
+<p>No kubelet, no CNI, no controllers: just etcd. That’s why a phase this long fits a small homelab, and why it gives the most depth per MB of any phase.</p>
+</div>
+<h2 id="whats-running-when">What’s running when<a class="hl" href="#whats-running-when" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Labs</th>
+<th>Environment</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–4, 13</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#build-guest"><code>forge</code></a> only</td>
+<td>No cluster needed. The two blobless clones from lab 1 stay there all phase, and every <code>file:line</code> you cite refers to a sha in one of them</td>
+</tr>
+<tr>
+<td>5–28</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#etcd-only"><code>etcd-only</code></a>: three members at <code>.160</code>–<code>.162</code></td>
+<td>3.0GB of the <a href="/k8s-academy/strands/lab-topologies/#ceiling">9.5GB budget</a>. Built in lab 5 and kept up throughout</td>
+</tr>
+<tr>
+<td>29</td>
+<td><code>etcd-only</code>, then destroyed</td>
+<td>Lab 29 ends the cluster and the phase</td>
+</tr>
+</tbody>
+</table>
+<p>The phase is pinned to <strong>etcd 3.6</strong>: <a href="/k8s-academy/labs/02/05-three-members-by-hand/">lab 5</a> installs the newest 3.6 patch release, not the newest release. The cluster is <strong>deliberately unencrypted</strong>. <a href="/k8s-academy/labs/02/05-three-members-by-hand/">Lab 5</a> explains why. Every command here is one <code>--cacert/--cert/--key</code> triple short of what you’d run against a kubeadm cluster’s etcd.</p>
+<div class="admonition warning">
+<p class="admonition-title">Clean up after every lab, except where it says not to</p>
+<p>Cleaning up means deleting what the lab created, not tearing down the cluster. Two labs leave the store dirty on purpose, because a compaction with nothing to compact measures nothing: <a href="/k8s-academy/labs/02/17-synced-unsynced-victim/">lab 17</a> keeps its keys for <a href="/k8s-academy/labs/02/20-compaction-frees-no-disk/">lab 20</a>, and lab 20 keeps its inflated <code>db</code> for <a href="/k8s-academy/labs/02/21-defrag-frees-disk-and-blocks/">lab 21</a>. Their Clean up sections say so. Don’t tidy past them.</p>
+</div>
+<h2 id="module-20-source-archaeology">Module 2.0 — Source archaeology<a class="hl" href="#module-20-source-archaeology" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 1–4 · <a href="/k8s-academy/phases/02-etcd/#m2-0">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/02/01-two-blobless-clones/" data-key="lab-done-02-1"><span class="lab__n">1</span><span><span class="lab__t">Two clones, and an entry point that resolves</span><span class="lab__w">The tree every citation this month is checked against, and the sha that makes it checkable.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/02-date-the-mvcc-move/" data-key="lab-done-02-2"><span class="lab__n">2</span><span><span class="lab__t">The release that moved mvcc/ under server/</span><span class="lab__w"><code>git log --follow</code> across a rename, cross-checked from the other end so one technique isn't one result.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/03-prove-the-raft-extraction/" data-key="lab-done-02-3"><span class="lab__n">3</span><span><span class="lab__t">Raft is a second repository, and here is when it became one</span><span class="lab__w"><code>--diff-filter=D</code> finds the commit that deleted a path, which the current tree never shows.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/04-refute-a-published-path/" data-key="lab-done-02-4"><span class="lab__n">4</span><span><span class="lab__t">Break one published citation, on purpose</span><span class="lab__w">The pickaxe, and the first answer that has to be a sha, not a paragraph.</span></span></a>
+</div>
+<h2 id="module-21-mvcc-and-revisions">Module 2.1 — MVCC and revisions<a class="hl" href="#module-21-mvcc-and-revisions" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 5–10 · <a href="/k8s-academy/phases/02-etcd/#m2-1">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/02/05-three-members-by-hand/" data-key="lab-done-02-5"><span class="lab__n">5</span><span><span class="lab__t">Three members, wired together by hand</span><span class="lab__w">The flags the restore drill depends on, met three weeks early as "the flags that made it start".</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/06-ten-writes-and-a-compaction/" data-key="lab-done-02-6"><span class="lab__n">6</span><span><span class="lab__t">Predict which historical reads survive a compaction</span><span class="lab__w"><b>Gate condition 3.</b> The prediction is the exercise. The run only marks it.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/07-decode-a-bbolt-key/" data-key="lab-done-02-7"><span class="lab__n">7</span><span><span class="lab__t">One raw bbolt key, decoded back to revision{main, sub}</span><span class="lab__w">The bbolt key is the revision, and the value carries the user key: the reverse of what most people assume.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/08-what-sub-is-for/" data-key="lab-done-02-8"><span class="lab__n">8</span><span><span class="lab__t">The transaction that puts two revisions inside one</span><span class="lab__w"><code>sub</code> is invisible to the API, which is why lab 7 had to read raw bytes.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/09-what-a-read-consults-first/" data-key="lab-done-02-9"><span class="lab__n">9</span><span><span class="lab__t">The index is in memory, and it is not free</span><span class="lab__w">Deleting keys doesn't give the memory back. Only compaction does.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/10-linearizable-versus-serializable/" data-key="lab-done-02-10"><span class="lab__n">10</span><span><span class="lab__t">A stale read you caused on purpose</span><span class="lab__w"><b>Closes the question Phase 1 left open</b>, and shows a wrong answer arriving with no error.</span></span></a>
+</div>
+<h2 id="module-22-raft-the-library-versus-the-server">Module 2.2 — Raft, the library versus the server<a class="hl" href="#module-22-raft-the-library-versus-the-server" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 11–15 · <a href="/k8s-academy/phases/02-etcd/#m2-2">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/02/11-find-the-leader-and-move-it/" data-key="lab-done-02-11"><span class="lab__n">11</span><span><span class="lab__t">One leader, three logs, and a handover you asked for</span><span class="lab__w">The gap between committed and applied, which every later module lives in.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/12-kill-the-leader-read-the-term/" data-key="lab-done-02-12"><span class="lab__n">12</span><span><span class="lab__t">An election you did not ask for</span><span class="lab__w">A failed write isn't always a write that didn't happen. Consistent doesn't mean exactly-once.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/13-the-ready-advance-contract/" data-key="lab-done-02-13"><span class="lab__n">13</span><span><span class="lab__t">What the library obliges its caller to do, in order</span><span class="lab__w">No disk, no network, no clock. The library counts ticks, and that's why slow clusters hold elections.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/14-where-the-fsync-sits/" data-key="lab-done-02-14"><span class="lab__n">14</span><span><span class="lab__t">The leader write path, with the fsync in the right place</span><span class="lab__w">Why a leader may send before it syncs and a follower may not.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/15-partition-one-member/" data-key="lab-done-02-15"><span class="lab__n">15</span><span><span class="lab__t">2.C5 — cut one member off the peer port</span><span class="lab__w">A member that's healthy, answering, and refusing to serve. Only the client network still works.</span></span></a>
+</div>
+<h2 id="module-23-watch">Module 2.3 — Watch<a class="hl" href="#module-23-watch" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 16–19 · <a href="/k8s-academy/phases/02-etcd/#m2-3">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/02/16-resume-a-watch-from-a-revision/" data-key="lab-done-02-16"><span class="lab__n">16</span><span><span class="lab__t">A watch that starts in the past</span><span class="lab__w">Nothing marks where replay ends and live events begin, which is why informers list before they watch.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/17-synced-unsynced-victim/" data-key="lab-done-02-17"><span class="lab__n">17</span><span><span class="lab__t">Three sets a watcher can be in, and how it moves between them</span><span class="lab__w">A watcher doesn't choose its set. One that falls behind is fed by a periodic sweep of the store, not from the write path.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/18-compact-under-a-live-watcher/" data-key="lab-done-02-18"><span class="lab__n">18</span><span><span class="lab__t">Delete the history a watcher is still standing in</span><span class="lab__w">Two callers, two consequences, one error value.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/19-the-chain-four-layers-up/" data-key="lab-done-02-19"><span class="lab__n">19</span><span><span class="lab__t">One compaction, four layers, and the relist at the top</span><span class="lab__w"><b>Gate condition 1.</b> The only lab in the curriculum graded on recall.</span></span></a>
+</div>
+<h2 id="module-24-compaction-defrag-and-bbolt">Module 2.4 — Compaction, defrag and bbolt<a class="hl" href="#module-24-compaction-defrag-and-bbolt" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 20–23 · <a href="/k8s-academy/phases/02-etcd/#m2-4">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/02/20-compaction-frees-no-disk/" data-key="lab-done-02-20"><span class="lab__n">20</span><span><span class="lab__t">Compaction moves one number and not the other</span><span class="lab__w">"We compacted and the disk is still full" isn't a bug in any layer.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/21-defrag-frees-disk-and-blocks/" data-key="lab-done-02-21"><span class="lab__n">21</span><span><span class="lab__t">Defrag returns the disk and stops the member while it does</span><span class="lab__w">bbolt has one writer at a time, so there's no incremental defrag. Never use <code>--cluster</code>.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/22-auto-compaction-runs-without-you/" data-key="lab-done-02-22"><span class="lab__n">22</span><span><span class="lab__t">History that disappears while you are not looking</span><span class="lab__w">The setting a real cluster ships with, and why <code>ErrCompacted</code> is usually nobody's fault.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/23-fill-the-quota/" data-key="lab-done-02-23"><span class="lab__n">23</span><span><span class="lab__t">2.C4 — drive it into NOSPACE and get it back</span><span class="lab__w">Deleting keys doesn't lower <code>dbSize</code>, so the alarm stays. The recovery has exactly one correct order: compact, defrag, then disarm.</span></span></a>
+</div>
+<h2 id="module-25-failure-corruption-and-recovery">Module 2.5 — Failure, corruption and recovery<a class="hl" href="#module-25-failure-corruption-and-recovery" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 24–28 · <a href="/k8s-academy/phases/02-etcd/#m2-5">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/02/24-the-on-disk-trio/" data-key="lab-done-02-24"><span class="lab__n">24</span><span><span class="lab__t">Three kinds of file, and which one you cannot lose</span><span class="lab__w">A member that can't be repaired is removed and re-added, not fixed.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/25-what-this-disk-violates/" data-key="lab-done-02-25"><span class="lab__n">25</span><span><span class="lab__t">Predict which timing this hardware breaks, then break it</span><span class="lab__w"><b>"etcd is slow" isn't a claim until it names a histogram.</b> This small box fails the way production does.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/26-corrupt-a-member/" data-key="lab-done-02-26"><span class="lab__n">26</span><span><span class="lab__t">2.C1 — write garbage into one page and find out who notices</span><span class="lab__w">The quiet corruption is the dangerous one: healthy, elected, and serving different answers.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/27-lose-quorum/" data-key="lab-done-02-27"><span class="lab__n">27</span><span><span class="lab__t">2.C2 — stop two of three and meet a cluster that cannot decide anything</span><span class="lab__w"><code>--force-new-cluster</code> isn't a repair. It's the operator stepping outside the protocol.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/02/28-restore-from-snapshot/" data-key="lab-done-02-28"><span class="lab__n">28</span><span><span class="lab__t">2.C3 — put the cluster back, and count what you lost</span><span class="lab__w">A restore rolls back the whole keyspace, and no error tells you what was lost.</span></span></a>
+</div>
+<h2 id="capstone">Capstone<a class="hl" href="#capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Lab 29 · <a href="/k8s-academy/phases/02-etcd/#capstone">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/02/29-the-capstone-writeup/" data-key="lab-done-02-29"><span class="lab__n">29</span><span><span class="lab__t">The capstone — one sitting, two artifacts, four citations</span><span class="lab__w">Graded as much on whether your <code>file:line</code> references hold up as on whether the cluster came back.</span></span></a>
+</div>
+<p>Labs 15, 23, 26, 27 and 28 are the phase’s <a href="/k8s-academy/phases/02-etcd/#chaos">chaos drills</a>, 2.C1 to 2.C5. Their titles carry the drill number.</p></div></div></article></main><script>
+    (function () {
+      const cards = document.querySelectorAll(".lab[data-key]");
+      const seen = new Set(); let n = 0;
+      cards.forEach((c) => {
+        let on = false; try { on = !!localStorage.getItem(c.dataset.key); } catch (e) {}
+        c.classList.toggle("done", on);
+        if (on && !seen.has(c.dataset.key)) { seen.add(c.dataset.key); n++; }
+      });
+      const total = new Set([...cards].map((c) => c.dataset.key)).size || 1;
+      document.getElementById("meter").style.width = (100 * n / total) + "%";
+      document.getElementById("meter-label").textContent = n + " of " + total + " done";
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>25. Predict which timing this hardware breaks, then break it · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/02/" style="color:inherit">Phase 2 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/02/01-two-blobless-clones/" class data-key="lab-done-02-1"><span class="n">1</span><span>Two clones, and an entry point that resolves</span></a></li><li><a href="/k8s-academy/labs/02/02-date-the-mvcc-move/" class data-key="lab-done-02-2"><span class="n">2</span><span>The release that moved mvcc/ under server/</span></a></li><li><a href="/k8s-academy/labs/02/03-prove-the-raft-extraction/" class data-key="lab-done-02-3"><span class="n">3</span><span>Raft is a second repository, and here is when it became one</span></a></li><li><a href="/k8s-academy/labs/02/04-refute-a-published-path/" class data-key="lab-done-02-4"><span class="n">4</span><span>Break one published citation, on purpose</span></a></li><li><a href="/k8s-academy/labs/02/05-three-members-by-hand/" class data-key="lab-done-02-5"><span class="n">5</span><span>Three members, wired together by hand</span></a></li><li><a href="/k8s-academy/labs/02/06-ten-writes-and-a-compaction/" class data-key="lab-done-02-6"><span class="n">6</span><span>Predict which historical reads survive a compaction</span></a></li><li><a href="/k8s-academy/labs/02/07-decode-a-bbolt-key/" class data-key="lab-done-02-7"><span class="n">7</span><span>One raw bbolt key, decoded back to revision{main, sub}</span></a></li><li><a href="/k8s-academy/labs/02/08-what-sub-is-for/" class data-key="lab-done-02-8"><span class="n">8</span><span>The transaction that puts two revisions inside one</span></a></li><li><a href="/k8s-academy/labs/02/09-what-a-read-consults-first/" class data-key="lab-done-02-9"><span class="n">9</span><span>The index is in memory, and it is not free</span></a></li><li><a href="/k8s-academy/labs/02/10-linearizable-versus-serializable/" class data-key="lab-done-02-10"><span class="n">10</span><span>A stale read you caused on purpose</span></a></li><li><a href="/k8s-academy/labs/02/11-find-the-leader-and-move-it/" class data-key="lab-done-02-11"><span class="n">11</span><span>One leader, three logs, and a handover you asked for</span></a></li><li><a href="/k8s-academy/labs/02/12-kill-the-leader-read-the-term/" class data-key="lab-done-02-12"><span class="n">12</span><span>An election you did not ask for</span></a></li><li><a href="/k8s-academy/labs/02/13-the-ready-advance-contract/" class data-key="lab-done-02-13"><span class="n">13</span><span>What the library obliges its caller to do, in order</span></a></li><li><a href="/k8s-academy/labs/02/14-where-the-fsync-sits/" class data-key="lab-done-02-14"><span class="n">14</span><span>The leader write path, with the fsync in the right place</span></a></li><li><a href="/k8s-academy/labs/02/15-partition-one-member/" class data-key="lab-done-02-15"><span class="n">15</span><span>2.C5 — cut one member off the peer port</span></a></li><li><a href="/k8s-academy/labs/02/16-resume-a-watch-from-a-revision/" class data-key="lab-done-02-16"><span class="n">16</span><span>A watch that starts in the past</span></a></li><li><a href="/k8s-academy/labs/02/17-synced-unsynced-victim/" class data-key="lab-done-02-17"><span class="n">17</span><span>Three sets a watcher can be in, and how it moves between them</span></a></li><li><a href="/k8s-academy/labs/02/18-compact-under-a-live-watcher/" class data-key="lab-done-02-18"><span class="n">18</span><span>Delete the history a watcher is still standing in</span></a></li><li><a href="/k8s-academy/labs/02/19-the-chain-four-layers-up/" class data-key="lab-done-02-19"><span class="n">19</span><span>One compaction, four layers, and the relist at the top</span></a></li><li><a href="/k8s-academy/labs/02/20-compaction-frees-no-disk/" class data-key="lab-done-02-20"><span class="n">20</span><span>Compaction moves one number and not the other</span></a></li><li><a href="/k8s-academy/labs/02/21-defrag-frees-disk-and-blocks/" class data-key="lab-done-02-21"><span class="n">21</span><span>Defrag returns the disk and stops the member while it does</span></a></li><li><a href="/k8s-academy/labs/02/22-auto-compaction-runs-without-you/" class data-key="lab-done-02-22"><span class="n">22</span><span>History that disappears while you are not looking</span></a></li><li><a href="/k8s-academy/labs/02/23-fill-the-quota/" class data-key="lab-done-02-23"><span class="n">23</span><span>2.C4 — drive it into NOSPACE and get it back</span></a></li><li><a href="/k8s-academy/labs/02/24-the-on-disk-trio/" class data-key="lab-done-02-24"><span class="n">24</span><span>Three kinds of file, and which one you cannot lose</span></a></li><li><a href="/k8s-academy/labs/02/25-what-this-disk-violates/" class="on" data-key="lab-done-02-25"><span class="n">25</span><span>Predict which timing this hardware breaks, then break it</span></a></li><li><a href="/k8s-academy/labs/02/26-corrupt-a-member/" class data-key="lab-done-02-26"><span class="n">26</span><span>2.C1 — write garbage into one page and find out who notices</span></a></li><li><a href="/k8s-academy/labs/02/27-lose-quorum/" class data-key="lab-done-02-27"><span class="n">27</span><span>2.C2 — stop two of three and meet a cluster that cannot decide anything</span></a></li><li><a href="/k8s-academy/labs/02/28-restore-from-snapshot/" class data-key="lab-done-02-28"><span class="n">28</span><span>2.C3 — put the cluster back, and count what you lost</span></a></li><li><a href="/k8s-academy/labs/02/29-the-capstone-writeup/" class data-key="lab-done-02-29"><span class="n">29</span><span>The capstone — one sitting, two artifacts, four citations</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 2.25</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/02/25-what-this-disk-violates.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Predict which timing this hardware breaks, then break it</h1></div><div class="prose"><p><a id="what-this-disk-violates"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> from etcd’s <code>hardware</code> and <code>performance</code> docs, and <strong>before measuring</strong>, you name which latency expectation a 35 W i5 with a contended disk breaks. Then you make etcd log the lines that say so, and explain each one from the <code>fsync</code> placement you found in <a href="/k8s-academy/labs/02/14-where-the-fsync-sits/">lab 14</a>.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#etcd-only"><code>etcd-only</code></a> is up with three healthy members. Answer <a href="/k8s-academy/phases/02-etcd/#m2-5">module 2.5’s</a> <code>performance</code> + <code>hardware</code> question first, and reread <a href="/k8s-academy/labs/02/13-the-ready-advance-contract/">lab 13’s</a> step 6: the raft library counts <strong>ticks</strong>, not milliseconds. That is the mechanism behind everything here.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>A cluster with plenty of CPU and RAM and a contended disk fails the way production etcd fails: as an <em>availability</em> problem that looks like a network problem. This box reproduces that, which is why the phase is worth a month on it. The habit to keep: <strong>“etcd is slow” is not a claim until it names a histogram</strong>: which one moved, at which quantile, against which recommended ceiling.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-predict-in-writing">1. Predict, in writing<a class="hl" href="#1-predict-in-writing" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Before you touch anything, write down from the docs:</p>
+<ul>
+<li>the recommended ceiling for WAL <code>fsync</code> p99, and for backend commit p99;</li>
+<li>the rule for deriving <code>--heartbeat-interval</code> and <code>--election-timeout</code> from RTT.</li>
+</ul>
+<p>Then say which of the four numbers you expect <code>factory</code> to break first under load, and which it meets easily.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>your notes say WAL <code>fsync</code> p99 under 10 ms and backend commit p99 under 25 ms. Heartbeat is about the round-trip time between members, and the election timeout is at least 10 × RTT (defaults: 100 ms and 1000 ms).</p>
+</details>
+<h3 id="2-measure-the-disk-baseline">2. Measure the disk baseline<a class="hl" href="#2-measure-the-disk-baseline" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>endpoint status</code> will not tell you this. The histograms will:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> n </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 160</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 161</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 162</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "== </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> http://10.10.10.</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:2379/metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^etcd_disk_wal_fsync_duration_seconds_bucket'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -8</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>cumulative bucket counts. Most <code>fsync</code>s land in the low-millisecond buckets.</p>
+</details>
+<p><strong>Why:</strong> read the buckets, not the mean. The cumulative counts show the tail, and the tail decides elections.</p>
+<h3 id="3-measure-the-network">3. Measure the network<a class="hl" href="#3-measure-the-network" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Half the derivation depends on RTT:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ping</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 10.10.10.161</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> http://10.10.10.160:2379/metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^etcd_network_peer_round_trip_time_seconds_bucket'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -6</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>RTT well under a millisecond.</p>
+</details>
+<p><strong>Why:</strong> the <code>10.10.10.0/24</code> bridge links guests on one host. Its RTT is far below anything the derivation rule cares about, so the network side is comfortable.</p>
+<h3 id="4-make-the-disk-the-bottleneck-on-the-leader">4. Make the disk the bottleneck, on the leader<a class="hl" href="#4-make-the-disk-the-bottleneck-on-the-leader" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Check which member leads. If it is not <code>.160</code>, move leadership there, as in <a href="/k8s-academy/labs/02/11-find-the-leader-and-move-it/">lab 11</a>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> endpoint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --cluster</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> table</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> move-leader</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">member-id-of-.16</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">0></span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">      # only if .160 is not the leader</span></span></code></pre>
+<p>Start the load:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.160</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo dd if=/dev/zero of=/var/lib/load bs=1M count=4000 oflag=dsync'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;</span></span></code></pre>
+<p>While it runs, drive writes and watch the logs on all three:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">while</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> true</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> put</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /slowdisk/k</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">date</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> +%s%N)"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> FAIL</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.160</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'journalctl -u etcd -f'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>writes slow down, and some may print <code>FAIL</code>. Warnings start to appear in the logs.</p>
+</details>
+<p><strong>Why:</strong> all three guests sit on one consumer SSD. <code>dd</code> on <code>.160</code> slows <code>fsync</code> on every member, not only the leader.</p>
+<h3 id="5-collect-the-log-lines">5. Collect the log lines<a class="hl" href="#5-collect-the-log-lines" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>There are several, and they mean different things. Capture each one verbatim and pair it with its cause:</p>
+<ul>
+<li>applying entries taking too long;</li>
+<li>failing to send a heartbeat on time;</li>
+<li>a slow read-index, or an overloaded server;</li>
+<li>if you push hard enough, a leader change with nothing having failed.</li>
+</ul>
+<details class="expect">
+<summary>Expect</summary>
+<p>lines like these (3.6 wording):</p>
+</details>
+<ul>
+<li><code>apply request took too long</code></li>
+<li><code>leader failed to send out heartbeat on time; took too long, leader is overloaded likely from slow disk</code></li>
+<li><code>waiting for ReadIndex response took too long, retrying</code></li>
+<li><code>slow fdatasync</code>, if a single WAL sync takes more than a second.</li>
+</ul>
+<h3 id="6-remove-the-load-and-let-it-settle">6. Remove the load and let it settle<a class="hl" href="#6-remove-the-load-and-let-it-settle" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Stop the <code>dd</code> if it is still running, then:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.160</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo rm -f /var/lib/load'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> http://10.10.10.160:2379/metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^etcd_server_leader_changes_seen_total'</span></span></code></pre>
+<p>Run the step 2 loop again.</p>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>WAL <code>fsync</code> p99 moved by about an order of magnitude under <code>dd</code>.</li>
+<li><code>etcd_server_leader_changes_seen_total</code> may have gone up, with every member healthy the whole time.</li>
+</ul>
+<h3 id="7-explain-the-election-without-the-word-slow">7. Explain the election without the word <em>slow</em><a class="hl" href="#7-explain-the-election-without-the-word-slow" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>If you got an election, explain it as a chain:</p>
+<ol>
+<li>The process blocks in <code>fsync</code>.</li>
+<li>Its tick loop does not run.</li>
+<li>The election timer is counted in ticks.</li>
+<li>A member that has not heard from the leader for <code>election-timeout</code> worth of ticks starts a campaign.</li>
+<li>The leader was never gone.</li>
+</ol>
+<p>Say which of these steps is a design choice and which is a consequence.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>counting time in ticks is the design choice (from <a href="/k8s-academy/labs/02/13-the-ready-advance-contract/">lab 13</a>). The rest are consequences.</p>
+</details>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>This hardware breaks the disk expectation, not the network one. A disk that stalls <code>fsync</code> stalls the ticks, and a stalled tick looks like a dead leader.</p>
+</blockquote>
+<p><a href="/k8s-academy/strands/talks/#etcd">The <em>Debugging etcd</em> talk</a> is the companion to this lab. Watch it while step 4 runs, not afterwards.</p>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Your prediction from step 1, next to what you measured.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The four log lines and their causes.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The ticks-versus-milliseconds sentence from step 7. You will want it when a real cluster starts electing and every member is up.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> del</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --prefix</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /slowdisk/</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.160</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ls -l /var/lib/load'</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">     # must say: No such file or directory</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> endpoint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> health</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --cluster</span></span></code></pre>
+<p>The topology stays up.</p>
+<details class="admonition info">
+<summary>Resource notes</summary>
+<p><code>dd</code> writes 4 GB to <code>.160</code>’s 10G disk, and step 6 removes it. <strong>Check it is gone.</strong> A 4 GB file left behind will make <a href="/k8s-academy/labs/02/26-corrupt-a-member/">the corruption drill’s</a> recovery fail for a reason that has nothing to do with corruption. Nothing else is added, and no member is harmed. This drill only makes them slow.</p>
+</details></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-02-25" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/02/24-the-on-disk-trio/">← 24. Three kinds of file, and which one you cannot lose</a><a href="/k8s-academy/labs/02/26-corrupt-a-member/">26. 2.C1 — write garbage into one page and find out who notices →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>1. Predict which PV a PVC will bind to · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/08/" style="color:inherit">Phase 8 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/08/01-predict-the-bind/" class="on" data-key="lab-done-08-1"><span class="n">1</span><span>Predict which PV a PVC will bind to</span></a></li><li><a href="/k8s-academy/labs/08/02-released-not-available/" class data-key="lab-done-08-2"><span class="n">2</span><span>A released PV does not return to the pool</span></a></li><li><a href="/k8s-academy/labs/08/03-rewrite-a-claimref/" class data-key="lab-done-08-3"><span class="n">3</span><span>Binding is reconciled state, not a transaction</span></a></li><li><a href="/k8s-academy/labs/08/04-delayed-binding-observed/" class data-key="lab-done-08-4"><span class="n">4</span><span>Delayed binding, observed delaying something</span></a></li><li><a href="/k8s-academy/labs/08/05-zone-mismatch-by-construction/" class data-key="lab-done-08-5"><span class="n">5</span><span>Build the failure that delayed binding prevents</span></a></li><li><a href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/" class data-key="lab-solved-08-06"><span class="n">6</span><span>Five Claims, All Pending</span><span class="kind-dot" title="Challenge"></span></a></li><li><a href="/k8s-academy/labs/08/07-volume-to-mount-trace/" class data-key="lab-done-08-7"><span class="n">7</span><span>Follow one volume down to a mount line</span></a></li><li><a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/" class data-key="lab-done-08-8"><span class="n">8</span><span>Unmount a volume out from under a running pod</span></a></li><li><a href="/k8s-academy/labs/08/09-expansion-two-phase/" class data-key="lab-done-08-9"><span class="n">9</span><span>Expansion is two phases, and you can get stuck between them</span></a></li><li><a href="/k8s-academy/labs/08/10-snapshot-and-restore/" class data-key="lab-done-08-10"><span class="n">10</span><span>Snapshot a volume, destroy the source, restore from it</span></a></li><li><a href="/k8s-academy/labs/08/11-finalizer-deadlock/" class data-key="lab-done-08-11"><span class="n">11</span><span>A PVC that will not delete, cleared correctly</span></a></li><li><a href="/k8s-academy/labs/08/12-csi-driver-sanity/" class data-key="lab-done-08-12"><span class="n">12</span><span>A CSI driver that passes csi-sanity, with no Kubernetes anywhere</span></a></li><li><a href="/k8s-academy/labs/08/13-csi-driver-in-cluster/" class data-key="lab-done-08-13"><span class="n">13</span><span>Deploy the driver with its sidecars and provision a volume with it</span></a></li><li><a href="/k8s-academy/labs/08/14-chaos-slow-disk/" class data-key="lab-done-08-14"><span class="n">14</span><span>Chaos drill 8.C1 — a slow disk under a live workload</span></a></li><li><a href="/k8s-academy/labs/08/15-chaos-io-errors/" class data-key="lab-done-08-15"><span class="n">15</span><span>Chaos drill 8.C2 — I/O errors on a fraction of calls</span></a></li><li><a href="/k8s-academy/labs/08/16-chaos-detach-failure/" class data-key="lab-done-08-16"><span class="n">16</span><span>Chaos drill 8.C3 — make your own driver refuse to unstage</span></a></li><li><a href="/k8s-academy/labs/08/17-chaos-disk-fill/" class data-key="lab-done-08-17"><span class="n">17</span><span>Chaos drill 8.C5 — fill the disk</span></a></li><li><a href="/k8s-academy/labs/08/18-chaos-kubelet-restart/" class data-key="lab-done-08-18"><span class="n">18</span><span>Chaos drill 8.C6 — restart the kubelet with mounts held</span></a></li><li><a href="/k8s-academy/labs/08/19-chaos-node-loss/" class data-key="lab-done-08-19"><span class="n">19</span><span>Chaos drill 8.C4 — lose a node with a volume attached</span></a></li><li><a href="/k8s-academy/labs/08/20-cka-drill-block/" class data-key="lab-done-08-20"><span class="n">20</span><span>The CKA drill block, as a timed harness</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 8.1</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/08/01-predict-the-bind.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Predict which PV a PVC will bind to</h1></div><div class="prose"><p><a id="predict-the-bind"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> to name the PV a PVC will bind to <em>before</em> you apply it, by walking <code>findBestMatchForClaim</code> in your head. The target is five right out of five, plus one claim you predict cannot bind.</p>
+<p><strong>Before you start:</strong> answer <a href="/k8s-academy/phases/08-storage/#m8-2">Module 8.2’s reading question</a> from <code>index.go</code>: the order <code>findBestMatchForClaim</code> walks candidates in, and the tie-break when two PVs both fit. This lab is worthless as trial and error. Phase 7’s <code>pair</code> must be <a href="/k8s-academy/strands/lab-topologies/#teardown">torn down</a>; this lab builds a fresh <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>.</p>
+<p><strong>Keep it running:</strong> <code>pair</code> and the six PVs. <a href="/k8s-academy/labs/08/02-released-not-available/">Lab 2</a> uses them.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>A static PV is matched, not chosen. The controller filters by access mode, size, class, selector and phase, then takes the smallest fit. If you can run that filter in your head, a PVC that binds to the “wrong” PV stops being a mystery. The bind also wastes capacity in ways nobody notices until the disk bill arrives.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-make-sure-phase-7s-pair-is-gone">1. Make sure Phase 7’s <code>pair</code> is gone<a class="hl" href="#1-make-sure-phase-7s-pair-is-gone" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hopper</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'cd factory &#x26;&#x26; just tofu labs destroy'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>OpenTofu destroys the old <code>pair</code>, or reports nothing to destroy if Phase 7’s Clean up already did it.</p>
+</details>
+<h3 id="2-bring-up-pair">2. Bring up <code>pair</code><a class="hl" href="#2-bring-up-pair" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The <a href="/k8s-academy/strands/lab-topologies/#provision">standard way</a>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hopper</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> factory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pull</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tofu</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> labs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -var</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'topology=pair'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gate</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 130</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gate</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 131</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> play</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>both gates pass and <code>just play</code> finishes without failed tasks.</p>
+</details>
+<h3 id="3-install-kubernetes-and-join-the-nodes">3. Install Kubernetes and join the nodes<a class="hl" href="#3-install-kubernetes-and-join-the-nodes" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Run <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a> on both nodes. Then build the cluster as in <a href="/k8s-academy/labs/01/01-provision-and-kubeadm-init/"><code>labs/01/01</code></a>. On <code>pair-cp</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> images</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pull</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> init</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --pod-network-cidr=10.244.0.0/16</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --apiserver-advertise-address=10.10.10.130</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $HOME</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/.kube</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cp</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/admin.conf</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $HOME</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/.kube/config</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chown</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">id</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">id</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -g</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">) $HOME</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/.kube/config</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml</span></span></code></pre>
+<p>Run the printed <code>kubeadm join</code> line on <code>pair-worker</code> under <code>sudo</code>. Back on <code>pair-cp</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>both nodes <code>Ready</code>. <code>get storageclass</code> says <code>No resources found</code>: a kubeadm cluster has no StorageClass and no provisioner.</p>
+</details>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>All commands run on <code>pair-cp</code>.</p>
+<h3 id="1-create-the-six-pvs-and-one-storageclass">1. Create the six PVs and one StorageClass<a class="hl" href="#1-create-the-six-pvs-and-one-storageclass" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The six PVs differ along exactly the axes the matcher tests: size (5Gi, 10Gi), access mode (RWO, RWX), class (<code>""</code> or <code>manual</code>) and a label. All are <code>hostPath</code> with <code>Retain</code>. The <code>manual</code> class is marked default, so that leaving the class out and writing <code>""</code> mean different things.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StorageClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: manual</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  annotations: {storageclass.kubernetes.io/is-default-class: "true"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">provisioner: kubernetes.io/no-provisioner</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">volumeBindingMode: Immediate</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: pv-5-rwo}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity: {storage: 5Gi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteOnce]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: ""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostPath: {path: /mnt/pv-5-rwo}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Retain</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: pv-5-rwx}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity: {storage: 5Gi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteMany]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: ""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostPath: {path: /mnt/pv-5-rwx}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Retain</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: pv-5-manual}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity: {storage: 5Gi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteOnce]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: manual</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostPath: {path: /mnt/pv-5-manual}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Retain</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: pv-10-rwo}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity: {storage: 10Gi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteOnce]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: ""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostPath: {path: /mnt/pv-10-rwo}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Retain</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: pv-10-rwx}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity: {storage: 10Gi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteMany]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: ""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostPath: {path: /mnt/pv-10-rwx}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Retain</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: pv-10-slow</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  labels: {tier: slow}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity: {storage: 10Gi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteOnce]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: ""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostPath: {path: /mnt/pv-10-slow}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Retain</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>six PVs, all <code>Available</code>, and a StorageClass <code>manual (default)</code>.</p>
+</details>
+<h3 id="2-open-two-watches">2. Open two watches<a class="hl" href="#2-open-two-watches" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>kubectl get --watch</code> takes one resource type, so <code>get pv,pvc --watch</code> fails. Use two terminals on <code>pair-cp</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --watch</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">    # terminal 1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --watch</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">   # terminal 2</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>both watches print their current lists and wait.</p>
+</details>
+<h3 id="3-write-the-six-predictions-before-you-apply-anything">3. Write the six predictions before you apply anything<a class="hl" href="#3-write-the-six-predictions-before-you-apply-anything" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>These are the claims, applied in this order in step 4. For each one, write in your journal the PV you expect and the rule that picks it.</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Request</th>
+<th>Class</th>
+<th>Extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c1</code></td>
+<td>1Gi RWO</td>
+<td><code>""</code></td>
+<td><code>selector: {matchLabels: {tier: slow}}</code></td>
+</tr>
+<tr>
+<td><code>c2</code></td>
+<td>7Gi RWO</td>
+<td><code>""</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>c3</code></td>
+<td>3Gi RWX</td>
+<td><code>""</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>c4</code></td>
+<td>1Gi RWO</td>
+<td>field left out</td>
+<td></td>
+</tr>
+<tr>
+<td><code>c5</code></td>
+<td>1Gi RWO</td>
+<td><code>""</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>c6</code></td>
+<td>20Gi RWO</td>
+<td><code>""</code></td>
+<td>the one you predict cannot bind</td>
+</tr>
+</tbody>
+</table>
+<p>For <code>c2</code>, also write how much capacity the bind wastes. For <code>c6</code>, write the reason it stays <code>Pending</code>.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>six written predictions, each with a reason, made before any claim exists.</p>
+</details>
+<h3 id="4-apply-the-claims-one-at-a-time-and-compare">4. Apply the claims one at a time and compare<a class="hl" href="#4-apply-the-claims-one-at-a-time-and-compare" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Apply each claim, look at the watches, and mark your prediction right or wrong before you apply the next one.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#DCBDFB">pvc</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">() {  </span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># name size mode class-line [extra-line]</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$3</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: {requests: {storage: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$2</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}}</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  $4</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  $5</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 1Gi</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ReadWriteOnce</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'storageClassName: ""'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'selector: {matchLabels: {tier: slow}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c2</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 7Gi</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ReadWriteOnce</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'storageClassName: ""'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c3</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 3Gi</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ReadWriteMany</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'storageClassName: ""'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c4</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 1Gi</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ReadWriteOnce</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ''</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c5</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 1Gi</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ReadWriteOnce</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'storageClassName: ""'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c6</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 20Gi</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ReadWriteOnce</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'storageClassName: ""'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Binds to</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c1</code></td>
+<td><code>pv-10-slow</code></td>
+<td>the selector filters first; size can’t beat it</td>
+</tr>
+<tr>
+<td><code>c2</code></td>
+<td><code>pv-10-rwo</code></td>
+<td>smallest RWO PV with class <code>""</code> that holds 7Gi; 3Gi wasted</td>
+</tr>
+<tr>
+<td><code>c3</code></td>
+<td><code>pv-5-rwx</code></td>
+<td>smallest PV that offers RWX</td>
+</tr>
+<tr>
+<td><code>c4</code></td>
+<td><code>pv-5-manual</code></td>
+<td>admission filled in the default class <code>manual</code>; only one PV has it</td>
+</tr>
+<tr>
+<td><code>c5</code></td>
+<td><code>pv-5-rwo</code></td>
+<td>smallest RWO PV with class <code>""</code> left</td>
+</tr>
+<tr>
+<td><code>c6</code></td>
+<td>nothing, <code>Pending</code></td>
+<td>no PV holds 20Gi, and class <code>""</code> means no provisioner may help</td>
+</tr>
+</tbody>
+</table>
+<p><code>pv-10-rwx</code> stays <code>Available</code>.</p>
+<p><strong>Why:</strong> the matcher groups candidate PVs by access-mode set and tries the groups with the fewest modes first. An RWO claim never matches an RWX-only PV, because the PV must offer every mode the claim asks for. Inside a group it skips PVs that are too small, in the wrong class, or fail the selector, and keeps the smallest that fits. There is no partial fulfilment: 7Gi on a 10Gi PV costs 10Gi.</p>
+<p>⚠️ <strong>If you applied <code>c2</code> before <code>c1</code>,</strong> <code>c2</code> might have taken <code>pv-10-slow</code>. Two equal-size PVs tie, and the tie goes to whichever the index returns first, which is not a fixed order. That is a good wrong prediction to write down.</p>
+<h3 id="5-read-why-c6-is-pending">5. Read why <code>c6</code> is Pending<a class="hl" href="#5-read-why-c6-is-pending" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c6</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/Events/,$p'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c4</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.storageClassName}{"\n"}'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>a <code>FailedBinding</code> event: <code>no persistent volumes available for this claim and no storage class is set</code>. <code>c4</code> reports class <code>manual</code>, which nobody wrote.</p>
+</details>
+<h3 id="6-look-at-both-halves-of-one-bind">6. Look at both halves of one bind<a class="hl" href="#6-look-at-both-halves-of-one-bind" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv-10-rwo</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.claimRef}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c2</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.volumeName}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv-10-rwo</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.annotations}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c2</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.annotations}{"\n"}'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the PV’s <code>claimRef</code> names <code>default/c2</code> with its UID. The PVC’s <code>volumeName</code> is <code>pv-10-rwo</code>. The PV carries <code>pv.kubernetes.io/bound-by-controller: "yes"</code>. The PVC carries both <code>pv.kubernetes.io/bind-completed: "yes"</code> and <code>pv.kubernetes.io/bound-by-controller: "yes"</code>.</p>
+</details>
+<p><strong>Why:</strong> the controller’s <code>bind()</code> writes the PV first and the PVC second, as two separate API calls. The bind is two-sided, and neither side alone is the truth. <a href="/k8s-academy/labs/08/03-rewrite-a-claimref/">Lab 3</a> pulls on that.</p>
+<h3 id="7-look-for-the-controllers-own-account">7. Look for the controller’s own account<a class="hl" href="#7-look-for-the-controllers-own-account" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> events</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --sort-by=.lastTimestamp</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'pvc\|claim\|volume'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-controller-manager</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --tail=200</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'volume\|claim'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the events show <code>FailedBinding</code> for <code>c6</code>. The controller-manager log shows little or nothing about the binds.</p>
+</details>
+<p><strong>Why:</strong> the PV controller logs its bind decisions at verbosity 2 and above, and kubeadm runs it at the default. The events and the two fields from step 6 are your evidence.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>A PV is matched, not chosen: access mode, class, selector and size filter, then the smallest fit wins, and the PVC pays for all of it.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The six predictions with outcomes, and at least one you got wrong, with why.</li>
+<li class="task-list-item"><input type="checkbox" disabled> One paragraph on the 3Gi wasted in <code>c2</code> and what it means for sizing PVs or a StorageClass.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The difference between <code>storageClassName: ""</code> and leaving the field out, in one sentence.</li>
+</ul>
+<p><a href="/k8s-academy/phases/08-storage/#checklist">The checklist requires the predictions</a>.</p>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Nothing. Leave <code>pair</code>, the six PVs, the claims and the <code>manual</code> StorageClass up. <a href="/k8s-academy/labs/08/02-released-not-available/">Lab 2</a> needs the six PVs.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-08-1" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/08/02-released-not-available/">2. A released PV does not return to the pool →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

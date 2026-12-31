@@ -1,0 +1,485 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The gate this post tells you to set in two places is gone from the half Kubernetes owns, the transcript of the bug still reproduces step for step on the only volume a single node can make by hand, and the fix the post says will never reach in-tree storage arrived eight releases later · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2021/" style="color:inherit">2021</a><span>11</span></div><ol><li><a href="/k8s-academy/blogwalk/2021/01-kubernetes-release-1-21-cronjob-ga/" class>The census row promises a manifest this post does not contain, the one API claim in it is the only thing here that did not move, and the command it closes with is wrong twice over: a flag name the pin has never spelled that way, and a gate that was deleted for winning</a></li><li><a href="/k8s-academy/blogwalk/2021/02-evolving-kubernetes-networking-with-the-gateway-api/" class>Every kind in this post has to be re-grouped before the apiserver will look at it, and then it refuses all of them anyway, because the pin ships none of this: the API is an add-on whose version the tree never names, and the one relationship that reversed kept the word the post gave it</a></li><li><a href="/k8s-academy/blogwalk/2021/03-using-finalizers-to-control-deletion/" class>Nine tenths of this tutorial still runs exactly as printed, which is what makes the rest worth an hour: one sentence was already false on the day it published, one field stopped being printed, and the one modern switch that promises to ignore finalizer constraints refuses this object</a></li><li><a href="/k8s-academy/blogwalk/2021/04-upcoming-changes-in-kubernetes-1-22/" class>The announcement lists eight removals where the guide it links to at the anchor it links to records twelve, its rehearsal recipe omits exactly the three of those it forgot, and the API version at the top of its own list is still what the apiserver sends to webhooks by default</a></li><li><a href="/k8s-academy/blogwalk/2021/05-run-nodes-with-swap-alpha/" class>The one configuration value this post documents does not parse at the pin, the default it names in parentheses is not the default any more, and both rows of its cgroups table are void</a></li><li><a href="/k8s-academy/blogwalk/2021/06-seccomp-default/" class>The gate reached stable and left the tree in seven releases, the default it was built to change is still Unconfined at the pin, and the post&#39;s two-step recipe now works only if you skip step one</a></li><li><a href="/k8s-academy/blogwalk/2021/07-read-write-once-pod-access-mode-alpha/" class>The access mode&#39;s own gate was deleted after v1.30, its migration recipe was promoted into a task page with the cat pictures intact, the eighty-seven lines written for storage vendors left no trace anywhere, and a second gate named after it went stable one release before the pin</a></li><li><a href="/k8s-academy/blogwalk/2021/08-qos-memory-resources/" class>Fifteen releases in alpha, beta on the newest release the pin carries, a throttling formula replaced by a different one, a default factor documented twice with two different answers, and the memory.min this post is built around is now set only by a field the post never names</a></li><li><a href="/k8s-academy/blogwalk/2021/09-pod-security-admission-beta/" class>The gate that switched this on is gone, the configuration file this post builds will not start an API server on the pin, an unlabelled namespace is still privileged because the plan quoted here never shipped, and the control the version pin exists for moved again eleven releases later</a></li><li><a href="/k8s-academy/blogwalk/2021/10-prevent-persistentvolume-leaks/" class="on">The gate this post tells you to set in two places is gone from the half Kubernetes owns, the transcript of the bug still reproduces step for step on the only volume a single node can make by hand, and the fix the post says will never reach in-tree storage arrived eight releases later</a></li><li><a href="/k8s-academy/blogwalk/2021/11-statefulset-pvc-auto-deletion/" class>Three lines under a shortcode that reads stable since v1.32, the page still tells you to switch this on in two components, the half of the matrix that deletes a claim does it by making the doomed Pod the claim&#39;s owner, and the beta announcement seventeen months later is this post again</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2021/10-prevent-persistentvolume-leaks.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The gate this post tells you to set in two places is gone from the half Kubernetes owns, the transcript of the bug still reproduces step for step on the only volume a single node can make by hand, and the fix the post says will never reach in-tree storage arrived eight releases later</h1></div><div class="prose"><p><a id="kubernetes-1-23-prevent-persistentvolume-leaks-when-deleting-out-of-order"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2021/12/15/kubernetes-1-23-prevent-persistentvolume-leaks-when-deleting-out-of-order/">Kubernetes 1.23: Prevent PersistentVolume leaks when deleting out of
+order</a>,
+2021-12-15, by Deepak Kinni (VMware) — 199 lines, 8,471 bytes, one author and one vendor. Half of it
+is a transcript of a bug, reproduced at a shell prompt; the other half announces the alpha gate that
+fixes it. That gate went on to spend eight releases at alpha, which only two of the gates the pin
+has since deleted ever beat.</p>
+<p><strong>As written</strong></p>
+<p><code>:10-16</code> sets up the vocabulary and the expectation. A PersistentVolume is associated with a reclaim
+policy; where that policy is <code>Delete</code>, <code>the expectation is that the storage backend releases the storage resource that was allocated for the PV</code>, and so <code>the reclaim policy needs to honored on PV deletion</code> — the missing <code>be</code> is in the pin. <code>:18-19</code> announces the fix as an alpha feature in v1.23
+that <code>lets you configure a cluster to behave that way</code>.</p>
+<p><code>:22-31</code> is the setup for the bug. A PV and a PVC are <code>Bound</code>; the PVs themselves <code>are backed by a volume allocated by the storage backend</code>; and then the sentence the whole post turns on: <code>there are no restrictions to delete a PV prior to deleting a PVC</code>. Nothing stops you doing it in the wrong
+order, and the wrong order is the one an administrator reaches for when they are cleaning up storage
+rather than cleaning up an application.</p>
+<p><code>:33-95</code> is the reproduction, and it is the part worth running. <code>:35-45</code> retrieves a bound PVC,
+<code>example-vanilla-block-pvc</code>, holding a 5Gi <code>ReadWriteOnce</code> volume from the class
+<code>example-vanilla-block-sc</code>. <code>:47-59</code> deletes the PV that PVC is bound to: the cluster blocks, <code>the kubectl tool does not return back control to the shell</code>, and the transcript ends with a typed <code>^C</code>
+under a line claiming the PV was <code>deleted</code>. <code>:61-70</code> shows the PV afterwards, in <code>Terminating</code>.
+<code>:72-92</code> deletes the PVC — which succeeds immediately — and then shows that the PV is gone too:
+<code>Error from server (NotFound)</code>. <code>:94-95</code> supplies the point: <code>Although the PV is deleted the underlying storage resource is not deleted, and needs to be removed manually.</code></p>
+<p><code>:97-102</code> states the defect in the abstract. The reclaim policy <code>is currently ignored under certain circumstance</code>; for a bound pair <code>the ordering of deletion determines whether the PV reclaim policy is honored</code>; delete the PVC first and it is honoured, delete the PV first and it is not, and <code>the associated storage asset in the external infrastructure is not removed</code>. That is a leak with no
+error, no event and no object left behind to find it by.</p>
+<p><code>:104-106</code> announces the new behaviour: the underlying storage object <code>is deleted from the backend when users attempt to delete a PV manually</code>. <code>:108-113</code> is the enablement instruction, and it has
+three parts — upgrade to v1.23, run the CSI <code>external-provisioner</code> at <code>version 4.0.0, or later</code>, and
+enable the <code>HonorPVReclaimPolicy</code> feature gate in two places, <code>for the external-provisioner and for the kube-controller-manager</code>. <code>:115-117</code> then rules a whole class of storage out of the fix: <code>If you're not using a CSI driver to integrate with your storage backend, the fix isn't available</code>,
+because <code>the Kubernetes project doesn't have a current plan to fix the bug for in-tree storage drivers: the future of those in-tree drivers is deprecation and migration to CSI.</code></p>
+<p><code>:119-171</code> is the mechanism. <code>:121</code> names it: a finalizer,
+<code>external-provisioner.volume.kubernetes.io/finalizer</code>, added <code>on new and existing PVs</code>, and <code>only removed after the storage from backend is deleted</code>. <code>:129-166</code> prints a real PV carrying it —
+provisioned by <code>csi.vsphere.vmware.com</code>, <code>persistentVolumeReclaimPolicy: Delete</code> at <code>:161</code>, and two
+finalizers at <code>:136-138</code>, the old <code>kubernetes.io/pv-protection</code> above the new one. <code>:168-171</code>
+explains what that buys and sends the reader to <a href="/k8s-academy/blogwalk/2021/03-using-finalizers-to-control-deletion/">the finalizer
+tutorial</a> for the general mechanism, seven months older
+and three rows up this year’s shelf.</p>
+<p><code>:173-177</code> covers CSI migrated volumes: the fix applies to them, but if <code>HonorPVReclaimPolicy</code> is
+enabled on 1.23 while CSI Migration is disabled, <code>the finalizer is removed from the PV object if it exists</code>. <code>:179-182</code> gives the two caveats — the fix is for CSI and migrated volumes only, <code>In-tree volumes will exhibit older behavior</code>, and the gate is alpha in the external-provisioner, <code>disabled by default, and needs to be enabled explicitly</code>. <code>:184-187</code> cites KEP-2644 in <code>sig-storage</code> and the
+volume leak issue, <code>kubernetes-csi/external-provisioner</code> number 546. <code>:189-199</code> is the usual
+invitation and the thanks, to Jan Šafránek, Xing Yang and Matthew Wong.</p>
+<p><strong>As it runs now</strong> — the bug is fixed, the gate that fixed it has been deleted, and the reproduction
+at <code>:33-95</code> still runs unchanged on the one kind of volume a single-node cluster can make without
+installing anything.</p>
+<p><strong>The gate was removed in the release before the pin.</strong> <code>HonorPVReclaimPolicy</code> went stable at v1.33
+and its file records a last stage ending at v1.35, so it is gone from v1.36 onward. Of the 230 gate
+files in the pin that declare <code>removed: true</code>, only five have a last stage ending later than v1.34,
+and only three end at v1.35: this one, <code>CSIMigrationPortworx</code> and <code>InTreePluginPortworxUnregister</code>.
+The other two are the last of the in-tree migration switches. The release that finished retiring
+this post’s fix is the release that finished the migration the post said would happen instead of the
+fix.</p>
+<p><strong>Half of the enablement instruction now stops the control plane.</strong> <code>:112-113</code> says to enable the
+gate <code>for the kube-controller-manager</code>. Give kube-controller-manager
+<code>--feature-gates=HonorPVReclaimPolicy=true</code> on a v1.37 cluster and it does not start; the name is
+not unknown in the sense of a typo, it is a name the binary used to accept and no longer does. Step
+2 does this on purpose, because the failure is the clearest available statement of what <code>removed: true</code> means.</p>
+<p><strong>The other half was never Kubernetes’ to give, and the pin cannot tell you about it.</strong> The CSI
+<code>external-provisioner</code> is a separate binary from a separate repository, with its own release stream
+and its own <code>--feature-gates</code> flag. <code>:111</code> pins it at <code>version 4.0.0, or later</code>; nothing in the
+pinned website tree states which version of it carries the feature, what its default is now, or
+whether the flag still exists there. A cluster with no CSI driver installed has no place to put the
+second half of the instruction at all.</p>
+<p><strong>The reproduction still reproduces, and the documentation supplies the apparatus.</strong>
+<code>persistent-volumes.md:123-176</code> is the Storage Object in Use Protection section, and <code>:136</code> gives
+the rule that makes the leak possible: <code>PV removal is postponed until the PV is no longer bound to a PVC.</code> Postponed, not cancelled — the deletion is already recorded, so the moment the claim goes the
+PV object goes with it, before anything has reclaimed anything. The page’s worked example at
+<code>:158-176</code> is a <code>hostPath</code> PersistentVolume with <code>Reclaim Policy: Delete</code> sitting in <code>Terminating</code>
+with <code>Finalizers: [kubernetes.io/pv-protection]</code>, which is the post’s <code>:61-70</code> with the vSphere
+taken out.</p>
+<p><strong>The fix the post ruled out for in-tree storage arrived eight releases later.</strong>
+<code>persistent-volumes.md:262-264</code> names a second finalizer, <code>kubernetes.io/pv-controller</code>, <code>introduced in v1.31</code>, <code>added to dynamically provisioned in-tree plugin volumes and skipped for statically provisioned in-tree plugin volumes</code>. v1.31 is the release <code>HonorPVReclaimPolicy</code> went beta. The
+project did not stand by <code>doesn't have a current plan to fix the bug for in-tree storage drivers</code>;
+it shipped the in-tree half of the fix in the same release it promoted the CSI half, and left the
+static case out on purpose.</p>
+<p><strong>Which makes the class of volume that finalizer applies to almost empty by the pin.</strong>
+<code>persistent-volumes.md:499-509</code> lists the plugin types still supported — <code>csi</code>, <code>fc</code>, <code>hostPath</code>,
+<code>iscsi</code>, <code>local</code>, <code>nfs</code> — and exactly one in-tree provisioner name survives anywhere in
+<code>storage-classes.md</code>: <code>kubernetes.io/vsphere-volume</code>, at <code>:290</code>, <code>:313</code> and <code>:327</code>, for a type that
+sits in the next list down and has been migrating since v1.25. <code>storage-classes.md:478</code> says <code>local</code>
+volumes do not support dynamic provisioning at all. <code>persistent-volumes.md:511-530</code> lists eight more
+that are deprecated but present, and seven of the eight carry <code>migration on by default</code> from a named
+release, the latest being <code>portworxVolume</code> at v1.31. <code>:532-549</code> lists eight that are simply <code>not available</code>. And <code>:321-323</code> closes the loop: when migration is enabled for an in-tree plugin, <code>the kubernetes.io/pv-controller finalizer is replaced by the external-provisioner.volume.kubernetes.io/finalizer finalizer</code>. A finalizer for in-tree dynamic
+volumes, in a release where in-tree dynamic volumes are all migrating to CSI.</p>
+<p><strong>The mechanism sentence is now the documentation’s sentence.</strong> <code>:121</code> says the behaviour is
+achieved by adding the finalizer to new and existing PVs and removing it only after the backend
+delete; <code>persistent-volumes.md:255-260</code> says finalizers ensure PVs with <code>Delete</code> <code>are deleted only after the backing storage are deleted</code>, and names the same finalizer as <code>introduced in v1.31</code> for
+<code>both dynamically provisioned and statically provisioned CSI volumes</code>. The post’s YAML at <code>:136-138</code>
+appears at <code>persistent-volumes.md:300</code> as a one-line <code>Finalizers:</code> field in the same order, in a
+<code>describe</code> of another vSphere CSI volume. <code>:325-328</code> states the guarantee the post’s title promises,
+in the project’s own words: the volume is deleted from the backend <code>irrespective of the order of deletion of PV and PVC</code>.</p>
+<p><strong>One version number in the post disagrees with the page that replaced it.</strong> <code>:121</code> says the
+finalizer is added <code>on new and existing PVs</code> and gives no version, because in December 2021 the
+answer was v1.23 behind an alpha gate. <code>persistent-volumes.md:258-260</code> now dates the same finalizer
+<code>introduced in v1.31</code>, the beta release, not the alpha one. Both statements are true of their own
+moment and the later one is the one a reader will find first.</p>
+<p><strong>The outbound link at <code>:171</code> still resolves, and the target points back.</strong> <code>:171</code> sends the reader
+to <code>Using Finalizers to Control Deletion</code>, the May 2021 post that is <a href="/k8s-academy/blogwalk/2021/03-using-finalizers-to-control-deletion/">row 03 of this same
+year</a>. <code>finalizers.md:100</code> ends the concept page by
+sending its reader to that same post. Between them, the two halves of this exercise’s subject — what
+a finalizer is, and what this particular finalizer is for — are one click apart in the pin and were
+written seven months apart in 2021.</p>
+<p><strong>Three typographical errors survive intact.</strong> <code>:16</code> has <code>needs to honored</code>, <code>:35</code> has <code>Retrieve an PVC</code>, and <code>:41</code> has <code>it's Bound PV</code>. None was ever corrected. The post has been superseded twice by
+later announcements of the same feature and nobody went back.</p>
+<p><strong>The diff, and why</strong> — five of the seven cases, and the two that matter most point in opposite
+directions: the instruction broke completely, and the bug it was written about did not move at all.</p>
+<p><strong>Broke: the enablement instruction, in both of its halves.</strong> <code>:112-113</code> names two places to set
+<code>HonorPVReclaimPolicy</code>. One of them is a Kubernetes component that now refuses the flag outright.
+The other is a third-party binary whose current behaviour the pin does not document and which a
+cluster without a CSI driver does not run. A reader following <code>:108-113</code> in order gets as far as
+<code>upgraded your cluster to the v1.23 release</code> before every remaining sentence is either impossible or
+unanswerable.</p>
+<p><strong>Overtaken by stasis: the bug.</strong> The transcript at <code>:33-95</code> is five years old and reproduces step
+for step on the pin, provided the volume is a statically created in-tree one — which is the only
+kind this exercise’s cluster can make without installing a driver. <code>persistent-volumes.md:264</code> says
+the in-tree finalizer is <code>skipped for statically provisioned in-tree plugin volumes</code>, so the skip is
+deliberate and current. The post described a defect, the project fixed the defect for the storage
+that mattered, and the original demonstration is still a working demonstration because the case it
+happens to use was never in scope.</p>
+<p><strong>The plan the project abandoned.</strong> <code>:115-117</code> is the strongest prediction in the post and it was
+wrong within eight releases. There was no plan to fix in-tree storage; v1.31 added
+<code>kubernetes.io/pv-controller</code> for dynamically provisioned in-tree volumes anyway. The half of the
+prediction that held is the other clause — <code>the future of those in-tree drivers is deprecation and migration to CSI</code> — which <code>persistent-volumes.md:511-530</code> and <code>:532-549</code> record in detail, sixteen
+plugin types deprecated or gone. Both halves in one sentence, and the confident half is the one that
+broke.</p>
+<p><strong>Still right: the mechanism, down to the field order.</strong> <code>:121</code> and <code>:168-171</code> describe a finalizer
+that blocks removal of the API object until the backend delete succeeds, and that is exactly what
+the pin describes at <code>persistent-volumes.md:255-260</code> and <code>:325-328</code>. The two-element <code>finalizers</code>
+list at <code>:136-138</code> is the same list, in the same order, as the <code>describe</code> output at
+<code>persistent-volumes.md:300</code>. Nothing here needs translating.</p>
+<p><strong>Retired by being agreed with.</strong> The post’s <code>How does it work?</code> section is now
+<code>persistent-volumes.md:252-328</code>, a titled subsection of the concept page, and the gate file itself
+sends its reader there — <code>HonorPVReclaimPolicy.md:26-28</code> is a link to
+<code>#persistentvolume-deletion-protection-finalizer</code> and nothing else. The gate page for a gate that no
+longer exists exists to point at the documentation that absorbed it. What the documentation added on
+the way is the third finalizer, which the post could not have named.</p>
+<p><strong>The ladder</strong></p>
+<p>One gate, transcribed from its <code>stages:</code> list parsed as YAML, plus the file-level flag that ends it.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>HonorPVReclaimPolicy  alpha  false  1.23 - 1.30</span></span>
+<span class="line"><span>                      beta   true   1.31 - 1.32</span></span>
+<span class="line"><span>                      stable true   1.33 - 1.35   locked: true</span></span>
+<span class="line"><span>                      removed: true</span></span></code></pre>
+<p>Thirteen releases end to end, eight of them at alpha. Measured across the pin’s feature-gate
+directory, 230 gate files declare <code>removed: true</code> and 147 of those carry a plain alpha-beta-stable
+ladder; their median time at alpha is two releases and their median total life is eight. Exactly two
+of the 147 spent longer at alpha — <code>ServiceNodeExclusion</code> at eleven and <code>TTLAfterFinished</code> at nine —
+and one tied, <code>BoundServiceAccountTokenVolume</code>. Twelve of the 147 reached six. That population is
+gates that finished, which is why <a href="/k8s-academy/blogwalk/2021/08-qos-memory-resources/">the memory QoS exercise</a> can count
+fifteen releases on the first rung without appearing here: its gate reached beta on the pin’s own
+release and was never removed, so there is no total life to measure. Read against <a href="/k8s-academy/blogwalk/2021/09-pod-security-admission-beta/">the Pod Security
+exercise</a>, whose gate opened and closed its alpha stage inside a
+single release, this is the same archive’s other extreme, and the two posts are six days apart.</p>
+<p>The <code>locked: true</code> on the stable row is the first this year’s set has had to account for. It means
+the gate could still be named on a command line but could not be set to anything but <code>true</code>, so for
+three releases the flag existed only to fail loudly if you tried to turn the feature off. 49 of the
+pin’s 487 gate files carry <code>locked</code> on some stage, but only three of the 230 removed ones do: this
+gate, <code>ComponentSLIs</code> and <code>SizeMemoryBackedVolumes</code>. A locked stable stage is how a project says the
+argument is over while the argument’s vocabulary is still being printed in help text.</p>
+<p>The gate’s body text is one sentence — <code>Honor persistent volume reclaim policy when it is Delete irrespective of PV-PVC deletion ordering.</code> — and then a link to the concept section. It never
+mentions CSI, which is the one qualification the post spends two paragraphs on.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>: one node at <code>10.10.10.180</code>, 4096MB, 4
+vCPU, 25G, brought up with <a href="/k8s-academy/strands/lab-topologies/#provision">the provisioning sequence</a>.
+Everything below is API objects, one static directory on the node and one edit to a control-plane
+manifest; nothing is scheduled and no image is pulled. A second node would add nothing, because
+<code>hostPath</code> volumes are single-node by definition — <code>persistent-volumes.md:503-505</code> says so in the
+plugin list itself.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Ask the cluster for the switch the post tells you to throw. Three components, one question, and
+the fourth command counts how many gates each of them still admits to having so that the zero
+means something:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import json,sys</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("server:", json.load(sys.stdin)["serverVersion"]["gitVersion"])'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubernetes_feature_enabled'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> honorpv</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "kube-apiserver: no gate by that name"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">CERT</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"--cert /etc/kubernetes/pki/apiserver-kubelet-client.crt </span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  --key /etc/kubernetes/pki/apiserver-kubelet-client.key"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -sk</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $CERT </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">https://127.0.0.1:10257/metrics</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubernetes_feature_enabled'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> honorpv</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "kube-controller-manager: no gate by that name"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -sk</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $CERT </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">https://127.0.0.1:10257/metrics</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubernetes_feature_enabled'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubernetes_feature_enabled'</span></span></code></pre>
+</li>
+<li>
+<p>Now set it anyway, because <code>:112-113</code> tells you to. Back the manifest up first; the static pod
+restarts the moment the file is written, so the failure arrives within seconds and the recovery
+is a file copy:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-controller-manager.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /root/kcm.yaml.bak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/- kube-controller-manager/a\    - --feature-gates=HonorPVReclaimPolicy=true'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  /etc/kubernetes/manifests/kube-controller-manager.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'feature-gates'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-controller-manager.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 20</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -a</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-controller-manager</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --no-trunc</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl ps </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-a</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -q</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-controller-manager </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">)"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-controller-manager</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /root/kcm.yaml.bak</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-controller-manager.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 25</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-controller-manager</span></span></code></pre>
+</li>
+<li>
+<p>Build the apparatus the post’s transcript needs, using the only volume type this cluster can back
+without installing a driver. One directory on the node, one PersistentVolume with the reclaim
+policy the post is about, one claim that binds to it, and one file standing in for the data the
+post’s storage backend holds:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /srv/bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "this is the storage resource"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /srv/bw-pvleak/canary</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Delete</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostPath:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    path: /srv/bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  namespace: default</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    requests:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv,pvc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.finalizers}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.finalizers}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span></span></code></pre>
+</li>
+<li>
+<p>Run the post’s reproduction, in the post’s order. <code>:47-59</code> types <code>^C</code> because the delete does not
+return; <code>timeout</code> does the same job and records how long it waited. Read the finalizer list at
+every stage, because the finalizer list is the whole explanation:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">timeout</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "delete exit: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.deletionTimestamp}{"\n"}{.metadata.finalizers}'</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /srv/bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /srv/bw-pvleak/canary</span></span></code></pre>
+</li>
+<li>
+<p>Read the rule that produced that, and the two sentences in the pin that say the case you just ran
+is out of scope on purpose. No cluster needed for the second half:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/kubernetes/website</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '133,136p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/concepts/storage/persistent-volumes.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '158,176p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/concepts/storage/persistent-volumes.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '255,264p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/concepts/storage/persistent-volumes.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubernetes.io/pv-controller'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span></span></code></pre>
+</li>
+<li>
+<p>Rebuild the pair and put the post’s finalizer on it by hand. There is no CSI driver here to add
+it, which is the point: a finalizer is a list entry, not code, and <a href="/k8s-academy/blogwalk/2021/03-using-finalizers-to-control-deletion/">the finalizer
+tutorial</a> is where this archive establishes that you
+may write one yourself. Compare what you get against the post’s <code>:129-166</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Delete</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostPath:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    path: /srv/bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  namespace: default</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    requests:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=json</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'[{"op":"add",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "path":"/metadata/finalizers/-",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "value":"external-provisioner.volume.kubernetes.io/finalizer"}]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.finalizers}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '1,10p'</span></span></code></pre>
+</li>
+<li>
+<p>Delete in the wrong order again, with the finalizer in place. Nothing about the cluster has
+changed except one string on one object. Give it two minutes, not ten seconds, because the claim
+you are testing is that nothing will ever come:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">timeout</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "delete exit: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 10</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.finalizers}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 120</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> events</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --field-selector</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> involvedObject.name=bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /srv/bw-pvleak</span></span></code></pre>
+</li>
+<li>
+<p>Take it off by hand, which is the thing the documentation tells you not to do, and watch the
+object go the instant the list empties. Then read the rule you just broke and the reason it is
+written the way it is:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=json</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'[{"op":"replace","path":"/metadata/finalizers","value":[]}]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "get exit: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /srv/bw-pvleak</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/kubernetes/website</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '89,96p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/concepts/overview/working-with-objects/finalizers.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '325,328p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/concepts/storage/persistent-volumes.md</span></span></code></pre>
+</li>
+<li>
+<p>Take the census of all three finalizers in the pinned tree, then write the taxonomy out. Three
+names, three classes of volume, three different components adding them, and exactly one of the
+three that this cluster can produce without help:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/kubernetes/website</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> F </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubernetes.io/pv-protection</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubernetes.io/pv-controller</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">         external-provisioner.volume.kubernetes.io/finalizer</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '%-52s docs=%s blog=%s\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$F</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$F</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">" content/en/docs </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md' </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ' ')"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$F</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">" content/en/blog </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md' </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ' ')"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '497,530p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/concepts/storage/persistent-volumes.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '321,323p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/concepts/storage/persistent-volumes.md</span></span></code></pre>
+</li>
+<li>
+<p>Offline, in the pinned checkout, measure what is left of the announcement itself — the gate
+page, the two links, the three uncorrected typographical errors, and the one number that says
+how completely the gate’s name has left the archive:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/kubernetes/website</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">P</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">content/en/blog/_posts/2021/prevent-persistentvolume-leaks-when-deleting-out-of-order.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $P</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'needs to honored\|Retrieve an PVC\|and it.s '</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $P</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '2644-honor-pv-reclaim-policy\|external-provisioner/issues'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $P</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '8,28p'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  content/en/docs/reference/command-line-tools-reference/feature-gates/HonorPVReclaimPolicy.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'HonorPVReclaimPolicy'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/blog</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'Using Finalizers'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/concepts/overview/working-with-objects/finalizers.md</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 prints a v1.37 server and then falls through to both <code>no gate by that name</code> lines, while the
+two counts that follow are large. That combination is the point: each component will list every gate
+it knows about, in the hundreds, and neither of them knows this one. The post’s subject is a gate,
+and the cluster has no opinion about it because there is nothing left to have an opinion about.</p>
+<p>Step 2 should leave you without a controller manager. <code>crictl ps -a</code> shows the container in <code>Exited</code>
+and being recreated, the log’s last lines name the flag and the gate, and <code>kubectl -n kube-system get pods</code> shows the static pod restarting. Nothing else on the cluster notices for the twenty
+seconds it is down. The restore brings it back within one kubelet sync period; if it does not, check
+that the <code>sed</code> inserted the flag under the command and not under a volume mount. Do not skip the
+restore — steps 3 and onward need the PersistentVolume controller, which lives in the binary you
+just stopped.</p>
+<p>Step 3 gives you a <code>Bound</code> pair, <code>kubernetes.io/pv-protection</code> on the volume and
+<code>kubernetes.io/pvc-protection</code> on the claim, and nothing else on either. That is the complete
+finalizer state of a statically created in-tree volume on a v1.37 cluster, and it is the same list
+the documentation prints at <code>persistent-volumes.md:163</code>.</p>
+<p>Step 4 is the post, five years on. Expect <code>delete exit: 124</code>, which is <code>timeout</code> reporting that
+<code>kubectl</code> never returned — the same fact the post records as a typed <code>^C</code> at <code>:58</code>. Expect the PV to
+come back as <code>Terminating</code>, which is what the post shows at <code>:69</code> and what
+<code>persistent-volumes.md:155-156</code> gives as the sign that a volume is protected, with a
+<code>deletionTimestamp</code> already set and <code>kubernetes.io/pv-protection</code> still on it. Then expect deleting
+the claim to take the volume with it, leaving <code>Error from server (NotFound)</code>, exactly as at <code>:91</code>.
+And expect <code>canary</code> to still be on the node. That file is the leak: the API forgot the volume, the
+storage still has it, and no event anywhere recorded the difference.</p>
+<p>Step 5 explains it in four lines. <code>persistent-volumes.md:133-136</code> says PV removal is <code>postponed until the PV is no longer bound to a PVC</code> — postponed, so the delete you typed is still pending and
+fires the instant the claim goes, ahead of any reclaim. <code>:158-176</code> is the same object you just made,
+printed by the documentation as its worked example. <code>:255-264</code> is the fix and its exclusion in five
+sentences, and the <code>grep</code> returns three lines from one file, which is every word the pin has about
+<code>kubernetes.io/pv-controller</code>.</p>
+<p>Steps 6 and 7 are the pair this exercise is built on. Expect step 6 to print the post’s <code>:136-138</code>
+back at you, two finalizers, the protection one first. Expect step 7’s delete to time out again and
+the claim’s deletion to remove <code>kubernetes.io/pv-protection</code> and nothing else, leaving a
+<code>Terminating</code> PersistentVolume with exactly one finalizer on it. Then expect it to still be there
+two minutes later, with no events, because the component that removes that finalizer is the CSI
+<code>external-provisioner</code> and this cluster has never run one. The post’s mechanism is intact and half
+of it is missing, which is a more useful thing to see than a working demonstration would have been.</p>
+<p>Step 8 removes it and the object disappears in the same round trip — <code>get exit: 1</code> — and <code>canary</code> is
+still on the node. Read that carefully, because it is the sentence the whole feature turns on: the
+finalizer never deleted any storage. It holds the API object open so that something else can delete
+the storage first. Take it off by hand and you have not leaked a volume by accident, you have leaked
+one on purpose, which is why <code>finalizers.md:89-96</code> tells you to understand the finalizer’s purpose
+before you remove it, and <code>persistent-volumes.md:325-328</code> states the guarantee you just discarded.</p>
+<p>Step 9’s census should give <code>kubernetes.io/pv-protection</code> four docs files and five blog posts,
+<code>kubernetes.io/pv-controller</code> one and two, and <code>external-provisioner.volume.kubernetes.io/finalizer</code>
+one and three. That last pair, four files total, is the whole footprint of the thing this post
+announces. The three blog posts are this one, the 2024 beta announcement and the 2025 GA
+announcement — the same feature announced three times across four years, which is a later row’s work
+in two later years of this walk. Then read the plugin list: six types supported, eight deprecated
+with migration dates, eight gone, and <code>persistent-volumes.md:321-323</code> saying that where migration is
+on, the in-tree finalizer is replaced by the CSI one. Write down which of the three names this
+cluster can produce on its own. There is only one, and you saw it in step 3.</p>
+<p>Step 10 prints <code>198</code> lines from <code>wc</code> for a 199-line file, because the post has no trailing newline —
+the byte count, 8471, is the one to trust. The three typographical errors are all still there. The
+gate transcription should match the ladder above line for line, <code>locked: true</code> included. And the
+last <code>grep</code> should return three paths and only three: the gate’s own page, the concept page that
+uses it in a <code>feature-state</code> shortcode, and this post. Neither of the two later announcements of the
+same feature names the gate at all.</p>
+<p><strong>Read on</strong></p>
+<ol>
+<li>
+<p><code>concepts/storage/persistent-volumes.md:123-176</code> and <code>:252-328</code> are the two finalizer sections of
+the same page, a hundred and thirty lines apart in a page of 1,234. The first is protection
+against deleting something in use; the second is protection against deleting something in the
+wrong order. Read them together and the three finalizer names sort themselves into a table you
+can hold in your head.</p>
+</li>
+<li>
+<p><a href="/k8s-academy/blogwalk/2021/03-using-finalizers-to-control-deletion/">The finalizer tutorial</a> is where the mechanism
+belongs, and <code>:171</code> of this post sends you there itself. <code>finalizers.md:80-96</code> is the concept
+page’s warning about removing finalizers by hand, which step 8 ignores deliberately; read it
+after step 8 rather than before, because the warning means more once you have watched the object
+vanish.</p>
+</li>
+<li>
+<p><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/">The CSI beta exercise</a> holds the other half of
+the machinery this post depends on: what the <code>external-provisioner</code> sidecar is, what it watches,
+and what <code>kubernetes.io/pvc-protection</code> does to a claim that is still in use. This post’s fix is
+a string that sidecar writes and erases; that exercise is where the sidecar itself is walked.</p>
+</li>
+<li>
+<p><a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a> carries the release
+facts for this feature at <code>:440</code>, including the KEP number, which <code>:186</code> of the post also gives:
+<code>sig-storage/2644-honor-pv-reclaim-policy</code>. The KEP text is outside the pin and is not read here.</p>
+</li>
+<li>
+<p>Unanswerable from the pin: which release of the CSI <code>external-provisioner</code> carries this feature
+now, what its default is, and whether its <code>--feature-gates</code> flag still accepts the name — <code>:111</code>
+pins it at <code>4.0.0, or later</code> and the pinned website tree documents none of it, because it is a
+different project’s binary. Two smaller ones go the same way. Which in-tree plugin can still
+dynamically provision a volume with migration disabled, and therefore still earn
+<code>kubernetes.io/pv-controller</code>, cannot be settled from the plugin list alone. And whether the
+in-tree <code>hostPath</code> plugin would ever delete the directory under a <code>Delete</code> reclaim policy is not
+stated anywhere in the pin; step 4 measures the outcome without answering the question.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong></p>
+<p>This exercise edited a control-plane manifest, created a directory on the node and left an object
+that was removed by hand, so the teardown checks the manifest first and the directory second:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'feature-gates'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-controller-manager.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 0</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-controller-manager</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-pvleak</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /srv/bw-pvleak</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /root/kcm.yaml.bak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv,pvc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span></span></code></pre>
+<p>The flag count should be <code>0</code> and the controller manager should be <code>Running</code> with a restart count
+that matches the one failure you caused. If <code>kubectl delete pv</code> hangs here, something is still bound
+and the <code>--ignore-not-found</code> will not save you — find the claim first. Nothing else survives this
+exercise, and the node stays up for the last row of this year.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

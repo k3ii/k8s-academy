@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 4 · Controllers &amp; reconciliation · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phases"><div class="panel__bar"><span>Phases</span><span>13</span></div><ol><li><a href="/k8s-academy/labs/00/" class><span class="n">0</span><span>Linux and container primitives</span></a></li><li><a href="/k8s-academy/labs/01/" class><span class="n">1</span><span>Operate a cluster (deliberately shallow)</span></a></li><li><a href="/k8s-academy/labs/02/" class><span class="n">2</span><span>etcd internals</span></a></li><li><a href="/k8s-academy/labs/03/" class><span class="n">3</span><span>API machinery</span></a></li><li><a href="/k8s-academy/labs/04/" class="on"><span class="n">4</span><span>Controllers &amp; reconciliation</span></a></li><li><a href="/k8s-academy/labs/05/" class><span class="n">5</span><span>Scheduler</span></a></li><li><a href="/k8s-academy/labs/06/" class><span class="n">6</span><span>kubelet, the node and observability</span></a></li><li><a href="/k8s-academy/labs/07/" class><span class="n">7</span><span>Networking, the L3/L4 datapath</span></a></li><li><a href="/k8s-academy/labs/08/" class><span class="n">8</span><span>Storage</span></a></li><li><a href="/k8s-academy/labs/09/" class><span class="n">9</span><span>Service mesh &amp; L7</span></a></li><li><a href="/k8s-academy/labs/10/" class><span class="n">10</span><span>Security &amp; supply chain + CKS</span></a></li><li><a href="/k8s-academy/labs/11/" class><span class="n">11</span><span>Synthesis</span></a></li><li><a href="/k8s-academy/labs/12/" class><span class="n">12</span><span>GitOps &amp; platform engineering</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Phase 4</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/04/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Controllers &amp; reconciliation</h1><div class="byline"><span class="chip">34 labs</span></div><div class="meter"><i id="meter"></i></div><div class="byline" id="meter-label">0 of 34 done</div></div><div class="prose"><p>34 hands-on labs, meant to be done in order. The whole phase is one shape, repeated: a loop that watches, puts a key on a queue, re-reads the world and writes toward the desired state. You meet that loop three times. First you read it in <code>sample-controller</code>. Then you write it by hand. Then you watch kubebuilder generate the wiring around it, which is only worth anything because writing it by hand hurt.</p>
+<div class="admonition tip">
+<p class="admonition-title">How each lab works</p>
+<p>Each lab starts with an <strong>At a glance</strong> box that lists what you’ll learn and what must already be running, followed by a short <strong>Why this matters</strong>. Next come numbered <strong>steps</strong>. Each step is followed by a collapsed ✅ <strong>Expect</strong>: run the step, predict the result, then open it to check before moving on, and the key results get a one-line <strong>Why</strong>. Each lab ends with a <strong>Takeaway</strong>, a <strong>Write down</strong> checklist for your notes, and a <strong>Clean up</strong> section.</p>
+<p>Background on why each module exists is in the <a href="/k8s-academy/phases/04-controllers/">Phase 4 reading</a>. These pages hold only what you type and what you should see.</p>
+</div>
+<h2 id="whats-running-when">What’s running when<a class="hl" href="#whats-running-when" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Labs</th>
+<th>Environment</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–2</td>
+<td>none, plus a clone on <a href="/k8s-academy/strands/lab-topologies/#build-guest"><code>forge</code></a></td>
+<td>Reading and drawing. Lab 2’s citation is read from a clone on <code>forge</code></td>
+</tr>
+<tr>
+<td>3–33</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control plane at <code>.130</code> and a worker at <code>.131</code></td>
+<td>5.0GB. Built in lab 3 and kept up until lab 34</td>
+</tr>
+<tr>
+<td>6–7</td>
+<td><code>forge</code> only</td>
+<td>Standalone Go probes. The workqueue is an ordinary library and needs no cluster</td>
+</tr>
+<tr>
+<td>8–12</td>
+<td>probes on <code>forge</code>, against <code>pair</code></td>
+<td></td>
+</tr>
+<tr>
+<td>13</td>
+<td>none</td>
+<td>A redrawing of lab 1</td>
+</tr>
+<tr>
+<td>34</td>
+<td><code>pair</code>, then destroyed</td>
+<td>Lab 34 ends the cluster and the phase</td>
+</tr>
+</tbody>
+</table>
+<p>Steady state is 5.0GB for <code>pair</code> plus 1536MB for <code>forge</code>: <strong>6.5GB of the <a href="/k8s-academy/strands/lab-topologies/#ceiling">9.5GB ceiling</a></strong>, with 3.0GB to spare. <code>forge</code> is never raised. The one tight spot is <a href="/k8s-academy/labs/04/16-envtest-is-a-real-apiserver/">lab 16</a>: <code>envtest</code> starts a real <code>kube-apiserver</code> and <code>etcd</code> on <code>forge</code> beside a Go build. The fix is <code>go test -p 1</code> and not running anything else at the same time, not more memory.</p>
+<div class="admonition warning">
+<p class="admonition-title">Clean up after every lab</p>
+<p>Cleaning up means deleting what the lab created, not tearing down <code>pair</code>. Three labs have extra conditions:</p>
+<ul>
+<li><a href="/k8s-academy/labs/04/25-4c2-a-finalizer-that-never-completes/">Lab 25</a> needs the operator deployed <em>in</em> the cluster, not <code>go run</code> on <code>forge</code>. The drill breaks its ClusterRole, and a binary using your admin kubeconfig has nothing to break.</li>
+<li>Labs <a href="/k8s-academy/labs/04/31-scaffold-the-same-operator/">31</a>–<a href="/k8s-academy/labs/04/33-the-diff/">33</a> need artifact 1 scaled to zero. Two operators managing one CRD is <a href="/k8s-academy/labs/04/30-4c3-two-replicas-no-leader-election/">4.C3</a> by accident.</li>
+<li>Lab <a href="/k8s-academy/labs/04/20-flux-is-your-loop-in-production/">20</a> is the ecosystem read. It sits straight after the operator because <a href="/k8s-academy/phases/04-controllers/#ecosystem">the phase says so</a>, and because a day later it stops being a reality check.</li>
+</ul>
+</div>
+<h2 id="module-41-the-reconcile-principle-and-the-picture-first">Module 4.1 — The reconcile principle, and the picture first<a class="hl" href="#module-41-the-reconcile-principle-and-the-picture-first" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 1–5 · <a href="/k8s-academy/phases/04-controllers/#m4-1">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/04/01-draw-it-before-you-read-it/" data-key="lab-done-04-1"><span class="lab__n">1</span><span><span class="lab__t">Draw the pipeline before you open any of it</span><span class="lab__w">A wrong drawing you keep, so lab 13 has something to correct.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/02-the-line-that-enqueues-a-key/" data-key="lab-done-04-2"><span class="lab__n">2</span><span><span class="lab__t">The line that enqueues a key, and the line that pays for it</span><span class="lab__w">The phase's first falsifiable claim, answered from <code>sample-controller</code> before anything runs.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/03-sample-controller-against-a-real-cluster/" data-key="lab-done-04-3"><span class="lab__n">3</span><span><span class="lab__t">The Rosetta Stone, running against a cluster you can break</span><span class="lab__w"><b>Builds <code>pair</code>.</b> The code you read becomes a process with logs you can interrupt.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/04-five-log-lines-five-stages/" data-key="lab-done-04-4"><span class="lab__n">4</span><span><span class="lab__t">One log line per stage, and the order they fire in</span><span class="lab__w">Five log tags, and the discovery that the counts don't match.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/05-stomp-it-back/" data-key="lab-done-04-5"><span class="lab__n">5</span><span><span class="lab__t">Two edits: one gets stomped, one survives</span><span class="lab__w">A prediction table that marks the edge of what a controller actually owns.</span></span></a>
+</div>
+<h2 id="module-42-the-machinery-in-reading-order">Module 4.2 — The machinery, in reading order<a class="hl" href="#module-42-the-machinery-in-reading-order" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 6–13 · <a href="/k8s-academy/phases/04-controllers/#m4-2">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/04/06-the-same-key-a-hundred-times/" data-key="lab-done-04-6"><span class="lab__n">6</span><span><span class="lab__t">Add one key a hundred times, count the reconciles</span><span class="lab__w">The dirty and processing sets, predicted from source, then measured in a short probe.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/07-the-hot-loop-and-the-backoff-that-hides-it/" data-key="lab-done-04-7"><span class="lab__n">7</span><span><span class="lab__t">The gap between retries, measured against the limiter that sets it</span><span class="lab__w">Eight predicted gaps, then the hot loop you get by dropping one call.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/08-deltas-are-per-key/" data-key="lab-done-04-8"><span class="lab__n">8</span><span><span class="lab__t">One Pop, one key, several deltas</span><span class="lab__w">A reflector and DeltaFIFO wired by hand: the informer taken apart.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/09-force-a-relist/" data-key="lab-done-04-9"><span class="lab__n">9</span><span><span class="lab__t">The delete you never saw, delivered anyway</span><span class="lab__w"><code>DeletedFinalStateUnknown</code>, produced on demand instead of waited for.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/10-the-410-under-your-own-informer/" data-key="lab-done-04-10"><span class="lab__n">10</span><span><span class="lab__t">The third layer of a failure you have met twice</span><span class="lab__w">The 410-to-relist chain under your own reflector. It's the gate's third condition.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/11-what-hassynced-actually-promises/" data-key="lab-done-04-11"><span class="lab__n">11</span><span><span class="lab__t">HasSynced is a promise about one moment, not about being current</span><span class="lab__w">Three things it doesn't promise, each shown rather than listed.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/12-4c4-act-before-the-cache-is-synced/" data-key="lab-done-04-12"><span class="lab__n">12</span><span><span class="lab__t">4.C4 — a controller with an empty cache concludes nothing should exist</span><span class="lab__w">Fifty objects deleted with no error. That's why objective 2 exists.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/13-the-same-drawing-corrected/" data-key="lab-done-04-13"><span class="lab__n">13</span><span><span class="lab__t">The same drawing, now with the file names checked</span><span class="lab__w">Module 4.1's written artifact, scored against lab 1's guesses.</span></span></a>
+</div>
+<h2 id="module-43-build-artifact-1-the-hand-wired-operator">Module 4.3 — Build artifact 1: the hand-wired operator<a class="hl" href="#module-43-build-artifact-1-the-hand-wired-operator" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 14–19 · <a href="/k8s-academy/phases/04-controllers/#m4-3">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/04/14-generate-the-clientset/" data-key="lab-done-04-14"><span class="lab__n">14</span><span><span class="lab__t">The API type you write, and the four things generated from it</span><span class="lab__w">Fixes the <code>Ensemble</code> type that the rest of the phase, and Phase 8, point back at.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/15-the-hand-wired-loop/" data-key="lab-done-04-15"><span class="lab__n">15</span><span><span class="lab__t">Build artifact 1: every moving part wired by hand</span><span class="lab__w">Seven requirements, no framework, and a finalizer that's genuinely needed.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/16-envtest-is-a-real-apiserver/" data-key="lab-done-04-16"><span class="lab__n">16</span><span><span class="lab__t">The gate: four assertions a fake client would pass and a real API server fails you on</span><span class="lab__w"><b>The gate for both artifacts</b>, chosen so the later comparison is fair.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/17-4c1-kill-it-mid-reconcile/" data-key="lab-done-04-17"><span class="lab__n">17</span><span><span class="lab__t">4.C1 — SIGKILL mid-syncHandler, twice, with one flag changed</span><span class="lab__w">Killing the correct version proves nothing. The second version is the proof.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/18-forget-to-requeue/" data-key="lab-done-04-18"><span class="lab__n">18</span><span><span class="lab__t">The error you returned, and the retry that never came</span><span class="lab__w">Three one-line breakages, each a different kind of silent under-retry.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/19-stage-2-and-the-role-you-write-yourself/" data-key="lab-done-04-19"><span class="lab__n">19</span><span><span class="lab__t">Stage 2: the same binary, and a ClusterRole discovered one 403 at a time</span><span class="lab__w">A role grown from evidence, including the two verbs nobody predicts.</span></span></a>
+</div>
+<h2 id="ecosystem">Ecosystem<a class="hl" href="#ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Lab 20 · <a href="/k8s-academy/phases/04-controllers/#ecosystem">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/04/20-flux-is-your-loop-in-production/" data-key="lab-done-04-20"><span class="lab__n">20</span><span><span class="lab__t">Someone else's reconcile loop, read the day after you wrote yours</span><span class="lab__w">Seven rows of mapping, and the two additions that close Phase 1's Helm gap.</span></span></a>
+</div>
+<h2 id="module-44-exemplars-owner-refs-gc-and-finalizers">Module 4.4 — Exemplars, owner refs, GC and finalizers<a class="hl" href="#module-44-exemplars-owner-refs-gc-and-finalizers" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 21–27 · <a href="/k8s-academy/phases/04-controllers/#m4-4">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/04/21-the-diff-is-the-easy-half/" data-key="lab-done-04-21"><span class="lab__n">21</span><span><span class="lab__t">manageReplicas: the subtraction, and the two policies wrapped around it</span><span class="lab__w">Slow start and ranked deletion: the policy that isn't arithmetic.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/22-expectations-or-over-create/" data-key="lab-done-04-22"><span class="lab__n">22</span><span><span class="lab__t">Make your own operator over-create, then name the two defences against it</span><span class="lab__w">The phase's second falsifiable claim, caused on purpose before it's explained.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/23-one-owner-may-be-the-controller/" data-key="lab-done-04-23"><span class="lab__n">23</span><span><span class="lab__t">Three things an owner reference will not do for you</span><span class="lab__w">Three rules, three failures, and the reason lab 15 needs its finalizer.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/24-three-propagation-policies/" data-key="lab-done-04-24"><span class="lab__n">24</span><span><span class="lab__t">The same delete, three times, with three different meanings</span><span class="lab__w">A nine-cell prediction table. Foreground deletion turns out to be your own finalizer dance.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/25-4c2-a-finalizer-that-never-completes/" data-key="lab-done-04-25"><span class="lab__n">25</span><span><span class="lab__t">4.C2 — stuck in Terminating, cleared twice, once wrongly</span><span class="lab__w">The wrong fix and the right one look the same from outside. Only one leaks.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/26-a-namespace-stuck-in-terminating/" data-key="lab-done-04-26"><span class="lab__n">26</span><span><span class="lab__t">A namespace that will not go, and the condition that says why</span><span class="lab__w">Two causes with opposite repairs, told apart by reading <code>status.conditions</code>.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/27-the-uid-is-the-edge/" data-key="lab-done-04-27"><span class="lab__n">27</span><span><span class="lab__t">The garbage collector matches on UID, and it checks before it deletes</span><span class="lab__w">The GC obeying 4.C4's rule. A satisfying end to module 4.4.</span></span></a>
+</div>
+<h2 id="module-45-leader-election">Module 4.5 — Leader election<a class="hl" href="#module-45-leader-election" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 28–30 · <a href="/k8s-academy/phases/04-controllers/#m4-5">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/04/28-two-replicas-one-lease/" data-key="lab-done-04-28"><span class="lab__n">28</span><span><span class="lab__t">Two replicas, one Lease, and a failover you can time</span><span class="lab__w">Objective 7's measurement: three configured durations against two measured gaps.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/29-why-the-renew-deadline-is-shorter/" data-key="lab-done-04-29"><span class="lab__n">29</span><span><span class="lab__t">Why the renew deadline is shorter than the lease, and the window it does not close</span><span class="lab__w">The third falsifiable claim, and what actually stops the second writer.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/30-4c3-two-replicas-no-leader-election/" data-key="lab-done-04-30"><span class="lab__n">30</span><span><span class="lab__t">4.C3 — two replicas, no lease, and the fight you can measure</span><span class="lab__w">Nothing visibly breaks. The damage is three numbers you have to go and count.</span></span></a>
+</div>
+<h2 id="module-46-build-artifact-2-kubebuilder-and-the-diff">Module 4.6 — Build artifact 2: kubebuilder, and the diff<a class="hl" href="#module-46-build-artifact-2-kubebuilder-and-the-diff" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 31–33 · <a href="/k8s-academy/phases/04-controllers/#m4-6">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/04/31-scaffold-the-same-operator/" data-key="lab-done-04-31"><span class="lab__n">31</span><span><span class="lab__t">Scaffold the same operator, and change nothing about the test</span><span class="lab__w">Build artifact 2, gated by artifact 1's <code>envtest</code> file, copied across unchanged.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/32-the-same-kill-a-different-graceful/" data-key="lab-done-04-32"><span class="lab__n">32</span><span><span class="lab__t">The same kill, and where the framework actually helps</span><span class="lab__w">Identical under SIGKILL. The difference is under SIGTERM, and it isn't correctness.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/04/33-the-diff/" data-key="lab-done-04-33"><span class="lab__n">33</span><span><span class="lab__t">The diff: every generated file against the line you wrote by hand</span><span class="lab__w">The capstone artifact the phase can't skip: forty files, three verdicts, one ratio.</span></span></a>
+</div>
+<h2 id="capstone">Capstone<a class="hl" href="#capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Lab 34 · <a href="/k8s-academy/phases/04-controllers/#capstone">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/04/34-the-capstone-writeup/" data-key="lab-done-04-34"><span class="lab__n">34</span><span><span class="lab__t">The capstone: two operators, one proof, four citations</span><span class="lab__w"><b>The phase's write-up.</b> The no-lost-work transcript, and four citations that have probably moved. It ends the cluster.</span></span></a>
+</div></div></div></article></main><script>
+    (function () {
+      const cards = document.querySelectorAll(".lab[data-key]");
+      const seen = new Set(); let n = 0;
+      cards.forEach((c) => {
+        let on = false; try { on = !!localStorage.getItem(c.dataset.key); } catch (e) {}
+        c.classList.toggle("done", on);
+        if (on && !seen.has(c.dataset.key)) { seen.add(c.dataset.key); n++; }
+      });
+      const total = new Set([...cards].map((c) => c.dataset.key)).size || 1;
+      document.getElementById("meter").style.width = (100 * n / total) + "%";
+      document.getElementById("meter-label").textContent = n + " of " + total + " done";
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

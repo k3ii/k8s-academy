@@ -1,0 +1,532 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kubernetes shipped one of this post&#39;s two mitigations, later found that it caused other problems, and now offers the other as a flag in the mode that will replace today&#39;s default, while the conntrack state the entire argument turns on is named exactly once in the pinned docs · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2019/" style="color:inherit">2019</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2019/01-apiserver-dry-run-and-kubectl-diff/" class>Three of this post&#39;s four commands have to be retyped, the gate it tells you to switch on is absent from the server because the feature can no longer be switched off, and the one thing it offers as optional advice is now a required field with two of its four values withdrawn</a></li><li><a href="/k8s-academy/blogwalk/2019/02-runc-cve-2019-5736/" class>The per-Pod mitigation in this post is still the pinned docs&#39; own first security example and is no longer sufficient, the rule name in its global one survives in one line of the whole tree, and the project&#39;s answer was to make the post&#39;s premise false and then stop checking</a></li><li><a href="/k8s-academy/blogwalk/2019/03-raw-block-volume-support-to-beta/" class>Both of this post&#39;s manifests were wrong on the day it was published and only one of them has since become loud, the capability its single gotcha tells you to grant appears nowhere in the pinned docs, and one page still calls this feature beta seven years after it went stable</a></li><li><a href="/k8s-academy/blogwalk/2019/04-kube-proxy-subtleties-debugging-an-intermittent-connection-resets/" class="on">Kubernetes shipped one of this post&#39;s two mitigations, later found that it caused other problems, and now offers the other as a flag in the mode that will replace today&#39;s default, while the conntrack state the entire argument turns on is named exactly once in the pinned docs</a></li><li><a href="/k8s-academy/blogwalk/2019/05-pid-limiting/" class>This post became a documentation page that replaced all three of its numbers and links back to it through a path the pinned tree does not serve, both features it announces reached stable and then lost their gates, and the fork bomb it describes still works on a fresh cluster</a></li><li><a href="/k8s-academy/blogwalk/2019/06-crd-structural-schema/" class>Every plan this post makes for apiextensions.k8s.io/v1 was carried out, and the pin now states its three rules as four with one banned keyword traded for another, names the condition reporting violations once in the tree, and misnames the extension that replaces the opt-out</a></li><li><a href="/k8s-academy/blogwalk/2019/07-kubeadm-ha-v115/" class>The commands staged under kubeadm alpha moved up so completely that the staging area is now an empty page that five other pages link to, the config format this post releases cannot be read by the migration command it recommends, and the CA rotation it forecasts never landed</a></li><li><a href="/k8s-academy/blogwalk/2019/08-api-deprecations-in-1-16/" class>This post was absorbed into a reference page so completely that its opening two sentences are that page&#39;s overview and its only heading is that page&#39;s only heading, and of the three migration targets it names, one was deleted and one was unserved by the release it forecasts</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2019/04-kube-proxy-subtleties-debugging-an-intermittent-connection-resets.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Kubernetes shipped one of this post&#39;s two mitigations, later found that it caused other problems, and now offers the other as a flag in the mode that will replace today&#39;s default, while the conntrack state the entire argument turns on is named exactly once in the pinned docs</h1></div><div class="prose"><p><a id="kube-proxy-subtleties-debugging-an-intermittent-connection-resets"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2019/03/29/kube-proxy-subtleties-debugging-an-intermittent-connection-resets/">kube-proxy Subtleties: Debugging an Intermittent Connection Reset</a>,
+29 March 2019, by Yongkun Gui (Google). 192 lines, 9,357 bytes. The frontmatter carries no
+Kubernetes version; the post dates itself in its own body, where the fix it announces is
+<em>“available in v1.15+”</em> (<code>:147</code>).</p>
+<p>This is a debugging write-up, not an announcement, and it is the clearest packet-level account of
+Service NAT anywhere in the archive. Almost all of its mechanism is still true. What has moved is
+the ending. The post offers two ways to stop the resets, says the project has fixed the problem in
+v1.15, and ships a DaemonSet for anyone who cannot wait. Seven years later the pin describes that
+fix as something that <em>“was later found to cause other problems in some clusters”</em>, has the
+successor proxy mode declining to install it at all, and offers the post’s <strong>other</strong> suggestion —
+the one the project did not ship — as a supported kube-proxy flag. The exercise is about that
+reversal, and about how little of the post’s diagnosis survived into the documentation that would
+have to explain it.</p>
+<p><strong>As written</strong> — a user reports intermittent resets while serving large files over a <code>ClusterIP</code>
+Service to Pods in the same cluster. Connectivity is fine and single downloads are fine; running
+the workload <em>“in parallel across many clients”</em> reproduces it, and running the same workload on
+VMs <em>“without Kubernetes”</em> does not (<code>:16-25</code>).</p>
+<p>The background section builds the mechanism in three layers, because Kubernetes <em>“handles network
+traffic from a pod very differently depending on different destinations”</em> (<code>:30-31</code>). Pod-to-Pod is
+plain L3: <em>“every pod has its own IP address”</em>, Pods <em>“can ping each other”</em>, and CNI <em>“is the
+standard that solves this problem for containers running on different hosts”</em> (<code>:35-41</code>).
+Pod-to-external <em>“simply uses SNAT”</em> — <em>“replace the pod’s internal source IP:port with the host’s
+IP:port”</em>, reversed on the way back, and <em>“transparent to the original pod, who doesn’t know the
+address translation at all”</em> (<code>:45-50</code>). Pod-to-Service goes to a Service, <em>“simply a L4 load
+balancer in front of pods”</em>, whose most basic type is <code>ClusterIP</code>, with <em>“a unique VIP address that
+is only routable inside the cluster”</em> (<code>:54-58</code>). The component that programs those rules is
+kube-proxy, and <em>“the most important chains are <code>KUBE-SERVICES</code>, <code>KUBE-SVC-*</code> and <code>KUBE-SEP-*</code>”</em>
+(<code>:60-65</code>): <code>KUBE-SERVICES</code> is <em>“the entry point for service packets”</em> and dispatches on
+destination IP:port; <code>KUBE-SVC-*</code> <em>“acts as a load balancer”</em> and has <em>“the same number of
+<code>KUBE-SEP-*</code> chains as the number of endpoints behind it”</em>; <code>KUBE-SEP-*</code> <em>“represents a Service
+EndPoint”</em> and <em>“simply does DNAT”</em> (<code>:67-74</code>).</p>
+<p>DNAT is what pulls conntrack in. Conntrack <em>“needs to remember the destination address it changed
+to, and changed it back when the returning packet came back”</em>, and iptables can itself match on
+conntrack state (<code>:76-79</code>). Four states are called out: <em>NEW</em>, <em>ESTABLISHED</em>, <em>RELATED</em>, and
+<em>INVALID</em> — <em>“Something is wrong with the packet, and conntrack doesn’t know how to deal with it.
+This state plays a centric role in this Kubernetes issue”</em> (<code>:80-89</code>).</p>
+<p>Then the good flow, in five bullets and a figure (<code>:91-105</code>): the client Pod sends to
+<code>192.168.0.2:80</code>, iptables on the client node rewrites the destination to the Pod IP <code>10.0.1.2:80</code>,
+the server replies to <code>10.0.0.2</code>, conntrack on the client node <em>“recognizes the packet and rewrites
+the source address back to”</em> — and here the post gives <code>192.169.0.2:80</code> (<code>:100</code>), one digit away
+from the address it opened with at <code>:95</code>.</p>
+<p>The failure is packet 3 (<code>:107-134</code>). When conntrack cannot recognise a returning packet it marks
+it <em>INVALID</em>; the post names two causes, <em>“conntrack cannot keep track of a connection because it
+is out of capacity”</em> and <em>“the packet itself is out of a TCP window”</em>. And then the sentence the
+whole post exists for: <em>“For those packets that have been marked as <em>INVALID</em> state by conntrack,
+we don’t have the iptables rule to drop it, so it will be forwarded to client pod, with source IP
+address not rewritten”</em> (<code>:116-118</code>). The client sees a packet from the Pod IP rather than the
+Service IP, does not recognise it, and RSTs the Pod IP directly. That RST is <em>“a totally legit
+pod-to-pod packet”</em> (<code>:123</code>), the server has no idea any translation ever happened, and both ends
+agree to close.</p>
+<p>The remedy section (<code>:136-149</code>) lists <em>“at least 2 ways”</em>. Make conntrack more liberal, <em>“and don’t
+mark the packets as <em>INVALID</em>”</em>, which on Linux is <code>echo 1 > /proc/sys/net/ipv4/netfilter/ip_conntrack_tcp_be_liberal</code> (<code>:141-143</code>). Or <em>“specifically add an
+iptables rule to drop the packets that are marked as <em>INVALID</em>”</em> (<code>:144-145</code>). The fix, linked to a
+pull request, is <em>“available in v1.15+”</em> (<code>:147</code>), and until then there is a DaemonSet (<code>:151-177</code>):
+<code>apiVersion: extensions/v1beta1</code>, no <code>spec.selector</code>, <code>hostPID: true</code>, a <code>privileged: true</code>
+container running <code>gcr.io/google-containers/startup-script:v1</code>, and a <code>STARTUP_SCRIPT</code> environment
+variable whose value is a two-line shell script that writes the sysctl the first bullet named.</p>
+<p>The summary is unusually candid: <em>“the bug has existed almost forever. I am surprised that it
+hasn’t been noticed until recently”</em>, because it <em>“happens more in a congested server serving large
+payloads”</em> and <em>“the application layer handles the retry”</em> (<code>:181-185</code>).</p>
+<p><strong>As it runs now</strong> — take the two halves of the post separately, because they have had opposite
+fates. The NAT half is still correct and the pin says most of it back in its own words. The
+conntrack half is still correct and the pin says almost none of it at all.</p>
+<p><strong>The pin restates the post’s three-tier cascade in its own words, and names none of its chains.</strong>
+<code>virtual-ips.md:113-116</code>: kube-proxy <em>“installs a series of iptables rules which redirect from the
+virtual IP address to more iptables rules, defined per Service. The per-Service rules link to
+further rules for each backend endpoint, and the per-endpoint rules redirect traffic (using
+destination NAT) to the backends.”</em> That is <code>KUBE-SERVICES</code>, then <code>KUBE-SVC-*</code>, then <code>KUBE-SEP-*</code>,
+in the same order and with the same job at each tier, described without a single chain name. The
+next paragraph gives the post’s other load-bearing fact — <em>“packets are redirected to the backend
+without rewriting the client IP address”</em> (<code>:118-120</code>) — which is why the reply has to be
+un-rewritten on the way back, which is why conntrack has to be in this story at all.</p>
+<p>The chain names do exist in the pin, on exactly one page, and it is a debugging page rather than a
+concept page. <code>debug-service.md:554-568</code> carries a literal <code>iptables-save</code> transcript and then the
+cardinality rule the post gives in prose: <em>“For each port of each Service, there should be 1 rule
+in <code>KUBE-SERVICES</code> and one <code>KUBE-SVC-&#x3C;hash></code> chain. For each Pod endpoint, there should be a small
+number of rules in that <code>KUBE-SVC-&#x3C;hash></code> and one <code>KUBE-SEP-&#x3C;hash></code> chain.”</em> This is the only file
+in <code>content/en/docs</code> that names <code>KUBE-SEP</code> at all.</p>
+<p><strong>The conntrack half has no counterpart anywhere in the documentation.</strong> Search the whole
+<code>content/en/docs</code> tree for the word <code>INVALID</code> and it occurs <strong>once</strong>: at
+<code>kube-proxy-config.v1alpha1.md:804</code>, inside the description of a configuration field, in the
+clause <em>“packets with out-of-window sequence numbers won’t be marked INVALID”</em>. It is on no concept
+page, no debugging page and no networking page. The four-state list, the state machine, the reply
+tuple, the fact that a DNAT’d connection is only reversible because conntrack remembers it — none
+of that is written down. The post is, at the pin, the documentation for the mechanism it is
+debugging.</p>
+<p><strong>The fix the post announces for v1.15 is now described as a liability, in a migration checklist.</strong>
+<code>virtual-ips.md:338-348</code> is the third bullet in a section called <em>“Migrating from <code>iptables</code> mode
+to <code>nftables</code>”</em> (<code>:312</code>), listing things that <em>“work slightly differently”</em> in the new mode. Under
+the heading <em>“Conntrack bug workarounds”</em>: <em>“Linux kernels prior to 6.1 have a bug that can result
+in long-lived TCP connections to service IPs being closed with the error “Connection reset by
+peer”. The <code>iptables</code> mode of kube-proxy installs a workaround for this bug, but this workaround
+was later found to cause other problems in some clusters. The <code>nftables</code> mode does not install any
+workaround by default.”</em> That is the post’s second bullet — drop the <em>INVALID</em> packets — shipped,
+regretted, and then not carried forward into the mode that <code>:83-87</code> says a future release will make
+the default. The whole of this post’s subject survives in the pinned tree as one bullet in a
+checklist for people changing proxy mode, and the bullet does not explain the bug, name the state,
+or say what the workaround looks like.</p>
+<p><strong>The post’s other suggestion — the one the project did not ship — is the supported one now.</strong> The
+same bullet finishes: <em>“you can run kube-proxy with the option <code>--conntrack-tcp-be-liberal</code> to work
+around the problem in <code>nftables</code> mode”</em> (<code>:346-348</code>). That flag exists in the reference at
+<code>kube-proxy.md:125-128</code>, described as <em>“Enable liberal mode for tracking TCP packets by setting
+nf_conntrack_tcp_be_liberal to 1”</em>, and as a configuration field at
+<code>kube-proxy-config.v1alpha1.md:798-804</code>, where <code>tcpBeLiberal</code> is a required member of
+<code>KubeProxyConntrackConfiguration</code> alongside <code>maxPerCore</code>, <code>min</code>, <code>tcpEstablishedTimeout</code> and
+<code>tcpCloseWaitTimeout</code>. So the post’s first bullet — <em>“Make conntrack more liberal on packets”</em> — is
+now a boolean in a ConfigMap, and the post’s second bullet is the thing the pin warns you about.
+The two mitigations have swapped places.</p>
+<p><strong>One name in that bullet did move, and it is not the flag.</strong> The post writes the sysctl as
+<code>/proc/sys/net/ipv4/netfilter/ip_conntrack_tcp_be_liberal</code> (<code>:143</code>, and again inside the DaemonSet
+at <code>:175</code>). The pin writes the same knob as <code>nf_conntrack_tcp_be_liberal</code> (<code>kube-proxy.md:128</code>).
+The difference is not only the prefix: the post’s is a path under <code>net/ipv4/netfilter/</code> and the
+pin’s is a name under <code>net/netfilter/</code>. Neither document mentions the other spelling, and only one
+of the two is a file on a current kernel. A reader who pastes the post’s line into a shell finds out
+which; step 7 asks it deliberately instead.</p>
+<p><strong>And the metric the pin tells you to use to make the decision is named two different ways in the
+pin.</strong> <code>virtual-ips.md:345</code> says to <em>“check kube-proxy’s
+<code>iptables_ct_state_invalid_dropped_packets_total</code> metric”</em>. The metrics reference at
+<code>metrics.md:3087</code> gives the name as <code>kubeproxy_iptables_ct_state_invalid_dropped_packets_total</code>,
+help text <em>“packets dropped by iptables to work around conntrack problems”</em>, stability ALPHA,
+exported by kube-proxy on <code>/metrics</code>. Those are the only two occurrences of the string
+<code>ct_state_invalid</code> in <code>content/en</code>, and they disagree about the component prefix. This one is
+settled by a command rather than by reading, and the command is step 6. The reason it matters is
+not pedantry: <code>virtual-ips.md:344-346</code> is the only instruction in the whole pinned tree that tells
+you to make a decision about this bug from a measurement, and it gives you a string that may not
+match anything.</p>
+<p><strong>Two sentences on the same page leave a gap the page does not mention.</strong> <code>virtual-ips.md:297-298</code>
+says the <code>nftables</code> mode <em>“is only available on Linux nodes, and requires kernel 5.13 or later”</em>.
+<code>virtual-ips.md:338-339</code> says the bug is in <em>“Linux kernels prior to 6.1”</em>. That is arithmetic, not
+a claim the page makes, but the arithmetic is not subtle: a cluster on a 5.13-through-6.0 kernel can
+run <code>nftables</code> mode, still has the bug, and by <code>:343</code> gets no workaround unless somebody passes the
+flag. The page does not say this, and it is worth holding onto while reading the bullet’s
+instruction to go and look at a counter: the kernel range in which the migration is possible
+overlaps the range in which the bug is live.</p>
+<p><strong>The DaemonSet does not apply, for a reason that has nothing to do with conntrack.</strong> The manifest
+at <code>:151-177</code> is <code>apiVersion: extensions/v1beta1</code>, and it also has no <code>spec.selector</code>, and it pulls
+from a registry that no longer serves. All three of those are somebody else’s exercise; step 9 runs
+the manifest once to see the first error and then stops.</p>
+<p><strong>And one digit was wrong on the day it was published.</strong> The good-flow list says the client sends
+to <code>192.168.0.2:80</code> (<code>:95</code>) and, four bullets later, that conntrack <em>“rewrites the source address
+back to 192.169.0.2:80”</em> (<code>:100</code>). Nothing in the mechanism changed; the second address is a typo
+for the first. It is worth pointing at because of <em>where</em> it is: the entire failure mode is that in
+the bad case the source is <strong>not</strong> rewritten back to the Service IP, so the one line in the post
+that establishes what the correct Service IP is gives a different Service IP. The figure the list
+introduces is at <code>:103-105</code>, and the exercise reads the prose rather than the image, because the
+prose is the part a reader can check against a running cluster.</p>
+<p><strong>What this exercise does not cover, and where it lives.</strong> Proxy modes as a subject — the values of
+<code>--proxy-mode</code>, IPVS, <code>nftables</code> as a mode rather than as a destination, the kube-proxy flag
+inventory, the eleven <code>KUBE-*</code> ipsets, session affinity, and the fact that kube-proxy’s mode is set
+through a ConfigMap and not a command line — is
+<a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/">the IPVS deep dive</a>, which also carries the
+deprecation timeline for <code>ipvs</code>. Counting <code>KUBE-</code> chains as a <em>scale</em> measurement, and the
+<code>NFTablesProxyMode</code> gate, are
+<a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/">the 1.1 performance post</a>;
+step 3 reads specific chains for one Service rather than counting, which is a different act. The
+<code>extensions/v1beta1</code> to <code>apps/v1</code> DaemonSet translation and the missing <code>spec.selector</code> are
+<a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/">the DaemonSet post</a>. The registry rename is
+<a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/">the Deployment post</a>. What is left, and what this
+file is for, is the conntrack half: the <em>INVALID</em> state, the two mitigations, and which of them the
+project kept.</p>
+<p><strong>The diff, and why</strong> — five cases, and the interesting one is not the broken manifest.</p>
+<p><strong>Still right, and unusually so.</strong> The three-tier chain cascade, the DNAT, the reason conntrack has
+to remember the translation, the four states, the un-rewritten reply, the client’s RST, the server
+agreeing to close: all of it holds at the pin, and the NAT half of it is restated on
+<code>virtual-ips.md:113-120</code> in different words. A post from 2019 that needs almost no translation is
+rare in this archive, and this one needs it in exactly one of its eight sections: the last, where it
+says what to do.</p>
+<p><strong>A plan the project abandoned.</strong> The post gives two mitigations and reports that the project has
+fixed the problem in v1.15. The pin says the shipped fix <em>“was later found to cause other problems
+in some clusters”</em> and that the successor mode <em>“does not install any workaround by default”</em>
+(<code>virtual-ips.md:341-343</code>). The remedy did not stop working; the project changed its mind about
+whether it should be there. That is the abandoned-plan case in an unusual direction, because the
+plan was not a forecast — it had already shipped.</p>
+<p><strong>Overtaken by stasis, twice.</strong> The sysctl the post writes by hand is spelled
+<code>ip_conntrack_tcp_be_liberal</code> and the knob is now <code>nf_conntrack_tcp_be_liberal</code>
+(<code>kube-proxy.md:128</code>); the metric the pin tells you to read is spelled one way on the concept page
+(<code>virtual-ips.md:345</code>) and another in the metrics reference (<code>metrics.md:3087</code>). Neither is a change
+in behaviour. Both are names that drifted while nobody was looking, and both cost a reader a failed
+command.</p>
+<p><strong>Wrong when it was published.</strong> <code>:100</code> gives <code>192.169.0.2:80</code> where <code>:95</code> gives <code>192.168.0.2:80</code>.
+One digit, in the one line that establishes what the correct rewritten source address is — the
+address whose <em>absence</em> is the entire failure.</p>
+<p><strong>And the post broke.</strong> The mitigation DaemonSet is <code>extensions/v1beta1</code>, an API version
+<a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/">the DaemonSet post</a> dates and cites from the
+pin’s deprecation guide. The reader who needed it most — someone on a pre-v1.15 cluster — is the
+reader for whom it now cannot be applied at all, which is a closed loop of its own.</p>
+<p><strong>No gate</strong> — none of this was ever gated. Of the 488 feature-gate files in the pinned tree, <strong>zero</strong>
+mention conntrack, liberal mode, or the <em>INVALID</em> state. Twelve gate files name kube-proxy, and
+between them they govern proxy modes, endpoint handling, metrics endpoints, Windows behaviour and
+the performance of rule-writing. None of them governs the workaround. The absence
+is sharpest inside the migration checklist itself: the third bullet, the conntrack one
+(<code>virtual-ips.md:338-348</code>), carries no <code>feature-state</code> shortcode, while the fourth bullet
+immediately below it opens with one for <code>KubeProxyNFTablesLocalhostNodePorts</code> (<code>:350-352</code>). Two
+adjacent behavioural differences in the same list, one gated and dated, one neither. Where a ladder
+would have given release numbers, this exercise has to read the running machine instead: an
+iptables rule and its counter, a metric endpoint, a sysctl, and a ConfigMap field. Steps 5 through 8
+are that substitution.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control-plane node at
+<code>10.10.10.130</code> and a worker at <code>10.10.10.131</code>. Two nodes, because the post’s mechanism is entirely
+about the <em>client</em> node. The DNAT happens there, the conntrack entry lives there, the reply arrives
+there and is rewritten there, and the RST is emitted from there. On one node the client and the
+server share a host, so there is no way to tell whether the entry you are reading is the client’s
+bookkeeping or an artefact of locality, and the post’s fourth bullet — <em>“the packet is going back
+to the client node”</em> (<code>:99</code>) — has no referent. Bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting <code>topology=pair</code>,
+then <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline</a> on both, then
+<code>ssh zain@10.10.10.130</code>. The control plane is where you stay; that is the client side.</p>
+<p>Say plainly what this topology cannot show: <strong>the reset itself.</strong> The post reproduces the bug only
+<em>“in parallel across many clients”</em> serving large files (<code>:20-21</code>), and its own author explains why
+it stayed hidden for years — it <em>“happens more in a congested server serving large payloads”</em>
+(<code>:182-184</code>). Out-of-window packets and a full conntrack table are what mark a reply <em>INVALID</em>, and
+two 2-to-3 GB guests on a laptop will not produce either on demand. So nothing here reproduces the
+symptom, and every counter this exercise reads will be zero. That is not a failed lab. The
+machinery the bug rides on is completely visible at two nodes and one Service — the chains, the
+DNAT, the conntrack entry and its reply tuple, the drop rule the project added and later regretted,
+the metric that is supposed to tell you whether you need it, and the flag that replaces it — and
+the state of the two mitigations is the thing this post’s ending got wrong. Step 10 makes the
+zero-counter problem explicit rather than hiding it.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Establish what mode this kube-proxy is in, and read the pin’s warning about that answer. The
+endpoint is the one <code>source-ip.md:82</code> names; the port is the <code>metricsBindAddress</code> default at
+<code>kube-proxy-config.v1alpha1.md:566-573</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> http://127.0.0.1:10249/proxyMode</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data.config\.conf}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -nE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^mode:|^ *tcpBeLiberal:|^ *conntrack:'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gitVersion</span></span></code></pre>
+<p><code>virtual-ips.md:80-87</code> says the default <em>“In Kubernetes {{&#x3C; skew currentVersion >}} … is
+<code>iptables</code>, but a future version of Kubernetes will change the default to <code>nftables</code>”</em>, and tells
+you to pin it. Note whether your <code>mode:</code> line is a pin or an empty string, because everything
+from step 5 onwards depends on which mode installs which workaround.</p>
+</li>
+<li>
+<p>Put a Service across the node boundary, with the server on the worker and the client on the
+control plane you are sitting on. Derive the worker’s node name from its address rather than
+guessing it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=registry.k8s.io/e2e-test-images/agnhost:2.53</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /agnhost</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> netexec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --http-port=8080</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">W</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">import json,sys</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">for n in json.load(sys.stdin)['items']:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  if any(a['address']=='10.10.10.131' for a in n['status']['addresses']):</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    print(n['metadata']['name'])</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "worker=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svr</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "{</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:{</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">template</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:{</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:{</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">nodeSelector</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:{</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kubernetes.io/hostname</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}}}}}"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment/svr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> expose</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --port=8080</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">CIP</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.clusterIP}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">POD</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=svr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].status.podIP}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "clusterIP=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CIP</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> podIP=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$POD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '%{http_code}\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "http://</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CIP</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:8080/"</span></span></code></pre>
+<p><code>$CIP</code>, <code>$POD</code> and <code>$W</code> carry through the rest of the exercise; if you open a new shell, set them
+again from the same three commands. The client here is the control-plane host rather than a Pod,
+which is a substitution worth naming: the chain traversal is identical, because kube-proxy’s
+rules apply to host-originated traffic too, but the source address is the node’s rather than a
+Pod’s. Nothing in steps 3 to 8 depends on the difference.</p>
+</li>
+<li>
+<p>Find the post’s three chains for this one Service, and check the cardinality rule it states in
+prose against the one <code>debug-service.md:566-568</code> states in the pin:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CIP</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">SVC</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CIP</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'KUBE-SVC-[A-Z0-9]*'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "svc chain=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SVC</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "-A </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SVC</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "--to-destination </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$POD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> scale</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --replicas=3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment/svr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "-A </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SVC</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> .*KUBE-SEP-"</span></span></code></pre>
+<p>The post claims <em>“Every <code>KUBE-SVC-*</code> has the same number of <code>KUBE-SEP-*</code> chains as the number of
+endpoints behind it”</em> (<code>:71-72</code>). You now have three endpoints. Compare the last number to three,
+and compare the <code>--to-destination</code> line to the post’s description of <code>KUBE-SEP-*</code> as a chain that
+<em>“simply does DNAT, replacing service IP:port with pod’s endpoint IP:Port”</em> (<code>:73-74</code>).</p>
+</li>
+<li>
+<p>Read the conntrack entry — the thing packets 3 and 4 of the post turn on. The reply tuple is the
+rewrite, written down:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> update</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> conntrack</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">seq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "http://</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CIP</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:8080/"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> conntrack</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -L</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tcp</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CIP</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sysctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> net.netfilter.nf_conntrack_count</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> net.netfilter.nf_conntrack_max</span></span></code></pre>
+<p>Each line has two tuples. The first is what you sent; the second is what conntrack expects back,
+and its <code>src=</code> is a Pod address while your <code>curl</code> was to a Service address. That asymmetry is the
+whole post: <code>virtual-ips.md:118-120</code> says <em>“packets are redirected to the backend without
+rewriting the client IP address”</em>, so the reply genuinely arrives from the Pod, and only the
+entry you are looking at makes it presentable to the client. Now re-read the post’s <code>:95</code> and
+<code>:100</code> and decide which of the two addresses it gives is the typo.</p>
+</li>
+<li>
+<p>Find the fix the post announces. <code>virtual-ips.md:341</code> says the <code>iptables</code> mode <em>“installs a
+workaround for this bug”</em> and nowhere says what it looks like, so look:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'INVALID'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'INVALID'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> filter</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -L</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -v</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -B4</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'invalid'</span></span></code></pre>
+<p>Write down three things: which chain the rule is in, what it matches on, and its packet counter.
+The post’s second bullet asked for exactly <em>“an iptables rule to drop the packets that are marked
+as <em>INVALID</em>”</em> (<code>:144-145</code>); if you are in <code>iptables</code> mode you are looking at that request,
+granted. If you are in <code>nftables</code> mode you will find nothing here, and <code>virtual-ips.md:343</code> is
+why.</p>
+</li>
+<li>
+<p>Settle the metric-name disagreement with a command instead of a page. <code>virtual-ips.md:345</code> and
+<code>metrics.md:3087</code> give the same metric two different names, and only one of them is what the
+process exports:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">M</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">ct_state_invalid_dropped_packets_total</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:10249/metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "^kubeproxy_iptables_</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$M</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:10249/metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "^iptables_</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$M</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:10249/metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ct_state_invalid'</span></span></code></pre>
+<p>Three outcomes are possible and all three are informative: the prefixed name is there and the
+bare one is not, in which case <code>virtual-ips.md:345</code> hands you a string that matches nothing when
+anchored; neither is there, in which case the pin’s only instruction for deciding about this bug
+has no instrument on your cluster; or the metric is present with a value, which on this lab it
+will not be. Record which.</p>
+</li>
+<li>
+<p>Check the two spellings of the sysctl. The post writes one; the pin writes the other:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /proc/sys/net/ipv4/netfilter/ip_conntrack_tcp_be_liberal</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /proc/sys/net/ipv4/netfilter/</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'no such directory'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sysctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> net.netfilter.nf_conntrack_tcp_be_liberal</span></span></code></pre>
+<p>The post’s path is <code>:143</code>, repeated inside its DaemonSet at <code>:175</code>. The pin’s name is in the flag
+description at <code>kube-proxy.md:128</code>. Only one of them is a file on this kernel.</p>
+</li>
+<li>
+<p>Turn the post’s <em>first</em> mitigation on through the path the project eventually built for it, and
+prove it reached the kernel on both nodes. Look before you substitute, because the inner document
+is a YAML string inside a ConfigMap and its indentation is not the outer file’s:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-orig.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/resourceVersion:/d'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-orig.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-orig.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-liberal.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A6</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'conntrack:'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-liberal.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/^\( *\)tcpBeLiberal: false$/\1tcpBeLiberal: true/'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-liberal.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'tcpBeLiberal'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-liberal.yaml</span></span></code></pre>
+<p>If that last <code>grep</code> prints nothing the key was never serialised, and you add it under the block
+the first <code>grep</code> found instead:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/^\( *\)conntrack:$/\1conntrack:\n\1  tcpBeLiberal: true/'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-liberal.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A6</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'conntrack:'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-liberal.yaml</span></span></code></pre>
+<p>Then apply it, and check the knob rather than the log:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> replace</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-liberal.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ds</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-proxy</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ds</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sysctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> net.netfilter.nf_conntrack_tcp_be_liberal</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo sysctl net.netfilter.nf_conntrack_tcp_be_liberal'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'INVALID'</span></span></code></pre>
+<p>That last line is a question the pin does not answer: with liberal mode on, is the drop rule from
+step 5 still installed? <code>kube-proxy-config.v1alpha1.md:802-804</code> says only that <em>“packets with
+out-of-window sequence numbers won’t be marked INVALID”</em>, which is about conntrack, not about the
+rule. Whatever you find, you found it here and not in the documentation.</p>
+</li>
+<li>
+<p>Apply the post’s mitigation DaemonSet, once, to see the first thing that stops it. Verbatim from
+<code>:151-177</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-ds.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: extensions/v1beta1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: DaemonSet</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: startup-script</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  labels:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    app: startup-script</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      labels:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        app: startup-script</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      hostPID: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: startup-script</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        image: gcr.io/google-containers/startup-script:v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        imagePullPolicy: IfNotPresent</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        securityContext:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          privileged: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        env:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - name: STARTUP_SCRIPT</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          value: |</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            #! /bin/bash</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            echo 1 > /proc/sys/net/ipv4/netfilter/ip_conntrack_tcp_be_liberal</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            echo done</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-ds.yaml</span></span></code></pre>
+<p>One command, one error, and then stop. There are three separate reasons this manifest cannot
+work now and the API server only tells you about the first; the other two are named in the
+ceding paragraph above and belong to other files. What matters here is the last three lines of
+the manifest: a privileged container with <code>hostPID</code> whose entire job is to write the sysctl that
+step 8 just set with a boolean.</p>
+</li>
+<li>
+<p>Make the decision the pin asks you to make, on both nodes, and then say why you cannot. This is
+the only instruction anywhere in the pinned tree that turns this bug into a number
+(<code>virtual-ips.md:344-346</code>):</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '== control plane 10.10.10.130'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'INVALID'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:10249/metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ct_state_invalid'</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '== worker 10.10.10.131'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "sudo iptables-save -c | grep -i 'INVALID'"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "curl -s 127.0.0.1:10249/metrics | grep 'ct_state_invalid'"</span></span></code></pre>
+<p>Write the numbers down. On this lab they are zero, and zero is the answer to a different
+question than the one <code>virtual-ips.md:344-346</code> is asking. It says to check the metric <em>“to see
+if your cluster is depending on the workaround”</em>. A zero on an idle two-node cluster does not
+mean the cluster is not depending on it; it means nothing has been congested and no reply has
+arrived out of window. The instruction is sound and the instrument is honest — it is just that
+the measurement only becomes meaningful under the load the post describes at <code>:20-21</code>, which is
+the load this topology cannot generate. Note that as the exercise’s limit, and note it as the
+reason the post existed: nobody found this bug by reading, and the pin’s replacement for the
+post is a counter you have to have already been running.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1: <code>iptables</code>, almost certainly, and a <code>mode:</code> line that is either absent or an empty string —
+which is exactly the situation <code>virtual-ips.md:84-87</code> tells you to fix before an upgrade decides it
+for you. Note whether <code>conntrack:</code> and <code>tcpBeLiberal:</code> appear at all; on a default kubeadm cluster
+the ConfigMap is written from defaults and may carry neither.</p>
+<p>Step 2: three commands’ worth of setup and one <code>200</code>. The server Pod is on <code>10.10.10.131</code> and the
+<code>curl</code> ran on <code>10.10.10.130</code>, so every rule and every conntrack entry you read from here on is the
+client side of a cross-node Service connection — the left-hand half of the post’s two figures.</p>
+<p>Step 3: one rule in <code>KUBE-SERVICES</code> matching the ClusterIP and jumping to a <code>KUBE-SVC-</code> chain; that
+chain containing one jump per endpoint; and a <code>--to-destination</code> line carrying the Pod IP and port.
+After the scale to three, the count should be three. If it is not, wait for the rollout and count
+again — the rules follow the EndpointSlice, not the Deployment. This is <code>debug-service.md:566-568</code>’s
+rule confirmed on a live cluster, and it is also the post’s <code>:71-72</code>, which is the same rule written
+four years earlier and never contradicted.</p>
+<p>Step 4: one or more lines, each with two tuples. The original tuple’s <code>dst=</code> is the ClusterIP; the
+reply tuple’s <code>src=</code> is the Pod IP. That single line is packets 3 and 4 of the post, side by side:
+the address conntrack will rewrite <em>from</em> and the address it will rewrite <em>to</em>. When it fails to
+recognise a reply, the rewrite in the second half does not happen and the client sees the first
+half’s <code>src=</code>. The typo is at <code>:100</code> — the post’s own good-flow narration puts the rewritten source
+at <code>192.169.0.2</code>, one digit off the <code>192.168.0.2</code> the client sent to at <code>:95</code>.</p>
+<p>Step 5: in <code>iptables</code> mode, a rule matching <code>INVALID</code> conntrack state with a drop or a jump to a drop,
+and a counter of <code>0</code>. Record the chain name and the exact match, because the pin never gives either:
+<code>virtual-ips.md:341</code> says only that a workaround is installed. You are looking at the granting of the
+post’s second request (<code>:144-145</code>), and at the thing <code>virtual-ips.md:342</code> says <em>“was later found to
+cause other problems in some clusters”</em>. In <code>nftables</code> mode expect nothing, per <code>:343</code>.</p>
+<p>Step 6: the two <code>grep -c</code> results should differ, and the difference is the defect.
+<code>metrics.md:3087</code> gives the exported name with the <code>kubeproxy_</code> prefix, so an anchored search for the
+string <code>virtual-ips.md:345</code> prints should find nothing. If both are zero, the metric is not being
+exported on this build at all, and the pin’s only decision procedure for this bug has no instrument
+here. Either way the third command shows you the truth. This is the case where the pin disagrees
+with itself and a command settles it; the answer is <code>metrics.md</code>, because a process’s <code>/metrics</code>
+output is what a metric’s name <em>is</em>.</p>
+<p>Step 7: the post’s path does not exist. <code>/proc/sys/net/ipv4/netfilter/</code> is either absent or holds a
+short list that does not include <code>ip_conntrack_tcp_be_liberal</code>; the live knob answers to
+<code>net.netfilter.nf_conntrack_tcp_be_liberal</code> and reads <code>0</code>. Nothing about liberal mode changed. The
+<code>ip_conntrack_*</code> compatibility names went away, and the post’s mitigation instruction — the one it
+gives as a bare shell line for a reader to paste — is the part of the post that a reader would hit
+first and the part that no page in the pin corrects.</p>
+<p>Step 8: <code>1</code>, on both nodes. If the first <code>sed</code> matched, you edited a field that was already there;
+if you needed the second, you added a field the config API says is <code>[Required]</code>
+(<code>kube-proxy-config.v1alpha1.md:798</code>) and the serialiser had still omitted. Either way the knob is
+now set by a boolean in a ConfigMap, on every node, by the component that owns the rules — which is
+the whole distance between this post and the pin. The last command is the open one: say whether the
+INVALID drop rule is still installed alongside liberal mode. Both being present at once is not a
+contradiction, since one changes what conntrack marks and the other changes what iptables does with
+what is marked, but the pin never puts them in the same sentence and you now can.</p>
+<p>Step 9: rejected, for the API version, which stops the request before the <code>spec</code> is ever read — so
+the server never mentions the missing <code>selector</code> or the dead registry. The release that removed the
+version, and the pinned line that records it, are in the DaemonSet post.
+Note the shape of it: this is the one part of the post addressed to the reader in the worst
+position, and it is the part that decayed hardest.</p>
+<p>Step 10: zeros, twice, on both nodes, and the sentence you write about why. If the exercise leaves
+one thing, let it be this: <code>virtual-ips.md:338-348</code> is a migration checklist that asks you to
+consult a counter about a bug it does not explain, using a name it gets slightly wrong, to decide
+whether to keep a workaround it says caused other problems, before moving to a mode that will not
+install it — and the only document that explains any of it is a 2019 blog post whose own remedy
+cannot be applied.</p>
+<p><strong>Read on</strong></p>
+<ul>
+<li><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/">The IPVS deep dive</a> works the same ConfigMap and
+the same <code>--proxy-mode</code> question from the mode side, and reads <code>virtual-ips.md</code> for the pin’s
+deprecation dates. Take step 1’s <code>proxyMode</code> answer to it and say which of the three Linux modes
+installs the workaround in step 5, which declines to, and which the pin never mentions in this
+connection at all.</li>
+<li><a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/">The 1.1 performance post</a>
+counts <code>KUBE-</code> chains as a scale measurement and carries the <code>NFTablesProxyMode</code> gate. Read its
+gate against <code>virtual-ips.md:83-87</code> and give the release in which the default this exercise
+measured stops being the default.</li>
+<li><a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/">The DaemonSet post</a> has the
+<code>extensions/v1beta1</code> to <code>apps/v1</code> translation and the <code>spec.selector</code> that became required. Take
+step 9’s manifest there and finish it, then say what the finished DaemonSet would do that step 8
+did not.</li>
+<li>The pinned tree cannot answer one question this exercise raises: what the <em>“other problems in some
+clusters”</em> at <code>virtual-ips.md:342</code> were. No page names them, no gate dates them, and the only
+thing the documentation offers instead is the flag. Say what you would need in order to find out,
+and note that the answer is not in the pin — which is the same gap this post filled in 2019 and
+the reason it is still the best account of its own subject.</li>
+</ul>
+<p><strong>Teardown</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> replace</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-orig.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ds</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-proxy</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ds</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sysctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> net.netfilter.nf_conntrack_tcp_be_liberal</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo sysctl net.netfilter.nf_conntrack_tcp_be_liberal'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svr</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-orig.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kp-liberal.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-ds.yaml</span></span></code></pre>
+<p>The ConfigMap is the only thing that must go back, and it is the one step here that is not
+optional: a cluster left with <code>tcpBeLiberal: true</code> behaves differently from the one the next
+exercise expects. Check the sysctl on both nodes afterwards and expect <code>0</code>. kube-proxy writes the
+knob when liberal mode is on, and it has to write it back on restart; if it still reads <code>1</code> the
+replace did not take, and <code>/tmp/kp-orig.yaml</code> is still there to try again. Nothing else
+on either node changed. No packages were removed — <code>conntrack</code> from step 4 is a read-only tool and
+<code>iptables</code> was already there — and no rule was added by hand, which is the point: every rule this
+exercise read was installed by kube-proxy, and the one change it made was a field.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

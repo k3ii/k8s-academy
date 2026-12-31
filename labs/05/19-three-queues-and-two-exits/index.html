@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>19. The queue state machine, written from the doc before any code is opened · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/05/" style="color:inherit">Phase 5 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/05/01-the-sig-tour-in-call-order/" class data-key="lab-done-05-1"><span class="n">1</span><span>The tour the SIG wrote, read with the source open</span></a></li><li><a href="/k8s-academy/labs/05/02-eleven-points-and-what-an-error-does/" class data-key="lab-done-05-2"><span class="n">2</span><span>The extension points, and what an error at each one costs</span></a></li><li><a href="/k8s-academy/labs/05/03-two-cycles-not-one/" class data-key="lab-done-05-3"><span class="n">3</span><span>Two cycles, one thread — drawn from memory, then checked</span></a></li><li><a href="/k8s-academy/labs/05/04-what-actually-runs-by-default/" class data-key="lab-done-05-4"><span class="n">4</span><span>The default plugin set, mapped onto the points it fills</span></a></li><li><a href="/k8s-academy/labs/05/05-the-smallest-plugin-that-exists/" class data-key="lab-done-05-5"><span class="n">5</span><span>A Filter plugin is two methods and a string</span></a></li><li><a href="/k8s-academy/labs/05/06-three-rejections-three-plugins/" class data-key="lab-done-05-6"><span class="n">6</span><span>Three ways to make every node refuse, and three different sentences</span></a></li><li><a href="/k8s-academy/labs/05/07-fifteen-thirty-six-will-not-link-a-scheduler/" class data-key="lab-done-05-7"><span class="n">7</span><span>The OOM you were promised, produced on purpose — then 2560MB</span></a></li><li><a href="/k8s-academy/labs/05/08-bind-a-pod-with-one-post/" class data-key="lab-done-05-8"><span class="n">8</span><span>Scheduling, minus the scheduler: one POST to a subresource</span></a></li><li><a href="/k8s-academy/labs/05/09-two-hundred-lines-that-schedule/" class data-key="lab-done-05-9"><span class="n">9</span><span>Build artifact 1: a scheduler with no framework in it</span></a></li><li><a href="/k8s-academy/labs/05/10-5c4-two-schedulers-one-pod/" class data-key="lab-done-05-10"><span class="n">10</span><span>5.C4 — two schedulers, one pod: the race, then the recovery</span></a></li><li><a href="/k8s-academy/labs/05/11-what-assume-buys/" class data-key="lab-done-05-11"><span class="n">11</span><span>The node that fits ten times because the cache has not caught up</span></a></li><li><a href="/k8s-academy/labs/05/12-one-pod-through-schedule-one/" class data-key="lab-done-05-12"><span class="n">12</span><span>One pod, at -v=10, mapped line by line onto schedule_one.go</span></a></li><li><a href="/k8s-academy/labs/05/13-why-the-bind-is-async/" class data-key="lab-done-05-13"><span class="n">13</span><span>Pod B is being scheduled while pod A is still being bound</span></a></li><li><a href="/k8s-academy/labs/05/14-state-without-globals/" class data-key="lab-done-05-14"><span class="n">14</span><span>Why a plugin cannot keep its own state in a package variable</span></a></li><li><a href="/k8s-academy/labs/05/15-the-line-that-writes-insufficient-cpu/" class data-key="lab-done-05-15"><span class="n">15</span><span>Insufficient cpu — the exact line that writes it, and what it counted</span></a></li><li><a href="/k8s-academy/labs/05/16-the-knob-that-cannot-move-here/" class data-key="lab-done-05-16"><span class="n">16</span><span>percentageOfNodesToScore is provably inert on any cluster you can build here</span></a></li><li><a href="/k8s-academy/labs/05/17-a-hundred-nodes-that-do-not-exist/" class data-key="lab-done-05-17"><span class="n">17</span><span>Above the floor at last: the knob measured against nodes with no machines under them</span></a></li><li><a href="/k8s-academy/labs/05/18-find-the-queue-yourself/" class data-key="lab-done-05-18"><span class="n">18</span><span>The archaeology case: the path in the documentation no longer exists</span></a></li><li><a href="/k8s-academy/labs/05/19-three-queues-and-two-exits/" class="on" data-key="lab-done-05-19"><span class="n">19</span><span>The queue state machine, written from the doc before any code is opened</span></a></li><li><a href="/k8s-academy/labs/05/20-watch-a-pod-move/" class data-key="lab-done-05-20"><span class="n">20</span><span>A pod moving between queues, timed against your own prediction</span></a></li><li><a href="/k8s-academy/labs/05/21-the-backoff-you-can-time/" class data-key="lab-done-05-21"><span class="n">21</span><span>Attempt 1, 3 and 6: the gaps double until they stop</span></a></li><li><a href="/k8s-academy/labs/05/22-5c1-an-unschedulable-backlog/" class data-key="lab-done-05-22"><span class="n">22</span><span>5.C1 — fifty pods that will not schedule, diagnosed from the outside</span></a></li><li><a href="/k8s-academy/labs/05/23-the-hint-that-decides-a-retry/" class data-key="lab-done-05-23"><span class="n">23</span><span>Ten cluster changes, one retry: the plugin decides which events are its business</span></a></li><li><a href="/k8s-academy/labs/05/24-a-pod-that-is-never-considered/" class data-key="lab-done-05-24"><span class="n">24</span><span>SchedulingGated — a pod the scheduler declines to look at</span></a></li><li><a href="/k8s-academy/labs/05/25-priority-and-the-nominated-node/" class data-key="lab-done-05-25"><span class="n">25</span><span>The preemptor does not get the node it emptied — it gets a claim on it</span></a></li><li><a href="/k8s-academy/labs/05/26-selectvictimsonnode-and-a-pdb-that-forbids/" class data-key="lab-done-05-26"><span class="n">26</span><span>A PodDisruptionBudget that steers preemption but cannot stop it</span></a></li><li><a href="/k8s-academy/labs/05/27-why-victim-deletion-left-the-thread/" class data-key="lab-done-05-27"><span class="n">27</span><span>Deleting the victims used to happen on the one thread that schedules everything</span></a></li><li><a href="/k8s-academy/labs/05/28-the-out-of-tree-plugin/" class data-key="lab-done-05-28"><span class="n">28</span><span>Build artifact 2: a scoring plugin compiled into a scheduler you own</span></a></li><li><a href="/k8s-academy/labs/05/29-a-hard-error-at-reserve/" class data-key="lab-done-05-29"><span class="n">29</span><span>Failing after the decision costs more than failing before it</span></a></li><li><a href="/k8s-academy/labs/05/30-a-second-scheduler-by-schedulername/" class data-key="lab-done-05-30"><span class="n">30</span><span>Stage 2, shape one: your scheduler as a Deployment nobody privileged</span></a></li><li><a href="/k8s-academy/labs/05/31-a-profile-not-a-binary/" class data-key="lab-done-05-31"><span class="n">31</span><span>Stage 2, shape two: one process answering to two scheduler names</span></a></li><li><a href="/k8s-academy/labs/05/32-the-lease-changes-hands/" class data-key="lab-done-05-32"><span class="n">32</span><span>Both artifacts, two replicas each, and a lease with a transition count</span></a></li><li><a href="/k8s-academy/labs/05/33-forge-back-down-and-workhorse-up/" class data-key="lab-done-05-33"><span class="n">33</span><span>The revert: 2560MB back to 1536MB, and the third node it pays for</span></a></li><li><a href="/k8s-academy/labs/05/34-placement-that-differs-measurably/" class data-key="lab-done-05-34"><span class="n">34</span><span>The same workload, two profiles, three nodes, two distributions</span></a></li><li><a href="/k8s-academy/labs/05/35-5c2-preemption-with-real-victims/" class data-key="lab-done-05-35"><span class="n">35</span><span>5.C2 — a real eviction: which pod died, on which node, and why that one</span></a></li><li><a href="/k8s-academy/labs/05/36-5c3-a-spread-nobody-can-satisfy/" class data-key="lab-done-05-36"><span class="n">36</span><span>5.C3 — unschedulable for a reason that is not scarcity, and says so</span></a></li><li><a href="/k8s-academy/labs/05/37-the-capstone-narrative/" class data-key="lab-done-05-37"><span class="n">37</span><span>The capstone: a measurement and a story, both with citations that survive a hostile reader</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 5.19</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/05/19-three-queues-and-two-exits.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>The queue state machine, written from the doc before any code is opened</h1></div><div class="prose"><p><a id="three-queues-and-two-exits"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will build:</strong> a one-page state machine of the scheduling queue. It shows every queue a pod can be in, every transition, what causes each one, and <strong>the two different ways a pod leaves the unschedulable set</strong>, with the timing of each.</p>
+<p><strong>Before you start:</strong> no topology; reading only. You need <a href="/k8s-academy/labs/05/18-find-the-queue-yourself/">the located queue</a> to check your drawing against afterwards. Draw from <code>sig-scheduling/scheduler_queues.md</code> first: <a href="/k8s-academy/strands/source-reading/#area-3-scheduler">the area says to read it before the source</a>. At 7.2 KB it is a fraction of the code’s size and carries the whole model.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><a href="/k8s-academy/phases/05-scheduler/#m5-4">Module 5.4</a> is where mental models of the scheduler break. The usual mistake is to treat the two exits from <code>unschedulablePods</code> as one. This drawing is what the next three labs score: <a href="/k8s-academy/labs/05/20-watch-a-pod-move/">lab 20</a> times the exits, <a href="/k8s-academy/labs/05/21-the-backoff-you-can-time/">lab 21</a> times the backoff, and <a href="/k8s-academy/labs/05/23-the-hint-that-decides-a-retry/">lab 23</a> shows what decides an event-driven exit.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-read-the-doc-and-draw-the-machine">1. Read the doc and draw the machine<a class="hl" href="#1-read-the-doc-and-draw-the-machine" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Read the doc end to end. Draw the machine. Don’t open a <code>.go</code> file yet.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>a drawing with three holding places (<code>activeQ</code>, <code>backoffQ</code>, <code>unschedulablePods</code>) and arrows between them, each labelled with its cause.</p>
+</details>
+<h3 id="2-mark-the-two-exits-from-the-unschedulable-set">2. Mark the two exits from the unschedulable set<a class="hl" href="#2-mark-the-two-exits-from-the-unschedulable-set" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Mark them on your drawing in a different colour. One is <em>event-driven</em> and one is <em>time-driven</em>.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>two arrows out of <code>unschedulablePods</code>: a cluster event, and a periodic flush of pods that have waited too long.</p>
+</details>
+<p><strong>Why:</strong> conflating these two is the mistake this module exists to prevent.</p>
+<h3 id="3-check-the-drawing-against-the-source">3. Check the drawing against the source<a class="hl" href="#3-check-the-drawing-against-the-source" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Open the files <a href="/k8s-academy/labs/05/18-find-the-queue-yourself/">you inventoried</a> and check the drawing against them:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'func .*flushUnschedulable\|func .*movePodsToActiveOrBackoffQueue\|func .*flushBackoffQCompleted'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pkg/scheduler/backend/queue/</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">*</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">.go</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>all three functions in <code>scheduling_queue.go</code>, and more transitions than you drew. One that the doc may not show: in 1.35, when <code>activeQ</code> is empty the scheduler pops a pod from <code>backoffQ</code> before its backoff ends. That’s the <code>SchedulerPopFromBackoffQ</code> feature (KEP-5142), beta and on by default since 1.33.</p>
+</details>
+<h3 id="4-find-the-durations">4. Find the durations<a class="hl" href="#4-find-the-durations" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>All of them are constants or options with defaults. Get the numbers, not the names:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'DefaultPodInitialBackoffDuration\|DefaultPodMaxBackoffDuration\|podMaxInUnschedulablePodsDuration\|flushUnschedulable'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pkg/scheduler/</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -v</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> _test.go</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>Initial backoff <code>1 * time.Second</code> and maximum backoff <code>10 * time.Second</code>, in <code>scheduling_queue.go</code>.</li>
+<li><code>DefaultPodMaxInUnschedulablePodsDuration</code> of <code>5 * time.Minute</code>.</li>
+<li>In <code>Run</code>, <code>flushUnschedulablePodsLeftover</code> every <code>30*time.Second</code>, and <code>flushBackoffQCompleted</code> once per one-second window.</li>
+</ul>
+<p><strong>Why:</strong> a pod leaves on the timer between 5 minutes and 5 minutes 30 seconds after its last attempt. An event moves it in milliseconds.</p>
+<h3 id="5-say-why-there-is-a-backoff-queue-at-all">5. Say why there is a backoff queue at all<a class="hl" href="#5-say-why-there-is-a-backoff-queue-at-all" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Answer the module’s question in one paragraph: <strong>why is there a backoff queue, given that there is already an unschedulable set?</strong> The two hold pods for different reasons, and a pod can pass through both. Say what each one protects against, and which one protects the <em>API server</em> rather than the scheduler.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>an answer about a pod that fails <em>repeatedly and quickly</em>. That’s the same hot-loop shape <a href="/k8s-academy/phases/04-controllers/#m4-2">P4 measured on a workqueue</a>, here protecting the API server and the scheduler’s throughput from one pathological pod.</p>
+</details>
+<h3 id="6-write-three-predictions">6. Write three predictions<a class="hl" href="#6-write-three-predictions" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Predict, in writing, three things you’ll check on a live cluster:</p>
+<ul>
+<li>how long after freeing resources an unschedulable pod is scheduled;</li>
+<li>how long a pod that has failed repeatedly waits between attempts, at attempt 1, 3 and 6;</li>
+<li>whether a pod that has been unschedulable for a long time is retried even if nothing in the cluster changed, and after how long.</li>
+</ul>
+<details class="expect">
+<summary>Expect</summary>
+<p>three dated predictions. <a href="/k8s-academy/labs/05/20-watch-a-pod-move/">Lab 20</a> scores the first and third, and <a href="/k8s-academy/labs/05/21-the-backoff-you-can-time/">lab 21</a> scores the second.</p>
+</details>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>The periodic flush is a safety net for missed events, not the mechanism.</p>
+</blockquote>
+<p>The time-driven exit takes minutes and the event-driven one takes milliseconds. That gap of three or four orders of magnitude is the most important number in the module. A cluster where pods routinely take minutes to schedule after resources free up has a broken event path, and the net is catching everything.</p>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The state machine, and the durations with <code>file:line</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The paragraph from step 5.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The three predictions, dated, to be scored in the next two labs.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Nothing created. The topology stays.</p>
+<details class="admonition info">
+<summary>Resource notes</summary>
+<p>Reading only. No change to the 7.5GB.</p>
+</details></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-05-19" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/05/18-find-the-queue-yourself/">← 18. The archaeology case: the path in the documentation no longer exists</a><a href="/k8s-academy/labs/05/20-watch-a-pod-move/">20. A pod moving between queues, timed against your own prediction →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

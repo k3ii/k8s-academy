@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>13. The kubelet cannot react before its own timer here, because cgroup v2 has no eventfd to wake it · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/06/" style="color:inherit">Phase 6 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/06/01-the-sub-managers-named/" class data-key="lab-done-06-1"><span class="n">1</span><span>The kubelet has no main loop, so start with the list of things it is instead</span></a></li><li><a href="/k8s-academy/labs/06/02-one-pod-is-how-many-cri-calls/" class data-key="lab-done-06-2"><span class="n">2</span><span>Predict the CRI calls that start one pod, then count them</span></a></li><li><a href="/k8s-academy/labs/06/03-relist-and-the-threshold-it-checks/" class data-key="lab-done-06-3"><span class="n">3</span><span>The one loop in the kubelet that fits in your head, and the deadline it holds itself to</span></a></li><li><a href="/k8s-academy/labs/06/04-pleg-is-not-healthy/" class data-key="lab-done-06-4"><span class="n">4</span><span>Produce the error everybody has seen and nobody has caused on purpose</span></a></li><li><a href="/k8s-academy/labs/06/05-what-the-node-actually-runs-for-pleg/" class data-key="lab-done-06-5"><span class="n">5</span><span>Which PLEG is on this node, and why the polling loop never leaves</span></a></li><li><a href="/k8s-academy/labs/06/06-three-pods-three-classes/" class data-key="lab-done-06-6"><span class="n">6</span><span>Classify five pods from the algorithm, then let the API server mark your paper</span></a></li><li><a href="/k8s-academy/labs/06/07-oom-score-adj-from-the-formula/" class data-key="lab-done-06-7"><span class="n">7</span><span>Compute the number the kernel will use, then read it out of /proc</span></a></li><li><a href="/k8s-academy/labs/06/08-chaos-mesh-at-582mi/" class data-key="lab-done-06-8"><span class="n">8</span><span>Install the injector once, and read every capability it asks for</span></a></li><li><a href="/k8s-academy/labs/06/09-6c3-who-killed-the-pod/" class data-key="lab-done-06-9"><span class="n">9</span><span>6.C3 — Two OOM kills that look the same from kubectl and were done by different machines</span></a></li><li><a href="/k8s-academy/labs/06/10-the-signals-before-the-code/" class data-key="lab-done-06-10"><span class="n">10</span><span>Four signals, eight predictions, written before you open the kubelet</span></a></li><li><a href="/k8s-academy/labs/06/11-synchronize-and-the-ranking/" class data-key="lab-done-06-11"><span class="n">11</span><span>One function decides who dies, and the order is not the one people quote</span></a></li><li><a href="/k8s-academy/labs/06/12-an-eviction-you-configured/" class data-key="lab-done-06-12"><span class="n">12</span><span>Set the threshold yourself, cross it on purpose, read the decision back</span></a></li><li><a href="/k8s-academy/labs/06/13-faster-than-housekeeping/" class="on" data-key="lab-done-06-13"><span class="n">13</span><span>The kubelet cannot react before its own timer here, because cgroup v2 has no eventfd to wake it</span></a></li><li><a href="/k8s-academy/labs/06/14-evicted-or-oomkilled/" class data-key="lab-done-06-14"><span class="n">14</span><span>The same node, the same pod spec, two different killers — decided by allocation speed</span></a></li><li><a href="/k8s-academy/labs/06/15-the-cgroup-tree-under-one-pod/" class data-key="lab-done-06-15"><span class="n">15</span><span>Walk from the node&#39;s root cgroup down to one container, naming every level</span></a></li><li><a href="/k8s-academy/labs/06/16-throttled-instead-of-killed/" class data-key="lab-done-06-16"><span class="n">16</span><span>Write one number into a cgroup by hand and turn an OOMKill into a slowdown</span></a></li><li><a href="/k8s-academy/labs/06/17-where-the-ram-went/" class data-key="lab-done-06-17"><span class="n">17</span><span>Account for every megabyte between 2048MB of RAM and what a pod may request</span></a></li><li><a href="/k8s-academy/labs/06/18-cpu-max-and-the-throttle-counter/" class data-key="lab-done-06-18"><span class="n">18</span><span>A CPU limit is a quota per period, and the counter that proves you set it too low</span></a></li><li><a href="/k8s-academy/labs/06/19-the-mirror-pod-that-will-not-die/" class data-key="lab-done-06-19"><span class="n">19</span><span>Delete a pod through the API and watch it come back with no controller anywhere</span></a></li><li><a href="/k8s-academy/labs/06/20-the-node-refuses-what-the-scheduler-allowed/" class data-key="lab-done-06-20"><span class="n">20</span><span>Bypass the scheduler entirely and meet the node&#39;s own admission check</span></a></li><li><a href="/k8s-academy/labs/06/21-two-heartbeats-two-frequencies/" class data-key="lab-done-06-21"><span class="n">21</span><span>Predict how long a dead node stays Ready, from four numbers you can read</span></a></li><li><a href="/k8s-academy/labs/06/22-6c2-the-kubelet-stops-the-pods-do-not/" class data-key="lab-done-06-22"><span class="n">22</span><span>6.C2 — Stop the kubelet under load and time everything that does not happen</span></a></li><li><a href="/k8s-academy/labs/06/23-6c1-the-node-vanishes/" class data-key="lab-done-06-23"><span class="n">23</span><span>6.C1 — Power off the machine and measure the two timers nobody notices until now</span></a></li><li><a href="/k8s-academy/labs/06/24-one-hundred-lines-of-select/" class data-key="lab-done-06-24"><span class="n">24</span><span>The whole kubelet, as one select over eight channels</span></a></li><li><a href="/k8s-academy/labs/06/25-the-stack-that-must-not-be-evicted/" class data-key="lab-done-06-25"><span class="n">25</span><span>Install the metrics stack on the node it is not measuring</span></a></li><li><a href="/k8s-academy/labs/06/26-the-metric-is-the-file/" class data-key="lab-done-06-26"><span class="n">26</span><span>node-exporter&#39;s &quot;available memory&quot; is not the number the kubelet evicts on</span></a></li><li><a href="/k8s-academy/labs/06/27-an-eviction-as-a-slope/" class data-key="lab-done-06-27"><span class="n">27</span><span>The same eviction you already caused, this time as four lines on one graph</span></a></li><li><a href="/k8s-academy/labs/06/28-6c4-disk-pressure-cascade/" class data-key="lab-done-06-28"><span class="n">28</span><span>6.C4 — Fill the disk and watch the kubelet try three things before it evicts anyone</span></a></li><li><a href="/k8s-academy/labs/06/29-the-capstone-trace/" class data-key="lab-done-06-29"><span class="n">29</span><span>The capstone: a pod dies, and a Service stops sending it traffic — half cited, half owed</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 6.13</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/06/13-faster-than-housekeeping.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>The kubelet cannot react before its own timer here, because cgroup v2 has no eventfd to wake it</h1></div><div class="prose"><p><a id="faster-than-housekeeping"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> the eviction manager has two ways to notice memory pressure: a poll every 10 seconds, and an <code>eventfd</code> the kernel fires when usage crosses a watermark. The second needs <code>kernelMemcgNotification: true</code> <strong>and</strong> cgroup v1. This node has neither, so the poll is the only path. You predict the detection latency from that, and measure it at two allocation speeds.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, continued, worker only. The threshold from <a href="/k8s-academy/labs/06/12-an-eviction-you-configured/">lab 12</a> must still be on the worker; this lab reuses it.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><a href="/k8s-academy/phases/06-kubelet-node/#m6-3">Module 6.3</a> asks how the kubelet reacts faster than its housekeeping interval. On cgroup v1 the answer is the memcg notifier. On this node the honest answer is that it doesn’t, and you prove it with a stopwatch. That latency is what <a href="/k8s-academy/labs/06/14-evicted-or-oomkilled/">lab 14</a> races against.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-read-the-two-paths">1. Read the two paths<a class="hl" href="#1-read-the-two-paths" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pkg/kubelet/eviction/memory_threshold_notifier_others.go</code> and <code>threshold_notifier_linux.go</code> (item 13)</td>
+<td>The <code>eventfd</code> registration: which cgroup file is watched, and where it is written. What does <code>NewCgroupNotifier</code> return on cgroup v2?</td>
+</tr>
+<tr>
+<td><code>Start()</code> in <code>pkg/kubelet/eviction/eviction_manager.go</code></td>
+<td>Which config field must be true before any notifier is built, and which signals get one?</td>
+</tr>
+<tr>
+<td>KEP-4205, PSI (item 14)</td>
+<td>What pressure-stall information measures that <code>memory.available</code> cannot. Why is “time spent stalled” a different question from “bytes free”?</td>
+</tr>
+<tr>
+<td><code>evictionMonitoringPeriod</code> in <code>pkg/kubelet/kubelet.go</code></td>
+<td>The poll interval <code>Start()</code> is given: the number you are about to compare against.</td>
+</tr>
+</tbody>
+</table>
+<p>Then answer the module’s question in one sentence, before you run anything.</p>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>the v1 notifier watches <code>memory.usage_in_bytes</code> through <code>cgroup.event_control</code>;</li>
+<li>on cgroup v2, <code>NewCgroupNotifier</code> returns a disabled notifier: “cgroupv2 does not support monitoring cgroup memory thresholds using cgroup.event_control”;</li>
+<li>notifiers are built only when <code>KernelMemcgNotification</code> is true (default <code>false</code>), and only for <code>memory.available</code> and <code>allocatableMemory.available</code>;</li>
+<li><code>evictionMonitoringPeriod</code> is 10 seconds.</li>
+</ul>
+<p><strong>Why:</strong> the poll is not tied to cAdvisor’s 10-second housekeeping. Each pass asks for fresh node stats. The one faster path that is left: after an eviction, the loop runs again as soon as the pod is cleaned up, without sleeping.</p>
+<h3 id="2-check-which-path-this-node-has">2. Check which path this node has<a class="hl" href="#2-check-which-path-this-node-has" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/pair-worker/proxy/configz"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.kubeletconfig.kernelMemcgNotification'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'stat -fc %T /sys/fs/cgroup'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ls /sys/fs/cgroup/memory.pressure /sys/fs/cgroup/kubepods.slice/memory.* 2>/dev/null; \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  sudo ls -l /proc/$(pidof kubelet)/fd | grep -c eventfd'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li><code>null</code> or <code>false</code>: the notifier is off;</li>
+<li><code>cgroup2fs</code>: even turned on, it would be the disabled stub;</li>
+<li>no <code>memory.usage_in_bytes</code> or <code>cgroup.event_control</code> in <code>kubepods.slice</code>, only v2 files such as <code>memory.max</code> and <code>memory.pressure</code>.</li>
+</ul>
+<p><strong>Why:</strong> any <code>eventfd</code> count you see belongs to something else, such as the Go runtime’s own poller. None is a memory watermark.</p>
+<h3 id="3-read-the-kernels-pressure-numbers-at-idle">3. Read the kernel’s pressure numbers at idle<a class="hl" href="#3-read-the-kernels-pressure-numbers-at-idle" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'cat /proc/pressure/memory; cat /sys/fs/cgroup/kubepods.slice/memory.pressure'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>some</code> and <code>full</code> lines with <code>avg10</code>, <code>avg60</code> and <code>avg300</code> near zero. That is your baseline.</p>
+</details>
+<p>⚠️ <strong>If <code>cat</code> says <code>Operation not supported</code>,</strong> PSI is built into the kernel but switched off at boot. Debian has shipped kernels that way. Record that; it answers step 6 for this node.</p>
+<h3 id="4-predict-then-measure-the-first-latency">4. Predict, then measure the first latency<a class="hl" href="#4-predict-then-measure-the-first-latency" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Predict the gap between <code>memory.available</code> crossing <code>700Mi</code> and the kubelet’s first eviction line, for a poller and for a notifier.</p>
+<p>Re-run the slow hog from <a href="/k8s-academy/labs/06/12-an-eviction-you-configured/">lab 12</a> (<code>kubectl create ns evict</code> and the same manifest). Sample memory every second on the worker:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'while :; do printf "%s %s\n" "$(date +%T)" \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "$(awk "/MemAvailable/ {print \$2}" /proc/meminfo)"; sleep 1; done'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/avail.log</span></span></code></pre>
+<p>When the pod is evicted, find the kubelet’s timestamp:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo journalctl -u kubelet --since "-5 min" -o short-precise | grep -i "attempting to reclaim"'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>a gap anywhere from 0 to about 10 seconds between the second <code>MemAvailable</code> drops below <code>700Mi</code> (716800 kB) and the log line.</p>
+</details>
+<p>⚠️ <strong><code>MemAvailable</code> from <code>/proc/meminfo</code> will disagree with the kubelet’s own <code>memory.available</code>,</strong> so your crossing second is approximate. Use the <code>available:</code> value in the eviction message to see by how much. Don’t fix it yet: <a href="/k8s-academy/labs/06/26-the-metric-is-the-file/">lab 26</a> is where that disagreement becomes the finding.</p>
+<h3 id="5-measure-again-slower">5. Measure again, slower<a class="hl" href="#5-measure-again-slower" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Wait for <code>MemoryPressure</code> to go <code>False</code>, then delete the evicted pod and run it again with <code>sleep 20</code> between steps instead of <code>sleep 5</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> evict</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-hog</span></span></code></pre>
+<p>Repeat the sampling and the log check from step 4.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>another gap between 0 and about 10 seconds, unrelated to the first.</p>
+</details>
+<p><strong>Why:</strong> a watermark notifier would give a small gap at any approach speed. A poller gives a gap spread across one interval. If either of your two gaps is more than a couple of seconds, the kubelet was polling.</p>
+<h3 id="6-is-psi-a-signal-here-or-only-a-file">6. Is PSI a signal here, or only a file?<a class="hl" href="#6-is-psi-a-signal-here-or-only-a-file" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/pair-worker/proxy/configz"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.kubeletconfig.featureGates'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'PSI'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/src/kubernetes/pkg/features/kube_features.go</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'PSI'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/src/kubernetes/pkg/kubelet/eviction/</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li><code>null</code> from <code>configz</code>, because it lists only gates set explicitly;</li>
+<li><code>KubeletPSI</code> beta and on by default since 1.34, so the kubelet <em>reports</em> PSI in its stats;</li>
+<li>one hit in <code>eviction/</code>: a comment saying the kubelet <em>should</em> use PSI on cgroup v2 “long term”.</li>
+</ul>
+<p><strong>Why:</strong> on this node, pressure is something the kubelet reports but doesn’t act on. “The kernel offers this”, “the kubelet reports this” and “the kubelet acts on this” are three different claims, and they are often confused.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>On cgroup v2 the eviction manager is a 10-second poller. Nothing in the kernel wakes it early.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The two measured gaps.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The poll interval, with its citation.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The cgroup file the v1 notifier watches, and the line that disables it on v2.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Your one-sentence answer from before the run, marked right or wrong.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> evict</span></span></code></pre>
+<p>Stop the sampling loop. <strong>Leave the kubelet configuration in place.</strong> <strong>The topology stays.</strong></p>
+<details class="admonition info">
+<summary>Resource notes</summary>
+<p>The same contained hog as <a href="/k8s-academy/labs/06/12-an-eviction-you-configured/">lab 12</a>, run twice. No change to the 6.5GB steady state.</p>
+</details></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-06-13" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/06/12-an-eviction-you-configured/">← 12. Set the threshold yourself, cross it on purpose, read the decision back</a><a href="/k8s-academy/labs/06/14-evicted-or-oomkilled/">14. The same node, the same pod spec, two different killers — decided by allocation speed →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

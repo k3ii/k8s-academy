@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Five Claims, All Pending · k8s-academy</title><meta name="description" content="Five new volumes, four storage classes, one pod, and every one of them Pending. Each is stuck for a different reason, and one of the reasons isn't storage at all."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><div class="rail"><aside class="panel" id="panel" data-lab="08-06" data-groups="4,1,1,1,1" data-count="5"><div class="panel__bar"><span>Challenge progress</span><span class="count">0/5</span></div><div class="panel__progress"><i></i></div><div class="panel__body"><nav class="panel__nav"><button data-tab-of="challenge" data-tab="0"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4V4Z"/></svg>Problem</button><button data-tab-of="challenge" data-tab="1"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/></svg>Solution</button></nav><div class="panel__label">Tasks</div><ol class="tasks"><li><span class="dot"></span><span><code>amber</code>, <code>birch</code>, <code>cedar</code> and <code>ember</code> are healthy</span></li><li><span class="dot"></span><span><code>delta</code> is Bound</span></li><li><span class="dot"></span><span><code>orders-api</code> is Running with <code>delta</code> mounted</span></li><li><span class="dot"></span><span><code>amber</code> still gets at least 5Gi</span></li><li><span class="dot"></span><span>No node was relabelled</span></li></ol><div class="panel__status" role="status"></div></div><div class="panel__foot"><button class="btn btn--primary" data-act="up">Start solving</button><button class="btn" data-act="check" hidden>Check now</button><button class="btn btn--ghost" data-act="reset" hidden>Reset</button></div></aside><script type="module">var e=new URL(`/api`,location.origin).href,t=`http://127.0.0.1:7171/api`,n=t,r=document.getElementById(`panel`),i=r.dataset.lab,a=+r.dataset.count,o=(r.dataset.groups||``).split(`,`).filter(Boolean).map(Number),s=e=>r.querySelector(e),c=document.getElementById(`timer`),l=e=>`${Math.floor(e/60)}:${String(e%60).padStart(2,`0`)}`,u={get:e=>{try{return localStorage.getItem(e)}catch{return null}},set:(e,t)=>{try{localStorage.setItem(e,t)}catch{}}},d=e=>{if(!o.length)return e.map(e=>({ok:e.ok}));let t=0;return o.map(n=>{let r=e.slice(t,t+=n);return r.length===n?{ok:r.every(e=>e.ok)}:void 0})},f=(e,t=``)=>{let n=s(`.panel__status`);n.className=`panel__status `+t,n.innerHTML=e},p=e=>{s(`[data-act="up"]`).hidden=e,s(`[data-act="check"]`).hidden=!e,s(`[data-act="reset"]`).hidden=!e},m=null,h=0,g,_=!1,v=()=>Math.max(0,Math.floor(Date.now()/1e3)-h-(m??0)),y=()=>{c.hidden=!m,m&&(c.innerHTML=`<svg viewBox="0 0 24 24"><path d="M6 2h12v2h-1v3.5L13.5 12l3.5 4.5V20h1v2H6v-2h1v-3.5l3.5-4.5L7 7.5V4H6V2m3 2v3l3 4 3-4V4H9Z" fill="currentColor"/></svg>`+l(v()))};function b(e){let t=d(e);r.querySelectorAll(`.tasks li`).forEach((e,n)=>e.classList.toggle(`ok`,!!t[n]?.ok));let n=t.filter(e=>e?.ok).length;s(`.count`).textContent=`${n}/${a}`,s(`.panel__progress i`).style.width=`${100*n/a}%`,document.querySelectorAll(`details[data-unlock]`).forEach(e=>{let n=!!t[e.dataset.unlock-1]?.ok;e.classList.toggle(`locked`,!n),n||(e.open=!1)});let o=t.length===a&&t.every(e=>e?.ok);if(o){let e=m?l(v()):null;f(`🎉 Solved${e?` in ${e}`:``}. Open the Solution and compare.`,`done`),u.set(`lab-solved-${i}`,e||`yes`);let t=document.getElementById(`record`);t&&(t.innerHTML=`solved${e?` in <b>${e}</b>`:``}`),m=null,y(),w()}return o}async function x(e,t=`GET`){return(await fetch(`${n}/${e}/${i}`,{method:t})).json()}async function S(){if(!_){_=!0,r.classList.add(`checking`);try{let e=await x(`check`);e.started&&(m=e.started,h=Math.floor(Date.now()/1e3)-e.now,p(!0)),e.error?f(`Couldn't reach the cluster: `+e.error,`err`):b(m?e.tasks:[])||f(m?`Checking every 5 seconds…`:`Press <b>Start solving</b> to break the cluster.`)}catch{T()}_=!1,r.classList.remove(`checking`)}}function C(){w(),g=window.setInterval(S,5e3)}function w(){clearInterval(g),g=void 0}function T(){w(),p(!1),s(`[data-act="up"]`).disabled=!0,f(`Live checks need the lab bridge. Open this page on hopper, or run <code>bin/lab serve</code> in the academy repo and reload. In a terminal: <code>bin/lab up ${i}</code>, then <code>bin/lab check ${i}</code>.`,`err`)}setInterval(y,1e3),r.addEventListener(`click`,async e=>{let t=e.target.closest(`button[data-act]`);if(!t)return;let n=t.dataset.act;if(n===`check`)return S();t.disabled=!0,f(n===`up`?`Breaking the cluster… this takes up to a minute.`:`Resetting…`);try{let e=await x(n,`POST`);e.ok?n===`up`?(await S(),C()):(w(),m=null,y(),p(!1),b([]),f(`Reset. The cluster is clean.`)):f(`Failed:<pre>`+String(e.log||``).slice(-600).replace(/</g,`&lt;`)+`</pre>`,`err`)}catch{T()}t.disabled=!1}),r.querySelectorAll(`.panel__nav button`).forEach(e=>e.addEventListener(`click`,()=>document.querySelector(`.card`)?.scrollIntoView({behavior:`smooth`,block:`start`}))),b([]),async function(){for(let r of[e,t])try{let e=await fetch(`${r}/ping`);if(e.ok&&(await e.json()).ok)return n=r}catch{}throw Error(`no bridge`)}().then(()=>S().then(()=>{m&&C()})).catch(T);</script></div><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12.5l2.7 2.7L16 9.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>Challenge</b><span>Last updated: Dec 30, 2026</span></div><div class="card__body"><div class="stats"><div><div class="stats__k">Difficulty</div><div class="stats__v diff--medium"><span class="bars"><i></i><i></i><i></i></span>Medium</div></div><div class="stats__sep"></div><div><div class="stats__k">Your record</div><div class="stats__v" id="record">not solved yet</div></div><div class="stats__sep"></div><div><div class="stats__k">Exam</div><div class="stats__v"><b>CKA</b></div></div></div><div><div class="seg"><button data-tab-of="challenge" data-tab="0" class="on"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4V4Z"/></svg>Problem</button><button data-tab-of="challenge" data-tab="1"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/></svg>Solution</button></div></div><div class="title"><h1>Five Claims, All Pending</h1><div class="byline">by <b>k8s-academy</b> · on <span class="chip">Storage</span><span class="chip">Kubernetes</span></div><p class="lead">Five new volumes, four storage classes, one pod, and every one of them Pending. Each is stuck for a different reason, and one of the reasons isn&#39;t storage at all.</p><div class="tags"><span class="tag"><i>#</i>pvc</span><span class="tag"><i>#</i>storageclass</span><span class="tag"><i>#</i>events</span><span class="tag"><i>#</i>troubleshooting</span><span class="tag"><i>#</i>cka</span></div></div><div class="prose" data-challenge><p><a id="four-ways-a-pvc-stays-pending"></a></p>
+<div class="tabs">
+<section class="tab" data-label="Problem">
+<p>You’re on call, and the orders team lead sends you this message:</p>
+<blockquote>
+<p>Morning! We shipped five new volumes for orders last night and every one of them is still <code>Pending</code>. So is <code>orders-api</code>. We checked the storage and it looks fine?? Can you take a look before the 10:00 standup?</p>
+</blockquote>
+<p>Your task is to get every claim in namespace <code>orders</code> healthy and <code>orders-api</code> running, <strong>without touching the nodes</strong>.</p>
+<h2 id="your-workstation">Your workstation<a class="hl" href="#your-workstation" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> cluster. The Tasks panel needs the lab bridge to reach it, so open this page on hopper (<code>http://10.10.10.110:7171/k8s-academy/</code>). Or, in the academy repo on your own machine, run:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">bin/lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> serve</span></span></code></pre>
+<p>Then press <strong>Start solving</strong> in the Tasks panel. Without the bridge, <code>bin/lab up 08-06</code> and <code>bin/lab check 08-06</code> do the same from a terminal. Starting installs local-path-provisioner and two classes over it, <code>lp-now</code> and <code>lp-wait</code>, if they’re missing, then creates the broken claims. Work on <code>pair-cp</code> with <code>kubectl</code>.</p>
+<h2 id="the-checks">The checks<a class="hl" href="#the-checks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The Tasks panel re-runs these every 5 seconds, and each one turns green when its condition holds:</p>
+<ol>
+<li><strong>The four claims <code>amber</code>, <code>birch</code>, <code>cedar</code> and <code>ember</code> are healthy.</strong> A claim passes when it is <code>Bound</code>, or when it is waiting for its first pod on a class that can actually serve it.</li>
+<li><strong><code>delta</code> is <code>Bound</code>.</strong></li>
+<li><strong><code>orders-api</code> is <code>Running</code>, with <code>delta</code> mounted at <code>/data</code>.</strong></li>
+<li><strong><code>amber</code> still gets at least 5Gi.</strong></li>
+<li><strong>No node was relabelled.</strong> Labelling a node to fit the pod is the cheap fix, and it isn’t allowed here.</li>
+</ol>
+<p>Claim names stay the same. Everything else is fair game: recreate objects, add PVs, fix classes.</p>
+<details class="admonition tip">
+<summary>Hint 1: where to look</summary>
+<p>Every <code>Pending</code> claim says why in its newest event. Try <code>kubectl -n orders get events</code>, or <code>describe</code> one claim at a time. You should find five different reasons.</p>
+</details>
+<details class="admonition tip">
+<summary>Hint 2: one of these isn't a storage problem</summary>
+<p>One claim is waiting on a pod. Read that pod’s events, not the claim’s.</p>
+</details>
+<details class="admonition tip">
+<summary>Hint 3: the fields you can't edit</summary>
+<p><code>storageClassName</code>, <code>accessModes</code> and a pod’s <code>nodeSelector</code> are immutable. <code>kubectl replace --force</code> deletes the object and recreates it from your edited YAML in one step.</p>
+</details>
+<details class="tip" data-unlock="2">
+<summary>Hint 4: unlocks when check 2 passes</summary>
+<p><code>lp-now</code> and <code>lp-wait</code> use the same provisioner, but only one of them works with <code>local-path</code>. If a fixed claim fails <em>differently</em>, compare the two classes’ <code>volumeBindingMode</code>.</p>
+</details>
+<p>Compare your notes with the <strong>Solution</strong> tab when you’re done.</p>
+</section>
+<section class="tab" data-label="Solution">
+<h2 id="1-see-everything-at-once">1. See everything at once<a class="hl" href="#1-see-everything-at-once" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orders</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc,pod</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>NAME                          STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS</span></span>
+<span class="line"><span>persistentvolumeclaim/amber   Pending</span></span>
+<span class="line"><span>persistentvolumeclaim/birch   Pending                                      standard</span></span>
+<span class="line"><span>persistentvolumeclaim/cedar   Pending                                      fast-ssd</span></span>
+<span class="line"><span>persistentvolumeclaim/delta   Pending                                      lp-wait</span></span>
+<span class="line"><span>persistentvolumeclaim/ember   Pending                                      lp-now</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>NAME             READY   STATUS    RESTARTS   AGE</span></span>
+<span class="line"><span>pod/orders-api   0/1     Pending   0          5s</span></span></code></pre>
+<p>Five claims on four classes, and one with no class at all. “The storage looks fine” isn’t evidence yet.</p>
+<h2 id="2-read-each-claims-newest-event">2. Read each claim’s newest event<a class="hl" href="#2-read-each-claims-newest-event" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> p </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> amber</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> birch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cedar</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delta</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ember</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "== </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orders</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> events</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --field-selector</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> involvedObject.name=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$p </span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">    -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns=REASON:.reason,MESSAGE:.message</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --no-headers</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>== amber</span></span>
+<span class="line"><span>FailedBinding          no persistent volumes available for this claim and no storage class is set</span></span>
+<span class="line"><span>== birch</span></span>
+<span class="line"><span>ProvisioningFailed     storageclass.storage.k8s.io "standard" not found</span></span>
+<span class="line"><span>== cedar</span></span>
+<span class="line"><span>ExternalProvisioning   Waiting for a volume to be created either by the external provisioner 'example.com/nope' …</span></span>
+<span class="line"><span>== delta</span></span>
+<span class="line"><span>WaitForFirstConsumer   waiting for first consumer to be created before binding</span></span>
+<span class="line"><span>WaitForPodScheduled    waiting for pod orders-api to be scheduled</span></span>
+<span class="line"><span>== ember</span></span>
+<span class="line"><span>ProvisioningFailed     NodePath only supports ReadWriteOnce and ReadWriteOncePod (1.22+) access modes</span></span></code></pre>
+<p>That’s five different reasons. Take them one at a time.</p>
+<h2 id="3-amber-no-class-means-static-pvs-only">3. <code>amber</code>: no class means static PVs only<a class="hl" href="#3-amber-no-class-means-static-pvs-only" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><code>storageClassName: ""</code> doesn’t mean “use the default”. It means “never provision; bind to a PV I already have”. None exists, so give it one:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: orders-amber}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity: {storage: 5Gi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteOnce]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: ""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostPath: {path: /tmp/orders-amber, type: DirectoryOrCreate}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+<p><code>amber</code> goes <code>Bound</code> within seconds.</p>
+<h2 id="4-birch-and-cedar-one-class-missing-one-with-nobody-serving-it">4. <code>birch</code> and <code>cedar</code>: one class missing, one with nobody serving it<a class="hl" href="#4-birch-and-cedar-one-class-missing-one-with-nobody-serving-it" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><code>birch</code> names a class that doesn’t exist. The PV controller looks classes up itself, so it can say exactly that. <code>cedar</code>’s class exists, but its provisioner <code>example.com/nope</code> has no controller behind it. The PV controller hands the claim off and can only report that it’s <em>waiting</em>. It can’t know that nobody is listening.</p>
+<p>Both fixes are the same: recreate the claim on a class that works.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> c </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> birch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cedar</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orders</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $c </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">    |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/storageClassName: .*/storageClassName: lp-wait/'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">    |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> replace</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --force</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<p>Both now show <code>WaitForFirstConsumer</code>. That’s healthy: local-path picks a node only when a pod arrives.</p>
+<h2 id="5-delta-the-fault-is-in-the-pod">5. <code>delta</code>: the fault is in the pod<a class="hl" href="#5-delta-the-fault-is-in-the-pod" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><code>delta</code>’s event names a pod, so read the pod:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orders</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orders-api</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A2</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> FailedScheduling</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Warning  FailedScheduling  0/2 nodes are available: 1 node(s) didn't match Pod's node affinity/selector,</span></span>
+<span class="line"><span>                           1 node(s) had untolerated taint(s).</span></span></code></pre>
+<p><code>nodeSelector: disktype: nvme</code> matches no node. Labelling a node would break the rules, so remove the selector instead:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orders</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orders-api</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/nodeSelector:/,+1d'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> replace</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --force</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span></code></pre>
+<p>The pod schedules onto the worker, local-path provisions there, and <code>delta</code> binds.</p>
+<h2 id="6-ember-a-second-fault-behind-the-first">6. <code>ember</code>: a second fault behind the first<a class="hl" href="#6-ember-a-second-fault-behind-the-first" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>local-path makes a directory on one node, so it can’t offer <code>ReadWriteMany</code>. Switch to <code>ReadWriteOnce</code>, and on <code>lp-now</code> it fails again with <code>no node was specified</code>: an <code>Immediate</code> class asks for a volume before any pod has picked a node. You need both fixes:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orders</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ember</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/ReadWriteMany/ReadWriteOnce/'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/storageClassName: .*/storageClassName: lp-wait/'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> replace</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --force</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span></code></pre>
+<h2 id="summary">Summary<a class="hl" href="#summary" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Event</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>amber</code></td>
+<td><code>FailedBinding</code></td>
+<td><code>""</code> forbids provisioning, and no PV fits</td>
+<td>add a PV</td>
+</tr>
+<tr>
+<td><code>birch</code></td>
+<td><code>ProvisioningFailed</code> … not found</td>
+<td>the class doesn’t exist</td>
+<td>use a real class</td>
+</tr>
+<tr>
+<td><code>cedar</code></td>
+<td><code>ExternalProvisioning</code></td>
+<td>nothing serves the provisioner</td>
+<td>use a real class, or install the driver</td>
+</tr>
+<tr>
+<td><code>delta</code></td>
+<td><code>WaitForPodScheduled</code></td>
+<td>the <strong>pod</strong> can’t schedule</td>
+<td>fix the pod</td>
+</tr>
+<tr>
+<td><code>ember</code></td>
+<td><code>ProvisioningFailed</code> from the driver</td>
+<td>the driver refuses what was asked</td>
+<td>ask for what it can provide</td>
+</tr>
+</tbody>
+</table>
+<p>💡 <strong>Key insight:</strong> a <code>Pending</code> claim always says why, in its newest event. Read the reason before you look at anything else, and watch for the one where the reason names a pod.</p>
+<p>Events captured on Kubernetes 1.38 with local-path-provisioner v0.0.39. To put the cluster back:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">bin/lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> reset</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 08-06</span></span></code></pre>
+</section>
+</div>
+<h2 id="references">References<a class="hl" href="#references" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul>
+<li><a href="/k8s-academy/phases/08-storage/#m8-3">Module 8.3 reading</a>: why delayed binding lives in the scheduler.</li>
+<li><a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">Persistent Volumes</a> and <a href="https://kubernetes.io/docs/concepts/storage/storage-classes/">Storage Classes</a>. Both are on kubernetes.io, so you can use them during the exam.</li>
+<li><strong>Next:</strong> <a href="/k8s-academy/labs/08/20-cka-drill-block/">the CKA drill block</a> reruns this as a speed round, 90 seconds per claim.</li>
+</ul></div></div></article></main><script>(function(){const key = "lab-solved-08-06";
+
+    try { const v = localStorage.getItem(key); if (v) document.getElementById("record").innerHTML = "solved" + (v !== "yes" ? " in <b>" + v + "</b>" : ""); } catch (e) {}
+  })();</script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

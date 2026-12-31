@@ -1,0 +1,524 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ecosystem either/or picks, CNCF maturity tiers, and resource footprints · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Research</span><span>10</span></div><ol><li><a href="/k8s-academy/research/blog-era-translation/" class>Then → Now: translating a kubernetes.io blog post to the pin</a></li><li><a href="/k8s-academy/research/build-footprints/" class>Build footprints</a></li><li><a href="/k8s-academy/research/cert-exams/" class>Kubernetes Certification Exams: CKAD, CKA, CKS</a></li><li><a href="/k8s-academy/research/chaos-tooling/" class>Chaos Tooling: Chaos Mesh vs Litmus on a Cramped Lab</a></li><li><a href="/k8s-academy/research/ecosystem-picks/" class="on">Ecosystem either/or picks, CNCF maturity tiers, and resource footprints</a></li><li><a href="/k8s-academy/research/kubecon-talks/" class>KubeCon / CNCF deep technical talk corpus, per depth area</a></li><li><a href="/k8s-academy/research/lab-topologies/" class>Lab topologies, provisioning and teardown</a></li><li><a href="/k8s-academy/research/platform-engineering-footprints/" class>Platform-engineering stack footprints</a></li><li><a href="/k8s-academy/research/rust-extension-points/" class>Rust vs Kubernetes: which extension points can Rust actually build?</a></li><li><a href="/k8s-academy/research/source-reading-corpus/" class>Source-Reading Corpus: k/k Packages, KEPs and Design Docs per Depth Area</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#verdict-1-gitops-flux-is-the-module-argo-cd-is-a-one-session-comparison-lab">Verdict 1 — GitOps: Flux is the module. Argo CD is a one-session comparison lab.</a></li><li class="d2"><a href="#verdict-2-policy-kyverno-is-the-engine-rego-is-taught-off-cluster-the-admission-chain-is-taught-with-no-engine-at-all">Verdict 2 — Policy: Kyverno is the engine. Rego is taught off-cluster. The admission chain is taught with no engine at all.</a></li><li class="d2"><a href="#verdict-3-istio-sidecar-mode-teaches-the-internals-ambient-mode-is-the-second-lab-and-the-escape-hatch">Verdict 3 — Istio: sidecar mode teaches the internals; ambient mode is the second lab and the escape hatch.</a></li><li class="d2"><a href="#project-table">Project table</a></li><li class="d2"><a href="#where-cncf-tier-is-a-poor-proxy-for-production-readiness">Where CNCF tier is a poor proxy for production readiness</a></li><li class="d2"><a href="#what-the-footprint-reality-forces-on-the-module">What the footprint reality forces on the module</a></li><li class="d3"><a href="#sources">Sources</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Research</b><a href="https://github.com/k3ii/k8s-academy/blob/main/research/ecosystem-picks.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Ecosystem either/or picks, CNCF maturity tiers, and resource footprints</h1></div><div class="prose"><p>Resolves <a href="https://github.com/k3ii/k8s-academy/issues/6">#6</a>. Tiers verified against the live CNCF project lists and per-project
+landscape pages on <strong>2026-08-17</strong> — not from blog posts, which go stale within months. Footprints are
+upstream chart/manifest defaults plus measured community reports, not vendor marketing.</p>
+<p>Lab ceiling from the map (<a href="https://github.com/k3ii/k8s-academy/issues/1">#1</a>): <strong>~9.9GB RAM, 6 cores, one Proxmox node</strong>, minus
+<code>hopper</code>, <code>carthage</code> and <code>jeremie</code>. Realistically the Kubernetes cluster VMs get <strong>~6–7GB</strong>, and after
+k0s control plane, kubelet, containerd, CoreDNS and a CNI, the <strong>add-on budget is ~3–4GB</strong>. Every number
+below should be read against that figure, not against 9.9GB.</p>
+<hr>
+<h2 id="verdict-1-gitops-flux-is-the-module-argo-cd-is-a-one-session-comparison-lab">Verdict 1 — GitOps: <strong>Flux is the module. Argo CD is a one-session comparison lab.</strong><a class="hl" href="#verdict-1-gitops-flux-is-the-module-argo-cd-is-a-one-session-comparison-lab" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Mechanism.</strong> Flux’s GitOps Toolkit decomposes into four single-purpose controllers, each with its own
+CRD and its own reconcile loop:</p>
+<ul>
+<li><code>source-controller</code> polls Git/OCI/Helm/Bucket and publishes an <strong>immutable artifact tarball</strong> on an
+in-cluster HTTP endpoint. It is the only component that speaks Git.</li>
+<li><code>kustomize-controller</code> / <code>helm-controller</code> consume that artifact by reference, build, and apply with
+<strong>server-side apply</strong>, tracking ownership via a field manager and pruning from an <strong>inventory recorded
+in <code>.status</code></strong>.</li>
+<li><code>notification-controller</code> fans events out.</li>
+</ul>
+<p>That is a textbook controller chain: watch → build desired state → SSA diff → apply → record status
+conditions → requeue on <code>spec.interval</code> (minimum 60s). It is exactly the pattern the learner is going to
+hand-write in Rust on the <code>kube-rs</code> build track, which makes Flux the reference implementation for
+another module rather than a standalone detour.</p>
+<p>Argo CD is a different animal: one privileged application-controller holding a <strong>watch-based live-state
+informer cache</strong> of the whole cluster, a <code>repo-server</code> that fork/execs Helm and Kustomize and caches
+rendered manifests in <strong>Redis</strong>, and a three-layer cache (manifest / live-state / diff-result) feeding a
+bespoke diff-and-health engine. Full reconciliation runs on a ~120s timer plus up to 60s jitter. This is
+sophisticated and worth <em>seeing</em> — but it teaches “how this one engine works,” not “how Kubernetes
+controllers work.”</p>
+<p><strong>Multi-tenancy.</strong> Flux uses the API server’s own machinery: a tenant gets a namespace and a
+ServiceAccount, and each <code>Kustomization</code>/<code>HelmRelease</code> sets <code>spec.serviceAccountName</code>, causing the
+controller to <strong>impersonate</strong> it. Isolation is RBAC, enforced by the API server — which reinforces
+CKS-relevant RBAC learning instead of competing with it. Argo CD instead layers <code>AppProject</code> +
+Casbin-style RBAC (<code>argocd-rbac-cm</code>) + Dex/OIDC groups in front of one highly-privileged controller.
+Powerful, but Argo-specific, and it teaches you Argo’s authz model rather than Kubernetes’.</p>
+<p><strong>Footprint — decisive.</strong> Flux’s upstream manifests ship explicit defaults:
+<code>source-controller</code> 50m/64Mi, the other three 100m/64Mi requests, <strong>1000m/1Gi limits each</strong>. Four
+controllers = ~350m CPU / 256Mi requested, with measured idle around <strong>~30Mi per controller
+(&#x3C;150Mi total)</strong>. Argo CD’s upstream manifests and Helm chart ship <strong><code>resources: {}</code> — no requests, no
+limits, on every component.</strong> On a 9.9GB node that is not a neutral default, it is an unbounded
+application-controller one bad sync away from an OOM cascade. Realistic Argo CD <code>core-install</code>
+(controller + repo-server + redis + applicationset, no UI, no Dex) still lands ~600Mi–1Gi.</p>
+<p><strong>Verdict.</strong> Flux is primary and stays installed through the GitOps module. Argo CD gets one session:
+<code>core-install.yaml</code>, drive a single <code>Application</code>, then a second pass with the full install to look at
+the resource-tree/health UI — which is a genuine one-time visualisation aid for what a diff engine
+computes — then <strong>tear it down</strong>. Argo CD is what the learner will meet in industry, so it cannot be
+skipped, but it must not be co-resident with Flux. The UI is a crutch precisely because it lets you
+click Sync without ever forming a reconcile-loop mental model; look at it <em>after</em> Flux has taught the
+loop, never before.</p>
+<p><strong>Currency notes.</strong> Argo CD 3.0 GA’d 2025-05-06 (fine-grained per-resource-kind RBAC); the line is well
+past 3.x by now. The hub-and-spoke <code>argocd-agent</code> has <strong>not</strong> landed in core Argo CD — it is still
+<code>argoproj-labs</code>, and the productised version is Akuity’s commercial platform. Flux’s corporate sponsor
+Weaveworks collapsed in early 2024; core maintainers moved to <strong>ControlPlane</strong>, which now drives
+development and ships the <code>flux-operator</code> (lifecycle automation, <code>ResourceSet</code> templating, sharding) on
+top of upstream CNCF Flux. Both are CNCF Graduated and neither tier has moved.</p>
+<hr>
+<h2 id="verdict-2-policy-kyverno-is-the-engine-rego-is-taught-off-cluster-the-admission-chain-is-taught-with-no-engine-at-all">Verdict 2 — Policy: <strong>Kyverno is the engine. Rego is taught off-cluster. The admission chain is taught with no engine at all.</strong><a class="hl" href="#verdict-2-policy-kyverno-is-the-engine-rego-is-taught-off-cluster-the-admission-chain-is-taught-with-no-engine-at-all" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This one only resolves cleanly if you separate three different learning goals that “Gatekeeper vs
+Kyverno” conflates.</p>
+<p><strong>Goal A — the admission chain itself.</strong> Neither project should teach this, because both hide it. The
+mechanism is <code>AdmissionReview</code> request/response, JSON patches, <code>failurePolicy</code>, <code>timeoutSeconds</code>,
+<code>matchPolicy</code>, and mutating-before-validating ordering. Teach it by <strong>hand-writing an admission webhook
+with <code>kube-rs</code></strong> (joins straight onto the Rust build track, costs ~20Mi to run) and then by
+<strong><code>ValidatingAdmissionPolicy</code></strong> — CEL, evaluated in-process by kube-apiserver, GA in Kubernetes 1.30,
+with <code>MutatingAdmissionPolicy</code> now stable in 1.36. Footprint: <strong>zero</strong>. This is the single best
+depth-per-megabyte trade in the whole module.</p>
+<p><strong>Goal B — Rego.</strong> Teach OPA <strong>standalone</strong>, off-cluster: <code>opa eval</code> against saved <code>AdmissionReview</code>
+JSON on <code>hopper</code>. Rego’s partial evaluation, bundles and decision logs are worth real time, and none of
+it needs a cluster. Zero footprint, and it decouples “learning Rego” from “running Gatekeeper.”</p>
+<p><strong>Goal C — a production policy engine in-cluster.</strong> Here <strong>Kyverno wins</strong>, on five grounds:</p>
+<ol>
+<li><strong>Surface area.</strong> One CRD family covers <code>validate</code>, <code>mutate</code>, <code>generate</code>, <code>cleanup</code> and
+<code>verifyImages</code>. Gatekeeper is validation-first; its mutation support is newer and peripheral. If the
+learner installs one engine, Kyverno exercises mutating webhooks and generated resources too.</li>
+<li><strong>Its best mechanism is a teaching moment Gatekeeper doesn’t offer.</strong> Kyverno’s <strong>webhook-controller
+rewrites Kyverno’s own <code>ValidatingWebhookConfiguration</code>/<code>MutatingWebhookConfiguration</code> at runtime</strong>,
+narrowing the rules to only the GVKs the installed policies actually match. Watching that object
+mutate as you add and remove policies teaches webhook scoping and blast radius better than any static
+config can.</li>
+<li><strong>The controller split maps onto a real distributed-systems distinction.</strong> <code>admission-controller</code> (the
+only mandatory component) is the synchronous path; <code>background-controller</code> exists because
+<code>generate</code> and <code>mutate-existing</code> <strong>cannot</strong> happen inside an admission response and must be
+reconciled after the fact; <code>reports-controller</code> writes <code>PolicyReport</code>s from background scans. That
+“what can and cannot be done synchronously in a webhook” boundary is the lesson.</li>
+<li><strong>It double-serves the supply-chain module.</strong> Kyverno <code>verifyImages</code> does Cosign verification
+in-admission, so the signing module needs <strong>no additional cluster component</strong> — no Sigstore
+policy-controller, no second webhook. At 9.9GB, one install serving two modules is worth real points.</li>
+<li><strong>Footprint and momentum.</strong> Gatekeeper’s chart defaults to <strong>3 controller-manager replicas at
+100m/512Mi each plus an audit pod at 512Mi ≈ 2Gi requested</strong> — it must be trimmed to 1+1 (~1Gi)
+before it is even installable here. Kyverno requests 100m/128Mi (admission) + 3×100m/64Mi = <strong>320Mi
+total</strong>, and the admission-controller alone is a legitimate minimal install at 128Mi. Kyverno reached
+<strong>CNCF Graduated on 2026-03-24</strong>; Gatekeeper has no independent CNCF tier at all and has been visibly
+losing ground (Adevinta publicly migrated off it citing OPA memory behaviour).</li>
+</ol>
+<p><strong>What is genuinely lost by not installing Gatekeeper</strong>, and should be covered as reading rather than a
+lab: the <code>ConstraintTemplate</code> → generated-CRD → <code>Constraint</code> indirection; <code>input.review.object</code> as the
+most direct exposure to a raw AdmissionReview payload anywhere in the ecosystem; the <strong>audit controller</strong>
+as a separate code path re-evaluating existing objects from a cache (enforcement-now vs detection-later);
+and the <code>Config</code>/<code>SyncSet</code> mechanism that replicates cluster state into OPA’s in-memory cache at
+<code>data.inventory.*</code> for referential constraints — whose <strong>cache staleness is a genuine TOCTOU hole</strong> and
+is the sharpest single idea in Gatekeeper. If there is slack in the budget, a trimmed
+one-replica Gatekeeper for exactly that one experiment is the best possible use of ~600Mi.</p>
+<p>Note both projects now generate native VAP/CEL rather than owning enforcement: Gatekeeper’s
+<code>K8sNativeValidation</code> engine (stable v3.18+) emits <code>ValidatingAdmissionPolicy</code> + bindings from
+ConstraintTemplates, and Kyverno does the equivalent for a subset of its policies. The direction of
+travel is that third-party engines become <strong>policy authoring and orchestration layers over in-apiserver
+CEL</strong> — which is itself the most current thing the module can teach.</p>
+<hr>
+<h2 id="verdict-3-istio-sidecar-mode-teaches-the-internals-ambient-mode-is-the-second-lab-and-the-escape-hatch">Verdict 3 — Istio: <strong>sidecar mode teaches the internals; ambient mode is the second lab and the escape hatch.</strong><a class="hl" href="#verdict-3-istio-sidecar-mode-teaches-the-internals-ambient-mode-is-the-second-lab-and-the-escape-hatch" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Sidecar is the only mode that can teach what the requirement asks for.</strong> The goal is Envoy/xDS
+internals and how interception <em>actually</em> works, and sidecar mode gives a 1:1 pod-to-proxy mapping you
+can put your hands on:</p>
+<ul>
+<li><code>istio-init</code> (or the CNI plugin running the same logic without a privileged init container) writes NAT
+chains into the pod’s own netns: <strong><code>ISTIO_INBOUND</code></strong> on PREROUTING passes the exempt ports (15008,
+15090, 15021, 15020) straight through and sends everything else via <strong><code>ISTIO_IN_REDIRECT</code></strong> to Envoy’s
+inbound listener on <strong>15006</strong>; <strong><code>ISTIO_OUTPUT</code></strong> on OUTPUT passes traffic already originating from
+Envoy’s own <strong>UID/GID 1337</strong> (the loop-breaker) and redirects the rest via <strong><code>ISTIO_REDIRECT</code></strong> to
+<strong>15001</strong>. A learner can <code>kubectl exec</code> into one pod, run <code>iptables-save -t nat</code>, and read the whole
+interception story off the screen.</li>
+<li><code>istioctl proxy-config listeners|routes|clusters|endpoints</code> then dumps what <strong>xDS</strong> actually pushed to
+<em>that</em> proxy — LDS (sockets) / RDS (HTTP routing) / CDS (upstream clusters, pools, LB policy) / EDS
+(backend IPs) — over one persistent gRPC ADS stream per proxy from <code>pilot-discovery</code> inside istiod,
+which computes <strong>delta</strong> pushes (a scale event triggers an incremental EDS update, not a full rebuild).</li>
+</ul>
+<p>Ambient mode structurally removes both of those handles. There is no per-pod proxy to exec into: a single
+per-node Rust <strong>ztunnel</strong> DaemonSet serves every pod on the node, and the L7 path only exists at all if
+you deploy a <strong>waypoint</strong> (an ordinary Envoy, per namespace or service). Ambient is the better teacher
+of <em>architecture</em> — per-node vs per-pod cost scaling, L4 identity separated from L7 policy, <strong>HBONE</strong>
+(HTTP/2 <code>CONNECT</code> inside mTLS on <strong>port 15008</strong>) — but it is a much harder first exposure to
+interception.</p>
+<p><strong>Correct the mechanism note before it reaches the curriculum:</strong> ztunnel redirection is <strong>not Geneve</strong>.
+The documented default is <code>istio-cni</code>’s node agent entering the pod’s network namespace and installing
+<strong>iptables TPROXY/REDIRECT rules with connection marks</strong> in that netns, then handing ztunnel a <strong>raw file
+descriptor for the namespace over a Unix domain socket</strong> so one per-node process can open listeners
+(15008 HBONE / 15006 plaintext / 15001) <em>inside</em> every pod’s netns without a sidecar. That
+cross-namespace-socket trick is ambient’s real party piece and is a genuinely great internals hook — but
+it is a different mechanism from tunnel encapsulation, and teaching Geneve here would be teaching a myth.</p>
+<p><strong>Footprint.</strong> Istio’s own benchmark (1000 rps, 1KB payload): sidecar Envoy <strong>~0.20 vCPU / 60Mi per
+pod</strong>; waypoint Envoy <strong>~0.25 vCPU / 60Mi per namespace</strong>; ztunnel <strong>~0.06 vCPU / 12Mi per node</strong>
+(20–50Mi under real connection load). Solo.io’s aggregate benchmark puts ambient L4-only at <strong>~1% of
+sidecar memory and CPU</strong>, and ambient-with-waypoints at <strong>~10% memory / ~15% CPU</strong> of sidecar. Because
+ztunnel is per-node, its cost is flat in pod count; sidecar cost is linear.</p>
+<p>The fixed cost both modes share is <strong>istiod, whose default request is 500m CPU / 2Gi memory with no
+limit</strong> — and that request, not the data plane, is what actually threatens this lab. On a 1-node,
+20-pod mesh istiod idles far below 2Gi; <strong>override the request to ~512Mi</strong> or the scheduler will refuse
+to place anything else.</p>
+<p>Worked estimates against a ~3–4GB add-on budget:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>istiod</th>
+<th>Data plane</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sidecar, bookinfo scale (~6–8 pods)</td>
+<td>~512Mi (overridden)</td>
+<td>6–8 × 60Mi ≈ 0.4–0.5Gi</td>
+<td><strong>~1.0Gi</strong></td>
+</tr>
+<tr>
+<td>Sidecar, 20 pods</td>
+<td>~512Mi</td>
+<td>20 × 60Mi ≈ 1.2Gi (2.6Gi at the default 128Mi request)</td>
+<td><strong>~1.7–3.1Gi</strong></td>
+</tr>
+<tr>
+<td>Ambient, any pod count</td>
+<td>~512Mi</td>
+<td>1 ztunnel (12–50Mi) + 1–3 waypoints (60–180Mi)</td>
+<td><strong>~0.6–0.75Gi</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verdict.</strong> Do the internals in <strong>sidecar mode</strong>, but cap the mesh at <strong>bookinfo scale (~6–8 pods)</strong> and
+override istiod’s request. Then, on the same istiod, flip the namespace to ambient
+(<code>istio.io/dataplane-mode=ambient</code>, injection removed) as lab two and <strong>measure the drop</strong> — the
+before/after number <em>is</em> the lesson about per-pod vs per-node data planes, and it lands far harder than
+reading either architecture in isolation. Ambient is also the escape hatch: if sidecar mode at 20 pods
+OOMs the node, that is a scheduled-under-contention incident the curriculum wants anyway, and ambient is
+the documented remediation.</p>
+<p>Ambient has been <strong>GA since Istio 1.24 (Nov 2024)</strong> and is production-viable in 2026 (ztunnel throughput
+improved ~75% over four releases), but sidecar mode is still what most Istio quick-starts and
+troubleshooting guides assume — another reason it belongs first.</p>
+<hr>
+<h2 id="project-table">Project table<a class="hl" href="#project-table" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Footprints are <strong>realistic small-install minimums</strong>, not vendor recommendations. “per node” marks
+DaemonSets, which multiply — the single most under-estimated cost at this ceiling. Charts marked
+<em>(no defaults)</em> ship <code>resources: {}</code>, so the figure is what you should set, not what you get.</p>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>CNCF tier (date)</th>
+<th>Realistic minimum footprint</th>
+<th>Internals hook</th>
+<th>Production note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Helm</strong></td>
+<td>Graduated (2020-05-01)</td>
+<td><strong>0 in-cluster.</strong> CLI only — v3 removed Tiller</td>
+<td>Release state is a <strong>gzipped protobuf in a Secret</strong> (<code>sh.helm.release.v1.&#x3C;name>.v&#x3C;n></code>); <code>helm get manifest</code> vs <code>--dry-run=server</code>; three-way strategic-merge on upgrade. Read one Secret by hand to kill the “Helm is magic” instinct</td>
+<td>Universal, boring, safe. Its weakness is templating YAML as text, which is why Kustomize/CUE/jsonnet keep re-appearing</td>
+</tr>
+<tr>
+<td><strong>Argo CD</strong></td>
+<td>Graduated as <strong>Argo</strong> umbrella (2022-12-06)</td>
+<td><code>core-install</code> ~600Mi–1Gi; full +server+dex ~1–1.5Gi. <strong>(no defaults)</strong> — unbounded by default</td>
+<td>Three-layer cache (manifest / live-state informer / diff-result) feeding the diff+health engine; <code>argocd app diff</code>; sync waves and hooks; ~120s+jitter reconcile timer</td>
+<td>Dominant enterprise GitOps tool; the UI is a real operational asset. Umbrella tier covers Workflows/Events/Rollouts too, so “Argo is graduated” says nothing about any one of them</td>
+</tr>
+<tr>
+<td><strong>Flux</strong></td>
+<td>Graduated (2022-11-30)</td>
+<td>4 controllers: 350m / <strong>256Mi requested</strong>, 1Gi limit each; <strong>&#x3C;150Mi measured idle</strong></td>
+<td>Artifact handoff: source-controller tars a revision and serves it over HTTP; kustomize-controller applies with <strong>server-side apply</strong> + field-manager ownership and prunes from the <code>.status</code> inventory; tenant <strong>impersonation</strong> via <code>spec.serviceAccountName</code></td>
+<td>Graduated and healthy, but its sponsor Weaveworks died in 2024 — continuity came from maintainers moving to ControlPlane, not from the tier</td>
+</tr>
+<tr>
+<td><strong>Istio</strong></td>
+<td>Graduated (2023-07-12)</td>
+<td>istiod <strong>500m/2Gi default request</strong> (override to ~512Mi); sidecar 60Mi/pod; ztunnel 12–50Mi <strong>per node</strong>; waypoint ~60Mi/ns</td>
+<td><code>istio-init</code> iptables chains (<code>ISTIO_INBOUND</code>/<code>ISTIO_OUTPUT</code>/<code>ISTIO_REDIRECT</code>, ports 15006/15001, UID 1337 loop-break) + <strong>xDS</strong> LDS/RDS/CDS/EDS delta pushes over one ADS gRPC stream. Ambient: istio-cni passing a <strong>netns fd over a Unix socket</strong> so ztunnel opens listeners inside pod namespaces; <strong>HBONE</strong> = HTTP/2 CONNECT in mTLS on 15008</td>
+<td>The most capable and the most operationally demanding thing on this list. Graduation did not make it simple — the existence of ambient mode is Istio admitting its own sidecar overhead was a problem</td>
+</tr>
+<tr>
+<td><strong>Linkerd</strong></td>
+<td>Graduated (2021-07-28)</td>
+<td>Control plane 3 pods, <strong>(no defaults)</strong> — budget ~300–500Mi; proxy <strong>17–26Mi/pod</strong> idle; <code>linkerd-viz</code> bundles <strong>its own Prometheus</strong> (+0.5–1Gi)</td>
+<td><code>linkerd2-proxy</code> is Rust, not Envoy — read it as the counter-example to Envoy’s generality; identity via <strong>CSR to the identity controller signed by the trust anchor</strong>; discovery is an internal gRPC API, <strong>not xDS</strong></td>
+<td>Simpler and far lighter than Istio (CNCF benchmarks: ~5–9× less proxy memory, ~8× less CPU than Envoy), but the commercial model tightened around stable releases — check what “open source Linkerd” means before adopting</td>
+</tr>
+<tr>
+<td><strong>Cilium</strong></td>
+<td>Graduated (2023-10-11)</td>
+<td>agent <strong>300–500Mi per node</strong> measured (creeps upward), operator ~128–256Mi, +Hubble relay 128Mi + UI ~128Mi</td>
+<td>eBPF at tc ingress/egress and XDP; <strong>kube-proxy replacement</strong> implements Services in BPF maps instead of iptables/IPVS — verify with <code>cilium bpf lb list</code> and <code>bpftool prog show</code>; policy keyed on <strong>security identities, not IPs</strong></td>
+<td>Graduated and the de facto modern CNI, but needs kernel-version awareness and its memory grows with node/pod/policy churn. Requires the most Linux knowledge of anything here</td>
+</tr>
+<tr>
+<td><strong>Prometheus</strong></td>
+<td>Graduated (2018, 2nd ever)</td>
+<td>Standalone lab <strong>~400Mi–1Gi + a PVC</strong>; full <code>kube-prometheus-stack</code> <strong>1.5–2.5Gi</strong> + node-exporter per node. <strong>(no defaults)</strong> on the core components</td>
+<td><code>relabel_configs</code> — where service discovery becomes targets, and the one part everybody skips; then head block → <strong>WAL</strong> → 2h block compaction; <code>rate()</code> over counters and why gauges lie</td>
+<td>The default. Its scaling limits (single-node TSDB, no native HA) are why Thanos/Mimir/Cortex exist — tier tells you nothing about that ceiling</td>
+</tr>
+<tr>
+<td><strong>Grafana</strong></td>
+<td><strong>Not CNCF at all.</strong> Grafana Labs is a CNCF member; Grafana/Loki/Tempo/Mimir were never donated</td>
+<td>250–512Mi request, 1Gi limit; CPU spiky (a single dashboard render can want ~1–2 cores)</td>
+<td>Datasource proxy: how a panel becomes a PromQL query on the wire; dashboards-as-code provisioning. Thinnest mechanism of anything on this list</td>
+<td>Industry-standard dashboarding while sitting entirely outside CNCF — <strong>exhibit A for tier-as-poor-proxy</strong>. Watch the AGPL/licensing history</td>
+</tr>
+<tr>
+<td><strong>OpenTelemetry</strong></td>
+<td><strong>Graduated 2026-05-11</strong> (announced 2026-05-21) — recent, tiers in older posts are wrong</td>
+<td>Collector: DaemonSet 256Mi/512Mi per node, gateway Deployment 1Gi/4Gi; Operator 64Mi + 64Mi rbac-proxy</td>
+<td>Collector pipeline as a <strong>DAG of receivers → processors → exporters</strong>; W3C <code>traceparent</code> context propagation across a process boundary; operator auto-instrumentation injected via init container + env vars</td>
+<td>Second-highest-velocity CNCF project and the de facto telemetry standard, but <strong>maturity varies by signal and language</strong> — traces are solid, logs and some language SDKs are not. Graduation is project-level, not signal-level</td>
+</tr>
+<tr>
+<td><a id="falco"></a><strong>Falco</strong></td>
+<td>Graduated (2024-02-29)</td>
+<td><strong>512Mi request / 1Gi limit per node</strong>, 100m–1000m CPU; +falcosidekick ~128Mi</td>
+<td>Syscall visibility three ways — <strong>modern eBPF (CO-RE)</strong> vs legacy eBPF vs kernel module — then libsinsp’s state engine and rule evaluation. The real lesson is the <strong>cost</strong>: ~1–5% CPU under normal load, and <code>falco_drops</code> when the ring buffer can’t keep up. Dropped events are silent policy failure</td>
+<td>The runtime-detection standard and CKS-relevant. Kernel-module driver has no BPF verifier protecting you; prefer modern eBPF</td>
+</tr>
+<tr>
+<td><strong>OPA</strong></td>
+<td>Graduated (2021-01-29)</td>
+<td><strong>0 as <code>opa eval</code> CLI</strong>; in-cluster server ~128–256Mi</td>
+<td>Rego evaluation, <strong>partial evaluation</strong>, bundle distribution, decision logs. It is a general decision engine that happens to be usable for Kubernetes — teach it off-cluster</td>
+<td>Widely used well beyond Kubernetes (API authz, Terraform, CI). Rego’s learning curve is its main adoption tax</td>
+</tr>
+<tr>
+<td><strong>Gatekeeper</strong></td>
+<td><strong>No independent tier</strong> — a subproject under graduated OPA</td>
+<td>Chart default <strong>3 replicas × 100m/512Mi + audit 512Mi ≈ 2Gi</strong>; trim to 1+1 ≈ 1Gi (~270Mi observed idle)</td>
+<td><code>ConstraintTemplate</code> → generated CRD → <code>Constraint</code>; <code>input.review.object</code> is the rawest AdmissionReview exposure available; the <strong>audit controller</strong> as a separate cached code path; <code>Config</code>/<code>SyncSet</code> replicating cluster state to <code>data.inventory.*</code> for referential constraints — and the <strong>cache-staleness TOCTOU</strong> that implies</td>
+<td>Losing ground to Kyverno (Adevinta migrated off publicly). Inheriting OPA’s “graduated” badge is a category error — Gatekeeper was never assessed</td>
+</tr>
+<tr>
+<td><strong>Kyverno</strong></td>
+<td><strong>Graduated 2026-03-24</strong> — very recent, most comparisons predate it</td>
+<td>admission 100m/128Mi (only mandatory component) + 3 × 100m/64Mi = <strong>320Mi requested</strong>, ~600Mi observed</td>
+<td>The <strong>webhook-controller rewrites Kyverno’s own webhook configurations at runtime</strong> to match installed policies — watch the object change as you add policies. Then: why <code>generate</code>/<code>mutate-existing</code> must live in the background-controller and cannot be answered inside an admission response</td>
+<td>Now graduated with strong adoption (Bloomberg, Coinbase, LinkedIn, Spotify). YAML-native lowers the barrier; the flip side is policies get verbose fast</td>
+</tr>
+<tr>
+<td><strong>cert-manager</strong></td>
+<td>Graduated (TOC vote 2024-09-29, announced 2024-11-12)</td>
+<td><strong>(no defaults)</strong> — budget controller 64Mi/256Mi, webhook 32Mi/128Mi, cainjector 64Mi ≈ <strong>160Mi requested</strong></td>
+<td>The CR chain <code>Certificate → CertificateRequest → Order → Challenge</code>, then <strong>ACME HTTP-01</strong> (solver pod + temporary Ingress) vs <strong>DNS-01</strong> (TXT record), plus SelfSigned/CA issuers and the Secret renewal loop. On an isolated NAT’d bridge, HTTP-01 against Let’s Encrypt <strong>cannot work</strong> — use pebble or a CA issuer, and make that constraint the lesson</td>
+<td>Near-universal for TLS in Kubernetes. Explicitly ships no resource requests, which its own best-practice docs flag</td>
+</tr>
+<tr>
+<td><strong>Sigstore / Cosign</strong></td>
+<td><strong>Not CNCF</strong> — hosted by <strong>OpenSSF</strong> (Linux Foundation)</td>
+<td><strong>Cosign CLI: 0.</strong> policy-controller webhook 100m/128Mi req, 256Mi limit — <strong>and you don’t need it if Kyverno is installed</strong></td>
+<td>Keyless flow: OIDC token → <strong>Fulcio</strong> issues a short-lived X.509 binding the identity → signature + cert logged to <strong>Rekor</strong> → verification checks the chain, the SCT, the <strong>Merkle inclusion proof</strong> and the signed entry timestamp. “Where does trust actually come from” in five moving parts</td>
+<td><em>The</em> signing standard — Kubernetes signs its own releases with it — while carrying <strong>no CNCF tier whatsoever</strong>. Exhibit B</td>
+</tr>
+<tr>
+<td><strong>Syft / Grype</strong></td>
+<td><strong>Not CNCF</strong> — Anchore projects</td>
+<td><strong>0</strong> — CLI only (transient memory spikes on large images)</td>
+<td>SBOM cataloguers reading package DBs inside image layers; then PURL/CPE matching against a vuln DB — which is exactly where <strong>false positives</strong> are manufactured</td>
+<td>Widely used, vendor-led, no foundation tier. Run on <code>hopper</code>, never in-cluster</td>
+</tr>
+<tr>
+<td><strong>Trivy</strong></td>
+<td><strong>Not CNCF</strong> — Aqua project. (Stale posts calling it “CNCF Sandbox” are wrong; it is on none of the three lists)</td>
+<td>CLI <strong>0</strong>; <code>trivy-operator</code> scan Jobs 100m/100Mi req → 500m/500Mi limit (bursty); trivy-server 200m/512Mi req</td>
+<td>Same matching pipeline as Grype, plus misconfiguration and secret scanning. Compare its SBOM to Syft’s on the same image and explain the divergence</td>
+<td>The most-used scanner in CI, entirely outside CNCF. Exhibit C</td>
+</tr>
+<tr>
+<td><strong>Chaos Mesh</strong></td>
+<td><strong>Incubating</strong> (since 2022-02-16 — no movement in 4+ years)</td>
+<td>controller-manager 250m/512Mi + <strong>chaos-daemon 100m/256Mi per node</strong> (“light” profile) + dashboard 100m/128Mi. <strong>No database</strong></td>
+<td><code>chaos-daemon</code> enters the target pod’s <strong>netns/pid namespace</strong> to inject faults — <code>tc netem</code> for network chaos, a FUSE/hook layer for IO chaos, CRI calls for PodChaos. It is a namespace-manipulation lesson wearing a chaos costume</td>
+<td>The right choice for constrained environments: CRD-only state, no backing store. Stuck at Incubating for years without that meaning it is unfit</td>
+</tr>
+<tr>
+<td><strong>Litmus</strong></td>
+<td><strong>Incubating</strong> (since 2022-01-11 — also static)</td>
+<td>ChaosCenter min <strong>1 core / 1GiB</strong>, recommended <strong>2 vCPU / 8GB</strong>, <strong>plus a mandatory MongoDB</strong> (+1–2GB) and a PVC (20Gi recommended)</td>
+<td>Experiments as Kubernetes <strong>Jobs</strong> driven by <code>ChaosEngine</code>/<code>ChaosExperiment</code>; <strong>litmus-probes</strong> encode the steady-state hypothesis — the most genuinely chaos-engineering idea in either tool</td>
+<td>Richer workflow/UI story than Chaos Mesh. <strong>Does not fit this lab</strong> — read the architecture, run the ideas via Chaos Mesh</td>
+</tr>
+<tr>
+<td><strong>kube-rs</strong></td>
+<td><strong>Sandbox</strong> (since 2021-11-16)</td>
+<td><strong>0</strong> as a library; a controller you build with it runs at <strong>~10–30Mi RSS</strong> — itself a teaching point about Go controller overhead</td>
+<td><code>Controller</code> runtime = <code>watcher</code> stream → reflector/<code>Store</code> → scheduler/queue → <code>reconcile</code> with requeue. Because nothing is scaffolded for you, it forces you to confront <code>resourceVersion</code>, <code>Bookmark</code> events and watch-restart semantics that client-go hides</td>
+<td>Sandbox because it is a single-language niche, <strong>not</strong> because it is unproven. It is the only serious Rust Kubernetes client — there is no more-mature alternative to graduate to</td>
+</tr>
+<tr>
+<td><strong>k0s</strong></td>
+<td><strong>Sandbox</strong> (accepted 2025-01-19)</td>
+<td>controller <strong>1GB / 1 vCPU</strong>; worker <strong>0.5GB / 1 vCPU</strong>; single-node controller+worker <strong>1GB</strong>. ~7% less memory and ~47% less disk than kubeadm</td>
+<td>A <strong>single static binary</strong> supervising the control-plane components as child processes, plus the manifest-deployer directory that makes “drop a YAML on disk” a valid apply path. Compare <code>ps</code> on a k0s controller against a kubeadm one</td>
+<td>Sandbox, yet a CNCF-conformant distro shipped and supported by Mirantis in production. Its light footprint is a <strong>structural asset</strong> for this lab, not a curiosity</td>
+</tr>
+<tr>
+<td><strong>etcd</strong></td>
+<td>Graduated (2020-11-24)</td>
+<td>Standalone learning: <strong>512Mi–1GB / 1 core</strong>. Production dedicated: <strong>8GB+</strong>. <strong>Disk fsync latency matters more than RAM</strong></td>
+<td>Raft append/commit/apply; <strong>MVCC revisions</strong> over a b-tree keyspace on a boltdb backend; watch streams from a revision; <strong>compaction vs defrag</strong> as different operations; quorum arithmetic and lease TTLs</td>
+<td>The single highest depth-per-megabyte topic available. Run it <strong>standalone, off-cluster, no Kubernetes at all</strong> — the map already flags this and the footprint confirms it</td>
+</tr>
+<tr>
+<td><strong>containerd</strong></td>
+<td>Graduated (2019-02-28)</td>
+<td>Tens of MB idle per node; <strong>embedded in k0s</strong>, nothing extra to install</td>
+<td>CRI plugin → content/snapshotter/tasks services → <strong>a shim per pod sandbox</strong> → runc creating namespaces and cgroups. Drive it directly with <code>ctr</code> and <code>crictl</code>, and read overlayfs layering in the snapshotter</td>
+<td>Invisible infrastructure, which is the point. Nearly every cluster runs it</td>
+</tr>
+<tr>
+<td><strong>CoreDNS</strong></td>
+<td>Graduated (2019-01-24)</td>
+<td>kubeadm manifest <strong>100m / 70Mi request, 170Mi limit</strong>; ×2 replicas ≈ <strong>140Mi</strong></td>
+<td>The Corefile <strong>plugin chain, whose order is semantic</strong>; the <code>kubernetes</code> plugin watching Services/EndpointSlices to answer A/SRV per the DNS spec; then <code>ndots:5</code> + search domains — the cause of a large share of all “slow Kubernetes” tickets</td>
+<td>Default in every distribution. Cheap, and among the highest-leverage debugging knowledge in the whole curriculum</td>
+</tr>
+<tr>
+<td><strong>MetalLB</strong></td>
+<td><strong>Sandbox</strong> (accepted 2021-09-14)</td>
+<td>controller 50m/64Mi + <strong>speaker 50m/64Mi per node</strong> ≈ 130–260Mi</td>
+<td><strong>L2 mode</strong>: the elected speaker answers <strong>ARP/NDP</strong> for the VIP (memberlist election). <strong>BGP mode</strong>: speaker peers with a router and advertises /32s. On a NAT’d bridge with no physical port, L2 is the only option — and the ARP-vs-BGP distinction explains exactly why</td>
+<td>Sandbox for 5 years while being the de facto bare-metal LoadBalancer for on-prem and homelab Kubernetes. <strong>Exhibit D</strong>, and the clearest one</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="where-cncf-tier-is-a-poor-proxy-for-production-readiness">Where CNCF tier is a poor proxy for production readiness<a class="hl" href="#where-cncf-tier-is-a-poor-proxy-for-production-readiness" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This is the part worth teaching explicitly, because the tier ladder measures <strong>project governance</strong>, not
+<strong>fitness for your cluster</strong>.</p>
+<ol>
+<li>
+<p><strong>Graduated says nothing about operability, and often correlates inversely.</strong> Istio and Cilium are
+both Graduated and are the two heaviest, most Linux-knowledge-hungry things on the list. Graduation
+assesses adoption, contributor diversity across employers, a completed third-party security audit,
+documented governance and release discipline. It does not assess resource cost, day-2 burden, or
+whether it fits in 9.9GB. Nothing in the criteria could have stopped Istio from needing 2Gi for
+istiod by default.</p>
+</li>
+<li>
+<p><strong>Sandbox does not mean immature, and here it usually means “niche.”</strong> <strong>MetalLB</strong> has been Sandbox
+for five years while being the standard bare-metal LoadBalancer. <strong>k0s</strong> is Sandbox and is a
+Mirantis-supported, CNCF-conformant production distro. <strong>kube-rs</strong> is Sandbox and is the only serious
+Rust Kubernetes client — there is nothing more mature to graduate to. All three are load-bearing in
+this curriculum specifically <em>because</em> of what they do, not despite their tier.</p>
+</li>
+<li>
+<p><strong>Not being in CNCF at all is not a signal.</strong> <strong>Grafana</strong> is the industry-default dashboard and was
+never donated (Grafana Labs is merely a member). <strong>Sigstore/Cosign</strong> is <em>the</em> artifact-signing
+standard — Kubernetes signs its own releases with it — and lives at OpenSSF. <strong>Trivy</strong>, <strong>Syft</strong> and
+<strong>Grype</strong> are the default scanners and are vendor-led with no tier anywhere. Which foundation hosts a
+project is partly a corporate and legal decision, and reading it as a quality score is simply an
+error.</p>
+</li>
+<li>
+<p><strong>Tier is per-project, never per-feature, and it lags.</strong> Istio graduated in July 2023; <strong>ambient
+mode inside graduated Istio only reached GA in 1.24, in November 2024</strong>. OpenTelemetry graduated in
+May 2026 while its logs signal and several language SDKs remain materially less mature than its
+traces. A Graduated project routinely contains alpha subsystems, and the tier was awarded to the
+project, not to the subsystem you are about to depend on. <strong>Always check the feature’s own maturity.</strong></p>
+</li>
+<li>
+<p><strong>Subprojects inherit a badge they were never assessed for.</strong> <strong>Gatekeeper</strong> has no independent CNCF
+maturity level; it rides under Graduated OPA. <strong>Cosign</strong> rides under Sigstore at OpenSSF. “OPA is
+graduated, so Gatekeeper is production-grade” is a category error — and in this case a costly one,
+since Gatekeeper’s momentum has visibly declined while its parent’s tier has not moved a millimetre.</p>
+</li>
+<li>
+<p><strong>Tier does not track who is left to maintain the code.</strong> <strong>Flux</strong> stayed Graduated straight through
+Weaveworks’ collapse in early 2024; continuity came from maintainers relocating to ControlPlane, and
+the tier would have looked identical had they not. Conversely, <strong>Chaos Mesh</strong> and <strong>Litmus</strong> have both
+sat at Incubating since early 2022 — four and a half years of stasis at the same rung tells you
+considerably more about each project’s trajectory than the rung itself does. <strong>Read commit velocity,
+maintainer affiliation diversity and release cadence; the tier is a lagging summary at best.</strong></p>
+</li>
+<li>
+<p><strong>Sometimes the right answer has no tier because it is upstream Kubernetes.</strong>
+<code>ValidatingAdmissionPolicy</code> (CEL, GA in 1.30) and <code>MutatingAdmissionPolicy</code> (stable in 1.36) can now
+replace a Graduated policy engine for a large class of rules at <strong>zero footprint and zero operational
+surface</strong>. Both Gatekeeper and Kyverno are converging on <em>generating</em> these rather than owning
+enforcement. “Which CNCF project solves this” is occasionally the wrong question, and noticing that is
+the most valuable habit in this entire module.</p>
+</li>
+</ol>
+<hr>
+<h2 id="what-the-footprint-reality-forces-on-the-module">What the footprint reality forces on the module<a class="hl" href="#what-the-footprint-reality-forces-on-the-module" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul>
+<li><strong>One “big rock” at a time, two at absolute most.</strong> The big rocks are Cilium, Istio, the Prometheus
+stack, and Falco. Any three of them together, once DaemonSets multiply across nodes, exceed the
+add-on budget. Sequence them; tear down between.</li>
+<li><strong>Fewer nodes for DaemonSet-heavy modules.</strong> Cilium, Falco, node-exporter and the MetalLB speaker all
+cost per node. Run those modules on a <strong>1-controller + 1-worker</strong> (or single-node) cluster so the cost
+is paid once, and reserve a 3-node cluster for the topics that genuinely need it — scheduling and
+eviction, MetalLB L2 failover, etcd quorum.</li>
+<li><strong>Skip <code>kube-prometheus-stack</code> entirely at first.</strong> Standalone Prometheus with a short scrape list and
+15m retention (~400–600Mi) teaches <code>relabel_configs</code>, the WAL and PromQL just as well. The operator
+bundle, Alertmanager and Grafana are an observability-<strong>capstone</strong> cost, not a starting cost.</li>
+<li><strong>Litmus is out; Chaos Mesh is in.</strong> A mandatory MongoDB plus a recommended 8GB does not fit next to
+anything. Litmus becomes an architecture read.</li>
+<li><strong>The supply-chain module is nearly free.</strong> Cosign, Syft, Grype and Trivy are all CLIs — run them on
+<code>hopper</code> at zero cluster cost, and use Kyverno <code>verifyImages</code> for the one in-cluster enforcement
+demo instead of adding Sigstore’s policy-controller.</li>
+<li><strong>Spend the reclaimed budget on etcd standalone.</strong> No Kubernetes, ~1GB, and the deepest material in
+the curriculum. The RAM ceiling is not merely survivable here — it actively pushes the syllabus toward
+its highest-value topics.</li>
+</ul>
+<hr>
+<h3 id="sources">Sources<a class="hl" href="#sources" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Tiers: <a href="https://www.cncf.io/projects/">CNCF graduated &#x26; incubating projects</a>,
+<a href="https://www.cncf.io/sandbox-projects/">CNCF sandbox projects</a>, and per-project landscape pages
+(fetched 2026-08-17);
+<a href="https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation-solidifying-status-as-the-de-facto-observability-standard/">OpenTelemetry graduation</a>,
+<a href="https://www.cncf.io/announcements/2026/03/24/cloud-native-computing-foundation-announces-kyvernos-graduation/">Kyverno graduation</a>,
+<a href="https://www.cncf.io/announcements/2024/11/12/cloud-native-computing-foundation-announces-cert-manager-graduation/">cert-manager graduation</a>,
+<a href="https://www.cncf.io/announcements/2024/02/29/cloud-native-computing-foundation-announces-falco-graduation/">Falco graduation</a>,
+<a href="https://blog.sigstore.dev/sigstore-openssf-graduation/">Sigstore at OpenSSF</a>.</p>
+<p>Mechanism &#x26; footprint: <a href="https://github.com/fluxcd/source-controller/blob/main/config/manager/deployment.yaml">Flux controller manifests</a>,
+<a href="https://fluxcd.io/flux/installation/configuration/multitenancy/">Flux multi-tenancy</a>,
+<a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/">Argo CD HA/sizing</a>,
+<a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/reconcile/">Argo CD diff engine</a>,
+<a href="https://open-policy-agent.github.io/gatekeeper/website/docs/sync">Gatekeeper sync/Config</a>,
+<a href="https://open-policy-agent.github.io/gatekeeper/website/docs/validating-admission-policy/">Gatekeeper VAP integration</a>,
+<a href="https://kyverno.io/docs/introduction/how-kyverno-works/">Kyverno architecture</a>,
+<a href="https://kyverno.io/docs/installation/scaling/">Kyverno scaling</a>,
+<a href="https://istio.io/latest/docs/ops/deployment/performance-and-scalability/">Istio performance &#x26; scalability</a>,
+<a href="https://istio.io/latest/docs/ambient/architecture/hbone/">Istio HBONE</a>,
+<a href="https://istio.io/latest/docs/ambient/architecture/traffic-redirection/">ztunnel traffic redirection</a>,
+<a href="https://istio.io/latest/blog/2024/ambient-reaches-ga/">Istio 1.24 ambient GA</a>,
+<a href="https://www.solo.io/blog/reduce-cloud-cost-istio-ambient-mesh">Solo.io ambient cost benchmark</a>,
+<a href="https://docs.k0sproject.io/stable/system-requirements/">k0s system requirements</a>,
+<a href="https://etcd.io/docs/v3.5/op-guide/hardware/">etcd hardware guidance</a>,
+<a href="https://cert-manager.io/docs/installation/best-practice/">cert-manager best practice (no default resources)</a>,
+<a href="https://falco.org/blog/choosing-a-driver/">Falco driver comparison</a>,
+<a href="https://docs.litmuschaos.io/docs/getting-started/installation">Litmus installation sizing</a>,
+<a href="https://github.com/chaos-mesh/chaos-mesh/blob/master/helm/chaos-mesh/values.yaml">Chaos Mesh Helm values</a>,
+<a href="https://kubernetes.io/blog/2024/04/24/validating-admission-policy-ga/">ValidatingAdmissionPolicy GA</a>,
+<a href="https://kubernetes.io/docs/reference/access-authn-authz/mutating-admission-policy/">MutatingAdmissionPolicy</a>.</p>
+<p><strong>Verify before publishing:</strong> Flux’s per-controller defaults were confirmed from upstream manifests but
+change between releases — re-check the exact version pinned. Gatekeeper’s and Kyverno’s <em>observed</em> idle
+figures (~270Mi / ~600Mi) come from one vendor engineering blog, not a controlled benchmark. Falco’s
+“1–5% CPU” is a community range; the authoritative Falco eBPF-vs-module PDF could not be retrieved.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

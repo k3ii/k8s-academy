@@ -1,0 +1,660 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The four cases in this post are now five, the fifth is described by two reference pages that contradict each other about whether it can happen, and the whole table of cloud defaults died on one schedule · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2017/" style="color:inherit">2017</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2017/01-dynamic-provisioning-and-storage-classes-kubernetes/" class="on">The four cases in this post are now five, the fifth is described by two reference pages that contradict each other about whether it can happen, and the whole table of cloud defaults died on one schedule</a></li><li><a href="/k8s-academy/blogwalk/2017/02-advanced-scheduling-in-kubernetes/" class>Two of this post&#39;s four affinity examples cannot be applied, the word &quot;slightly&quot; hides the whole difference between a filter and a score, and the page that replaced it still tells you to switch off a field through a gate that is locked on</a></li><li><a href="/k8s-academy/blogwalk/2017/03-configuring-private-dns-zones-upstream-nameservers-kubernetes/" class>Every JSON value in this post carries typographic quotation marks, so none of the four configurations could ever have been parsed, the last code fence is never closed so the post ends inside it, and the only name that survived the rewrite is the one that stopped describing what answers</a></li><li><a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/" class>The two sentences this post is most emphatic about are still printed almost word for word on the task pages that replaced it, both were made false by the concept pages next door, and the symmetry it claims between the two controllers is now an asymmetry documented in two places that never mention each other</a></li><li><a href="/k8s-academy/blogwalk/2017/05-kubeadm-v18-released/" class>Every forecast in this post has been answered and none of them in its own terms: the feature it wanted to make the default is gone so completely that its name now belongs to the mechanism it was built to replace, the command it promised for v1.9 arrived four times under four other verbs, and the one-command upgrade is one command inside sixteen spread across two pages</a></li><li><a href="/k8s-academy/blogwalk/2017/06-using-rbac-generally-available-18/" class>The rule at the centre of this post names an API group that now serves nothing and the API server accepts it without a warning, two of the post&#39;s other manifests never worked and kubectl rather than the API server is what catches them, and the one property the post praises</a></li><li><a href="/k8s-academy/blogwalk/2017/07-enforcing-network-policies-in-kubernetes/" class>The first of this post&#39;s two manifests is still exactly right, the second stopped being right in the release the post was written to announce, and on the cluster this curriculum builds neither of them does anything at all</a></li><li><a href="/k8s-academy/blogwalk/2017/08-containerd-container-runtime-options-kubernetes/" class>The project this post announces survives in the pinned documentation as a tab id, a PNG filename and an AppArmor profile; the runtime it was written to displace has six migration pages, a glossary entry and a note saying it does not implement CRI at all; and of this curriculum&#39;s two hand-edits to config.toml one is gone because two defaults agreed, and the other is the answer the kubelet now asks for instead of reading its own setting</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#intreepluginawsunregister">InTreePluginAWSUnregister</a></li><li class="d2"><a href="#intreepluginazurediskunregister">InTreePluginAzureDiskUnregister</a></li><li class="d2"><a href="#intreepluginopenstackunregister">InTreePluginOpenStackUnregister</a></li><li class="d2"><a href="#intreepluginvsphereunregister">InTreePluginvSphereUnregister</a></li><li class="d2"><a href="#intreepluginrbdunregister">InTreePluginRBDUnregister</a></li><li class="d2"><a href="#intreepluginportworxunregister">InTreePluginPortworxUnregister</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2017/01-dynamic-provisioning-and-storage-classes-kubernetes.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The four cases in this post are now five, the fifth is described by two reference pages that contradict each other about whether it can happen, and the whole table of cloud defaults died on one schedule</h1></div><div class="prose"><p><a id="dynamic-provisioning-and-storage-classes-kubernetes"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2017/03/dynamic-provisioning-and-storage-classes-kubernetes/">Dynamic Provisioning and Storage Classes in Kubernetes</a>,
+2017-03-29, Kubernetes v1.6 — Saad Ali, Michelle Au and Matthew De Lio of Google, part of <em>Five Days
+of Kubernetes 1.6</em>. This is the sequel to
+<a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/">2016’s dynamic-provisioning post</a>:
+that one announced beta, this one announces stable. The two posts share a title and almost nothing
+else, and the division of labour between the two exercises follows that.</p>
+<p><strong>As written</strong> — the headline is one clause: <em>“dynamic provisioning has been promoted to stable
+(having entered beta in 1.4)”</em>. Then a warning, in bold, which is what the post is really for:</p>
+<blockquote>
+<p>With all of these benefits, <strong>there are a few important user-facing changes (discussed below) that
+are important to understand before using Kubernetes 1.6</strong>.</p>
+</blockquote>
+<p>The changes are a <strong>matrix</strong>, and it is the post’s own contribution. Four cases, on what a
+PersistentVolumeClaim’s <code>storageClassName</code> is set to:</p>
+<table>
+<thead>
+<tr>
+<th>the PVC says</th>
+<th>the post’s rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nothing</td>
+<td><em>“the <strong>default storage class will be used</strong> for provisioning”</em>, and <em>“Existing, “Available”, PVs that do not have the default storage class label <strong>will not be considered</strong> for binding”</em></td>
+</tr>
+<tr>
+<td>an empty string <code>''</code></td>
+<td><em>“no storage class will be used (i.e.; dynamic provisioning is disabled for this PVC)”</em>, and existing classless PVs <em>“<strong>will be considered</strong> for binding”</em></td>
+</tr>
+<tr>
+<td>a specific value</td>
+<td>the matching class is used, and matching <code>Available</code> PVs are considered</td>
+</tr>
+<tr>
+<td>a specific value with no such class</td>
+<td><em>“the PVC will fail”</em></td>
+</tr>
+</tbody>
+</table>
+<p>Bracketing the matrix are two migration statements for readers arriving from v1.5: PVs already
+<code>Bound</code> <em>“will remain bound with the move to 1.6”</em> and <em>“will not have a StorageClass associated with
+them unless the user manually adds it”</em>.</p>
+<p>Next the post’s second contribution, a table of what the installers now give you for free:</p>
+<blockquote>
+<p>To reduce the burden of setting up default StorageClasses in a cluster, beginning with 1.6,
+Kubernetes installs (via the add-on manager) default storage classes for several cloud providers.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Cloud Provider</th>
+<th>Default StorageClass Name</th>
+<th>Default Provisioner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Amazon Web Services</td>
+<td>gp2</td>
+<td>aws-ebs</td>
+</tr>
+<tr>
+<td>Microsoft Azure</td>
+<td>standard</td>
+<td>azure-disk</td>
+</tr>
+<tr>
+<td>Google Cloud Platform</td>
+<td>standard</td>
+<td>gce-pd</td>
+</tr>
+<tr>
+<td>OpenStack</td>
+<td>standard</td>
+<td>cinder</td>
+</tr>
+<tr>
+<td>VMware vSphere</td>
+<td>thin</td>
+<td>vsphere-volume</td>
+</tr>
+</tbody>
+</table>
+<p>Then reclaim policy, stated as a consequence of the feature’s own goal:</p>
+<blockquote>
+<p>Since the goal of dynamic provisioning is to completely automate the lifecycle of storage
+resources, the default reclaim policy for dynamically provisioned volumes is “delete”. […] If
+this is not the desired behavior, the user must change the reclaim policy on the corresponding
+PersistentVolume (PV) object after the volume is provisioned.</p>
+</blockquote>
+<p>And an FAQ, with two answers worth holding onto. On removing the defaults:</p>
+<blockquote>
+<p>You cannot delete the default storage class objects provided. Since they are installed as cluster
+addons, they will be recreated if they are deleted.</p>
+</blockquote>
+<p>And on checking for one, with the output the post captured:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl get sc</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>NAME                 TYPE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>gold                 kubernetes.io/gce-pd   </span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>standard (default)   kubernetes.io/gce-pd</span></span></code></pre>
+<p><strong>As it runs now</strong> — the matrix is still the right way to think about this, and every one of its
+four rows now needs a footnote. Start with the case the post does not have.</p>
+<p>The pin’s PersistentVolumes page reorganises the matrix around a <em>condition the post never mentions</em>
+— whether the <code>DefaultStorageClass</code> admission plugin is on — and inside the first branch it adds a
+fifth case:</p>
+<blockquote>
+<ul>
+<li>If the admission plugin is turned on, the administrator may specify a default StorageClass.
+All PVCs that have no <code>storageClassName</code> can be bound only to PVs of that default. […]
+If the administrator does not specify a default, the cluster responds to PVC creation as if the
+admission plugin were turned off.
+If more than one default StorageClass is specified, the newest default is used when the PVC is
+dynamically provisioned.</li>
+<li>If the admission plugin is turned off, there is no notion of a default StorageClass.
+All PVCs that have <code>storageClassName</code> set to <code>""</code> can be bound only to PVs that have
+<code>storageClassName</code> also set to <code>""</code>.
+However, PVCs with missing <code>storageClassName</code> can be updated later once default StorageClass
+becomes available. If the PVC gets updated it will no longer bind to PVs that have
+<code>storageClassName</code> also set to <code>""</code>.</li>
+</ul>
+<p>— <code>docs/concepts/storage/persistent-volumes.md:883-895</code></p>
+</blockquote>
+<p>Read the second bullet twice. Its first clause is <em>“there is no notion of a default StorageClass”</em>
+and its third sentence begins <em>“However, PVCs with missing <code>storageClassName</code> can be updated later
+once default StorageClass becomes available.”</em> The bullet contradicts its own premise. Its second
+sentence has a different problem: the <code>""</code> rule it states is not conditional on the plugin at all —
+eleven lines above, the same page states it unconditionally (<em>“A PVC with its <code>storageClassName</code> set
+equal to <code>""</code> is always interpreted to be requesting a PV with no class”</em>, <code>:875-877</code>). So one of the
+two bullets is filed under a condition that does not govern it, and the other describes behaviour its
+own opening sentence denies.</p>
+<p>The fifth case — more than one default class, newest wins — is stated three times at the pin, in
+<code>persistent-volumes.md:888-889</code>, in <code>admission-controllers.md:222-224</code>, and in
+<code>dynamic-provisioning.md:126-129</code>. The task page adds the tie-break’s least obvious consequence:</p>
+<blockquote>
+<p>Please note you can have multiple <code>StorageClass</code> marked as default. If more than one
+<code>StorageClass</code> is marked as default, a <code>PersistentVolumeClaim</code> without an explicitly defined
+<code>storageClassName</code> will be created using the most recently created default <code>StorageClass</code>.
+When a <code>PersistentVolumeClaim</code> is created with a specified <code>volumeName</code>, it remains in a pending
+state if the static volume’s <code>storageClassName</code> does not match the <code>StorageClass</code> on the
+<code>PersistentVolumeClaim</code>.</p>
+<p>— <code>docs/tasks/administer-cluster/change-default-storage-class.md:76-82</code></p>
+</blockquote>
+<p>That last sentence is a sixth case, and it is the trap: naming a PV by <code>volumeName</code> does not exempt
+the claim from defaulting, so a hand-made classless PV plus a default class equals a claim that
+never binds to the volume it named.</p>
+<p><strong>Two reference pages disagree about whether an existing claim can acquire a class.</strong> The admission
+controller’s own page says it cannot:</p>
+<blockquote>
+<p>This admission controller ignores any <code>PersistentVolumeClaim</code> updates; it acts only on creation.</p>
+<p>— <code>docs/reference/access-authn-authz/admission-controllers.md:226</code></p>
+</blockquote>
+<p>The PersistentVolumes page says the control plane does exactly that:</p>
+<blockquote>
+<p>When a default StorageClass becomes available, the control plane identifies any existing PVCs
+without <code>storageClassName</code>. For the PVCs that either have an empty value for <code>storageClassName</code>
+or do not have this key, the control plane then updates those PVCs to set <code>storageClassName</code> to
+match the new default StorageClass.</p>
+<p>— <code>docs/concepts/storage/persistent-volumes.md:922-926</code></p>
+</blockquote>
+<p>Both sentences are true and neither page says how. The admission plugin is a mutating webhook on
+<code>CREATE</code>; the retroactive assignment is done afterwards by a controller, on the same field.
+<a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/">2016’s exercise</a> walks the gate that
+made that behaviour stable and the claim-that-arrives-too-early case it covers. What is new here is
+only that the two pages can be read in opposite directions, and that a reader who reaches the
+admission page first concludes the behaviour the other page documents is impossible. Step 6 makes
+the update happen and reads the field afterwards.</p>
+<p>The post’s fourth case is now milder than the post says. <em>“If no corresponding storage class exists,
+the PVC will fail”</em> — no page at the pin says a PVC fails. A claim naming a class that does not
+exist stays <code>Pending</code>, indefinitely and recoverably, and the pin’s language throughout is <code>Pending</code>
+rather than failure. Step 4 tests it.</p>
+<p>Now the table, which has died completely. All five provisioners in the post’s third column are
+in-tree volume plugins, and all five are gone. Two of the five have no occurrences at all under
+<code>docs/</code>: <code>kubernetes.io/aws-ebs</code> and <code>kubernetes.io/azure-disk</code>. The other three survive only in
+places where nobody meant to leave them:</p>
+<ul>
+<li><code>kubernetes.io/gce-pd</code> — four times in the sample outputs of <code>change-default-storage-class.md</code>
+(<code>:47</code>, <code>:48</code>, <code>:94</code>, <code>:95</code>), and twice as the worked example of <code>dynamic-provisioning.md</code>
+(<code>:57</code>, <code>:70</code>), which is the concept page for this post’s own subject.</li>
+<li><code>kubernetes.io/vsphere-volume</code> — as a documented provisioner with parameters at
+<code>storage-classes.md:290-327</code>, and inside a <code>pv.kubernetes.io/provisioned-by</code> annotation at
+<code>persistent-volumes.md:274</code>.</li>
+<li><code>kubernetes.io/cinder</code> — once, at <code>labels-annotations-taints/_index.md:1350</code>, as the example value
+of <code>storage.alpha.kubernetes.io/migrated-plugins</code>, which is the annotation that records a plugin
+<em>having been</em> migrated away from.</li>
+</ul>
+<p>So the only one of the five whose surviving mention describes it accurately is the one that appears
+as an example of a plugin that no longer runs. The post’s link to the out-of-tree provisioners that
+replaced them — <code>github.com/kubernetes-incubator/external-storage</code> — is doubly dead: both
+<code>kubernetes-incubator</code> and <code>external-storage</code> have zero occurrences at the pin.</p>
+<p>Two smaller things, both about the FAQ.</p>
+<p>The post’s <em>“You cannot delete the default storage class objects provided”</em> is now conditional, and
+the pin says so without saying on what:</p>
+<blockquote>
+<p>Deleting the default StorageClass may not work, as it may be re-created automatically by the
+addon manager running in your cluster. Please consult the docs for your installation for details
+about addon manager and how to disable individual addons.</p>
+<p>— <code>docs/tasks/administer-cluster/change-default-storage-class.md:31-33</code></p>
+</blockquote>
+<p><em>“May not work”</em>, <em>“may be re-created”</em>, <em>“consult the docs for your installation”</em> — three hedges in
+three lines, because the addon manager the post treats as part of Kubernetes was always part of the
+installer. <code>kubeadm</code> has no addon manager, so on the lab’s own cluster the post’s impossible
+operation is unremarkable. Step 8 does it.</p>
+<p>And the reclaim-policy instruction is now avoidable. The post says <em>“the user must change the reclaim
+policy on the corresponding PersistentVolume (PV) object after the volume is provisioned”</em>. At the
+pin the class carries the field:</p>
+<blockquote>
+<p>PersistentVolumes that are dynamically created by a StorageClass will have the reclaim policy
+specified in the <code>reclaimPolicy</code> field of the class, which can be either <code>Delete</code> or <code>Retain</code>. If
+no <code>reclaimPolicy</code> is specified when a StorageClass object is created, it will default to
+<code>Delete</code>.</p>
+<p>— <code>docs/concepts/storage/storage-classes.md:128-132</code></p>
+</blockquote>
+<p><code>reclaimPolicy</code> is listed at <code>storage-classes.md:34-36</code> as one of the three fields <em>“each
+StorageClass contains”</em>. The post’s default is unchanged and its remedy is obsolete: you declare the
+policy on the class up front instead of editing each PV after the fact. The post’s own manifest for
+the <code>gold</code> class has no <code>reclaimPolicy</code>, so it gets <code>Delete</code> — which is what the post then tells you
+to go and fix by hand.</p>
+<p>Finally the output block, which is stale in a way that has spread. The post prints two columns,
+<code>NAME</code> and <code>TYPE</code>. The pin’s task page prints three, <code>NAME PROVISIONER AGE</code>
+(<code>change-default-storage-class.md:45-49</code>). Neither matches what <code>kubectl get sc</code> prints today, which
+step 1 asks you to count. Two documents ten years apart, two different wrong column sets, and the
+newer one is the one a reader is following step by step.</p>
+<p><strong>The diff, and why</strong> — the post is a stable announcement, so its job was to tell you what would
+change under your feet. It did that well, and the reason it aged unevenly is that its two halves
+document two different kinds of thing: one is a <em>semantics</em>, the other is an <em>inventory</em>.</p>
+<p>The matrix is semantics, and semantics accrete. Nothing in the post’s four rows is now wrong; three
+more rows have been added around them, and each addition is a case somebody hit in production. More
+than one default class, because installers started shipping one and administrators wanted their own.
+A claim created while no default exists, because the safe way to swap defaults is to delete the old
+one first. <code>volumeName</code> plus defaulting, because the two features were designed separately and
+compose badly. This is the ordinary way a rule set grows: not by revision, but by exception. The
+post’s matrix is the trunk and the pin’s is the trunk plus three branches, which is why the post
+still reads as correct while being an incomplete guide.</p>
+<p>The table is inventory, and inventory does not accrete — it is replaced. Five rows naming five
+in-tree provisioners, and the entire in-tree provisioner mechanism was a bet that Kubernetes should
+carry storage-vendor code in its own tree. That bet was reversed by CSI, and the reversal took the
+whole table at once rather than row by row, which the ladder below shows precisely: five gates, five
+identical stage lists, one release of birth and one of death. An inventory dies on the schedule of
+the decision that created it, not on the schedule of its individual entries.</p>
+<p>That difference explains the survivals. <code>kubernetes.io/gce-pd</code> is still in <code>dynamic-provisioning.md</code>
+because a concept page needs <em>a</em> provisioner in its example and any real name would have needed
+replacing with another real name; the page is illustrating the shape of a StorageClass, and a dead
+provisioner illustrates the shape as well as a live one. That is a defensible choice nobody wrote
+down, and it is indistinguishable, to a reader, from neglect. The vSphere case at
+<code>storage-classes.md:290-327</code> is not defensible in the same way: it documents parameters, which are
+only useful if you intend to type them.</p>
+<p>Which brings the contradiction about updates into focus, because it has the same cause as everything
+else here. <code>DefaultStorageClass</code> was specified as an admission plugin — one hook, on <code>CREATE</code>, and
+the sentence on its reference page is an accurate description of that plugin. Retroactive assignment
+was specified nine years later as controller behaviour, and the sentence on its page is an accurate
+description of that controller. Both pages describe their own component correctly. Nobody owns the
+sentence that would say <em>which</em> component sets the field, because no component does it alone, and
+the reader who needs that sentence is the one holding a Pending claim. This is the recurring failure
+of a documentation set organised by component: a behaviour split across two components is described
+twice and explained nowhere.
+<a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/">2016’s exercise 10</a> found the same
+split from the storage side. Here you can watch the field change under a claim that already exists,
+on a page that says it cannot.</p>
+<p><strong>The ladder</strong> — the post’s table, one gate per row.</p>
+<p>Four of the five provisioners in the post’s third column, each with its own gate, and the four
+ladders are the same ladder:</p>
+<h2 id="intreepluginawsunregister">InTreePluginAWSUnregister<a class="hl" href="#intreepluginawsunregister" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.21 – v1.30</td>
+</tr>
+</tbody>
+</table>
+<h2 id="intreepluginazurediskunregister">InTreePluginAzureDiskUnregister<a class="hl" href="#intreepluginazurediskunregister" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.21 – v1.30</td>
+</tr>
+</tbody>
+</table>
+<h2 id="intreepluginopenstackunregister">InTreePluginOpenStackUnregister<a class="hl" href="#intreepluginopenstackunregister" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.21 – v1.30</td>
+</tr>
+</tbody>
+</table>
+<h2 id="intreepluginvsphereunregister">InTreePluginvSphereUnregister<a class="hl" href="#intreepluginvsphereunregister" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.21 – v1.30</td>
+</tr>
+</tbody>
+</table>
+<p>All four carry <code>removed: true</code> at file level. All four appeared at v1.21, stayed alpha and off for
+ten releases, and were deleted at v1.30 without ever being promoted or defaulted on. The fifth row
+of the post’s table, <code>gce-pd</code>, has an identical gate —
+<a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/">2016’s exercise 10</a> transcribes it
+alongside the two <code>CSIMigrationGCE</code> gates that made the switch, so it is not repeated here.</p>
+<p>A gate that is alpha and off for its whole life sounds like a feature nobody shipped, and reading
+these four that way gets them backwards. The switch these gates control is <em>un</em>-registration: turned
+on, the in-tree plugin stops being available early. Nobody needed to turn it on, because the
+migration to CSI removed the plugin on its own schedule, at which point the gate had nothing left to
+unregister and was deleted. So the ladder records an escape hatch for administrators who wanted to
+go faster than the project, and the flat <code>false</code> across ten releases means the project’s own schedule
+was the one that ran.</p>
+<p>Two gates from the same family show the uniformity was a choice rather than a rule:</p>
+<h2 id="intreepluginrbdunregister">InTreePluginRBDUnregister<a class="hl" href="#intreepluginrbdunregister" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.23 – v1.27</td>
+</tr>
+<tr>
+<td>deprecated</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.28 – v1.30</td>
+</tr>
+</tbody>
+</table>
+<h2 id="intreepluginportworxunregister">InTreePluginPortworxUnregister<a class="hl" href="#intreepluginportworxunregister" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.23 – v1.35</td>
+</tr>
+</tbody>
+</table>
+<p>Both <code>removed: true</code>. Neither provisioner is in the post’s table. RBD’s gate is the only one in the
+family with a <code>deprecated</code> stage, and Portworx’s ran five releases past the batch that was deleted
+together at v1.30. The post’s five rows sharing one ladder is therefore a fact about the post’s five
+rows, not about in-tree plugins in general.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, fresh. One node is enough: nothing in
+this exercise schedules a pod, and every behaviour under test is the control plane deciding what a
+claim’s class is. Bring the guest up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, install Kubernetes with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, and confirm the
+single node is Ready.</p>
+<p>Nothing here provisions real storage. Every StorageClass below uses
+<code>provisioner: kubernetes.io/no-provisioner</code>, so no volume is ever created and each claim’s fate is
+decided entirely by class assignment and binding — which is the post’s subject. Where the post’s
+text depends on a working provisioner, the step says so.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Establish the baseline, and count the columns the post and the pin’s task page both get wrong:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-apiserver</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "enable-admission-plugins=[^ ]*"</span></span></code></pre>
+<p>A <code>kubeadm</code> cluster has no StorageClass at all, which is already a departure from the post’s
+world. Compare the header line of the first command against the post’s two columns
+(<code>NAME TYPE</code>) and against <code>change-default-storage-class.md:45-49</code>’s three
+(<code>NAME PROVISIONER AGE</code>). Record how many columns there actually are, and which of the two
+documents is closer.</p>
+<p>The last command is the one that matters for everything after it. <code>DefaultStorageClass</code> is on the
+pin’s recommended list at <code>admission-controllers.md:130</code>, but that list is a recommendation to
+whoever assembles an apiserver. Say whether your cluster passes the flag at all, and what
+<code>admission-controllers.md:119-124</code> tells you to run if it does not.</p>
+</li>
+<li>
+<p>Build the post’s matrix a case at a time. First two classes and one classless PV, so every row
+has something to bind to:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StorageClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: gold }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">provisioner: kubernetes.io/no-provisioner</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">volumeBindingMode: Immediate</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">reclaimPolicy: Retain</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StorageClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: standard }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">provisioner: kubernetes.io/no-provisioner</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">volumeBindingMode: Immediate</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: pv-classless }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity: { storage: 1Gi }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Retain</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostPath: { path: /mnt/classless }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv-classless</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.storageClassName}|{.status.phase}{"\n"}'</span></span></code></pre>
+<p>Note what the <code>storageClassName</code> of that PV is. There is no default class yet, so no case in the
+post’s matrix has fired.</p>
+</li>
+<li>
+<p>Now the post’s second row, the empty string, which is the only one of the four whose rule the pin
+states unconditionally:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: pvc-empty }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: ""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: { requests: { storage: 1Gi } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc-empty</span></span></code></pre>
+<p>It should bind to <code>pv-classless</code>. Read <code>persistent-volumes.md:875-877</code> and say why this row does
+not depend on the admission plugin, then check that against which of the pin’s two bullets the
+rule is actually printed under.</p>
+</li>
+<li>
+<p>The post’s fourth row, where the post says the claim <em>fails</em>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: pvc-nosuchclass }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: platinum</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: { requests: { storage: 1Gi } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc-nosuchclass</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc-nosuchclass</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -8</span></span></code></pre>
+<p>Report the <code>STATUS</code> column and the events. Then state the difference between what the post
+predicted and what happened, and say which of the two a script that polls for <code>Bound</code> would
+handle correctly.</p>
+</li>
+<li>
+<p>The post’s first row needs a default class, so mark one and watch a <em>new</em> claim get mutated:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> standard</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: pvc-unset }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: { requests: { storage: 1Gi } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc-unset</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.storageClassName}|{.status.phase}{"\n"}'</span></span></code></pre>
+<p>The manifest has no <code>storageClassName</code> and the stored object does. That is the admission plugin,
+acting on creation exactly as its page describes. Confirm that <code>pvc-unset</code> did <strong>not</strong> bind to
+<code>pv-classless</code>, and quote the clause in the post that predicted that.</p>
+</li>
+<li>
+<p>Now the case the two reference pages disagree about. Make a claim while there is no default, then
+create one:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> standard</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"false"}}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: pvc-early }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: { requests: { storage: 2Gi } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc-early</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='class=[{.spec.storageClassName}] phase={.status.phase}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gold</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc-early</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='class=[{.spec.storageClassName}] phase={.status.phase}{"\n"}'</span></span></code></pre>
+<p>The field was empty and is now <code>gold</code>, on an object that already existed. Put that beside
+<code>admission-controllers.md:226</code> — <em>“This admission controller ignores any <code>PersistentVolumeClaim</code>
+updates; it acts only on creation”</em> — and beside <code>persistent-volumes.md:922-926</code>. Then answer the
+question neither page answers: name the component that changed the field, and say how a reader
+holding only the admission page could have found out.</p>
+</li>
+<li>
+<p>The fifth case, which the post’s matrix has no row for. Add a second default and see which wins:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> standard</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.creationTimestamp}{"\n"}{end}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: pvc-twodefaults }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: { requests: { storage: 1Gi } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc-twodefaults</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.storageClassName}{"\n"}'</span></span></code></pre>
+<p>Two classes are now marked default. The pin says the newest wins. Check the class you got against
+the two <code>creationTimestamp</code> values, and note that both were created in the same <code>kubectl apply</code>
+in step 2 — say what the tie-break has to fall back on when the timestamps have one-second
+resolution and both classes share a value.</p>
+<p>Then the sixth case, from <code>change-default-storage-class.md:80-82</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: pvc-byname }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  volumeName: pv-classless</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: { requests: { storage: 1Gi } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc-byname</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='class=[{.spec.storageClassName}] phase={.status.phase}{"\n"}'</span></span></code></pre>
+<p>The claim names its volume directly and still does not get it. Explain that in terms of step 5’s
+result rather than in terms of <code>volumeName</code>, and say what one field you would add to make it bind.</p>
+</li>
+<li>
+<p>Test the FAQ answer the post states as impossible:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> standard</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 30</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sc</span></span></code></pre>
+<p>The post says these objects <em>“will be recreated if they are deleted”</em>. Read
+<code>change-default-storage-class.md:31-33</code> and say which word in the pin’s version makes the post’s
+sentence conditional, and what specifically about your cluster decides the outcome. Then say
+whether the post was wrong in 2017.</p>
+</li>
+<li>
+<p>Test the reclaim-policy instruction, which is the one piece of the post’s advice that is now
+unnecessary rather than incorrect:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gold</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.reclaimPolicy}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.reclaimPolicy}{"\n"}{end}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StorageClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: nopolicy }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">provisioner: kubernetes.io/no-provisioner</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nopolicy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.reclaimPolicy}{"\n"}'</span></span></code></pre>
+<p>You never set <code>reclaimPolicy</code> on <code>nopolicy</code>. Read what came back against
+<code>storage-classes.md:128-132</code>, then read the post’s <code>gold</code> manifest and its FAQ answer about
+changing the policy. State the one line you would add to the post’s manifest to make its FAQ
+answer unnecessary, and say which of the two the post’s own default forces on you.</p>
+</li>
+<li>
+<p>Close on the table, which needs no cluster — only the pin. Take the post’s five provisioner
+names and find each one:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># in a checkout of kubernetes/website at the pin, from content/en:</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> p </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> aws-ebs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> azure-disk</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gce-pd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cinder</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> vsphere-volume</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '%-16s %s\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "kubernetes.io/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">" docs </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -v</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ':0$' </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n' ' ')"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<p>Two of the five have no mention anywhere. For each of the other three, open the file and decide
+which of these it is: an example that would work as well with any name, an instruction somebody
+would type, or a record of the plugin’s own removal. Then answer the question the ladder above
+sets up: all five gates ran from v1.21 to v1.30 and were never defaulted on, so name what
+actually removed the plugins, and say why an administrator would ever have enabled one of those
+gates.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc-early</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.storageClassName}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc-byname</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='phase={.status.phase}{"\n"}'</span></span></code></pre>
+<p>One StorageClass or two depending on step 8, one <code>Bound</code> claim from step 3, several <code>Pending</code> ones,
+<code>gold</code> on a claim whose manifest set no class, and a claim that named its volume and never got it.</p>
+<p>By the end you should be able to state the post’s matrix with three rows added, name the component
+that fills in a class on a claim that already exists, and say which of the post’s five cloud
+defaults still appears in the documentation in a form somebody would type.</p>
+<p><strong>Read on</strong> — the pin’s
+<a href="https://kubernetes.io/docs/concepts/storage/storage-classes/">StorageClass concept page</a> lists the
+provisioners it still documents. Read it against the post’s table and answer: of the five rows the
+post printed, which one still has its parameters documented, and does that page say anywhere that
+the provisioner it is describing no longer ships?</p>
+<p><strong>Teardown</strong> — <code>kubectl delete pvc --all; kubectl delete pv pv-classless; kubectl delete sc --all</code>
+— and note which of those three must go first, since step 6 left a claim holding a class. Then
+<a href="/k8s-academy/strands/lab-topologies/#teardown">the teardown step</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

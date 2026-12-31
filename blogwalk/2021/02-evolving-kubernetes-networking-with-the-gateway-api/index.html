@@ -1,0 +1,584 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Every kind in this post has to be re-grouped before the apiserver will look at it, and then it refuses all of them anyway, because the pin ships none of this: the API is an add-on whose version the tree never names, and the one relationship that reversed kept the word the post gave it · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2021/" style="color:inherit">2021</a><span>11</span></div><ol><li><a href="/k8s-academy/blogwalk/2021/01-kubernetes-release-1-21-cronjob-ga/" class>The census row promises a manifest this post does not contain, the one API claim in it is the only thing here that did not move, and the command it closes with is wrong twice over: a flag name the pin has never spelled that way, and a gate that was deleted for winning</a></li><li><a href="/k8s-academy/blogwalk/2021/02-evolving-kubernetes-networking-with-the-gateway-api/" class="on">Every kind in this post has to be re-grouped before the apiserver will look at it, and then it refuses all of them anyway, because the pin ships none of this: the API is an add-on whose version the tree never names, and the one relationship that reversed kept the word the post gave it</a></li><li><a href="/k8s-academy/blogwalk/2021/03-using-finalizers-to-control-deletion/" class>Nine tenths of this tutorial still runs exactly as printed, which is what makes the rest worth an hour: one sentence was already false on the day it published, one field stopped being printed, and the one modern switch that promises to ignore finalizer constraints refuses this object</a></li><li><a href="/k8s-academy/blogwalk/2021/04-upcoming-changes-in-kubernetes-1-22/" class>The announcement lists eight removals where the guide it links to at the anchor it links to records twelve, its rehearsal recipe omits exactly the three of those it forgot, and the API version at the top of its own list is still what the apiserver sends to webhooks by default</a></li><li><a href="/k8s-academy/blogwalk/2021/05-run-nodes-with-swap-alpha/" class>The one configuration value this post documents does not parse at the pin, the default it names in parentheses is not the default any more, and both rows of its cgroups table are void</a></li><li><a href="/k8s-academy/blogwalk/2021/06-seccomp-default/" class>The gate reached stable and left the tree in seven releases, the default it was built to change is still Unconfined at the pin, and the post&#39;s two-step recipe now works only if you skip step one</a></li><li><a href="/k8s-academy/blogwalk/2021/07-read-write-once-pod-access-mode-alpha/" class>The access mode&#39;s own gate was deleted after v1.30, its migration recipe was promoted into a task page with the cat pictures intact, the eighty-seven lines written for storage vendors left no trace anywhere, and a second gate named after it went stable one release before the pin</a></li><li><a href="/k8s-academy/blogwalk/2021/08-qos-memory-resources/" class>Fifteen releases in alpha, beta on the newest release the pin carries, a throttling formula replaced by a different one, a default factor documented twice with two different answers, and the memory.min this post is built around is now set only by a field the post never names</a></li><li><a href="/k8s-academy/blogwalk/2021/09-pod-security-admission-beta/" class>The gate that switched this on is gone, the configuration file this post builds will not start an API server on the pin, an unlabelled namespace is still privileged because the plan quoted here never shipped, and the control the version pin exists for moved again eleven releases later</a></li><li><a href="/k8s-academy/blogwalk/2021/10-prevent-persistentvolume-leaks/" class>The gate this post tells you to set in two places is gone from the half Kubernetes owns, the transcript of the bug still reproduces step for step on the only volume a single node can make by hand, and the fix the post says will never reach in-tree storage arrived eight releases later</a></li><li><a href="/k8s-academy/blogwalk/2021/11-statefulset-pvc-auto-deletion/" class>Three lines under a shortcode that reads stable since v1.32, the page still tells you to switch this on in two components, the half of the matrix that deletes a claim does it by making the doomed Pod the claim&#39;s owner, and the beta announcement seventeen months later is this post again</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2021/02-evolving-kubernetes-networking-with-the-gateway-api.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Every kind in this post has to be re-grouped before the apiserver will look at it, and then it refuses all of them anyway, because the pin ships none of this: the API is an add-on whose version the tree never names, and the one relationship that reversed kept the word the post gave it</h1></div><div class="prose"><p><a id="evolving-kubernetes-networking-with-the-gateway-api"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2021/04/22/evolving-kubernetes-networking-with-the-gateway-api/">Evolving Kubernetes networking with the Gateway
+API</a>,
+2021-04-22, by Mark Church (Google), Harry Bagdi (Kong), Daneyon Hanson (Red Hat), Nick Young
+(VMware) and Manuel Zapf (Traefik Labs) — five authors from five vendors, which is the point the
+post is making before it makes any argument. 200 lines, 10,642 bytes. No <code>k8s</code> version in the
+frontmatter and none in the body, and the census row leaves the version column empty: this post
+announces an API that ships on its own release train, and that fact is most of the exercise.</p>
+<p><strong>As written</strong></p>
+<p>The post opens by calling Ingress a success and then explaining how the success became the problem.
+Ingress <code>created a diverse ecosystem of Ingress controllers which were used across hundreds of thousands of clusters in a standardized and consistent way</code>, and that standardization <code>helped users adopt Kubernetes</code>. But five years on there are <code>signs of fragmentation into different but strikingly similar CRDs</code> and <code>overloaded annotations</code>. The sentence the whole post hangs on is <code>:14</code>: <code>The same portability that made Ingress pervasive also limited its future.</code></p>
+<p>It then dates its own origin precisely. A group of contributors gathered at KubeCon 2019 San Diego,
+<code>the discussion overflowed to the hotel lobby across the street</code>, and what came out of it became the
+Gateway API. Three assumptions are listed at <code>:18-20</code>: that route matching, traffic management and
+service exposure are <code>commoditized and provide little value to their implementers and users as custom APIs</code>; that L4/L7 routing can be represented <code>through common core API resources</code>; and that
+extensibility for complex capabilities is possible <code>in a way that does not sacrifice the user experience of the core API</code>.</p>
+<p>Four design principles follow at <code>:27-30</code>. Expressiveness, which buys header manipulation, traffic
+weighting and mirroring and TCP/UDP routing — things <code>only possible in Ingress through custom annotations</code>. Role-oriented design, in which the resource model <code>reflects the separation of responsibilities that is common in routing and Kubernetes service networking</code>. Extensibility,
+meaning <code>arbitrary configuration attachment at various layers within the API</code>. And flexible
+conformance, three named levels: <code>core (mandatory support)</code>, <code>extended (portable if supported)</code>, and
+<code>custom (no portability guarantee)</code>.</p>
+<p>The resource types are introduced at <code>:36-38</code>. GatewayClasses are cluster-scoped templates, <code>similar in concept to StorageClasses, but for networking data-planes</code>. Gateways are <code>the deployed instances of GatewayClasses</code>, the logical representation of the data plane. And Routes are <code>not a single resource, but represent many different protocol-specific Route resources</code> — HTTPRoute, and then
+<code>TCPRoutes</code>, <code>UDPRoutes</code> and <code>TLSRoutes</code>, each of which <code>also have protocol-specific semantics</code>.
+Four route kinds, presented as peers.</p>
+<p>The post is honest about maturity in one sentence, <code>:44</code>: <code>although Gateway is in Alpha, there are already several Gateway controller implementations that you can run</code>. It links a releases page for
+the word Alpha and an implementations page for the controllers, and claims portability across them:
+because it is a standardized spec, <code>the following example could be run on any of them and should function the exact same way</code>.</p>
+<p>The worked example is a three-team scenario at <code>:50-52</code>: team foo controls the routing logic for the
+pages of its app, team bar wants blue-green rollouts to reduce risk, and a platform team <code>is responsible for managing the load balancer and network security of all the apps</code>. Four YAML fences
+follow, all at <code>apiVersion: networking.x-k8s.io/v1alpha1</code>. <code>:58-89</code> is <code>foo-route</code>, an HTTPRoute in
+namespace <code>foo</code> with three rules, each matching <code>path.type: Prefix</code> and forwarding through
+<code>forwardTo</code> to a <code>serviceName</code> on port 8080. <code>:107-131</code> is <code>bar-route</code> in namespace <code>bar</code>, one rule
+splitting <code>weight: 90</code> and <code>weight: 10</code> across two Services and a second matching the HTTP header
+<code>env: canary</code> — written as <code>headers.values</code>, a map. <code>:151-169</code> is the Gateway <code>prod-web</code>, an HTTPS
+listener on port 443 with <code>tls.certificateRef</code> naming an <code>admin-controlled-cert</code>. <code>:177-187</code> is a
+fragment: the same <code>foo-route</code> with nothing but metadata, two comments, and a YAML end-of-document
+marker where the spec should be.</p>
+<p>Both route manifests carry a label, <code>gateway: external-https-prod</code>, and the Gateway selects on it.
+The Gateway’s listener holds a <code>routes</code> block with <code>kind: HTTPRoute</code>, a <code>selector.matchLabels</code>
+naming that label, and <code>namespaces.from: All</code>. The post explains this at <code>:140</code> as <em>Route binding</em>,
+which <code>describes how Routes and Gateways create a bidirectional relationship between each other</code>,
+and the fourth fence exists purely to show <code>how the Route can ensure it matches the Gateway's selector</code> via its kind and its labels. The direction of that sentence matters later: the Gateway
+does the selecting, and the Route’s job is to be selectable.</p>
+<p>The last section, <code>:190-192</code>, is the argument the post wants remembered: a single load balancing
+infrastructure <code>that can be safely shared by multiple teams</code>, an API that is <code>not only a more expressive API for advanced routing, but is also a role-oriented API, designed for multi-tenant infrastructure</code>.</p>
+<p><strong>As it runs now</strong> — the argument won and the manifests lost. The role-oriented framing the post
+argues for is the tree’s own language now: <code>gateway.md:57</code> says Gateway API is organized into kinds
+with interdependent relationships <code>to support the role-oriented nature of organizations</code>, and the
+API the post was arguing against has been formally frozen. Meanwhile not one of the post’s four
+fences will be accepted by the pin’s apiserver — and neither will the pin’s own examples, for a
+reason the post could not have written down in 2021.</p>
+<p><strong>The API group is gone without a trace.</strong> <code>networking.x-k8s.io</code> has zero occurrences in
+<code>content/en/docs</code> at the pin. The API shipped as <code>gateway.networking.k8s.io</code>, and the version on
+every example is <code>v1</code>, not <code>v1alpha1</code>. That string appears in exactly four files:
+<code>concepts/services-networking/gateway.md</code>, which is the whole of the pin’s Gateway API
+documentation; <code>concepts/storage/volume-populators-and-data-sources.md</code>;
+<code>reference/labels-annotations-taints/_index.md</code>; and
+<code>reference/kubernetes-api/core/persistent-volume-claim-v1.md</code>. Two of the three that are not the
+Gateway page itself are storage pages and the third is the annotation registry. More on that below.</p>
+<p><strong>Re-grouping is not enough, because the pin does not ship the API at all.</strong> This is the finding the
+census row understates. <code>gateway.md:270-272</code> is explicit: <code>Instead of Gateway API resources being natively implemented by Kubernetes, the specifications are defined as Custom Resources supported by a wide range of implementations</code>, and <code>:13</code> introduces Gateway API as an add-on. A cluster built
+from the pin therefore refuses <code>gateway.networking.k8s.io/v1</code> exactly as it refuses
+<code>networking.x-k8s.io/v1alpha1</code> — same error, same reason, and the reason has nothing to do with the
+rename. The post’s <code>Gateway is in Alpha</code> was a statement about a version; five years later the
+correct statement is about a location, and the API is still not in the tree.</p>
+<p><strong>The pin names no Gateway API version anywhere.</strong> <code>gateway.md</code> carries 14 links to
+<code>gateway-api.sigs.k8s.io</code> and not one release number; the install step at <code>:273</code> is a link, the
+conformance section at <code>:250-257</code> defers <code>release channels, support levels, and running conformance tests</code> off-site in a single sentence, and <code>:282</code> sends the reader to an API specification whose URL
+path is <code>main</code>. So the census row’s instruction to install the CRDs at the pin’s version cannot be
+carried out from the pin: there is no such version recorded. This exercise therefore does not
+install the real API, and the substitution it makes instead is the most interesting thing in the
+lab.</p>
+<p><strong>The same worked example, five years apart, with every key renamed.</strong> The pin’s HTTPRoute at
+<code>:141-159</code> routes <code>www.example.com</code> with <code>path</code> <code>/login</code> to a Service on port 8080. The post’s
+<code>foo-route</code> at <code>:69-75</code> routes <code>foo.example.com</code> with <code>path</code> <code>/login</code> to a Service on port 8080. The
+structure is identical down to the indentation of <code>matches</code>; three keys differ. <code>type: Prefix</code>
+became <code>type: PathPrefix</code>. <code>forwardTo</code> became <code>backendRefs</code>. <code>serviceName</code> became <code>name</code>. A learner
+who reads only these two fences learns the whole rename in under a minute, and learns nothing about
+why the apiserver rejects both.</p>
+<p><strong>The one relationship that reversed direction kept the word the post gave it.</strong> In the post the
+Gateway selects: <code>spec.listeners[].routes.selector.matchLabels</code> names a label, and routes wear that
+label to be chosen. At the pin the Route declares: <code>spec.parentRefs</code> is a top-level key on the pin’s
+HTTPRoute at <code>:147-148</code> and on both GRPCRoutes, naming the Gateway by name, and the Gateway’s only
+say is a veto — <code>allowedRoutes</code>, described at <code>:60-61</code> as the Gateway filtering <code>the routes that may be attached to its listeners, forming a bidirectional trust model with routes</code>. That sentence is the
+post’s word, five years on, over an inverted mechanism. The post’s <code>bidirectional relationship</code>
+meant a label match that either side could break; the pin’s <code>bidirectional trust model</code> means the
+Route points and the Gateway consents. No label selector survives anywhere on the page.</p>
+<p><strong>The pin’s only demonstration of route filtering sets the field to its own default.</strong>
+<code>allowedRoutes</code> occurs exactly twice in <code>gateway.md</code>: once in the Gateway example at <code>:113-115</code>, as
+<code>namespaces.from: Same</code>, and once in a note at <code>:127-128</code> which states that <code>By default, a Gateway only accepts Routes from the same namespace</code> and that <code>Cross-namespace Routes require configuring allowedRoutes</code>. The example’s use of the field changes nothing. So the page documents that
+cross-namespace routing needs configuration and then never shows the configuration — which is
+precisely the case the post’s <code>namespaces.from: All</code> demonstrates, for a Gateway in one namespace
+and routes in two others.</p>
+<p><strong>The post’s administrative delegation example has no counterpart at the pin.</strong> <code>prod-web</code> is an
+HTTPS listener on 443 whose certificate is <code>admin-controlled-cert</code>, and the whole role-oriented
+argument rests on that: the platform team owns the certificate, the app teams own the routes. The
+pin’s Gateway example is an HTTP listener on port 80 with no <code>tls</code> block, and the page’s entire
+treatment of TLS is one sentence at <code>:124-125</code> pointing at an off-site guide. The pin also renders
+<code>certificateRef</code> nowhere, so the post’s singular field name cannot even be diffed against its
+successor without leaving the pin.</p>
+<p><strong>Three of the four route kinds the post names have no presence at the pin, and a fourth it never
+mentions is stable.</strong> <code>TCPRoute</code>, <code>UDPRoute</code> and <code>TLSRoute</code> have zero occurrences in
+<code>content/en/docs</code>. <code>gateway.md:42</code> says <code>Gateway API has four stable API kinds</code> and lists
+GatewayClass, Gateway, HTTPRoute and GRPCRoute — and GRPCRoute is not in the post. The pin documents
+stable kinds only, so their absence is evidence about what reached stability, not proof that the
+protocol-specific Routes were abandoned; the post presented four route kinds as peers, and five
+years later exactly one of them is on this page and it is joined by a stranger.</p>
+<p><strong>The figure shows three of the four.</strong> <code>:63</code> introduces the diagram as illustrating <code>the relationships of the three stable Gateway API kinds</code>, and its alt text repeats the number. Read at
+the pin, <code>content/en/docs/images/gateway-kind-relationships.svg</code> contains four text nodes:
+<code>cluster</code>, <code>GatewayClass</code>, <code>Gateway</code> and <code>HTTPRoute</code>. So the page is not contradicting itself — the
+figure really does show three — but the kind it leaves out is the one it had just finished adding to
+the list, and GRPCRoute appears in no diagram on the page.</p>
+<p><strong>The post’s real victory is on a page it never mentions.</strong> <code>ingress.md:25-33</code> opens with a note:
+<code>The Kubernetes project recommends using Gateway instead of Ingress. The Ingress API has been frozen.</code> It then spells out what frozen means — Ingress stays generally available, <code>The Kubernetes project has no plans to remove Ingress from Kubernetes</code>, and <code>The Ingress API is no longer being developed, and will have no further changes or updates made to it</code>. The identical note opens
+<code>ingress-controllers.md:12-22</code>. <code>gateway.md:261-263</code> completes it: <code>Gateway API is the successor to the Ingress API. However, it does not include the Ingress kind</code>, so a one-time conversion is
+necessary. The post’s thesis, that Ingress’s portability limited its future, is now the tree’s
+official position on Ingress.</p>
+<p><strong>And the tension that follows is the thing to sit with.</strong> The pin recommends an API it does not
+ship, over an API it does. Run <code>kubectl api-resources</code> on a cluster built from the pin and the only
+HTTP routing kinds present are <code>Ingress</code> and <code>IngressClass</code> in <code>networking.k8s.io/v1</code> — the frozen
+ones. Following the pin’s own recommendation requires leaving the pin, and the pin does not say
+where to.</p>
+<p><strong>Gateway API’s reach at the pin is mostly outside networking.</strong> <code>ReferenceGrant</code>, a Gateway API
+kind that the Gateway page never names, is a hard prerequisite for a core storage feature:
+<code>volume-populators-and-data-sources.md:122-129</code> says Kubernetes <code>checks for a ReferenceGrant in the other namespace before accepting the reference</code>, that <code>ReferenceGrant is part of the gateway.networking.k8s.io extension APIs</code>, and that <code>you must extend your Kubernetes cluster with at least ReferenceGrant from the Gateway API before you can use this mechanism</code>; the example at <code>:142</code>
+is <code>apiVersion: gateway.networking.k8s.io/v1beta1</code>, the only <code>v1beta1</code> Gateway API version written
+anywhere in the tree. <code>persistent-volume-claim-v1.md:266</code> repeats the requirement in the API
+reference. And <code>labels-annotations-taints/_index.md:1543-1552</code> registers the annotation
+<code>gateway.networking.k8s.io/generator</code>, <code>added by tools that automatically generate Gateway API resources</code>, with the example value <code>ingress2gateway</code>. An add-on API has become a dependency of a
+core alpha feature and has a reserved annotation in the core reference, while its own kinds remain
+uninstallable from the tree.</p>
+<p><strong>What this exercise does not cover, and where it lives.</strong> The release history of Gateway API — when
+it left alpha, when each kind went stable, what a release channel is — is not on the pin’s
+documentation at any point, and the archive carries it as posts of its own in later years; the
+census rows for those years own it. Ingress itself, its controllers and its annotation sprawl are a
+2016 subject with a walk of their own. This exercise is the rename, the relocation, and the one
+reversal, and it stops where the off-site links start.</p>
+<p><strong>The diff, and why</strong> — three of the seven cases, and the dominant one is the plain one. The post
+broke, comprehensively and mechanically, because an alpha API changed its group and renamed its
+fields on the way to v1; that is the first case and it accounts for every line of YAML in the post.
+The interesting part is what the other two cases are attached to.</p>
+<p><strong>The post broke</strong> in its group first and its fields second. <code>networking.x-k8s.io/v1alpha1</code> became
+<code>gateway.networking.k8s.io/v1</code>, which is a change of both the group name and the API version, and it
+is the only part of the diff an apiserver will ever tell you about. Underneath it, <code>forwardTo</code>
+became <code>backendRefs</code>, <code>serviceName</code> became <code>name</code>, <code>type: Prefix</code> became <code>type: PathPrefix</code>, a
+header match written as the map <code>headers.values</code> became a list, and <code>tls.certificateRef</code> became
+plural. None of those produce an error at the pin, because nothing at the pin has a schema for this
+API to check them against — which is the pressure worth naming. An API that lives outside the tree
+can rename a field between releases without any of the tree’s deprecation machinery being involved,
+and the only thing that made this post’s manifests fail loudly was the one rename that happened to
+touch the group.</p>
+<p><strong>Retired by being agreed with</strong> is the case attached to the argument, and it has to be kept away
+from the manifests. What the post asked for was that the Kubernetes project stop extending Ingress
+through annotations and adopt a role-oriented replacement. It landed: the pin recommends Gateway
+over Ingress in a note repeated verbatim on two pages, states that the Ingress API <code>has been frozen</code>
+and <code>is no longer being developed</code>, and calls Gateway API <code>the successor to the Ingress API</code>. The
+post’s closing call to <code>help design and influence the future of Kubernetes service networking</code> is
+retired by having happened. Note carefully what did <em>not</em> happen: the thing the post tells you to
+install did not stop being a separate thing, which is the usual signature of this case. It is still
+a separate thing, with its own release train, and that is why the sixth case and the first one land
+on different halves of the same post — the argument was adopted, the API was not absorbed.</p>
+<p><strong>Overtaken by stasis</strong> is the case attached to the route kinds. The post lists HTTPRoute,
+TCPRoutes, UDPRoutes and TLSRoutes as peers, each with <code>protocol-specific semantics</code>, and treats
+incremental protocol support as the model’s proof of extensibility. Five years and sixteen releases
+later the pin’s list of stable kinds contains one of those four. The other three appear nowhere in
+<code>content/en/docs</code>, and the second route kind that is stable is GRPCRoute, which the post never
+mentions. There is no failure to observe here and no error message to collect — the finding is the
+absence, and <em>Do</em> can only show it as an absence.</p>
+<p><strong>What is still right</strong> is the diagnosis, and it is right in a way that reads better now than it did
+in 2021. <code>:14</code> — <code>The same portability that made Ingress pervasive also limited its future</code> — is the
+sentence the tree eventually agreed with, and <code>ingress.md:30-33</code> is what agreement looks like when
+it is written as policy: an API that is permanently available, permanently supported, and
+permanently finished.</p>
+<p><strong>The ladder</strong></p>
+<p>The post’s subject has no gate, and could not have one. Searched across all 487 feature-gate files
+at the pin, <strong>none</strong> mentions Gateway API; the only file whose name contains <code>Routes</code> is
+<code>CloudControllerManagerWatchBasedRoutesReconciliation</code>, which is about node route reconciliation in
+the cloud-controller-manager library and has nothing to do with this post. This is what an add-on
+looks like from inside the tree: there is no switch to turn on, because there is nothing in the
+binary to switch. Every gate in this exercise’s ladder is therefore borrowed, and there is exactly
+one — the gate that depends on a Gateway API kind rather than providing one.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>CrossNamespaceVolumeDataSource  alpha  false  1.26</span></span></code></pre>
+<p>One stage, no <code>toVersion</code>, no <code>removed</code>, no <code>lockToDefault</code>: the alpha is current, not a
+way-station. Body: <code>Enable the usage of cross namespace volume data source to allow you to specify a source namespace in the dataSourceRef field of a PersistentVolumeClaim.</code> It arrived in v1.26 and at
+v1.37 it has not moved — twelve releases on the first rung, which is the stasis case again, in a
+gate this time instead of an API kind. What makes it worth transcribing here is the dependency
+direction. Turning this gate on gives you a PersistentVolumeClaim field whose use requires a
+<code>ReferenceGrant</code>, and <code>ReferenceGrant</code> is not in the binary the gate belongs to: it is a kind from
+an add-on API whose own documentation page does not name it. A core feature, however alpha, cannot
+reach stability without something the tree does not ship — and the gate file, which carries <code>_build: {list: never, render: false}</code> like all 487 of them, says none of that.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>: one node at <code>10.10.10.180</code>, 4096MB, 4
+CPUs, 25G. Nothing in this exercise sends a packet. Every observation is a decision made by
+kube-apiserver about whether a group, a version and a kind are known to it, which means a single
+node with no workloads is the whole rig — and it means the lab can be honest about its ceiling in
+one sentence: no Gateway controller is installed, nothing reconciles anything, and every object
+created here is inert. The control-plane taint can stay where it is: this exercise creates
+namespaces, CustomResourceDefinitions and custom objects, and not one Pod.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Start where a reader in 2026 starts: by pasting the post into a cluster. Three of the post’s four
+fences are complete manifests and are reproduced here character for character; the fourth,
+<code>:177-187</code>, is a fragment with no spec and is left out. All four parse as YAML — the post’s code
+is not broken — so whatever happens next is the cluster’s opinion and not the parser’s:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-fences.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: HTTPRoute</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: networking.x-k8s.io/v1alpha1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: foo-route</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  namespace: foo</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  labels:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    gateway: external-https-prod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostnames:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - "foo.example.com"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - matches:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - path:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        type: Prefix</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        value: /login</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    forwardTo:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - serviceName: foo-auth</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      port: 8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - matches:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - path:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        type: Prefix</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        value: /home</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    forwardTo:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - serviceName: foo-home</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      port: 8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - matches:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - path:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        type: Prefix</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        value: /</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    forwardTo:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - serviceName: foo-404</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      port: 8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: HTTPRoute</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: networking.x-k8s.io/v1alpha1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: bar-route</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  namespace: bar</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  labels:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    gateway: external-https-prod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostnames:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - "bar.example.com"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - forwardTo:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - serviceName: bar-v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      port: 8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      weight: 90</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - serviceName: bar-v2</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      port: 8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      weight: 10</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - matches:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - headers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        values:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          env: canary</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    forwardTo:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - serviceName: bar-v2</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      port: 8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Gateway</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: networking.x-k8s.io/v1alpha1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: prod-web</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  gatewayClassName: acme-lb</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  listeners:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - protocol: HTTPS</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    port: 443</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    routes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      kind: HTTPRoute</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      selector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        matchLabels:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          gateway: external-https-prod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      namespaces:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        from: All</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    tls:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      certificateRef:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        name: admin-controlled-cert</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-fences.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span></span></code></pre>
+</li>
+<li>
+<p>Now ask whether the rename is the problem. Copy the pin’s three examples — <code>gateway.md:75-82</code>,
+<code>:100-116</code> and <code>:141-159</code> — without changing a character, and send them to the same apiserver. If
+the group name were the whole story, these would be accepted:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/pin-examples.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: gateway.networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: GatewayClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: example-class</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  controllerName: example.com/gateway-controller</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: gateway.networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Gateway</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: example-gateway</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  namespace: example-namespace</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  gatewayClassName: example-class</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  listeners:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: http</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    protocol: HTTP</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    port: 80</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    hostname: "www.example.com"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    allowedRoutes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      namespaces:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        from: Same</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: gateway.networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: HTTPRoute</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: example-httproute</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  parentRefs:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: example-gateway</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  hostnames:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - "www.example.com"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - matches:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - path:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        type: PathPrefix</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        value: /login</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    backendRefs:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: example-svc</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      port: 8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/pin-examples.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-versions</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gateway</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "no gateway group served"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --api-group=gateway.networking.k8s.io</span></span></code></pre>
+</li>
+<li>
+<p>Ask the cluster what it <em>does</em> serve for HTTP routing, and read the answer against the note at
+<code>ingress.md:25-33</code>. The pin recommends Gateway over Ingress and says the Ingress API <code>has been frozen</code>; this is the list of what a cluster built from the pin actually offers a reader who wants
+to route HTTP:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --api-group=networking.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingress.spec.rules.http.paths.pathType</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -20</span></span></code></pre>
+</li>
+<li>
+<p>Install a schema that is deliberately not the Gateway API. Three CustomResourceDefinitions in the
+pin’s group, at the pin’s version, with the pin’s kinds and scopes — and with
+<code>x-kubernetes-preserve-unknown-fields: true</code> at the root, the extension whose rules are <a href="/k8s-academy/blogwalk/2019/06-crd-structural-schema/">the
+structural-schema exercise</a>’s subject, so that nothing
+inside <code>spec</code> is validated or pruned. This is scaffolding and it must be said plainly: it makes
+the apiserver recognise the kinds without giving it a single opinion about their contents. No
+Gateway API implementation behaves this way:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> K </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> GatewayClass:gatewayclasses:Cluster</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> Gateway:gateways:Namespaced</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> HTTPRoute:httproutes:Namespaced</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  KIND</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">${K</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">%%:*</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}; REST</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">${K</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">#*:</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}; PLURAL</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">${REST</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">%%:*</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}; SCOPE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">${REST</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">#*:</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apiextensions.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: CustomResourceDefinition</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: ${</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">PLURAL</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}.gateway.networking.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  group: gateway.networking.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  scope: ${</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">SCOPE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  names:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    plural: ${</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">PLURAL</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    singular: $(</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$KIND</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">" </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'A-Z' 'a-z')</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: ${</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">KIND</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  versions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    served: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    storage: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    schema:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      openAPIV3Schema:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        type: object</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        x-kubernetes-preserve-unknown-fields: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --api-group=gateway.networking.k8s.io</span></span></code></pre>
+</li>
+<li>
+<p>Send the pin’s three examples again, unchanged, into that scaffolding. The Gateway example names
+a namespace this cluster does not have, so create it first — otherwise the error you collect is a
+missing namespace, which has nothing to do with anything this exercise is about:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> example-namespace</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/pin-examples.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gatewayclasses,gateways,httproutes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span></span></code></pre>
+</li>
+<li>
+<p>Send the post’s fences again, also unchanged. Nothing about them has been made valid, but the
+reason they fail is now narrower than it was in step 1, and it is the only reason left:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-fences.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span></span></code></pre>
+</li>
+<li>
+<p>Change one string per document — the <code>apiVersion</code>, and nothing else — and send the post’s
+manifests a third time. Every field name in them is five years out of date; none of them is being
+corrected here:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foo</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bar</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's|^apiVersion: networking.x-k8s.io/v1alpha1$|apiVersion: gateway.networking.k8s.io/v1|'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  /tmp/post-fences.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-regrouped.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-regrouped.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> httproute</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foo-route</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foo</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/^spec:/,$p'</span></span></code></pre>
+</li>
+<li>
+<p>Ask both HTTPRoutes the same question, which is the question the five-year diff turns on: which
+Gateway does this Route attach to? Then ask both Gateways the mirror of it: which Routes does
+this Gateway accept? One field answers in each direction, and they are not the same field:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "post's route, parentRefs:  $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get httproute foo-route </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foo </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.parentRefs}')"</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "pin's route,  parentRefs:  $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get httproute example-httproute </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.parentRefs}')"</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "post's route, labels:      $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get httproute foo-route </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foo </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.labels}')"</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "pin's route,  labels:      $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get httproute example-httproute </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.labels}')"</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "post's gw, listener.routes: $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get gateway prod-web </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.listeners[*].routes}')"</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "pin's gw, allowedRoutes:    $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get gateway example-gateway </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> example-namespace </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.listeners[*].allowedRoutes}')"</span></span></code></pre>
+</li>
+<li>
+<p>Read back the two shapes the pin’s page cannot show you at all: the canary header match, and the
+platform team’s certificate. <code>bar-route</code>’s second rule matches a header written as a map under
+<code>headers.values</code>, and <code>prod-web</code>’s listener terminates TLS with a singular <code>certificateRef</code>. Both
+are stored exactly as written, because the scaffolding has no opinion — and neither field name,
+nor any HTTPS listener, nor any header match, appears in <code>gateway.md</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> httproute</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bar-route</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bar</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.rules[1].matches[0].headers}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> httproute</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bar-route</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bar</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.rules[0].forwardTo[*].weight}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gateway</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> prod-web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.listeners[0].tls}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "pin's gateway, tls: [$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get gateway example-gateway </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> example-namespace </span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.listeners[0].tls}')]"</span></span></code></pre>
+</li>
+<li>
+<p>Last, give the apiserver one opinion and watch the diff become visible. Patch the HTTPRoute
+schema so that <code>spec</code> requires <code>parentRefs</code> — one requirement, the single field the five-year
+inversion turns on — then send the post’s re-grouped route again, and look at what happened to
+the copy that is already stored:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> httproutes.gateway.networking.k8s.io</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=json</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '[{"op":"add",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "path":"/spec/versions/0/schema/openAPIV3Schema/properties",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "value":{"spec":{"type":"object","required":["parentRefs"],</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            "x-kubernetes-preserve-unknown-fields":true}}}]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-regrouped.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/pin-examples.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> httproute</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foo-route</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foo</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.rules[0].forwardTo[0].serviceName}{"\n"}'</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 collapses to two distinct lines: <code>no matches for kind "HTTPRoute" in version "networking.x-k8s.io/v1alpha1"</code>, and the same sentence with <code>Gateway</code> in place of <code>HTTPRoute</code> — the
+same refusal shape this archive collects from every removed API group. It is worth noticing what it
+does <em>not</em> say. It does not mention <code>forwardTo</code>, <code>serviceName</code> or <code>Prefix</code>, and it will not mention
+them at any point in this exercise unless you make it. The apiserver stopped reading at the group.</p>
+<p>Step 2 is the step that changes the shape of the exercise. Three more lines of the same refusal,
+this time naming <code>gateway.networking.k8s.io/v1</code> — the pin’s own documented examples, rejected by a
+cluster built from the pin. <code>kubectl api-versions</code> prints no gateway group, and <code>api-resources --api-group=gateway.networking.k8s.io</code> returns no rows. The census row’s instruction to re-group
+every kind is necessary and not sufficient: at the pin, the API is an add-on (<code>gateway.md:270-272</code>),
+nothing in the tree installs it, and no version of it is named anywhere in the tree to install.</p>
+<p>Step 3 gives you the frozen API. The <code>networking.k8s.io</code> group serves <code>ingresses</code> and
+<code>ingressclasses</code> alongside <code>networkpolicies</code> and whatever else your release puts in that group, and
+<code>kubectl explain</code> on <code>pathType</code> names the same three values <code>ingress.md:183-199</code> documents:
+<code>ImplementationSpecific</code>, <code>Exact</code> and <code>Prefix</code>. Read that third one against the post. The post wrote
+<code>type: Prefix</code> because Ingress spelled it <code>Prefix</code>; the successor spells it <code>PathPrefix</code>. The API
+the project recommends renamed the value, and the API the project froze still carries the old name —
+so the only cluster-checkable spelling of <code>Prefix</code> on this pin belongs to the resource the post was
+arguing against.</p>
+<p>Step 4 creates three CustomResourceDefinitions, and <code>api-resources</code> now lists <code>gatewayclasses</code>,
+<code>gateways</code> and <code>httproutes</code> at <code>gateway.networking.k8s.io/v1</code>, cluster-scoped for the first and
+namespaced for the other two. The cluster has learned the names and nothing else. There is no
+GRPCRoute here, no ReferenceGrant, no validation, no controller, and no status will ever be written
+on any of these objects.</p>
+<p>Step 5 accepts all three of the pin’s examples. Create the namespace first: the Gateway example at
+<code>:100-116</code> names <code>example-namespace</code>, and without it you get a namespace-not-found error that looks
+nothing like the errors this exercise is about. The HTTPRoute has no namespace in its metadata and
+lands in <code>default</code>, which means the pin’s own three examples are split across two namespaces while
+the Gateway’s <code>allowedRoutes.namespaces.from: Same</code> says it accepts routes from its own — a
+combination that a real implementation would reject and this scaffolding cannot see.</p>
+<p>Step 6 fails again, with exactly the two lines from step 1. This is the finding worth stopping on:
+the kinds now exist, the version now exists, and the post’s manifests are still refused. What the
+apiserver checks is the group and version string, character for character, and the post’s is wrong
+in both halves.</p>
+<p>Step 7 succeeds. One <code>sed</code> on one line per document, and three objects the post wrote in 2021 are
+accepted by a 2026 apiserver with every field name five years stale. The stored spec still reads
+<code>forwardTo</code>, <code>serviceName</code> and <code>type: Prefix</code>. If you only ever test Gateway API manifests with
+<code>kubectl</code>, this is the whole of the feedback you get, and it is worthless: the scaffolding accepts
+the post’s spelling and the pin’s spelling with equal enthusiasm, and so would any CRD whose schema
+preserves unknown fields.</p>
+<p>Step 8 is the inversion, in six lines. The post’s route has no <code>parentRefs</code> — the field prints
+empty, because the concept did not exist — and carries <code>gateway: external-https-prod</code> in its labels.
+The pin’s route has <code>[{"name":"example-gateway"}]</code> and no labels at all. Then the Gateways: the
+post’s listener holds
+<code>{"kind":"HTTPRoute","selector":{"matchLabels":{"gateway":"external-https-prod"}}, "namespaces":{"from":"All"}}</code>, and the pin’s holds <code>{"namespaces":{"from":"Same"}}</code>. In the post the
+Gateway names the routes it will take; at the pin the route names the Gateway it wants, and the
+Gateway’s only remaining say is which namespaces it will hear from. The post’s word for its version
+of this was <code>bidirectional</code>; the pin’s word, at <code>gateway.md:60-61</code>, is still <code>bidirectional</code>. The
+word survived the reversal it describes.</p>
+<p>Step 9 prints three things the pin’s page cannot show you and one absence. The header match comes
+back as <code>{"values":{"env":"canary"}}</code>, a map; the weights come back as <code>90 10</code> on <code>forwardTo</code>
+entries that the current API does not have; the post’s TLS block comes back as
+<code>{"certificateRef":{"name":"admin-controlled-cert"}}</code>, singular. And the pin’s Gateway prints <code>[]</code>,
+because its example listener is plain HTTP on port 80 and <code>gateway.md</code> handles TLS by linking a
+guide at <code>:124-125</code>. The post’s entire administrative-delegation argument — the platform team owning
+the certificate while app teams own the routes — has no worked counterpart at the pin at all.</p>
+<p>Step 10 is where the diff finally becomes an error. The patch adds one requirement to one field, and
+the post’s re-grouped route stops being acceptable: the apply fails naming <code>spec.parentRefs</code> as a
+required field, and which layer reports it depends on whether <code>kubectl</code>’s strict validation reaches
+the schema before the apiserver does. The pin’s three examples still apply cleanly. Then the last
+line: <code>foo-auth</code> — the copy stored in step 7 is still there, still holding <code>serviceName</code>, because a
+schema change does not revalidate what is already in etcd. That is the shape of every real Gateway
+API upgrade this exercise cannot run: the new rule binds the next write, and the old objects sit
+there until something touches them.</p>
+<p><strong>Read on</strong></p>
+<ol>
+<li>
+<p><a href="/k8s-academy/blogwalk/2019/06-crd-structural-schema/">The structural-schema exercise</a> is where the tool used in
+step 4 comes from, and it is the right place to go if the scaffolding felt like a cheat. It is
+also the exercise that explains why <code>x-kubernetes-preserve-unknown-fields: true</code> is the only
+honest way to stand in for an API you do not have: any schema you wrote by hand would be your
+guess at the Gateway API, and guesses are what this whole archive is trying not to produce.</p>
+</li>
+<li>
+<p><code>gateway.md:268-283</code> is the pin’s whole answer to <em>how do I get this</em>, and it is five links and a
+caution. Read it beside <code>concepts/extend-kubernetes/api-extension/custom-resources.md</code>, which is
+what the sentence <code>the specifications are defined as Custom Resources</code> is pointing at, and note
+that the pin treats an API it recommends in two other pages’ opening notes as a third-party
+extension in its own whatsnext.</p>
+</li>
+<li>
+<p><code>ingress.md:25-33</code> and <code>ingress-controllers.md:12-22</code> carry the same note twice, and
+<code>gateway.md:259-266</code> is its other half. Between them they are the clearest statement in the tree
+of what it means for the project to agree with a blog post: one API generally available forever
+and never changed again, one API recommended in its place, and a one-time conversion in between
+whose only trace in the tree is an example value in an annotation registry.</p>
+</li>
+<li>
+<p>The sideways reach is worth an hour on its own.
+<code>concepts/storage/volume-populators-and-data-sources.md:122-129</code> makes <code>ReferenceGrant</code> a hard
+prerequisite for a PersistentVolumeClaim field,
+<code>reference/kubernetes-api/core/persistent-volume-claim-v1.md:266</code> repeats it in the API
+reference, and <code>reference/labels-annotations-taints/_index.md:1543-1552</code> reserves
+<code>gateway.networking.k8s.io/generator</code> in the core annotation registry with the example value
+<code>ingress2gateway</code>. Three core pages depending on an add-on, and the add-on’s own page naming none
+of them.</p>
+</li>
+<li>
+<p>Unanswerable from the pin: which version of Gateway API the examples in <code>gateway.md</code> were written
+against, and therefore what <code>install the CRDs at the pin's version</code> could even mean — the tree
+records no version, no release channel and no CRD manifest. Also unanswerable: whether
+<code>TCPRoute</code>, <code>UDPRoute</code> and <code>TLSRoute</code> were abandoned or are merely still pre-stable. The pin
+documents stable kinds and their absence is all it will tell you; the archive answers both
+questions in later years, and the census rows there own them.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong></p>
+<p>Deleting the three CustomResourceDefinitions removes every object created here with them, which is
+the one piece of real Gateway API behaviour this lab does reproduce: uninstalling the API uninstalls
+the configuration. Then remove the three namespaces. Nothing else on the node was touched.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> httproutes.gateway.networking.k8s.io</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  gateways.gateway.networking.k8s.io</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  gatewayclasses.gateway.networking.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bar</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> example-namespace</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd,namespaces</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-fences.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-regrouped.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/pin-examples.yaml</span></span></code></pre>
+<p>The cluster itself is disposable; if you would rather start the next exercise from a clean node,
+<a href="/k8s-academy/strands/lab-topologies/#teardown">the teardown step</a> is faster than reasoning about what
+this one left behind.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

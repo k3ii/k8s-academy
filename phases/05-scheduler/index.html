@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 5 — Scheduler · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class="on">Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-51-the-framework-as-a-table-of-contents-4-days-pair">Module 5.1 — The framework as a table of contents (~4 days, pair)</a></li><li class="d3"><a href="#module-52-build-artifact-1-the-from-scratch-scheduler-4-days-pair">Module 5.2 — Build artifact 1: the from-scratch scheduler (~4 days, pair)</a></li><li class="d3"><a href="#module-53-the-real-scheduling-cycle-1-week-pair">Module 5.3 — The real scheduling cycle (~1 week, pair)</a></li><li class="d3"><a href="#module-54-the-queue-1-week-pair">Module 5.4 — The queue (~1 week, pair)</a></li><li class="d3"><a href="#module-55-preemption-and-build-artifact-2-1-week-build-on-pair">Module 5.5 — Preemption, and build artifact 2 (~1 week, build on pair)</a></li><li class="d3"><a href="#module-56-scoring-and-preemption-at-scale-4-days-workhorse">Module 5.6 — Scoring and preemption at scale (~4 days, workhorse)</a></li><li class="d2"><a href="#3-chaos-drills">3. Chaos drills</a></li><li class="d2"><a href="#4-talks">4. Talks</a></li><li class="d2"><a href="#5-ecosystem">5. Ecosystem</a></li><li class="d2"><a href="#6-capstone">6. Capstone</a></li><li class="d2"><a href="#7-checklist">7. Checklist</a></li><li class="d2"><a href="#8-gate">8. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/05-scheduler.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 5 — Scheduler</h1></div><div class="prose"><blockquote>
+<p><strong>4 weeks.</strong> The best-documented area in the tree — the SIG wrote a function-by-function tour most people never find — and the one phase where the homelab’s scarcity stops being a constraint and becomes the curriculum: preemption here has <strong>real victims</strong>.
+The range is planning information. <strong>The gate at the bottom decides when the phase is finished.</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><a href="/k8s-academy/phases/04-controllers/">P4</a> — the scheduler <em>is</em> a controller with an unusually interesting <code>syncHandler</code>. Its informers, its workqueue, and its “re-read from cache, don’t trust the event” discipline are all machinery you hand-wired and watched survive a kill in P4. <code>eventhandlers.go</code> here is the same informer-events-feed-the-queue loop, closed.</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td><a href="/k8s-academy/phases/06-kubelet-node/">P6</a> — the scheduler <em>decides</em> a pod’s node; the kubelet <em>makes it real</em>. P6 picks up the pod the instant a <code>Binding</code> is POSTed here, and eviction there is the node-side mirror of preemption here (both remove a running pod under pressure — one from above, one from below).</td>
+</tr>
+<tr>
+<td><strong>Source area</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-3-scheduler">Area 3 — Scheduler</a>, entry point <code>framework/interface.go</code>. <strong>Read the three <code>sig-scheduling/</code> SIG docs first</strong> — they are a guided tour written for exactly this, and skipping them is the specific waste this area warns about. The queue moved to <code>backend/queue/</code>: a live <a href="/k8s-academy/strands/source-archaeology/#stale-paths">archaeology</a> case, older citations of <code>internal/queue/</code> are stale.</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Go — <strong>two build artifacts</strong>, a ~200-line from-scratch scheduler then an out-of-tree framework plugin, <a href="/k8s-academy/strands/build-mechanics/#artifact-table">both listed in the artifact table</a>.</td>
+</tr>
+<tr>
+<td><strong>Lab</strong></td>
+<td><strong>The one phase whose lab splits.</strong> Build the two schedulers on <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> with <code>forge</code> at 2560 MB; <strong>score and preempt on <code>workhorse</code></strong> (3 nodes) with <code>forge</code> back at 1536 MB — <a href="/k8s-academy/strands/build-mechanics/#p5-split"><code>build-mechanics#p5-split</code></a>, because <em>scoring across two nodes teaches almost nothing</em> and 1536 MB will not link a scheduler. Nothing is compiled while <code>workhorse</code> is up.</td>
+</tr>
+<tr>
+<td><strong>Labs</strong></td>
+<td><a href="/k8s-academy/labs/05/"><code>labs/05/</code></a> — 37 exercises, in order. <code>forge</code> resizes <strong>up at <a href="/k8s-academy/labs/05/07-fifteen-thirty-six-will-not-link-a-scheduler/">exercise 7</a> and back down at <a href="/k8s-academy/labs/05/33-forge-back-down-and-workhorse-up/">exercise 33</a></strong>; both are steps, not footnotes.</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-3-scheduler">source reading</a> · <a href="/k8s-academy/strands/build-mechanics/#p5-split">build</a> · <a href="/k8s-academy/strands/talks/#scheduler">talks</a> · <a href="/k8s-academy/strands/chaos/#principle">chaos</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every one is falsifiable — an artifact, a timed production, or a claim a hostile reader could check against source or a running cluster. <em>understand</em> and <em>know</em> appear nowhere.</p>
+<p>By the end you can:</p>
+<ol>
+<li><strong>Name every extension point</strong> — <code>PreFilter → Filter → PostFilter → PreScore → Score → NormalizeScore → Reserve → Permit → PreBind → Bind → PostBind</code> — and say what returning an error at each does, derived from <code>framework/interface.go</code> <em>before</em> <code>schedule_one.go</code>.</li>
+<li><strong>Build a ~200-line from-scratch scheduler</strong> that watches unscheduled pods, picks a node, and POSTs a <code>Binding</code> — and name the one thing the real scheduler does that yours skips (<code>assume</code> and the scheduler cache).</li>
+<li><strong>Trace one pod through <code>schedule_one.go</code></strong> — <code>schedulingCycle</code> then <code>bindingCycle</code> — citing <code>file:line</code>, and say why the bind is asynchronous.</li>
+<li><strong>Explain <code>activeQ</code> / <code>backoffQ</code> / <code>unschedulablePods</code></strong> and when a pod moves between them, citing <code>scheduler_queues.md</code> and <code>backend/queue/</code> — naming the stale <code>internal/queue/</code> path as the archaeology case.</li>
+<li><strong>Explain <code>percentage-of-nodes-to-score</code></strong> and why it exists, falsifiable against <code>schedule_one.go</code>’s <code>findNodesThatFitPod</code>.</li>
+<li><strong>Cause a real preemption with real victims on <code>workhorse</code></strong> and narrate the queue transitions — which pod went where, and why it left <code>unschedulablePods</code> when it did. <strong>This is the capstone.</strong></li>
+<li><strong>Ship an out-of-tree plugin</strong> (<code>kubernetes-sigs/scheduler-plugins</code>) that measurably changes placement under contention, run as a second scheduler via <code>schedulerName</code>.</li>
+<li><strong>Diagnose a <code>FailedScheduling</code> backlog</strong> to the specific failed plugin from the event message, citing the insufficient-resource messages in <code>noderesources/fit.go</code>.</li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Reading is <a href="/k8s-academy/strands/source-reading/#area-3-scheduler">Area 3</a>, and its sequencing rule is as load-bearing as P4’s: <strong>the SIG docs and <code>interface.go</code> before <code>schedule_one.go</code></strong>, the small plugins before the big ones. Each cited item carries a question to answer — no bare links. Modules 5.1–5.5 run on <code>pair</code>; 5.6 is the <code>workhorse</code> module.</p>
+<p><a id="m5-1"></a></p>
+<h3 id="module-51-the-framework-as-a-table-of-contents-4-days-pair">Module 5.1 — The framework as a table of contents (~4 days, <code>pair</code>)<a class="hl" href="#module-51-the-framework-as-a-table-of-contents-4-days-pair" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>interface.go</code> is the whole scheduler declared as small Go interfaces with doc comments — a beginner can read it day one. Read the SIG’s own tour alongside it.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sig-scheduling/scheduling_code_hierarchy_overview.md</code> (item 1, <strong>read first</strong>)</td>
+<td>The SIG’s function-by-function tour of <code>pkg/scheduler</code> in call order — <em>the single most underused doc in the corpus</em>. Read it with the source open. What is the call path from “pod appears” to “node chosen”?</td>
+</tr>
+<tr>
+<td><code>framework/interface.go</code> (item 4, ⭐) + <code>scheduler_framework_plugins.md</code> (item 2)</td>
+<td>Every extension point as an interface, and the table of which in-tree plugin implements which. What does returning an error at <code>Filter</code> mean versus at <code>Reserve</code>?</td>
+</tr>
+<tr>
+<td><code>framework/plugins/registry.go</code> (item 5) + the three tiny plugins <code>nodename/</code>, <code>nodeunschedulable/</code>, <code>tainttoleration/</code> (item 7)</td>
+<td>The default plugin set in one file, and the plugin <em>shape</em> at its smallest. What is the minimum a <code>FilterPlugin</code> must implement?</td>
+</tr>
+<tr>
+<td>KEP-624 Scheduling Framework (item 3)</td>
+<td>The scheduling-cycle-vs-binding-cycle split. Why are these two cycles, not one?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/05/01-the-sig-tour-in-call-order/">The tour the SIG wrote, read with the source open</a> · <a href="/k8s-academy/labs/05/02-eleven-points-and-what-an-error-does/">The extension points, and what an error at each one costs</a> · <a href="/k8s-academy/labs/05/03-two-cycles-not-one/">Two cycles, one thread</a> · <a href="/k8s-academy/labs/05/04-what-actually-runs-by-default/">The default plugin set, mapped onto the points it fills</a> · <a href="/k8s-academy/labs/05/05-the-smallest-plugin-that-exists/">A <code>Filter</code> plugin is two methods and a string</a> · <a href="/k8s-academy/labs/05/06-three-rejections-three-plugins/">Three ways to make every node refuse</a></p>
+<p><a id="m5-2"></a></p>
+<h3 id="module-52-build-artifact-1-the-from-scratch-scheduler-4-days-pair">Module 5.2 — Build artifact 1: the from-scratch scheduler (~4 days, <code>pair</code>)<a class="hl" href="#module-52-build-artifact-1-the-from-scratch-scheduler-4-days-pair" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Before reading the real scheduling cycle, prove scheduling isn’t magic — so the real one has something naive to show up.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/05/07-fifteen-thirty-six-will-not-link-a-scheduler/">The OOM you were promised, produced on purpose</a> · <a href="/k8s-academy/labs/05/08-bind-a-pod-with-one-post/">Scheduling, minus the scheduler: one POST</a> · <a href="/k8s-academy/labs/05/09-two-hundred-lines-that-schedule/">Build artifact 1: a scheduler with no framework in it</a> · <a href="/k8s-academy/labs/05/10-5c4-two-schedulers-one-pod/">5.C4 — two schedulers, one pod</a> · <a href="/k8s-academy/labs/05/11-what-assume-buys/">The node that fits ten times because the cache has not caught up</a></p>
+<p><a id="m5-3"></a></p>
+<h3 id="module-53-the-real-scheduling-cycle-1-week-pair">Module 5.3 — The real scheduling cycle (~1 week, <code>pair</code>)<a class="hl" href="#module-53-the-real-scheduling-cycle-1-week-pair" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Now <code>schedule_one.go</code>, guided by the SIG doc — where the from-scratch scheduler is made to look naive.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schedule_one.go</code> — <code>schedulingCycle</code>, <code>bindingCycle</code>, <code>findNodesThatFitPod</code>, <code>prioritizeNodes</code>, <code>assume</code> (item 8)</td>
+<td>The filter→score→reserve→permit→bind narrative in one file. Where does <code>assume</code> happen, and why is the bind pushed to an async goroutine? <strong>This is objective 3.</strong></td>
+</tr>
+<tr>
+<td><code>noderesources/fit.go</code> (item 6)</td>
+<td><code>NodeResourcesFit</code>: requests-vs-allocatable, <code>PreFilter</code> state, and the exact insufficient-resource strings you’ll see in <code>FailedScheduling</code>. Which line formats the message drill 5.C1 reads?</td>
+</tr>
+<tr>
+<td><code>framework/cycle_state.go</code> (item 9)</td>
+<td>How <code>PreFilter</code> hands state to <code>Filter</code> without globals. Why can’t a plugin just use a package variable?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/05/12-one-pod-through-schedule-one/">One pod, at <code>-v=10</code>, mapped onto <code>schedule_one.go</code></a> · <a href="/k8s-academy/labs/05/13-why-the-bind-is-async/">Pod B is scheduled while pod A is still being bound</a> · <a href="/k8s-academy/labs/05/14-state-without-globals/">Why a plugin cannot keep state in a package variable</a> · <a href="/k8s-academy/labs/05/15-the-line-that-writes-insufficient-cpu/"><code>Insufficient cpu</code> — the line that writes it</a> · <a href="/k8s-academy/labs/05/16-the-knob-that-cannot-move-here/">The knob that cannot move here</a> · <a href="/k8s-academy/labs/05/17-a-hundred-nodes-that-do-not-exist/">Above the floor at last: a hundred nodes that do not exist</a></p>
+<p><a id="m5-4"></a></p>
+<h3 id="module-54-the-queue-1-week-pair">Module 5.4 — The queue (~1 week, <code>pair</code>)<a class="hl" href="#module-54-the-queue-1-week-pair" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Where mental models of the scheduler break — and a live archaeology case.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sig-scheduling/scheduler_queues.md</code> (item 14, <strong>before the source</strong>)</td>
+<td><code>activeQ</code>/<code>backoffQ</code>/<code>unschedulablePods</code> and the flush timings in seven pages. When does a pod leave <code>unschedulablePods</code>, and by which of the two paths?</td>
+</tr>
+<tr>
+<td><code>backend/queue/{backoff_queue.go, active_queue.go, unschedulable_pods.go}</code> (item 16)</td>
+<td><strong>The archaeology case:</strong> the queue moved here from <code>internal/queue/</code>. Find the current path yourself, then read <code>backoff_queue.go</code> for the exponential backoff. Which cluster event flushes <code>unschedulablePods</code> to <code>activeQ</code>?</td>
+</tr>
+<tr>
+<td>KEP-4247 QueueingHint (item 15) + <code>eventhandlers.go</code> (item 18)</td>
+<td>How a cluster event decides whether an unschedulable pod is worth retrying — and <strong>which informer events feed the queue</strong>, closing the loop back to <a href="/k8s-academy/phases/04-controllers/">P4</a>. Why does an arbitrary pod deletion make <em>this</em> unschedulable pod worth a retry?</td>
+</tr>
+</tbody>
+</table>
+<p><code>scheduling_queue.go</code> (item 17, 101 KB) is <strong>reference-only</strong> — reach into it via the SIG doc, never read it front to back.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/05/18-find-the-queue-yourself/">The archaeology case: the path that no longer exists</a> · <a href="/k8s-academy/labs/05/19-three-queues-and-two-exits/">The queue state machine, written before any code is opened</a> · <a href="/k8s-academy/labs/05/20-watch-a-pod-move/">A pod moving between queues, timed</a> · <a href="/k8s-academy/labs/05/21-the-backoff-you-can-time/">Attempt 1, 3 and 6: the gaps double until they stop</a> · <a href="/k8s-academy/labs/05/22-5c1-an-unschedulable-backlog/">5.C1 — fifty pods that will not schedule</a> · <a href="/k8s-academy/labs/05/23-the-hint-that-decides-a-retry/">Ten cluster changes, one retry</a> · <a href="/k8s-academy/labs/05/24-a-pod-that-is-never-considered/"><code>SchedulingGated</code> — a pod the scheduler declines to look at</a></p>
+<p><a id="m5-5"></a></p>
+<h3 id="module-55-preemption-and-build-artifact-2-1-week-build-on-pair">Module 5.5 — Preemption, and build artifact 2 (~1 week, build on <code>pair</code>)<a class="hl" href="#module-55-preemption-and-build-artifact-2-1-week-build-on-pair" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Read the preemption algorithm, then build the out-of-tree plugin whose scoring you’ll observe at scale in 5.6.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KEP-268 Priority &#x26; Preemption (item 10)</td>
+<td>PriorityClass, victim selection, PDB respect, the nominated-node mechanism. Why does a preempted pod get a <em>nominated</em> node rather than being scheduled immediately?</td>
+</tr>
+<tr>
+<td><code>framework/preemption/preemption.go</code> + <code>defaultpreemption/default_preemption.go</code> (items 11–12)</td>
+<td>candidate nodes → simulate removal → <code>SelectVictimsOnNode</code> → <code>PostFilter</code> returns a nominated node. Where is a <code>PodDisruptionBudget</code> accounted for, and what happens when it forbids the only viable eviction?</td>
+</tr>
+<tr>
+<td>KEP-4832 Async Preemption (item 13)</td>
+<td>Why victim <em>deletion</em> moved off the scheduling thread. What throughput problem did synchronous deletion cause?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/05/25-priority-and-the-nominated-node/">The preemptor gets a claim, not the node</a> · <a href="/k8s-academy/labs/05/26-selectvictimsonnode-and-a-pdb-that-forbids/">A PDB that steers preemption but cannot stop it</a> · <a href="/k8s-academy/labs/05/27-why-victim-deletion-left-the-thread/">Why victim deletion left the scheduling thread</a> · <a href="/k8s-academy/labs/05/28-the-out-of-tree-plugin/">Build artifact 2: a scoring plugin in a scheduler you own</a> · <a href="/k8s-academy/labs/05/29-a-hard-error-at-reserve/">Failing after the decision costs more than failing before it</a> · <a href="/k8s-academy/labs/05/30-a-second-scheduler-by-schedulername/">Stage 2, shape one: a Deployment nobody privileged</a> · <a href="/k8s-academy/labs/05/31-a-profile-not-a-binary/">Stage 2, shape two: one process, two scheduler names</a> · <a href="/k8s-academy/labs/05/32-the-lease-changes-hands/">Both artifacts, two replicas each, one lease</a></p>
+<p><a id="m5-6"></a></p>
+<h3 id="module-56-scoring-and-preemption-at-scale-4-days-workhorse">Module 5.6 — Scoring and preemption at scale (~4 days, <code>workhorse</code>)<a class="hl" href="#module-56-scoring-and-preemption-at-scale-4-days-workhorse" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The one module that earns the third node. <strong><code>forge</code> drops to 1536 MB; run only pre-built images — nothing compiles here.</strong></p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/05/33-forge-back-down-and-workhorse-up/">The revert: 2560MB back to 1536MB</a> · <a href="/k8s-academy/labs/05/34-placement-that-differs-measurably/">The same workload, two profiles, two distributions</a> · <a href="/k8s-academy/labs/05/35-5c2-preemption-with-real-victims/">5.C2 — which pod died, on which node, and why that one</a> · <a href="/k8s-academy/labs/05/36-5c3-a-spread-nobody-can-satisfy/">5.C3 — unschedulable for a reason that is not scarcity</a> · <a href="/k8s-academy/labs/05/37-the-capstone-narrative/">The capstone: a measurement and a story</a></p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="3-chaos-drills">3. Chaos drills<a class="hl" href="#3-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Phase-authored and observed, not injected</strong> — there is no scheduler-aware fault in either tool, and <a href="/k8s-academy/phases/06-kubelet-node/">Chaos Mesh arrives in P6</a> regardless. These drills exploit real scarcity per <a href="/k8s-academy/strands/chaos/#principle"><code>chaos#principle</code></a>: the homelab ceiling produces the pressure, so preemption has real victims rather than simulated ones.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>What you must produce afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/k8s-academy/labs/05/22-5c1-an-unschedulable-backlog/">5.C1</a></td>
+<td><strong>Unschedulable backlog</strong></td>
+<td>The pod’s path into and out of <code>unschedulablePods</code>, the <code>FailedScheduling</code> message, and <strong>which plugin</strong> rejected it</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/05/35-5c2-preemption-with-real-victims/">5.C2</a></td>
+<td><strong>Preemption with real victims</strong></td>
+<td>Which running pod was evicted and why (<code>SelectVictimsOnNode</code>), and the nominated-node handoff — the capstone’s core</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/05/36-5c3-a-spread-nobody-can-satisfy/">5.C3</a></td>
+<td><strong>Unsatisfiable topology spread</strong></td>
+<td>The pod stuck <code>Unschedulable</code>, <strong>distinguished from resource starvation</strong> by the event message</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/05/10-5c4-two-schedulers-one-pod/">5.C4</a></td>
+<td><strong>Two schedulers, one pod</strong></td>
+<td>The conflict (double-bind race) or the recovery when yours crashes mid-cycle — the level-triggered guarantee from <a href="/k8s-academy/phases/04-controllers/">P4</a>, retested on the scheduler</td>
+</tr>
+</tbody>
+</table>
+<p>5.C2 and 5.C3 run on <code>workhorse</code>; 5.C1 and 5.C4 need only <code>pair</code>.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="4-talks">4. Talks<a class="hl" href="#4-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Full entries with runtimes under <a href="/k8s-academy/strands/talks/#scheduler">Scheduler</a>.</p>
+<ul>
+<li><strong>★ Deep Dive Into the Latest Kubernetes Scheduler Features</strong> (Gharaibeh, SIG Scheduling) — the best available walk through the framework: the extension-point sequence, how preemption picks victims and why it can <em>fail</em> to make room, priority’s interaction with the queue. Most of the runtime is mechanism despite the release-notes title. Watch it before module 5.3.</li>
+<li><strong>★ SIG-Scheduling Deep Dive</strong> (Huang, Wang, Yin, Nakada, 2022) — the queue’s <em>actual</em> behaviour: backoff, unschedulable pods, requeueing hints — exactly where scheduler mental models break. Watch it against module 5.4.</li>
+<li><strong>Kubernetes Scheduling Features / How Can I Make the System Do What I Want?</strong> (Grabowski, 2017) — pre-framework, so predicates/priorities are raw functions over node lists. <strong>Stale-but-useful:</strong> the API was replaced in 1.19; its value is purely conceptual, and it <em>clarifies precisely because</em> it lacks the plugin abstraction.</li>
+</ul>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="5-ecosystem">5. Ecosystem<a class="hl" href="#5-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong><code>kubernetes-sigs/scheduler-plugins</code></strong> — the out-of-tree plugin repo that <em>is</em> build artifact 2.</p>
+<ul>
+<li><strong>Hands-on:</strong> you build against it in module 5.5 — a real <code>Score</code>/<code>Filter</code> plugin run as a second scheduler, proving the framework’s extension model is not theoretical.</li>
+<li><strong>Internals note:</strong> it uses the identical <code>framework.Plugin</code> interfaces you read in <code>interface.go</code>, compiled <em>outside</em> the tree — the concrete demonstration that the in-tree plugins have no special privilege. The same repo hosts the reference implementations of coscheduling, capacity scheduling and network-aware scheduling.</li>
+<li><strong>Maturity:</strong> a SIG-Scheduling subproject, versioned against Kubernetes minors — a plugin builds against a specific k/k version, which is why the <a href="/k8s-academy/strands/build-mechanics/#p5-split">P5 lab split</a> exists at all. Batch/gang scheduling (<strong>Kueue</strong>) is the adjacent frontier the <a href="/k8s-academy/strands/talks/#scheduler">talks</a> flag as <em>chase-only-if-relevant</em> — noted, not assigned.</li>
+</ul>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="6-capstone">6. Capstone<a class="hl" href="#6-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>A framework plugin that measurably changes placement under contention, plus a narrated preemption: which pod went where, and why it left <code>unschedulablePods</code> when it did.</strong></p>
+<p>Two parts, checked together on <code>workhorse</code>:</p>
+<ol>
+<li><strong>The plugin</strong> (module 5.5–5.6): your out-of-tree <code>scheduler-plugins</code> build, run as a second scheduler via <code>schedulerName</code>, producing placement demonstrably different from the default profile under real contention — a measurement, not an assertion.</li>
+<li><strong>The preemption narrative</strong> (drill 5.C2): a real high-priority pod evicting a real victim, with the full queue-transition story — entry to <code>unschedulablePods</code>, the QueueingHint that flushed it, the nominated node, and the moment it reached <code>activeQ</code>.</li>
+</ol>
+<p><strong>Cite <code>file:line</code> a hostile reader could check</strong> — at minimum:</p>
+<ul>
+<li>the <code>interface.go</code> line declaring the extension point your plugin implements;</li>
+<li>the <code>assume</code> and async-bind sites in <code>schedule_one.go</code>;</li>
+<li><code>SelectVictimsOnNode</code> in <code>defaultpreemption/default_preemption.go</code> for the victim you observed;</li>
+<li>the <code>backend/queue/</code> transition, with the current path found yourself (not the stale <code>internal/queue/</code>).</li>
+</ul>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/05/37-the-capstone-narrative/">The capstone: a measurement and a story</a>, which runs the two-profile measurement and the preemption on the same <code>workhorse</code> and assembles the four citations.</p>
+<p>Every path verified live per <a href="/k8s-academy/strands/source-archaeology/#drills">P2’s archaeology standard</a> — and the queue’s relocation is the canonical <a href="/k8s-academy/strands/source-archaeology/#stale-paths">stale-path</a> case, so a citation to <code>internal/queue/</code> is an automatic fail.</p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="7-checklist">7. Checklist<a class="hl" href="#7-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete, demonstrable, grouped by evidence type. No item says <em>understand</em> or <em>know</em>.</p>
+<p><strong>Live against a running cluster:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The from-scratch scheduler binds a pod via <code>POST /binding</code> on <code>pair</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The out-of-tree plugin, run as a second scheduler on <code>workhorse</code>, measurably changes placement under contention.</li>
+<li class="task-list-item"><input type="checkbox" disabled> A real preemption evicts a real victim, narrated end to end (5.C2).</li>
+</ul>
+<p><strong>Build artifacts:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Artifact 1: the ~200-line from-scratch scheduler.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Artifact 2: the <code>scheduler-plugins</code> out-of-tree plugin, image built on <code>pair</code> and run from the <code>forge</code> registry on <code>workhorse</code>.</li>
+</ul>
+<p><strong>Written artifacts (each is a module’s Write-down):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The extension-point sequence, with what an error at each does (5.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The <code>POST /binding</code> site, and what the real scheduler’s <code>assume</code> does that yours skips (5.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> One pod’s path through <code>schedulingCycle</code>/<code>bindingCycle</code> with <code>file:line</code>, and why bind is async (5.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The two exits from <code>unschedulablePods</code>, current <code>backend/queue/</code> path, and why <code>internal/queue/</code> is stale (5.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The plugin’s extension point + <code>interface.go</code> line, and the <code>SelectVictimsOnNode</code> site (5.5).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The preemption queue-transition narrative (5.6 / capstone).</li>
+</ul>
+<p><strong>Falsifiable claims — write, then verify against source:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Why <code>percentageOfNodesToScore</code> is adaptive rather than “score every node.”</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why a <code>Reserve</code> failure is costlier than a <code>Filter</code> rejection.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why victim <em>deletion</em> moved off the scheduling thread (KEP-4832).</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="8-gate">8. Gate<a class="hl" href="#8-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/06-kubelet-node/">P6</a> when:</p>
+<ol>
+<li><strong>Both schedulers exist and bind pods</strong>, and you can name what the from-scratch one skips against the real one (<code>assume</code>, the cache). If scheduling still feels like magic, the ~200-line build did not land — <strong>stay here</strong>.</li>
+<li><strong>You caused a real preemption and narrated the queue transitions with <code>file:line</code>.</strong> This is the capstone; a preemption you <em>read about</em> but never drove does not count.</li>
+<li><strong>The queue-path archaeology is reflexive</strong> — you found <code>backend/queue/</code> yourself and can say why <code>internal/queue/</code> citations are stale. This is the <a href="/k8s-academy/strands/source-archaeology/#stale-paths">P2 skill</a> applied to the scheduler, and from here the corpus assumes you check paths before trusting them.</li>
+</ol>
+<p>The scheduler decides <em>where</em>. <a href="/k8s-academy/phases/06-kubelet-node/">P6</a> is the kubelet making that decision real on the node — and the eviction manager there is this preemption seen from below, removing a running pod under pressure from the node instead of from the queue.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

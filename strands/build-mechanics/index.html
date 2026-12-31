@@ -1,0 +1,584 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Build mechanics · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/strands/" style="color:inherit">Strands</a><span>7</span></div><ol><li><a href="/k8s-academy/strands/build-mechanics/" class="on">Build mechanics</a></li><li><a href="/k8s-academy/strands/certs/" class>Certification</a></li><li><a href="/k8s-academy/strands/chaos/" class>Chaos</a></li><li><a href="/k8s-academy/strands/lab-topologies/" class>Lab topologies</a></li><li><a href="/k8s-academy/strands/source-archaeology/" class>Source archaeology</a></li><li><a href="/k8s-academy/strands/source-reading/" class>Source reading</a></li><li><a href="/k8s-academy/strands/talks/" class>Talks</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#two-stages-and-which-artifacts-get-both">Two stages, and which artifacts get both</a></li><li class="d2"><a href="#forge-the-build-guest">forge — the build guest</a></li><li class="d3"><a href="#p3-raises-it-once-with-nothing-else-up">P3 raises it once, with nothing else up</a></li><li class="d3"><a href="#p5-splits-its-lab">P5 splits its lab</a></li><li class="d2"><a href="#forge-must-track-the-nodes-kernel">forge must track the nodes’ kernel</a></li><li class="d2"><a href="#images-reach-the-nodes-through-one-registry-outside-the-cluster">Images reach the nodes through one registry, outside the cluster</a></li><li class="d2"><a href="#scratch-with-one-distroless-artifact-for-contrast">scratch, with one distroless artifact for contrast</a></li><li class="d2"><a href="#identity-per-artifact">Identity, per artifact</a></li><li class="d2"><a href="#sizing-per-artifact">Sizing, per artifact</a></li><li class="d2"><a href="#webhook-tls-openssl-first-cert-manager-second">Webhook TLS: openssl first, cert-manager second</a></li><li class="d2"><a href="#what-done-means-per-artifact">What “done” means, per artifact</a></li><li class="d2"><a href="#measured-not-estimated-what-a-build-actually-costs">Measured, not estimated: what a build actually costs</a></li><li class="d2"><a href="#open-and-where-it-bites">Open, and where it bites</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Strand</b><a href="https://github.com/k3ii/k8s-academy/blob/main/strands/build-mechanics.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Build mechanics</h1></div><div class="prose"><p>The curriculum builds eleven Go artifacts across five phases. It decides the workflow once,
+and the decision has six parts: two stages per artifact, one guest that compiles them, one
+registry, one identity convention, one sizing rule, and a named gate per artifact.</p>
+<p>This was settled in <a href="https://github.com/k3ii/k8s-academy/issues/12">#12</a>. The measurements in
+<a href="#measurements">Measured, not estimated</a> are reproducible from
+<a href="/k8s-academy/research/build-footprints/"><code>../research/build-footprints/</code></a>.</p>
+<p>The learner’s code lives in <code>build/NN-artifact/</code>, as real Go modules in this repo. The notes
+live in <code>journal/NN-name.md</code>. P4 therefore compares a hand-wired operator against a
+<code>kubebuilder</code> operator with a literal <code>git diff</code>.</p>
+<p><a id="two-stages"></a></p>
+<h2 id="two-stages-and-which-artifacts-get-both">Two stages, and which artifacts get both<a class="hl" href="#two-stages-and-which-artifacts-get-both" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Every artifact that can run outside the cluster is developed that way first. Then it is
+re-shipped inside the cluster.</strong> Stage 1 is an edit-and-run loop that is measured in seconds.
+Stage 2 adds the ServiceAccount, the ClusterRole, leader election, image plumbing and
+resource sizing. Stage 2 is a deliberate second exercise, and not a tax that you pay on every
+keystroke.</p>
+<p><strong>The API server cannot tell the difference between the two stages. That is the point: stage
+1 is not a simulation.</strong></p>
+<p><a id="artifact-table"></a></p>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Phase</th>
+<th>Stage 1 — outside</th>
+<th>Stage 2 — inside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scheduler from scratch</td>
+<td>P5</td>
+<td><code>go run ./cmd/... --kubeconfig</code></td>
+<td>✔ leader election, <code>schedulerName</code></td>
+</tr>
+<tr>
+<td>Scheduler framework plugin</td>
+<td>P5</td>
+<td>second scheduler, <code>KubeSchedulerConfiguration</code></td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Operator, hand-wired <code>client-go</code></td>
+<td>P4</td>
+<td><code>go run</code>, informers against the real API</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Operator, <code>kubebuilder</code></td>
+<td>P4</td>
+<td><code>make run</code></td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Webhook ×3</td>
+<td>P3</td>
+<td><strong><code>clientConfig.url</code></strong> pointing at <code>forge</code></td>
+<td>✔ <strong><code>clientConfig.service</code></strong></td>
+</tr>
+<tr>
+<td><code>kubectl</code> plugin</td>
+<td>P3</td>
+<td>it is a client binary</td>
+<td>— never has a stage 2</td>
+</tr>
+<tr>
+<td>CNI plugin</td>
+<td>P7</td>
+<td>none — on-node only</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>eBPF program</td>
+<td>P7</td>
+<td>none — on-node only</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>CSI driver</td>
+<td>P8</td>
+<td><code>csi-sanity</code> over a UNIX socket</td>
+<td>✔ with the sidecars</td>
+</tr>
+</tbody>
+</table>
+<p>Two rows are worth more than their width.</p>
+<p><strong>The webhooks get a real stage 1 for one reason: <a href="#forge"><code>forge</code></a> is on the lab bridge.</strong>
+<code>ValidatingWebhookConfiguration.clientConfig</code> is a union. It takes <code>service</code> for an
+in-cluster target, or <strong><code>url</code></strong> for anything that the API server can dial. Stage 1 sets <code>url: https://forge.lab:8443</code>. The API server then calls a <code>go run</code> process on the build guest, so
+the whole admission path is live while you are still editing the code. Stage 2 switches to
+<code>service</code>, and it discovers what that swap actually costs: a Service, Endpoints, in-cluster
+DNS, and a cert with the right SANs. <strong>The two halves of <code>clientConfig</code> are the same lesson
+from both sides.</strong> That lesson is only available because <code>forge</code> sits on <code>10.10.10.0/24</code>,
+rather than behind the bastion.</p>
+<p><strong>The stage 1 of CSI is the harness.</strong> <code>csi-sanity</code> drives the driver over <code>/tmp/csi.sock</code>,
+with no Kubernetes present at all. That is also how P8 gates it. So the gate and the fast
+loop are the same tool. The sidecars arrive at stage 2.</p>
+<p><strong>The <code>kubectl</code> plugin is the odd one out, and the phase file should say so</strong> instead of
+letting the learner notice it. P3 builds four artifacts, and one of them never practises
+deployment mechanics at all, because it is a client binary. That is correct, and it is not an
+omission.</p>
+<p><a id="forge"></a></p>
+<h2 id="forge-the-build-guest"><code>forge</code> — the build guest<a class="hl" href="#forge-the-build-guest" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong><code>forge</code> is a dedicated Debian 13 guest, at 1536MB, 2 cores and 25G, on <code>10.10.10.125</code>. It
+is never part of any cluster, and it is never torn down.</strong> It is therefore
+<a href="/k8s-academy/strands/lab-topologies/#build-guest">never a node in a topology</a>. It is only ever co-resident with
+one.</p>
+<table>
+<thead>
+<tr>
+<th>Holds</th>
+<th>Why there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Go toolchain, <code>GOMODCACHE</code> and <code>GOCACHE</code></td>
+<td>They survive every teardown. The module graph of k/k is not something to re-download per phase.</td>
+</tr>
+<tr>
+<td>clang, the libbpf headers, and the target BTF</td>
+<td>The C half of the eBPF artifact needs them. They must also match the kernel of the nodes. See <a href="#kernel-lockstep">kernel lockstep</a>.</td>
+</tr>
+<tr>
+<td><code>docker</code> with <code>buildx</code>, and the <a href="#registry">registry</a> container</td>
+<td>This is the machine that pushes. Docker stays off a PVE host.</td>
+</tr>
+<tr>
+<td>The stage-1 process itself</td>
+<td>That means <code>go run</code>, and the <code>url:</code>-mode webhook that the API server dials.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why not the control plane of whatever topology is up?</strong> That was the more literal reading
+of “build where it runs”. It fails for two reasons. The cache dies at every teardown. And
+build RAM competes with the cluster that you are studying. <code>forge</code> has the same OS, the same
+kernel and the same architecture as the nodes, so fidelity survives. You give up co-tenancy
+only, and co-tenancy was the part that cost something.</p>
+<p><strong>Why 1536MB rather than 2048MB.</strong> The <a href="/k8s-academy/strands/lab-topologies/#ceiling">spendable figure is about 9.5GB</a>,
+and <code>ha</code> at 7.5GB had already spent the margin. The totals below are quoted from
+<a href="/k8s-academy/strands/lab-topologies/#topologies">the topology table</a>, which owns them. The arithmetic is what
+is being argued here:</p>
+<table>
+<thead>
+<tr>
+<th>Topology</th>
+<th>+ <code>forge</code> 1536MB</th>
+<th>Margin in 9.5GB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/k8s-academy/strands/lab-topologies/#ha"><code>ha</code></a> 7.5GB</td>
+<td>9.0GB</td>
+<td>0.5GB</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/strands/lab-topologies/#workhorse"><code>workhorse</code></a> 7.0GB</td>
+<td>8.5GB</td>
+<td>1.0GB</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/strands/lab-topologies/#platform"><code>platform</code></a> 6.0GB · <a href="/k8s-academy/strands/lab-topologies/#nested"><code>nested</code></a> 6.0GB</td>
+<td>7.5GB</td>
+<td>2.0GB</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> 5.0GB</td>
+<td>6.5GB</td>
+<td>3.0GB</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a> 4.0GB</td>
+<td>5.5GB</td>
+<td>4.0GB</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/strands/lab-topologies/#etcd-only"><code>etcd-only</code></a> 3.0GB · <a href="/k8s-academy/strands/lab-topologies/#k0s-light"><code>k0s-light</code></a> 2.0GB</td>
+<td>4.5GB · 3.5GB</td>
+<td>5.0GB+</td>
+</tr>
+</tbody>
+</table>
+<p>At 2048MB, <code>ha</code> plus <code>forge</code> commits all 9.5GB, with nothing spare. And with <code>balloon 0</code>
+there is no reclaim, so staying under budget is binding. Do not trust the 6.1GB of swap.
+1536MB keeps “always up” <strong>literally</strong> true for every topology in the table, and that is what
+makes the persistent cache worth having.</p>
+<blockquote>
+<p><strong><code>forge</code> is 1536MB by default. It is 2560MB for the two builds that link a Kubernetes
+binary and keep its debug information: <a href="#p3-raise">the apiserver in P3</a> and <a href="#p5-split">the schedulers
+in P5</a>.</strong> It goes up at the start of each phase, and back down in that phase’s
+teardown. That is a <code>qm set</code> and a reboot four times in the curriculum, and not twice.
+<code>GOMODCACHE</code> and <code>GOCACHE</code> are on disk, and they do not notice.</p>
+</blockquote>
+<p>The raise is needed because 1536MB is <strong>not</strong> enough to link <code>cmd/kube-scheduler</code> with DWARF
+kept. See <a href="#measurements">the measurements</a>. And <code>cmd/kube-apiserver</code> is the larger binary,
+so <strong>1535 MiB is a floor for it, rather than an estimate of it.</strong> That last step is inferred.
+The apiserver link has never been sampled, so the honest form of the claim is <em>at least as
+large</em>, and that is all that the sizing decision needs.</p>
+<p>Every artifact in <a href="#artifact-table">the table above</a> fits with room to spare. The operator
+and webhook shape covers five of the eleven artifacts, and it peaks at 564 MiB. The phases
+that build them are P3, P4, P7 and P8, and they run beside <code>pair</code>, which leaves 3.0GB.
+<strong>What does not fit is not an artifact at all.</strong> It is the two phases that compile a
+Kubernetes component in order to read it from the inside.</p>
+<p><a id="p3-raise"></a></p>
+<h3 id="p3-raises-it-once-with-nothing-else-up">P3 raises it once, with nothing else up<a class="hl" href="#p3-raises-it-once-with-nothing-else-up" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>P3 compiles <code>cmd/kube-apiserver</code> with <code>-gcflags=all="-N -l"</code>, so that you can step through it
+under a debugger. That is the same DWARF-heavy link as the schedulers of P5, and it does not
+fit 1536MB either. The resemblance ends there. <strong>The first three modules of P3 need no
+topology at all.</strong> So the raise is taken while the ceiling is otherwise empty, and the guest
+then stays at 2560MB for the rest of the phase.</p>
+<table>
+<thead>
+<tr>
+<th>P3 modules</th>
+<th>Topology</th>
+<th><code>forge</code></th>
+<th>Total</th>
+<th>Margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hand-start and instrument an apiserver</td>
+<td><strong>none</strong></td>
+<td><strong>2560MB</strong></td>
+<td>2.5GB</td>
+<td>7.0GB</td>
+</tr>
+<tr>
+<td>From the first provision to the capstone</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> 5.0GB</td>
+<td><strong>2560MB</strong></td>
+<td>7.5GB</td>
+<td>2.0GB</td>
+</tr>
+</tbody>
+</table>
+<p>Read the first row as the argument for deferring that provision, and not as a consequence of
+it. The build that wants the largest <code>forge</code> in the curriculum is also the one build that can
+have the machine to itself. The teardown of the capstone puts the guest back to 1536MB, so
+the raise does not follow P3 into P4. The two operators of P4 are the 564 MiB shape, and they
+have never needed it.</p>
+<p><a id="p5-split"></a></p>
+<h3 id="p5-splits-its-lab">P5 splits its lab<a class="hl" href="#p5-splits-its-lab" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>P5 is assigned <a href="/k8s-academy/strands/lab-topologies/#workhorse"><code>workhorse</code></a> at 7.0GB, because <em>“scoring across
+two nodes teaches almost nothing”</em>. But <code>workhorse</code> plus a 2560MB <code>forge</code> is the entire
+budget, with zero margin. You cannot dodge that by compiling before the cluster is
+provisioned, because <strong>stage 1 <em>is</em> <code>go run</code>, and <code>go run</code> links on every iteration.</strong> The
+peak is needed repeatedly, with the cluster up.</p>
+<p>The resolution comes from inside that justification, rather than against it. The third node
+exists for <em>scoring</em>. The two build artifacts do not need it.</p>
+<table>
+<thead>
+<tr>
+<th>P5 modules</th>
+<th>Topology</th>
+<th><code>forge</code></th>
+<th>Total</th>
+<th>Margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build the two schedulers</td>
+<td><code>pair</code> 5.0GB</td>
+<td><strong>2560MB</strong></td>
+<td>7.5GB</td>
+<td>2.0GB</td>
+</tr>
+<tr>
+<td>Scoring, preemption, topology spread</td>
+<td><code>workhorse</code> 7.0GB</td>
+<td>1536MB</td>
+<td>8.5GB</td>
+<td>1.0GB</td>
+</tr>
+</tbody>
+</table>
+<p>The image that you build in the first half is pushed to the registry on <code>forge</code>. The second
+half simply runs it. So <strong>nothing is compiled while <code>workhorse</code> is up.</strong> The phase now
+separates <em>building a scheduler</em> from <em>watching one make decisions at scale</em>. Those were
+always two different exercises, and they shared a topology out of convenience.</p>
+<p><strong>Disk is tighter than RAM here.</strong> <code>workhorse</code> at 65G plus <code>forge</code> at 25G is 90G out of 95G.
+So <strong>cache eviction is part of teardown discipline, and not optional hygiene.</strong> Put <code>go clean -modcache</code> and <code>docker system prune</code> in the teardown runbook, next to <code>tofu destroy</code>. The
+<code>workhorse</code> phases are where forgetting that costs you a failed provision.</p>
+<p><a id="kernel-lockstep"></a></p>
+<h2 id="forge-must-track-the-nodes-kernel"><code>forge</code> must track the nodes’ kernel<a class="hl" href="#forge-must-track-the-nodes-kernel" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>This is the one way in which a dedicated build guest could quietly reintroduce the failure
+that it was meant to avoid.</strong> CO-RE resolves against <code>/sys/kernel/btf/vmlinux</code>. Suppose that
+<code>forge</code> drifts to a different Debian 13 kernel than the lab guests. The eBPF artifact then
+compiles against BTF for a kernel that it will never attach to. That is precisely why
+“cross-compile everything on the Mac” was rejected, and here it re-enters through the back
+door.</p>
+<p>So here is the convention. <code>forge</code> is provisioned from the same template as the nodes. Its
+kernel is pinned in lockstep. And <strong>you compare <code>uname -r</code> on <code>forge</code> and on a lab node
+before the eBPF module starts.</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> forge</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  uname</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node-1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> uname</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">    # these must match, and a mismatch is a stop-and-fix</span></span></code></pre>
+<p>A mismatch is a stop-and-fix, and not a warning. The failure that it prevents is either a
+verifier rejection or a <strong>silently wrong field offset</strong>, and the second one is much worse
+than the first. The <a href="/k8s-academy/strands/chaos/#borrowed-drills">chaos strand</a> takes the deliberate mismatch as
+a drill.</p>
+<p><a id="registry"></a></p>
+<h2 id="images-reach-the-nodes-through-one-registry-outside-the-cluster">Images reach the nodes through one registry, outside the cluster<a class="hl" href="#images-reach-the-nodes-through-one-registry-outside-the-cluster" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Run <code>registry:3.0.0</code> as a container on <code>forge</code>. It then costs the cluster nothing, and it
+works identically on one, two or three nodes.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>build   docker buildx build --platform linux/amd64 \</span></span>
+<span class="line"><span>          -t forge.lab:5000/toy-scheduler:v3 --push .</span></span>
+<span class="line"><span>nodes   containerd insecure-registry entry, Ansible-managed</span></span></code></pre>
+<p>The alternative is <code>docker save</code>, then <code>scp</code> through the bastion, then <code>ctr -n k8s.io images import</code> on each node. That path needs zero infrastructure, but it is per-node manual work.
+And it degrades exactly where the build track needs it most. A DaemonSet artifact — the CNI
+plugin, the CSI node plugin, or the eBPF loader — on <code>pair</code> or <code>workhorse</code> means doing that
+work on every node, on every iteration.</p>
+<p><strong>But the node-side trust plumbing is not skipped.</strong> Configuring containerd to pull from an
+insecure registry is a legible piece of trust configuration, and it stays visible in Ansible
+rather than hidden. And <strong>the <code>ctr import</code> path is done by hand exactly once.</strong> Then, when an
+image fails to arrive, the content-addressed store is somewhere that the learner has already
+been.</p>
+<p><a id="base-image"></a></p>
+<h2 id="scratch-with-one-distroless-artifact-for-contrast"><code>scratch</code>, with one distroless artifact for contrast<a class="hl" href="#scratch-with-one-distroless-artifact-for-contrast" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">FROM</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> scratch</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">COPY</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> toy-scheduler /toy-scheduler</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">ENTRYPOINT</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"/toy-scheduler"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span></code></pre>
+<p>That image is about 12MB. It has no shell, no CA bundle and no <code>/etc/nsswitch.conf</code>.
+<code>kubectl exec</code> fails with <code>exec: "sh": not found</code>. The way in is this:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> debug</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -it</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">po</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">d</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --target=toy-scheduler</span></span></code></pre>
+<p>That is an ephemeral container, and it shares the process namespace. It is <strong>a mechanism
+worth needing, rather than a mechanism to read about.</strong></p>
+<p>One artifact ships <code>gcr.io/distroless/static:nonroot</code> instead. You then feel the difference
+between “empty” and “deliberately minimal but debuggable”. It costs 2MB more, and it buys a
+CA bundle, tzdata and a nonroot UID. It still has no shell. <strong>The artifact that gets
+distroless should be one that actually needs the CA bundle.</strong> Give it an outbound TLS call to
+something outside the cluster. Then <code>x509: certificate signed by unknown authority</code> is the
+<em>reason</em> for the change, rather than an illustration of it. Which artifact that is, is a
+phase-file decision.</p>
+<p><a id="identity"></a></p>
+<h2 id="identity-per-artifact">Identity, per artifact<a class="hl" href="#identity-per-artifact" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The namespace is <code>academy-build</code>. <strong>Each artifact gets one ServiceAccount and one
+hand-written least-privilege ClusterRole.</strong> There is no shared build-track identity, for two
+reasons. The least-privilege exercise is CKS material that the curriculum wants anyway. And
+an over-broad grant is only visible if the grants are separate.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> list</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --as=system:serviceaccount:academy-build:toy-scheduler</span></span></code></pre>
+<p>That command is the check, and it is falsifiable. Run it for a verb that the artifact should
+<em>not</em> have, and the expected answer is <code>no</code>.</p>
+<p><a id="sizing"></a></p>
+<h2 id="sizing-per-artifact">Sizing, per artifact<a class="hl" href="#sizing-per-artifact" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><code>resources: {}</code> is a live hazard on this node. It disqualified Argo CD, and it forced a
+non-optional <code>DeploymentRuntimeConfig</code> override on the function pods of Crossplane. Eleven of
+these pods are the learner’s own, so the same standard applies to the curriculum’s own
+output:</p>
+<ul>
+<li><strong>Always set a memory request.</strong> Take it from <code>kubectl top pod</code> during stage 1. Do not
+guess it.</li>
+<li><strong>A memory limit is a decision, and you write the decision down</strong>, per artifact, with the
+reason. The sharpest finding behind this rule was not that limits are good. It was that a
+16× request-to-limit ratio is a lie about the working set. So two answers are acceptable:
+<em>“limit equals request”</em>, and <em>“no limit, and here is why”</em>. <strong>“No limit because the chart
+didn’t have one” is not acceptable.</strong></li>
+<li><strong>No artifact ships <code>resources: {}</code>.</strong></li>
+</ul>
+<p><a id="webhook-tls"></a></p>
+<h2 id="webhook-tls-openssl-first-cert-manager-second">Webhook TLS: <code>openssl</code> first, <code>cert-manager</code> second<a class="hl" href="#webhook-tls-openssl-first-cert-manager-second" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Webhook 1 is hand-certed end to end.</strong> Generate a CA. Sign a serving cert with the right
+SANs. Then base64 the CA into <code>caBundle</code> by hand. Then <strong>break it on purpose</strong>: change one
+SAN, watch admission fail, read the API server log, and recognise <code>x509: certificate signed by unknown authority</code> from the inside.</p>
+<p><strong>Webhook 2 uses <code>cert-manager</code>.</strong> That means a <code>Certificate</code>, plus the <code>ca-injector</code>
+annotation that writes <code>caBundle</code> for you. It now reads as automation of a shape that you
+already understand, rather than as an annotation that works for unexamined reasons. Webhook 3
+takes whichever method fits its phase.</p>
+<p>This section hands one drill to the <a href="/k8s-academy/strands/chaos/#borrowed-drills">chaos strand</a>. Corrupt the
+<code>caBundle</code> on a working webhook, and diagnose it from the API server logs alone. With
+<code>failurePolicy: Fail</code> that is an outage, and the outage is the honest version. A broken
+admission webhook can wedge a cluster, and this is the place where wedging one costs nothing.</p>
+<p><a id="gates"></a></p>
+<h2 id="what-done-means-per-artifact">What “done” means, per artifact<a class="hl" href="#what-done-means-per-artifact" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Where a real harness exists, name it. Do not invent a uniform bar.</strong> Six of the eleven
+artifacts have such a harness. The remaining five fall to the falsifiable-claim tier, which
+means a <code>file:line</code> claim that a hostile reader could check and find wrong.</p>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Gate</th>
+<th>Kind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSI driver</td>
+<td><code>csi-sanity --csi.endpoint=/tmp/csi.sock</code></td>
+<td>objective harness</td>
+</tr>
+<tr>
+<td>Scheduler framework plugin</td>
+<td>upstream framework test helpers</td>
+<td>objective harness</td>
+</tr>
+<tr>
+<td>Operator, hand-wired</td>
+<td><strong><code>envtest</code></strong> — a real apiserver and etcd, locally</td>
+<td>objective harness</td>
+</tr>
+<tr>
+<td>Operator, <code>kubebuilder</code></td>
+<td><strong><code>envtest</code></strong></td>
+<td>objective harness</td>
+</tr>
+<tr>
+<td>eBPF program</td>
+<td>the verifier accepts it, or it does not</td>
+<td>objective, and free</td>
+</tr>
+<tr>
+<td>CNI plugin</td>
+<td><code>cnitool</code> <code>ADD</code>/<code>DEL</code> against a netns</td>
+<td>objective harness</td>
+</tr>
+<tr>
+<td>Scheduler from scratch</td>
+<td>falsifiable written claim</td>
+<td>tier 2</td>
+</tr>
+<tr>
+<td>Webhook ×3</td>
+<td>falsifiable written claim</td>
+<td>tier 2</td>
+</tr>
+<tr>
+<td><code>kubectl</code> plugin</td>
+<td>falsifiable written claim</td>
+<td>tier 2</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>envtest</code> is the addition worth flagging.</strong> A hand-wired <code>client-go</code> controller had no
+objective gate at all. <code>sigs.k8s.io/controller-runtime/pkg/envtest</code> runs genuine
+<code>kube-apiserver</code> and <code>etcd</code> binaries out-of-cluster. The reconciler is therefore tested
+against real API semantics: optimistic concurrency, watch delivery, defaulting and
+validation. It is not tested against a fake client that agrees with whatever the code does.
+It also means that <strong>both operators are gated by the same harness</strong>, and that is what makes
+the hand-wired-versus-<code>kubebuilder</code> <code>git diff</code> a comparison rather than an anecdote.</p>
+<p>A learner-written test suite was considered, and it was rejected <strong>as the gate</strong>. A suite that
+you wrote can be as weak as you like. So it is good practice, and it is bad evidence.</p>
+<p><a id="measurements"></a></p>
+<h2 id="measured-not-estimated-what-a-build-actually-costs">Measured, not estimated: what a build actually costs<a class="hl" href="#measured-not-estimated-what-a-build-actually-costs" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The sampling measures <strong>aggregate</strong> RSS across the whole toolchain process tree: the driver,
+<code>compile</code>, <code>link</code> and <code>asm</code>. The reason is that what OOMs a small guest is the sum.
+Parallelism was pinned to the 2 cores of <code>forge</code>, with <code>CGO_ENABLED=0 GOOS=linux GOARCH=amd64</code>, on Go 1.26.5.</p>
+<table>
+<thead>
+<tr>
+<th>Build</th>
+<th>Cache</th>
+<th>Peak aggregate RSS</th>
+<th>Wall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>controller-runtime manager + webhook — <em>stands in for both operators and all three webhooks</em></td>
+<td>cold</td>
+<td><strong>564 MiB</strong></td>
+<td>43s</td>
+</tr>
+<tr>
+<td><code>k8s.io/kubernetes/cmd/kube-scheduler</code> — <em>stands in for both P5 artifacts</em></td>
+<td>cold</td>
+<td>1076 MiB (<strong>undercounted</strong> — see below)</td>
+<td>64s</td>
+</tr>
+<tr>
+<td><code>kube-scheduler</code>, <strong>link step only</strong>, DWARF kept</td>
+<td>warm</td>
+<td><strong>1535 MiB</strong></td>
+<td>5s</td>
+</tr>
+<tr>
+<td><code>kube-scheduler</code>, link only, <code>-ldflags="-s -w"</code></td>
+<td>warm</td>
+<td>1177 MiB</td>
+<td>3s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>This measurement taught three things that an estimate would have got wrong.</strong></p>
+<p><strong>1. The link is the peak. The compile fan-out is not.</strong> The first cold run reported 1076
+MiB, and <strong>that number is wrong</strong>. Sampling at 1Hz across a 64-second build missed a spike
+that lasted a few seconds. Re-sampling at 5Hz against a warm cache, where nothing <em>but</em> the
+link runs, gives 1535 MiB. The methodological point is worth keeping. <strong><code>/usr/bin/time -l</code>
+reports the RSS of the largest single child, and a Go build forks dozens of <code>compile</code>
+processes.</strong> So you must sample the aggregate across the process tree.</p>
+<p><strong>2. <code>-p</code> is not a lever.</strong> The link is a single process. Reducing build parallelism reduces
+the aggregate of the <em>compile</em> phase, and that phase was never the constraint. Anyone who
+sizes a build guest by throttling <code>-p</code> is tuning the wrong number.</p>
+<p><strong>3. <code>GOGC</code> is not a lever either.</strong> The constraint is the <em>live</em> set of the linker, and not
+garbage that the linker is failing to collect:</p>
+<table>
+<thead>
+<tr>
+<th><code>GOGC</code></th>
+<th>Link peak, DWARF kept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 (default)</td>
+<td>1510 / 1535 MiB across two runs</td>
+</tr>
+<tr>
+<td>50</td>
+<td><strong>1352 MiB</strong></td>
+</tr>
+<tr>
+<td>25</td>
+<td>1426 MiB — <em>worse</em> than 50</td>
+</tr>
+</tbody>
+</table>
+<p>That is roughly 10% at best, and then it goes backwards. Identical configurations also vary
+by about 25 MiB from run to run. So <code>GOGC=50</code> is worth setting, and it is not worth relying
+on.</p>
+<p><strong>Two caveats, stated rather than buried.</strong> First, this was measured on darwin/arm64,
+cross-linking to linux/amd64. A native linux/amd64 link could differ, although not by the
+400 MiB or so that would change any conclusion. Second, the P5 plugin builds against
+<code>kubernetes-sigs/scheduler-plugins</code>, rather than against <code>k/k</code> directly. But the output of
+that project <em>is</em> a <code>kube-scheduler</code> binary with extra plugins linked in, over the same
+staging-repo module graph. So <code>cmd/kube-scheduler</code> is the right proxy, and if anything it is
+a slight underestimate.</p>
+<p><a id="open"></a></p>
+<h2 id="open-and-where-it-bites">Open, and where it bites<a class="hl" href="#open-and-where-it-bites" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul>
+<li><strong>Re-measure the native link peak on <code>forge</code> itself, before P5 begins.</strong> It is the number
+that the 2560MB resize rests on, and it is a five-minute check on first boot. Run
+<a href="https://github.com/k3ii/k8s-academy/blob/main/research/build-footprints/link-peak.sh"><code>link-peak.sh</code></a> on the guest. <strong>If a native
+link exceeds about 2.2GB, then 2560MB is not enough, and <code>-s -w</code> becomes mandatory.</strong></li>
+<li><strong>The margin for <code>ha</code> plus <code>forge</code> is 0.5GB</strong>, which is thin. If <code>ha</code> needs its full 7.5GB
+in practice, then <code>forge</code> stops for that topology, and the cache survives the pause. That
+is a fallback, and not the plan.</li>
+<li><strong>The eleven artifacts have a directory layout, and no module convention.</strong> This doc puts
+the learner’s code in <code>build/NN-artifact/</code>, and the thirteen <code>labs/</code> directories kept to
+it. Fourteen such paths are cited, from <code>build/00-scratch</code> to <code>build/08-csi-driver</code>, and no
+session invented a second shape. What no ruling covers is what goes <em>inside</em>. Three things
+are unspecified: the module path that each <code>go.mod</code> declares, whether <code>cmd/</code> is mandatory
+for a single-binary artifact, and the invocation that the acceptance harness is run by.
+Thirty-nine exercises carry a <code>**Build**</code> key, and only two state a module path at all.
+Both of those two say <code>probe</code>, for a throwaway. This bites at the second artifact, and not
+at the first. The two operators of P4 are built to be diffed against each other, and the
+plugin of P5 is meant to be carried onto the scheduler binary from earlier in the same
+phase. A convention that is chosen after eleven <code>go.mod</code> files exist costs eleven edits.
+Chosen before the first one, it costs one paragraph. It was left open on purpose when
+<a href="https://github.com/k3ii/k8s-academy/issues/29">map #29</a> closed. The exercise <em>shape</em> is
+settled by two prototypes. The scaffold has no evidence behind it yet, because no artifact
+in this curriculum has been built.</li>
+</ul></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 3 — API machinery · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class="on">Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-30-kubernetes-the-very-hard-way-and-why-it-sits-here-1-week">Module 3.0 — Kubernetes the Very Hard Way, and why it sits here (~1 week)</a></li><li class="d3"><a href="#module-31-the-handler-chain-and-the-write-path-15-weeks">Module 3.1 — The handler chain and the write path (~1.5 weeks)</a></li><li class="d3"><a href="#module-32-admission-1-week">Module 3.2 — Admission (~1 week)</a></li><li class="d3"><a href="#module-33-build-three-webhooks-and-a-plugin-15-weeks">Module 3.3 — Build: three webhooks and a plugin (~1.5 weeks)</a></li><li class="d3"><a href="#module-34-crds-and-aggregation-1-week">Module 3.4 — CRDs and aggregation (~1 week)</a></li><li class="d3"><a href="#module-35-watch-cache-consistency-and-apf-1-week">Module 3.5 — Watch cache, consistency, and APF (~1 week)</a></li><li class="d3"><a href="#module-36-the-single-binary-contrast-k0s-23-days">Module 3.6 — The single-binary contrast: k0s (~2–3 days)</a></li><li class="d2"><a href="#3-chaos-drills">3. Chaos drills</a></li><li class="d2"><a href="#4-talks">4. Talks</a></li><li class="d2"><a href="#5-ecosystem">5. Ecosystem</a></li><li class="d2"><a href="#6-capstone">6. Capstone</a></li><li class="d2"><a href="#7-checklist">7. Checklist</a></li><li class="d2"><a href="#8-gate">8. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/03-api-machinery.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 3 — API machinery</h1></div><div class="prose"><blockquote>
+<p><strong>5–6 weeks.</strong> The heaviest phase and the spine’s centre of gravity — the apiserver is the one component every other component is a client of, so this is where reading <code>k/k</code> pays its highest dividend.
+The range is planning information. <strong>The gate at the bottom decides when the phase is finished.</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><a href="/k8s-academy/phases/02-etcd/">P2</a> — the store the apiserver encodes <em>onto</em>. You have already run a three-member cluster, watched Raft elect, and restored from a snapshot, so <code>--etcd-servers</code> and peer certs are consolidation here, not new. Critically, the <code>ErrCompacted → "too old resource version"</code> chain you traced in etcd is the <em>same phrase</em> the watch cache emits from the other side (<a href="#m3-5">module 3.5</a>).</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td><a href="/k8s-academy/phases/04-controllers/">P4</a> — the watch cache you read here is the far end of the informer’s watch. <a href="/k8s-academy/phases/10-security/">P10</a> — the aggregation-layer CVE and the webhook/authz surface return there as <em>security</em>; here they are <em>mechanism</em>, learned first. And every operator, admission policy and CRD in the platform arc rests on this phase.</td>
+</tr>
+<tr>
+<td><strong>Source area</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-2-api-machinery">Area 2 — API machinery</a>, entry point <code>endpoints/handlers/create.go</code> — the whole write path in one readable function. <code>sample-apiserver</code> is <strong>read, not built</strong> (<a href="https://github.com/k3ii/k8s-academy/issues/9">#9</a>).</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Go — <strong>four build artifacts</strong> (<a href="/k8s-academy/strands/build-mechanics/#artifact-table">artifact table</a>): validating webhook → mutating webhook → CRD conversion webhook → <code>kubectl</code> plugin. The <a href="/k8s-academy/strands/source-archaeology/#drills"><code>file:line</code> archaeology standard from P2</a> is now assumed, not taught.</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-2-api-machinery">source reading</a> · <a href="/k8s-academy/strands/build-mechanics/#artifact-table">build</a> · <a href="/k8s-academy/strands/talks/#apiserver">talks</a> · <a href="/k8s-academy/strands/chaos/#borrowed-drills">chaos</a></td>
+</tr>
+<tr>
+<td><strong>Labs</strong></td>
+<td><a href="/k8s-academy/labs/03/"><code>labs/03/</code></a> — forty-five exercises, in order</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every one is falsifiable — an artifact, a timed production, or a claim a hostile reader could check against source or a running cluster. <em>understand</em> and <em>know</em> appear nowhere.</p>
+<p>By the end you can:</p>
+<ol>
+<li><strong>Trace one <code>kubectl apply</code> through the handler chain</strong>, naming each stage <em>by the file that implements it</em>: URL → <code>requestinfo.go</code> → <code>authentication.go</code> → <code>authorization.go</code> → mutating admission → schema validation → validating admission → <code>storage.Create</code> → an etcd <code>Txn</code>. This is the capstone, derived from <code>create.go</code>.</li>
+<li><strong>State and cite the admission ordering rule</strong> — <em>all</em> mutating plugins run, <em>then</em> all validating, never interleaved — pointing at <code>admission/chain.go</code> where it is enforced, and explain from <code>reinvocationcontext.go</code> why one mutating webhook may be invoked more than once.</li>
+<li><strong>Hand-start <code>kube-apiserver</code> from flags</strong> (the Very Hard Way) and name what <code>--etcd-servers</code>, <code>--client-ca-file</code>, <code>--service-account-issuer</code> and the aggregation flags each wire up — while reading the very handler the binary is serving.</li>
+<li><strong>Build a validating webhook hand-certed end to end</strong>, then change one SAN and recognise <code>x509: certificate signed by unknown authority</code> from the apiserver log alone.</li>
+<li><strong>Locate the origin of <code>"too old resource version"</code> in the apiserver</strong>, in <code>watch_cache.go</code>’s ring buffer (<code>startIndex</code>/<code>endIndex</code>), and connect it by name to the etcd <code>ErrCompacted</code> from <a href="/k8s-academy/phases/02-etcd/">P2</a> — the same failure, two layers.</li>
+<li><strong>Serve a two-version CRD through a conversion webhook</strong>, name the storage version, and show a round-trip that would break if conversion were not lossless (KEP-598).</li>
+<li><strong>Wedge the cluster with a <code>failurePolicy: Fail</code> webhook that blocks the write that would fix it</strong>, then recover — and name the escape hatch before you need it.</li>
+<li><strong>Contrast three control planes you have run</strong> — hand-wired (Very Hard Way), kubeadm-generated (<a href="/k8s-academy/phases/01-operate-shallow/">P1</a>), and k0s single-binary — naming precisely what k0s collapses into one process.</li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Reading is <a href="/k8s-academy/strands/source-reading/#area-2-api-machinery">Area 2</a>, the highest essential-to-readable ratio in the corpus, where <strong>sequencing matters more than anywhere else</strong>. The area’s 40 items are ordered approachable → hard there; the modules below pick the load-bearing ones and attach a question and a lab to each. <code>runtime/scheme.go</code> (item 35) is <strong>deliberately last</strong> — the generics trap, mastery-necessary and disastrous as early reading.</p>
+<p><a id="m3-0"></a></p>
+<h3 id="module-30-kubernetes-the-very-hard-way-and-why-it-sits-here-1-week">Module 3.0 — Kubernetes the Very Hard Way, and why it sits here (~1 week)<a class="hl" href="#module-30-kubernetes-the-very-hard-way-and-why-it-sits-here-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Hand-wire every control-plane component from nothing — the placement is deliberate and the argument is the point, not the verdict.</p>
+<p><strong>The argument</strong> (<a href="https://github.com/k3ii/k8s-academy/issues/10">#10</a>): the module’s difficulty concentrates in exactly two places — PKI/TLS plumbing between components, and etcd configuration and peer setup.</p>
+<ul>
+<li><em>Before any Kubernetes:</em> both hard parts are pure yak-shaving — certs for components you cannot yet name. Rejected.</li>
+<li><em>Straight after kubeadm:</em> better, but you would wire etcd with no idea what a revision or a quorum is. The etcd half stays opaque.</li>
+<li><strong>Here, after the etcd month — chosen.</strong> The etcd half is now <em>consolidation</em>, and the apiserver half is at maximum leverage: you hand-start <code>kube-apiserver</code> with its flags <strong>while reading <code>endpoints/handlers/create.go</code></strong> — the binary you are configuring is the source you are reading, the same week.</li>
+</ul>
+<p>The iximiuz “Kubernetes the Very Hard Way” module is <strong>browser-hosted, so it costs zero homelab RAM</strong> — which is what makes it affordable in a phase that also needs a running <code>pair</code>. Area 0 item 12, <code>hack/local-up-cluster.sh</code>, is read alongside it: the most honest inventory of what a control plane is.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> for each flag you pass <code>kube-apiserver</code>, find where it is consumed in <code>cmd/kube-apiserver/app/server.go</code> (item 32) or the config it builds — a flag whose effect you cannot locate in source you do not yet control.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/03/01-hand-wire-the-control-plane/">A control plane with no installer under it</a> · <a href="/k8s-academy/labs/03/02-every-flag-located-in-source/">Every flag you passed, found being read</a> · <a href="/k8s-academy/labs/03/03-local-up-cluster-as-inventory/">The honest inventory: what a control plane minimally is</a> · <a href="/k8s-academy/labs/03/04-mis-sign-a-client-cert/">A wrong client cert fails at a nameable place</a></p>
+<p>Hand-wired PKI is where certs go wrong on purpose later (<a href="#m3-3">module 3.3</a>). This module is also banked toward <strong>CKA</strong> — control-plane installation is a CKA competency, produced here as a by-product of doing it for real.</p>
+<p><a id="m3-1"></a></p>
+<h3 id="module-31-the-handler-chain-and-the-write-path-15-weeks">Module 3.1 — The handler chain and the write path (~1.5 weeks)<a class="hl" href="#module-31-the-handler-chain-and-the-write-path-15-weeks" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The entry point and the spine. This module reads <em>down onto</em> <a href="/k8s-academy/phases/02-etcd/">P2</a>’s store.</p>
+<p><strong>Read</strong> — each item with a question to answer:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>endpoints/handlers/create.go</code> (item 2, ⭐)</td>
+<td>In one function: where exactly does mutating admission run relative to <code>Validate</code> and <code>storage.Create</code>? Name the calls in order.</td>
+</tr>
+<tr>
+<td><code>endpoints/filters/</code> — <code>requestinfo.go</code>, <code>authentication.go</code>, <code>authorization.go</code> (item 4)</td>
+<td>How does a URL become <code>{verb, group, version, resource, namespace, name}</code>, and at which filter is a request first rejected for <em>who</em> you are versus <em>what</em> you may do?</td>
+</tr>
+<tr>
+<td><code>registry/rest/{create,update}.go</code> + <code>pkg/registry/core/pod/strategy.go</code> (items 13–14)</td>
+<td>What does a <code>RESTCreateStrategy</code> decide that the generic path cannot — defaulting, status-subresource rules?</td>
+</tr>
+<tr>
+<td><code>registry/generic/registry/store.go</code> (item 15)</td>
+<td>Read <code>Create</code>/<code>Update</code>/<code>Delete</code>: where is optimistic concurrency enforced, and how does a <code>resourceVersion</code> precondition become an etcd <code>Txn</code>?</td>
+</tr>
+<tr>
+<td><code>storage/etcd3/{store.go, watcher.go}</code> (item 23)</td>
+<td>The bottom of the stack — where Kubernetes finally speaks etcd gRPC. How does a Kubernetes key map to an etcd key, and how is a watch translated? This is <a href="/k8s-academy/phases/02-etcd/">P2</a> from above.</td>
+</tr>
+<tr>
+<td>authn/authz interfaces + <code>rbac.go</code> + node <code>graph.go</code> (item 36)</td>
+<td>Why may a kubelet read only <em>its own</em> node’s secrets? Trace it through the Node authorizer graph.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/03/05-hand-start-an-apiserver/">An apiserver you built, started from flags</a> · <a href="/k8s-academy/labs/03/06-a-url-becomes-a-requestinfo/">Six URLs, predicted before they are parsed</a> · <a href="/k8s-academy/labs/03/07-rejected-at-authorization-not-admission/">The same request, refused at two different stages</a> · <a href="/k8s-academy/labs/03/08-the-order-of-calls-in-create-go/">Where validating admission is actually called from</a> · <a href="/k8s-academy/labs/03/09-a-precondition-becomes-a-txn/"><code>resourceVersion</code> is etcd’s <code>mod_revision</code></a> · <a href="/k8s-academy/labs/03/10-one-object-read-out-of-etcd/">What is actually stored is not YAML, and not JSON either</a> · <a href="/k8s-academy/labs/03/11-the-node-authorizer-graph/">A kubelet may read exactly the secrets its own pods use</a> · <a href="/k8s-academy/labs/03/12-what-a-strategy-decides/">The fields the generic path could not have known to drop</a></p>
+<blockquote>
+<p><strong>Scope:</strong> <a href="#m3-0">module 3.0</a>’s hand-wiring is browser-hosted and therefore not instrumentable. The apiserver you attach a debugger to is <a href="/k8s-academy/labs/03/05-hand-start-an-apiserver/">one you compile on <code>forge</code></a> with a single-member etcd behind it — the same binary, the same flags, and the only copy in the phase whose log lines you control. It is also the phase’s one footprint deviation, argued in that file.</p>
+</blockquote>
+<p><a id="m3-2"></a></p>
+<h3 id="module-32-admission-1-week">Module 3.2 — Admission (~1 week)<a class="hl" href="#module-32-admission-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The extension point the whole platform arc hangs off, learned as source before it is built as webhooks.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admission/interfaces.go</code> + <code>chain.go</code> (item 5)</td>
+<td><code>chain.go</code> is 2 KB and states the whole ordering model. Cite the line that guarantees all mutating run before any validating.</td>
+</tr>
+<tr>
+<td><code>plugin/pkg/admission/</code> — <code>limitranger/</code>, <code>serviceaccount/</code> (item 7)</td>
+<td>Best proof admission is “just a function”. What does each do to an incoming Pod, and where would a webhook sit relative to it?</td>
+</tr>
+<tr>
+<td>KEP-492 (item 6) + <code>admission/reinvocation.go</code> (item 8)</td>
+<td>The normative webhook semantics — <code>failurePolicy</code>, <code>reinvocationPolicy</code>, timeouts. Why can a mutating webhook be called <em>more than once</em>, and what bookkeeping makes that safe?</td>
+</tr>
+<tr>
+<td>KEP-3716 match conditions + KEP-3488 CEL admission (items 10–11)</td>
+<td>The modern way to narrow webhook blast radius, and the in-process, webhook-free alternative (<code>ValidatingAdmissionPolicy</code>). When is a webhook now the <em>wrong</em> tool?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/03/13-toggle-a-built-in-plugin/">Defaults that appear and vanish with one flag</a> · <a href="/k8s-academy/labs/03/14-the-line-that-orders-the-chain/">The two-method guarantee, cited and then watched</a> · <a href="/k8s-academy/labs/03/15-why-a-mutating-webhook-reruns/">Reinvocation, written as a claim before it is seen</a> · <a href="/k8s-academy/labs/03/16-a-policy-with-no-webhook/">A rejection with no network hop in it</a></p>
+<p>The webhook-versus-CEL contrast is objective 2’s payoff and is deliberately split across two modules: the policy is written here, the webhook enforcing the <em>identical</em> rule is built in <a href="#m3-3">3.3</a>, and <a href="/k8s-academy/labs/03/20-the-same-rejection-twice/">the four-way comparison</a> is only honest because the semantics were held fixed.</p>
+<p><a id="m3-3"></a></p>
+<h3 id="module-33-build-three-webhooks-and-a-plugin-15-weeks">Module 3.3 — Build: three webhooks and a plugin (~1.5 weeks)<a class="hl" href="#module-33-build-three-webhooks-and-a-plugin-15-weeks" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Four artifacts, developed under the <a href="/k8s-academy/strands/build-mechanics/#two-stages">two-stage rule</a> — stage 1 outside the cluster, stage 2 re-shipped inside. Stage 1 is real, not a simulation: the apiserver cannot tell the difference.</p>
+<ol>
+<li><strong>Validating webhook — hand-certed end to end.</strong> Stage 1 runs the process on <a href="/k8s-academy/strands/build-mechanics/#forge"><code>forge</code></a>, which is only possible because forge sits on the lab bridge; every certificate is <a href="/k8s-academy/strands/build-mechanics/#webhook-tls"><code>openssl</code> first</a>. Stage 2 pays the cost of the swap, and the cost is the lesson.</li>
+<li><strong>Mutating webhook — <code>cert-manager</code> second.</strong> The certificate is handled for you, and is now readable as <em>automation of a shape you already hand-built</em>, not magic.</li>
+<li><strong>CRD conversion webhook</strong> — takes whichever cert path fits; the interesting part is the round-trip (<a href="#m3-4">module 3.4</a>).</li>
+<li><strong><code>kubectl</code> plugin.</strong> <strong>The odd one out, and this file says so</strong> rather than letting you notice: it is a client binary, so it has <a href="/k8s-academy/strands/build-mechanics/#artifact-table"><strong>no stage 2</strong></a> — it never practises deployment mechanics, and that is correct, not an omission.</li>
+</ol>
+<p><strong>Gate</strong> — the three webhooks fall to the <a href="/k8s-academy/strands/build-mechanics/#gates">tier-2 falsifiable-claim bar</a> (a <code>file:line</code> claim a hostile reader could check); so does the plugin. There is no objective harness for these — name the claim, do not invent a suite.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/03/17-a-ca-and-a-serving-cert-by-hand/">A CA, a serving cert with the right SANs, and a <code>caBundle</code></a> · <a href="/k8s-academy/labs/03/18-the-webhook-the-apiserver-dials/">Stage 1: the apiserver calls a process you are still editing</a> · <a href="/k8s-academy/labs/03/19-change-one-san/">One SAN wrong, recognised in two minutes</a> · <a href="/k8s-academy/labs/03/20-the-same-rejection-twice/">Identical semantics, two failure surfaces</a> · <a href="/k8s-academy/labs/03/21-the-webhook-behind-a-service/">Stage 2: what <code>clientConfig.service</code> actually costs</a> · <a href="/k8s-academy/labs/03/22-the-mutating-webhook-cert-manager-signs/">The second webhook, with the certificate handled for you</a> · <a href="/k8s-academy/labs/03/23-reinvocation-observed/">The webhook that has to run twice</a> · <a href="/k8s-academy/labs/03/24-matchconditions-stop-the-call/">Narrowing that happens before the network call</a> · <a href="/k8s-academy/labs/03/25-a-kubectl-plugin/">A client binary, and why it never gets a stage 2</a> · <a href="/k8s-academy/labs/03/26-3c1-corrupt-a-cabundle/">3.C1 — a flipped byte that blocks the write that would fix it</a></p>
+<p>Drill <a href="#chaos">3.C1</a> <strong>originates in this module</strong>: it is the one place in the curriculum where wedging a cluster with <code>failurePolicy: Fail</code> costs nothing, because the cluster is disposable and the outage is the lesson.</p>
+<p><a id="m3-4"></a></p>
+<h3 id="module-34-crds-and-aggregation-1-week">Module 3.4 — CRDs and aggregation (~1 week)<a class="hl" href="#module-34-crds-and-aggregation-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>How a CRD can behave like a built-in, and how a second apiserver is bolted on.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KEP-95 CRD GA + KEP-598 conversion + KEP-2876 CEL validation (items 27–29)</td>
+<td>Structural schemas, the storage version, and <code>x-kubernetes-validations</code>. What must be true of a conversion for multi-version storage to be safe?</td>
+</tr>
+<tr>
+<td><code>apiextensions-apiserver/.../customresource_handler.go</code> (item 30)</td>
+<td>Read <code>ServeHTTP</code> and <code>getOrCreateServingInfoFor</code>: how is per-CRD <code>RESTStorage</code> built <em>dynamically</em> and torn down when the CRD changes? This answers “how can a CRD behave like a built-in?”</td>
+</tr>
+<tr>
+<td><code>kube-aggregator/.../handler_proxy.go</code> (item 31)</td>
+<td>A small, readable reverse proxy. How does an <code>APIService</code> route to an external apiserver — and why is this the exact surface of CVE-2018-1002105 (talk below)?</td>
+</tr>
+<tr>
+<td><code>cmd/kube-apiserver/app/{server.go, aggregator.go}</code> (item 32)</td>
+<td>The payoff: how <code>kube-apiserver</code> → <code>apiextensions-apiserver</code> → <code>kube-aggregator</code> are chained with delegation. <code>sample-apiserver</code> is <strong>read, not built</strong> — read it here as the minimal aggregated server.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/03/27-a-two-version-crd/">Two served versions, one stored, no webhook yet</a> · <a href="/k8s-academy/labs/03/28-the-conversion-webhook/">The third webhook: a different request shape entirely</a> · <a href="/k8s-academy/labs/03/29-a-round-trip-that-loses-nothing/">Prove the round trip, then break it on purpose</a> · <a href="/k8s-academy/labs/03/30-how-a-crd-gets-its-storage/">Where a CRD’s REST storage comes from at runtime</a> · <a href="/k8s-academy/labs/03/31-an-apiservice-routes-out-of-process/">A URL path served by a process that is not the apiserver</a> · <a href="/k8s-academy/labs/03/32-3c2-garbage-from-the-conversion-webhook/">3.C2 — every read of one resource type fails</a></p>
+<blockquote>
+<p><strong>Scope:</strong> the aggregation half is met as <em>routing</em>, not as a second apiserver you write. Building a real extension apiserver means wiring <code>k8s.io/apiserver</code>’s delegated authn/authz, which is a phase of its own and is <a href="/k8s-academy/labs/03/31-an-apiservice-routes-out-of-process/">not affordable here</a>; the proxy seam and its blast radius are what this module is for. The CVE returns in <a href="/k8s-academy/phases/10-security/">P10</a> as security.</p>
+</blockquote>
+<p><a id="m3-5"></a></p>
+<h3 id="module-35-watch-cache-consistency-and-apf-1-week">Module 3.5 — Watch cache, consistency, and APF (~1 week)<a class="hl" href="#module-35-watch-cache-consistency-and-apf-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The read-scaling machinery, and the apiserver end of <a href="/k8s-academy/phases/02-etcd/">P2</a>’s watch.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>storage/cacher/watch_cache.go</code> (item 21)</td>
+<td>The ring buffer behind every watch — <code>startIndex</code>/<code>endIndex</code>, capacity. <strong>This is the exact origin of <code>"too old resource version"</code></strong>: what makes an event fall off the ring? (Note the <a href="/k8s-academy/strands/source-archaeology/#stale-paths">cacher split</a> — it is a <em>package</em> now, not one file; older walkthroughs cite dead line numbers.)</td>
+</tr>
+<tr>
+<td>KEP-2340 consistent reads + <code>cacher/delegator.go</code> (items 20, 22)</td>
+<td>The best KEP for the apiserver/etcd consistency contract: how can a <em>quorum-consistent</em> read be served from cache using etcd progress notifications?</td>
+</tr>
+<tr>
+<td>KEP-1040 APF + <code>util/flowcontrol/apf_filter.go</code> (items 25–26)</td>
+<td>FlowSchemas, PriorityLevelConfigurations, shuffle sharding — the correct mental model for apiserver overload. What does APF protect, and what does it <em>not</em>?</td>
+</tr>
+<tr>
+<td>KEP-555 server-side apply (item 34)</td>
+<td><code>managedFields</code> and apply-vs-update conflict detection — the model that replaced strategic-merge-patch.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/03/33-overflow-the-ring/"><code>too old resource version</code>, produced on demand</a> · <a href="/k8s-academy/labs/03/34-the-same-failure-two-layers/">Two <code>too old</code> errors, one status code, different causes</a> · <a href="/k8s-academy/labs/03/35-a-bookmark-advances-nothing-else/">A watch event that carries no object change</a> · <a href="/k8s-academy/labs/03/36-cache-or-etcd/">Which of your reads reached etcd</a> · <a href="/k8s-academy/labs/03/37-managedfields-and-a-conflict/">Two owners, one field, one conflict</a> · <a href="/k8s-academy/labs/03/38-which-flowschema-caught-the-request/">Naming the FlowSchema for a request you sent</a> · <a href="/k8s-academy/labs/03/39-3c3-starve-an-apf-priority-level/">3.C3 — one client, one priority level, everyone in it queued</a> · <a href="/k8s-academy/labs/03/40-3c4-apiserver-down-controllers-up/">3.C4 — the apiserver stops; the controllers stop acting</a> · <a href="/k8s-academy/labs/03/41-3c5-an-expired-component-certificate/">3.C5 — x509 from the inside</a></p>
+<p>This is the module that closes the phase’s longest thread: <code>ErrCompacted</code> in <a href="/k8s-academy/phases/02-etcd/">P2</a>, the ring buffer here, and the relist <a href="/k8s-academy/phases/04-controllers/">P4</a>’s informer performs in response — one failure named at three layers, and the last of the three is the reason the first two mattered.</p>
+<p><a id="m3-6"></a></p>
+<h3 id="module-36-the-single-binary-contrast-k0s-23-days">Module 3.6 — The single-binary contrast: k0s (~2–3 days)<a class="hl" href="#module-36-the-single-binary-contrast-k0s-23-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The last of three progressively-automated answers to one question.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/03/42-k0s-in-one-binary/">One binary, four components, no manifests you wrote</a> · <a href="/k8s-academy/labs/03/43-kill-the-one-process/">Kill one process, lose four components</a> · <a href="/k8s-academy/labs/03/44-three-control-planes/">Three control planes, compared from your own notes</a></p>
+<p>k0s is deliberately separated from kubeadm so the contrast lands against experience, giving the phase three control planes <em>in sequence</em>: <strong>hand-wire every component</strong> (Very Hard Way) → <strong>read what kubeadm generated for you</strong> (<a href="/k8s-academy/phases/01-operate-shallow/">P1</a>’s cluster, revisited) → <strong>watch a single binary collapse the whole control plane into one process</strong> (k0s). The full-vs-lightweight trade-off is felt hardest here, because only now can you name precisely what k0s is hiding.</p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="3-chaos-drills">3. Chaos drills<a class="hl" href="#3-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The <strong>self-inflicted-outage</strong> phase — every fault here is something the operator does to themselves, still <strong>hand-driven</strong> (no chaos tool until <a href="/k8s-academy/phases/06-kubelet-node/">P6</a>). Drill 3.C1 <strong>originates in this phase</strong> and is borrowed by <a href="/k8s-academy/strands/chaos/#borrowed-drills"><code>chaos.md#borrowed-drills</code></a> — the mechanism lives here, the chaos strand links in.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>What you must produce afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/k8s-academy/labs/03/26-3c1-corrupt-a-cabundle/">3.C1</a></td>
+<td><strong>Corrupt a webhook <code>caBundle</code></strong></td>
+<td>The apiserver log line that names it, and the reason a broken admission webhook can wedge <em>every</em> write — including the one that fixes it</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/03/32-3c2-garbage-from-the-conversion-webhook/">3.C2</a></td>
+<td><strong>Garbage-returning conversion webhook</strong></td>
+<td>Why every read of that CRD’s objects now fails, and how the blast radius is scoped to one resource type</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/03/39-3c3-starve-an-apf-priority-level/">3.C3</a></td>
+<td><strong>Starve an APF priority level</strong></td>
+<td>Which requests get queued/rejected and which sail through — APF’s protection boundary, made visible</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/03/40-3c4-apiserver-down-controllers-up/">3.C4</a></td>
+<td><strong>Apiserver down, controllers up</strong></td>
+<td>What a controller does when its watch drops and its writes fail — the level-triggered payoff, previewing <a href="/k8s-academy/phases/04-controllers/">P4</a></td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/03/41-3c5-an-expired-component-certificate/">3.C5</a></td>
+<td><strong>Expired component certificate</strong></td>
+<td><code>x509</code> from the <em>inside</em>, and the recovery order — banked toward CKA cert-rotation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The escape hatch is part of the drill, not a footnote:</strong> for 3.C1, establish before you start that <code>failurePolicy: Fail</code> on a webhook selecting its own namespace is how clusters actually die — and that the fix is namespace/label exclusion or deleting the webhook config out-of-band.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="4-talks">4. Talks<a class="hl" href="#4-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Full entries with runtimes under <a href="/k8s-academy/strands/talks/#apiserver">API server</a> and <a href="/k8s-academy/strands/talks/#security">Security</a>.</p>
+<ul>
+<li><strong>The Life (or Death) of a Kubernetes API Request, 2025 Edition</strong> (Kashem &#x26; Schimanski) — <strong>watch first.</strong> The single best entry to the whole control plane: one request end to end, authn → authz → APF → admission → storage → etcd → watch fan-out, with the modern APF/CEL stages in place. This is the spine every module above hangs off.</li>
+<li><strong>The Cluster Killer Bug: Learning API Priority and Fairness the Hard Way</strong> (Zaneski) — APF through a real outage, the mechanism behind drill 3.C3.</li>
+<li><strong>Webhook Fatigue? …Introducing the CEL Expression Language</strong> (Betz) — why webhook admission costs you (latency in the request path, availability coupling) and why CEL-in-apiserver was the answer — the argument behind module 3.2’s webhook-vs-VAP contrast.</li>
+<li><strong>Crafty Requests: Deep Dive Into Kubernetes CVE-2018-1002105</strong> (Coldwater) — the model CVE walkthrough: the aggregation-layer proxy upgrade bug that skipped authorization. Watched here as <strong>mechanism</strong> (it is the <code>handler_proxy.go</code> seam from module 3.4); it <strong>returns in <a href="/k8s-academy/phases/10-security/">P10</a> as security</strong>.</li>
+</ul>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="5-ecosystem">5. Ecosystem<a class="hl" href="#5-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>k0s</strong> — the single-binary distribution, treated for its internals rather than just installed (module 3.6 is the hands-on contrast).</p>
+<ul>
+<li><strong>Hands-on:</strong> <a href="#m3-6">module 3.6</a>, on <code>k0s-light</code>.</li>
+<li><strong>Internals note:</strong> k0s ships the entire control plane as <strong>one supervised Go binary</strong> — apiserver, controller-manager, scheduler and an <strong>embedded etcd</strong> (or a <code>kine</code>-backed SQL store) started and health-managed as child processes by a single supervisor. The component boundaries you hand-wired in <a href="#m3-0">3.0</a> still exist inside that binary — the seams are hidden, not gone, which is what makes it worth reading how it supervises.</li>
+<li><strong>Maturity:</strong> a CNCF-landscape distribution (Mirantis), CNCF-conformant. Contrast with kubeadm (an upstream SIG-Cluster-Lifecycle tool, not a distro) — the two answer <em>different</em> questions, which is why this phase runs both.</li>
+</ul>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="6-capstone">6. Capstone<a class="hl" href="#6-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>The Very Hard Way completed, three webhooks running, and a written trace of one <code>kubectl apply</code> through the entire handler chain — citing file and line numbers a hostile reader could check.</strong></p>
+<p>Three artifacts, one trace:</p>
+<ol>
+<li><strong>A hand-wired cluster</strong> (module 3.0) that comes up and serves — every component started by you, every cert signed by you.</li>
+<li><strong>Three webhooks running</strong> on it: the hand-certed validating webhook, the <code>cert-manager</code> mutating webhook, and the CRD conversion webhook serving a two-version resource. (The <code>kubectl</code> plugin is the fourth build artifact but not a webhook — it stands alone.)</li>
+<li><strong>The trace</strong> — one <code>kubectl apply</code>, followed from the client through the full chain, each stage cited to <code>file:line</code> in the live tree. The nine stages it must cover, and the two the phase’s spine talk adds that the list omits, are <a href="/k8s-academy/labs/03/45-the-capstone-trace/">in the lab</a>.</li>
+</ol>
+<p>Every path must first have been verified live per <a href="/k8s-academy/strands/source-archaeology/#drills">P2’s archaeology standard</a> — a citation you have not confirmed against the tree does not count, and the <code>cacher</code> split is the trap waiting for a copied line number. <strong>The trace is graded as much on whether its <code>file:line</code> references survive checking as on whether the cluster serves.</strong></p>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/03/45-the-capstone-trace/">the capstone, in one sitting</a>. It re-provisions its own cluster, and its footprint note argues why that repeat is cheaper than the alternative.</p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="7-checklist">7. Checklist<a class="hl" href="#7-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete, demonstrable, grouped by evidence type. No item says <em>understand</em> or <em>know</em>.</p>
+<p><strong>Timed / live against a running apiserver:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Reject one <code>kubectl create</code> at <code>authorization.go</code> (no binding), then admit it (bound) — naming the rejection point each time.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Reproduce <code>"too old resource version"</code> on a watch by overflowing the cache window.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Break a webhook SAN and recognise the <code>x509</code> apiserver log line within 2 minutes.</li>
+</ul>
+<p><strong>Build artifacts (tier-2 <code>file:line</code> gate):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Validating webhook, hand-certed, stage 1 (<code>url</code>) then stage 2 (<code>service</code>).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Mutating webhook via <code>cert-manager</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> CRD conversion webhook serving a two-version resource with a proven round-trip.</li>
+<li class="task-list-item"><input type="checkbox" disabled> <code>kubectl</code> plugin (client binary, no stage 2 — say why).</li>
+</ul>
+<p><strong>Written artifacts (each is a module’s Write-down):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The component-and-flag map from the Very Hard Way (3.0).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The ordered handler chain with the file per stage (3.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The admission ordering rule with its <code>chain.go</code> citation (3.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The <code>caBundle</code>-corruption symptom and log line (3.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The storage-version round-trip note (3.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The ring-buffer origin of <code>"too old resource version"</code>, tied to P2’s <code>ErrCompacted</code> (3.5).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The three-control-planes comparison (3.6).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The capstone trace with surviving <code>file:line</code> citations.</li>
+</ul>
+<p><strong>Falsifiable claims — write, then verify against source:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Why a mutating webhook may be invoked more than once (cite <code>reinvocationcontext.go</code>).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why a kubelet may read only its own node’s secrets (Node authorizer graph).</li>
+<li class="task-list-item"><input type="checkbox" disabled> What APF protects and what it does not.</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="8-gate">8. Gate<a class="hl" href="#8-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/04-controllers/">P4</a> when:</p>
+<ol>
+<li><strong>The handler-chain trace is complete and its <code>file:line</code> citations survive checking.</strong> A cluster that serves but a trace whose paths do not resolve in the live tree is a <em>fail</em> — this is the phase where the citation standard is the deliverable, not a garnish.</li>
+<li><strong>You can name the admission ordering rule and the reinvocation reason without notes</strong> — mutating-then-validating, and why a mutating webhook re-runs. <a href="/k8s-academy/phases/04-controllers/">P4</a>’s reconcilers and every later admission policy assume this cold.</li>
+<li><strong>The <code>"too old resource version"</code> chain is reflexive across both layers:</strong> etcd <code>ErrCompacted</code> (<a href="/k8s-academy/phases/02-etcd/">P2</a>) <em>and</em> the apiserver watch-cache ring buffer, and why a client’s answer to either is a relist. If you cannot draw it end to end, <strong>stay here</strong> — <a href="/k8s-academy/phases/04-controllers/">P4</a>’s informer is the client that has to survive it.</li>
+</ol>
+<p>This is the heaviest phase because everything below is a client of what it serves. When <a href="/k8s-academy/phases/04-controllers/">P4</a> wires an informer, the watch it consumes, the cache it reads, and the admission it passes through are all machinery you have now started by hand, read in source, and broken on purpose.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

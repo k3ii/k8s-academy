@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>16. The gate: four assertions a fake client would pass and a real API server fails you on · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/04/" style="color:inherit">Phase 4 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/04/01-draw-it-before-you-read-it/" class data-key="lab-done-04-1"><span class="n">1</span><span>Draw the pipeline before you open any of it</span></a></li><li><a href="/k8s-academy/labs/04/02-the-line-that-enqueues-a-key/" class data-key="lab-done-04-2"><span class="n">2</span><span>The line that enqueues a key, and the line that pays for it</span></a></li><li><a href="/k8s-academy/labs/04/03-sample-controller-against-a-real-cluster/" class data-key="lab-done-04-3"><span class="n">3</span><span>The Rosetta Stone, running against a cluster you can break</span></a></li><li><a href="/k8s-academy/labs/04/04-five-log-lines-five-stages/" class data-key="lab-done-04-4"><span class="n">4</span><span>One log line per stage, and the order they fire in</span></a></li><li><a href="/k8s-academy/labs/04/05-stomp-it-back/" class data-key="lab-done-04-5"><span class="n">5</span><span>Two edits: one gets stomped, one survives</span></a></li><li><a href="/k8s-academy/labs/04/06-the-same-key-a-hundred-times/" class data-key="lab-done-04-6"><span class="n">6</span><span>Add one key a hundred times, count the reconciles</span></a></li><li><a href="/k8s-academy/labs/04/07-the-hot-loop-and-the-backoff-that-hides-it/" class data-key="lab-done-04-7"><span class="n">7</span><span>The gap between retries, measured against the limiter that sets it</span></a></li><li><a href="/k8s-academy/labs/04/08-deltas-are-per-key/" class data-key="lab-done-04-8"><span class="n">8</span><span>One Pop, one key, several deltas</span></a></li><li><a href="/k8s-academy/labs/04/09-force-a-relist/" class data-key="lab-done-04-9"><span class="n">9</span><span>The delete you never saw, delivered anyway</span></a></li><li><a href="/k8s-academy/labs/04/10-the-410-under-your-own-informer/" class data-key="lab-done-04-10"><span class="n">10</span><span>The third layer of a failure you have met twice</span></a></li><li><a href="/k8s-academy/labs/04/11-what-hassynced-actually-promises/" class data-key="lab-done-04-11"><span class="n">11</span><span>HasSynced is a promise about one moment, not about being current</span></a></li><li><a href="/k8s-academy/labs/04/12-4c4-act-before-the-cache-is-synced/" class data-key="lab-done-04-12"><span class="n">12</span><span>4.C4 — a controller with an empty cache concludes nothing should exist</span></a></li><li><a href="/k8s-academy/labs/04/13-the-same-drawing-corrected/" class data-key="lab-done-04-13"><span class="n">13</span><span>The same drawing, now with the file names checked</span></a></li><li><a href="/k8s-academy/labs/04/14-generate-the-clientset/" class data-key="lab-done-04-14"><span class="n">14</span><span>The API type you write, and the four things generated from it</span></a></li><li><a href="/k8s-academy/labs/04/15-the-hand-wired-loop/" class data-key="lab-done-04-15"><span class="n">15</span><span>Build artifact 1: every moving part wired by hand</span></a></li><li><a href="/k8s-academy/labs/04/16-envtest-is-a-real-apiserver/" class="on" data-key="lab-done-04-16"><span class="n">16</span><span>The gate: four assertions a fake client would pass and a real API server fails you on</span></a></li><li><a href="/k8s-academy/labs/04/17-4c1-kill-it-mid-reconcile/" class data-key="lab-done-04-17"><span class="n">17</span><span>4.C1 — SIGKILL mid-syncHandler, twice, with one flag changed</span></a></li><li><a href="/k8s-academy/labs/04/18-forget-to-requeue/" class data-key="lab-done-04-18"><span class="n">18</span><span>The error you returned, and the retry that never came</span></a></li><li><a href="/k8s-academy/labs/04/19-stage-2-and-the-role-you-write-yourself/" class data-key="lab-done-04-19"><span class="n">19</span><span>Stage 2: the same binary, and a ClusterRole discovered one 403 at a time</span></a></li><li><a href="/k8s-academy/labs/04/20-flux-is-your-loop-in-production/" class data-key="lab-done-04-20"><span class="n">20</span><span>Someone else&#39;s reconcile loop, read the day after you wrote yours</span></a></li><li><a href="/k8s-academy/labs/04/21-the-diff-is-the-easy-half/" class data-key="lab-done-04-21"><span class="n">21</span><span>manageReplicas: the subtraction, and the two policies wrapped around it</span></a></li><li><a href="/k8s-academy/labs/04/22-expectations-or-over-create/" class data-key="lab-done-04-22"><span class="n">22</span><span>Make your own operator over-create, then name the two defences against it</span></a></li><li><a href="/k8s-academy/labs/04/23-one-owner-may-be-the-controller/" class data-key="lab-done-04-23"><span class="n">23</span><span>Three things an owner reference will not do for you</span></a></li><li><a href="/k8s-academy/labs/04/24-three-propagation-policies/" class data-key="lab-done-04-24"><span class="n">24</span><span>The same delete, three times, with three different meanings</span></a></li><li><a href="/k8s-academy/labs/04/25-4c2-a-finalizer-that-never-completes/" class data-key="lab-done-04-25"><span class="n">25</span><span>4.C2 — stuck in Terminating, cleared twice, once wrongly</span></a></li><li><a href="/k8s-academy/labs/04/26-a-namespace-stuck-in-terminating/" class data-key="lab-done-04-26"><span class="n">26</span><span>A namespace that will not go, and the condition that says why</span></a></li><li><a href="/k8s-academy/labs/04/27-the-uid-is-the-edge/" class data-key="lab-done-04-27"><span class="n">27</span><span>The garbage collector matches on UID, and it checks before it deletes</span></a></li><li><a href="/k8s-academy/labs/04/28-two-replicas-one-lease/" class data-key="lab-done-04-28"><span class="n">28</span><span>Two replicas, one Lease, and a failover you can time</span></a></li><li><a href="/k8s-academy/labs/04/29-why-the-renew-deadline-is-shorter/" class data-key="lab-done-04-29"><span class="n">29</span><span>Why the renew deadline is shorter than the lease, and the window it does not close</span></a></li><li><a href="/k8s-academy/labs/04/30-4c3-two-replicas-no-leader-election/" class data-key="lab-done-04-30"><span class="n">30</span><span>4.C3 — two replicas, no lease, and the fight you can measure</span></a></li><li><a href="/k8s-academy/labs/04/31-scaffold-the-same-operator/" class data-key="lab-done-04-31"><span class="n">31</span><span>Scaffold the same operator, and change nothing about the test</span></a></li><li><a href="/k8s-academy/labs/04/32-the-same-kill-a-different-graceful/" class data-key="lab-done-04-32"><span class="n">32</span><span>The same kill, and where the framework actually helps</span></a></li><li><a href="/k8s-academy/labs/04/33-the-diff/" class data-key="lab-done-04-33"><span class="n">33</span><span>The diff: every generated file against the line you wrote by hand</span></a></li><li><a href="/k8s-academy/labs/04/34-the-capstone-writeup/" class data-key="lab-done-04-34"><span class="n">34</span><span>The capstone: two operators, one proof, four citations</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 4.16</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/04/16-envtest-is-a-real-apiserver.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>The gate: four assertions a fake client would pass and a real API server fails you on</h1></div><div class="prose"><p><a id="envtest-is-a-real-apiserver"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will build:</strong> <code>build/04-operator-clientgo/</code> passing <a href="/k8s-academy/strands/build-mechanics/#gates">its gate</a>. That’s an <code>envtest</code> suite that starts a genuine <code>kube-apiserver</code> and <code>etcd</code> out of cluster, installs the CRD, runs your reconciler against it, and asserts four things <strong>chosen because a fake client agrees with whatever you wrote</strong>.</p>
+<p><strong>Before you start:</strong> no topology. <code>envtest</code> is a real control plane in two processes on <a href="/k8s-academy/strands/lab-topologies/#build-guest"><code>forge</code></a>. <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> stays up, but <strong>stop the stage-1 operator from <a href="/k8s-academy/labs/04/15-the-hand-wired-loop/">lab 15</a></strong> before you run the suite (see Resource notes). The suite tests that artifact and nothing else.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>A suite you wrote yourself is good practice and bad evidence. This one counts because the <em>API semantics</em> under test are upstream’s, not yours: you choose the surface, the apiserver decides the answers. <a href="/k8s-academy/labs/04/31-scaffold-the-same-operator/">Lab 31</a> runs this same file, unmodified, against the <code>kubebuilder</code> version. That’s what makes <a href="/k8s-academy/labs/04/33-the-diff/">the diff</a> a comparison rather than a story.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-fetch-the-envtest-binaries">1. Fetch the envtest binaries<a class="hl" href="#1-fetch-the-envtest-binaries" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">go</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> install</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sigs.k8s.io/controller-runtime/tools/setup-envtest@latest</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">export</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> KUBEBUILDER_ASSETS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">setup-envtest</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> use</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 1.35.x</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> path</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $KUBEBUILDER_ASSETS</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>etcd</code>, <code>kube-apiserver</code> and <code>kubectl</code>. These are real binaries, not stubs, and that <code>ls</code> is the argument for this gate in one line.</p>
+</details>
+<p><strong>Why <code>1.35.x</code>:</strong> without a version, <code>setup-envtest</code> fetches the newest release. Pinning it to <code>pair</code>’s minor version means the suite tests the API your cluster serves.</p>
+<h3 id="2-add-the-envtest-package-at-a-matching-version">2. Add the <code>envtest</code> package at a matching version<a class="hl" href="#2-add-the-envtest-package-at-a-matching-version" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The suite imports <code>sigs.k8s.io/controller-runtime/pkg/envtest</code>. controller-runtime <code>v0.23.x</code> is the line built on client-go <code>v0.35</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/src/k8s-academy/build/04-operator-clientgo</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">go</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sigs.k8s.io/controller-runtime@v0.23</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>go.mod</code> gains controller-runtime <code>v0.23.x</code>, and <code>k8s.io/client-go</code> stays at <code>v0.35.x</code>.</p>
+</details>
+<p>⚠️ <strong>If you <code>go get</code> controller-runtime <code>@latest</code></strong>, it drags <code>k8s.io/client-go</code> forward to a newer minor, and your generated code no longer matches the library.</p>
+<h2 id="build">Build<a class="hl" href="#build" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><code>pkg/controller/suite_test.go</code>:</p>
+<ul>
+<li>start the environment with <code>CRDDirectoryPaths: []string{"../../config"}</code> (the path is relative to the package directory, where <code>go test</code> runs) and <code>ErrorIfCRDPathMissing: true</code>;</li>
+<li>build a client from the environment’s <code>*rest.Config</code>;</li>
+<li>start your controller against that config;</li>
+<li>stop the controller, then the environment, in the teardown.</li>
+</ul>
+<p><strong>The four assertions,</strong> each with the fake-client answer beside it. “Fake client” here means the <code>fake</code> clientset <code>code-generator</code> wrote for you, which is the one a client-go operator would unit-test with. The contrast is what makes them worth writing:</p>
+<table>
+<thead>
+<tr>
+<th>Assertion</th>
+<th>What the generated fake clientset does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Update an <code>Ensemble</code> from a stale copy → <code>409 Conflict</code>, and the reconcile retries rather than clobbers</td>
+<td>accepts it silently; last writer wins, forever</td>
+</tr>
+<tr>
+<td>Create with <code>spec.voices: 99</code> → rejected by the CRD’s schema</td>
+<td>accepts it; your reconcile then creates 99 ConfigMaps</td>
+</tr>
+<tr>
+<td>Write <code>status</code> → <code>metadata.generation</code> <strong>unchanged</strong>; write <code>spec</code> → generation <strong>increments</strong></td>
+<td>never sets <code>generation</code> at all, so <code>observedGeneration</code> logic is untestable</td>
+</tr>
+<tr>
+<td>Delete an <code>Ensemble</code> carrying the finalizer → object still readable, <code>deletionTimestamp</code> set</td>
+<td>deletes it immediately; the finalizer path never runs</td>
+</tr>
+</tbody>
+</table>
+<p>Assertion three finds real bugs. A controller that writes status through the main resource passes every unit test ever written. Then, in a cluster, it bumps <code>generation</code> on every status write. That makes <code>observedGeneration</code> meaningless and turns a quiet operator into one that reconciles itself in a circle.</p>
+<p>⚠️ <strong><code>envtest</code> runs no <code>kube-controller-manager</code>.</strong> There’s no garbage collector and no namespace controller. Children with owner references are never deleted, and a namespace you delete stays <code>Terminating</code>. Don’t assert on garbage collection here, and give each test its own namespace instead of deleting and reusing one.</p>
+<h2 id="gate">Gate<a class="hl" href="#gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This is it. <a href="/k8s-academy/strands/build-mechanics/#gates">The strand</a> names <code>envtest</code> as the objective harness for both operators, because the API semantics it checks are upstream’s.</p>
+<h3 id="1-run-the-suite">1. Run the suite<a class="hl" href="#1-run-the-suite" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">go</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ./pkg/controller/...</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -count=1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -v</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>all four assertions pass.</p>
+</details>
+<h3 id="2-make-one-fail-on-purpose">2. Make one fail on purpose<a class="hl" href="#2-make-one-fail-on-purpose" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Delete <code>maximum: 8</code> from the CRD schema in <code>config/</code> and re-run. Then put it back.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>the <code>voices: 99</code> assertion fails, and passes again once the line is back.</p>
+</details>
+<p><strong>Why:</strong> <strong>a gate nobody has watched fail is not evidence.</strong></p>
+<h2 id="verify-from-outside">Verify from outside<a class="hl" href="#verify-from-outside" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>While the suite runs, from a second session:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rss=,args=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-apiserver</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> etcd</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>two processes you didn’t start by name. One is the same <code>kube-apiserver</code> binary family you hand-started in <a href="/k8s-academy/phases/03-api-machinery/#m3-1">P3</a>.</p>
+</details>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>A fake client agrees with you. A real apiserver tells you about conflicts, schemas, subresources and finalizers, whether you thought of them or not.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The four assertions, with the failure output of the one you broke.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The <code>setup-envtest</code> version string.</li>
+<li class="task-list-item"><input type="checkbox" disabled> A note that the <code>kubebuilder</code> artifact must run this same file unmodified.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The suite stops both binaries itself. Check that nothing survived a failed run:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">pgrep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -a</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-apiserver</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>no output. A survivor is the one way this lab can quietly cost you 400 MiB for the rest of the day.</p>
+</details>
+<p>No topology to release. <code>pair</code> is still up, and <a href="/k8s-academy/labs/04/17-4c1-kill-it-mid-reconcile/">the drill</a> needs it.</p>
+<details class="admonition info">
+<summary>Resource notes: the phase's one tight spot</summary>
+<p><a href="/k8s-academy/strands/build-mechanics/#forge"><code>forge</code> is 1536MB</a>. A test run first links the suite, the shape <a href="/k8s-academy/strands/build-mechanics/#measurements">the strand measured at 564 MiB</a>. Then it runs <code>kube-apiserver</code> and <code>etcd</code>, which together sit in the high hundreds of MiB. One after the other, that fits with room to spare. <strong>At the same time, it doesn’t</strong>, and Go will happily compile one package while another package’s test binary is running an apiserver.</p>
+<p>The smallest fix, rather than raising the guest: <strong><code>-p 1</code> on every <code>go test</code> in this phase</strong>, and don’t leave <a href="/k8s-academy/labs/04/15-the-hand-wired-loop/">the stage-1 operator</a> running while the suite runs. That would be a third copy of the same code holding informers open. If a run is still killed, <code>go build ./... &#x26;&#x26; go test -p 1 -count=1</code> splits the link peak away from the apiserver entirely.</p>
+<p><a href="/k8s-academy/strands/build-mechanics/#p5-split">P5 raises <code>forge</code> to 2560MB</a> because a scheduler <em>link</em> needs it. Nothing in P4 does, and raising it here would hide a scheduling problem behind memory.</p>
+</details></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-04-16" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/04/15-the-hand-wired-loop/">← 15. Build artifact 1: every moving part wired by hand</a><a href="/k8s-academy/labs/04/17-4c1-kill-it-mid-reconcile/">17. 4.C1 — SIGKILL mid-syncHandler, twice, with one flag changed →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

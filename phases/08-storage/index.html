@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 8 — Storage · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class="on">Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-81-the-csi-contract-before-any-kubernetes-code-3-days">Module 8.1 — The CSI contract, before any Kubernetes code (~3 days)</a></li><li class="d3"><a href="#module-82-pvpvc-binding-by-hand-4-days">Module 8.2 — PV/PVC binding, by hand (~4 days)</a></li><li class="d3"><a href="#module-83-delayed-binding-and-why-it-lives-in-the-scheduler-3-days">Module 8.3 — Delayed binding, and why it lives in the scheduler (~3 days)</a></li><li class="d3"><a href="#module-84-the-node-side-attach-stage-publish-4-days">Module 8.4 — The node side: attach, stage, publish (~4 days)</a></li><li class="d3"><a href="#module-85-expansion-snapshots-and-finalizers-3-days">Module 8.5 — Expansion, snapshots, and finalizers (~3 days)</a></li><li class="d2"><a href="#3-build-track-artifact-a-csi-driver">3. Build-track artifact — a CSI driver</a></li><li class="d2"><a href="#4-chaos-drills">4. Chaos drills</a></li><li class="d2"><a href="#5-talks">5. Talks</a></li><li class="d2"><a href="#6-ecosystem">6. Ecosystem</a></li><li class="d2"><a href="#7-cka-drill-block-12-weeks">7. ⏱ CKA drill block — 1–2 weeks</a></li><li class="d2"><a href="#8-capstone">8. Capstone</a></li><li class="d2"><a href="#9-checklist">9. Checklist</a></li><li class="d2"><a href="#10-gate">10. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/08-storage.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 8 — Storage</h1></div><div class="prose"><blockquote>
+<p><strong>3–4 weeks</strong>, plus a <strong>1–2 week CKA drill block</strong> at the end.
+The range is planning information. <strong>The gate at the bottom of this file decides when the phase is finished</strong> — not the calendar. A phase that runs long and passes its gate has succeeded.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><a href="/k8s-academy/phases/04-controllers/">P4 Controllers</a> — the <code>syncClaim</code>/<code>syncVolume</code> loops are unreadable without informers and workqueues. <a href="/k8s-academy/phases/05-scheduler/">P5 Scheduler</a> — <code>WaitForFirstConsumer</code> lives <em>in the scheduler</em>, so its plugin sequence must already be familiar. <a href="/k8s-academy/phases/06-kubelet-node/">P6 kubelet</a> — the volume manager reuses the desired/actual-state-of-world pattern.</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td>The <strong>CKA</strong> checkpoint (this is the last phase whose material the exam covers). <a href="/k8s-academy/phases/12-gitops-platform/">P12</a>’s platform API provisions storage, so this is where you learn what you’ll be abstracting.</td>
+</tr>
+<tr>
+<td><strong>Source area</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-6-storage">Area 6 — Storage</a></td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Go (<a href="https://github.com/k3ii/k8s-academy/issues/9">#9</a>)</td>
+</tr>
+<tr>
+<td><strong>Labs</strong></td>
+<td><a href="/k8s-academy/labs/08/"><code>labs/08/</code></a> — twenty exercises, in order</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/certs/#cka">certs</a> · <a href="/k8s-academy/strands/chaos/#catalogue">chaos</a> · <a href="/k8s-academy/strands/talks/#storage">talks</a> · <a href="/k8s-academy/strands/build-mechanics/#artifact-table">build mechanics</a> · <a href="/k8s-academy/strands/source-archaeology/#stale-paths">source archaeology</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Mechanism-level. Each is phrased so that failing it is detectable — “understand storage” is not on this list, and the word <em>understand</em> appears nowhere in it.</p>
+<p>By the end of this phase you can:</p>
+<ol>
+<li><strong>Name which component issues each of the five CSI calls</strong>, in order, for a dynamically-provisioned volume — and explain why <code>NodeStageVolume</code> happens once per node while <code>NodePublishVolume</code> happens once per pod.</li>
+<li><strong>Predict which PV a given PVC will bind to</strong>, before applying it, by reasoning through <code>findBestMatchForClaim</code>’s predicate — access modes, capacity, selector, class, volume mode — and be right.</li>
+<li><strong>Explain why delayed binding lives in the scheduler and not the PV controller</strong>, and state concretely what breaks if it doesn’t: the volume gets provisioned in one topology domain and the pod scheduled in another.</li>
+<li><strong>Explain the <code>desiredStateOfWorld</code>/<code>actualStateOfWorld</code> pattern</strong>, name the two components that use it, and explain why storage in particular needs reconciliation against observed reality rather than a single sync.</li>
+<li><strong>Explain why a PVC with the <code>kubernetes.io/pvc-protection</code> finalizer will not delete</strong>, what is holding it, and how to clear it correctly — not by removing the finalizer.</li>
+<li><strong>Explain the two-phase volume expansion</strong>, why it is two phases, and what the <code>FileSystemResizePending</code> condition means about which phase is outstanding.</li>
+<li><strong>Say what to ignore in <code>pkg/volume/</code></strong> and why it is still there — the in-tree-to-CSI migration story.</li>
+<li><strong>Write a CSI driver that passes <code>csi-sanity</code>.</strong></li>
+</ol>
+<hr>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><a id="m8-1"></a></p>
+<h3 id="module-81-the-csi-contract-before-any-kubernetes-code-3-days">Module 8.1 — The CSI contract, before any Kubernetes code (~3 days)<a class="hl" href="#module-81-the-csi-contract-before-any-kubernetes-code-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Read the spec <em>first</em>. The in-tree volume subsystem is sprawling, historically layered and full of dead in-tree-plugin scaffolding; the CSI spec is a clean gRPC contract, and it makes the sprawl suddenly coherent. Reading them in the other order is the single most common way to waste a week here.</p>
+<p><strong>Read</strong> — <a href="/k8s-academy/strands/source-reading/#area-6-storage">Area 6</a> items 1–3. For each, the question to answer <em>from the source</em>, not from a blog:</p>
+<table>
+<thead>
+<tr>
+<th>Read</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>container-storage-interface/spec/spec.md</code> + <code>csi.proto</code></td>
+<td>Which of the three services (Identity / Controller / Node) must a driver implement to be minimally useful, and which are optional? Which calls <strong>must</strong> be idempotent, and where does the spec say so?</td>
+</tr>
+<tr>
+<td><code>design-proposals-archive/storage/persistent-storage.md</code></td>
+<td>Why is storage <strong>two objects</strong> rather than one? Write the answer in terms of who owns each — this is the whole PV/PVC design in one sentence.</td>
+</tr>
+<tr>
+<td><code>design-proposals-archive/storage/volume-provisioning.md</code></td>
+<td>What problem does <code>StorageClass</code> solve that a PV template would not?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>No lab</strong> — this module is reading, and it is the highest-leverage three days in the phase. Its answer is an input to <a href="/k8s-academy/labs/08/12-csi-driver-sanity/">stage 1</a>, where <code>csi-sanity</code> checks it for you.</p>
+<hr>
+<p><a id="m8-2"></a></p>
+<h3 id="module-82-pvpvc-binding-by-hand-4-days">Module 8.2 — PV/PVC binding, by hand (~4 days)<a class="hl" href="#module-82-pvpvc-binding-by-hand-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Read</strong> — Area 6 item 4, <code>pkg/controller/volume/persistentvolume/index.go</code> (6.8 KB). Small, self-contained, and the single most useful storage file for a beginner.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> <code>findBestMatchForClaim</code> walks candidate PVs. In what order, and what is the tie-break when two PVs both satisfy the claim? Cite the line.</p>
+</blockquote>
+<p>Then Area 6 items 8 and 9 — <code>pv_controller_base.go</code> (the skeleton: informers, two sync loops, resync) <strong>before</strong> <code>pv_controller.go</code>. The big one is 92.8 KB and is <strong>reference-only as a whole</strong>; read exactly four functions: <code>syncClaim</code>, <code>syncVolume</code>, <code>bind</code>, <code>provisionClaim</code>.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/08/01-predict-the-bind/">Predict which PV a PVC will bind to</a> · <a href="/k8s-academy/labs/08/02-released-not-available/">A released PV does not return to the pool</a> · <a href="/k8s-academy/labs/08/03-rewrite-a-claimref/">Binding is reconciled state</a></p>
+<hr>
+<p><a id="m8-3"></a></p>
+<h3 id="module-83-delayed-binding-and-why-it-lives-in-the-scheduler-3-days">Module 8.3 — Delayed binding, and why it lives in the scheduler (~3 days)<a class="hl" href="#module-83-delayed-binding-and-why-it-lives-in-the-scheduler-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The conceptual centre of the phase, and the place where P5 pays off.</p>
+<p><strong>Read</strong> — Area 6 item 11, <code>design-proposals-archive/storage/volume-topology-scheduling.md</code>, <strong>before</strong> any code. The corpus is explicit that item 12’s code is “nearly unreadable without it.” Then item 12, <code>pkg/scheduler/framework/plugins/volumebinding/volume_binding.go</code>.</p>
+<blockquote>
+<p><strong>Path note, and a live example of <a href="/k8s-academy/strands/source-archaeology/#stale-paths">source archaeology</a> from P2:</strong> this moved from <code>pkg/controller/volume/scheduling/</code>, which <strong>no longer exists</strong>. Any material citing that path is stale. Before reading the plugin, do <a href="/k8s-academy/strands/source-archaeology/#drills">archaeology drill 1</a> — find the commit that deleted the old path and read its PR. The move <em>is</em> the lesson: the decision has to be made where the node is chosen.</p>
+</blockquote>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> <code>volume_binding.go</code> implements <code>PreFilter</code>, <code>Filter</code>, <code>Reserve</code> and <code>PreBind</code>. What does each one do about volumes, and why does the work have to be split across four extension points rather than done in one?</p>
+</blockquote>
+<p>Then item 13’s <code>assume_cache.go</code> — how the scheduler acts on binds that are not yet persisted.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/08/04-delayed-binding-observed/">Delayed binding, observed</a> · <a href="/k8s-academy/labs/08/05-zone-mismatch-by-construction/">Build the failure it prevents</a> · <a href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/">Four ways a PVC stays Pending</a></p>
+<hr>
+<p><a id="m8-4"></a></p>
+<h3 id="module-84-the-node-side-attach-stage-publish-4-days">Module 8.4 — The node side: attach, stage, publish (~4 days)<a class="hl" href="#module-84-the-node-side-attach-stage-publish-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Read</strong> — Area 6 items 15, 16, 18:</p>
+<ul>
+<li><code>attachdetach/attach_detach_controller.go</code> + <code>reconciler/</code> — learn the DSW/ASW pattern <strong>here</strong>, where it is smaller, because the kubelet volume manager reuses it.</li>
+<li><code>pkg/kubelet/volumemanager/</code> — the node-side half, including <code>populator/</code> turning the pod list into desired state.</li>
+<li><code>pkg/volume/csi/csi_client.go</code> <strong>first</strong> of that group — it maps one-to-one onto the RPCs from module 8.1, which makes it the easiest bridge between spec and implementation in the whole area.</li>
+</ul>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> find where <code>--attach-detach-reconcile-sync-period</code> is consumed, and where <code>maxWaitForUnmountDuration</code> is checked. The period only sets how often the reconciler looks. What decides when a <em>stuck</em> detach is forced, is that duration a flag, and what does that imply about how long a node failure takes to release a volume?</p>
+</blockquote>
+<p>Also read Area 6 item 23, <strong>KEP-625 (in-tree to CSI migration)</strong> — not for the migration itself, but to know <strong>what to ignore in <code>pkg/volume/</code></strong>. Without this you will waste days on dead plugin scaffolding.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/08/07-volume-to-mount-trace/">Follow one volume down to a mount line</a> · <a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/">Unmount a volume under a running pod</a></p>
+<hr>
+<p><a id="m8-5"></a></p>
+<h3 id="module-85-expansion-snapshots-and-finalizers-3-days">Module 8.5 — Expansion, snapshots, and finalizers (~3 days)<a class="hl" href="#module-85-expansion-snapshots-and-finalizers-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The short module, but it holds three of the most instructive failure modes in Kubernetes storage.</p>
+<p><strong>Read</strong> — Area 6 items 19/20 (expansion, and <strong>KEP-1790: recovering from an expansion you cannot fulfil</strong> — a wonderfully instructive failure), item 21 (<strong>KEP-177 snapshots</strong>: note these are <strong>CRDs plus <code>external-snapshotter</code>, out of tree</strong> — the same two-object pattern as PV/PVC), and item 26, <code>pkg/controller/volume/{pvprotection,pvcprotection}/</code> — tiny packages and the best concrete finalizer example in the codebase.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> expansion is two-phase, controller then node. Which phase sets <code>FileSystemResizePending</code>, and which clears it? What must be true of the pod for the node phase to proceed?</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/08/09-expansion-two-phase/">Expansion is two phases</a> · <a href="/k8s-academy/labs/08/10-snapshot-and-restore/">Snapshot, destroy the source, restore</a> · <a href="/k8s-academy/labs/08/11-finalizer-deadlock/">A PVC that will not delete</a></p>
+<hr>
+<p><a id="artifact"></a></p>
+<h2 id="3-build-track-artifact-a-csi-driver">3. Build-track artifact — a CSI driver<a class="hl" href="#3-build-track-artifact-a-csi-driver" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The phase’s build component, inline per the spine. Roughly a week, running alongside modules 8.2–8.5 rather than after them.</p>
+<p><strong>Reference implementations to read, not copy:</strong> <code>kubernetes-csi/csi-driver-host-path</code> (the canonical toy) and <code>kubernetes-csi/external-provisioner</code>’s <code>doc/design.md</code> (Area 6 item 6) — the sidecar pattern of <em>Kubernetes controllers translating Kubernetes objects into CSI RPCs</em> is the architectural idea to take away.</p>
+<p><strong>Why this artifact.</strong> It is the one place in the curriculum where the thing you write is checked by something other than your own judgement. <code>csi-sanity</code> (from <code>kubernetes-csi/csi-test</code>) either passes or it does not, and it finds idempotency bugs no amount of manual testing would — which is exactly why module 8.1 asked you to locate the spec’s idempotency requirements first.</p>
+<p>Both halves of the <a href="/k8s-academy/strands/build-mechanics/#two-stages">two-stage rule</a> apply, and here the two stages are genuinely different exercises with different footprints: stage 1 is a UNIX socket with <strong>no Kubernetes present at all</strong> — no topology, no cluster — and only then do the sidecars arrive.</p>
+<blockquote>
+<p><strong>Scope discipline:</strong> no snapshots, no expansion, no topology in your driver. Those are read about in module 8.5, not implemented. A driver that passes <code>csi-sanity</code> for the basic lifecycle is the goal; a driver that grows features is a month you did not budget.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/08/12-csi-driver-sanity/">A CSI driver passing <code>csi-sanity</code>, no cluster</a> · <a href="/k8s-academy/labs/08/13-csi-driver-in-cluster/">Deploy the driver with its sidecars</a></p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="4-chaos-drills">4. Chaos drills<a class="hl" href="#4-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Storage failures are slow, which makes them a different diagnostic skill from the fast failures of earlier phases — the symptom often appears minutes after the cause. All drills use <strong>Chaos Mesh</strong> (introduced in <a href="/k8s-academy/phases/06-kubelet-node/">P6</a>, 582Mi minimised) except where noted; the mechanism behind each action is in the <a href="/k8s-academy/strands/chaos/#catalogue">chaos catalogue</a>, and <a href="/k8s-academy/strands/chaos/#principle">the principle</a> still holds — by hand first, scripted second.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>What you must be able to say afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8.C1</td>
+<td><a href="/k8s-academy/labs/08/14-chaos-slow-disk/"><strong>Slow disk under a workload</strong></a></td>
+<td>Which layer surfaced the symptom first, and why a pod can be <code>Running</code> and useless simultaneously</td>
+</tr>
+<tr>
+<td>8.C2</td>
+<td><a href="/k8s-academy/labs/08/15-chaos-io-errors/"><strong>I/O errors</strong></a></td>
+<td>What the application saw versus what the kubelet reported. Partial failure is harder than total failure</td>
+</tr>
+<tr>
+<td>8.C3</td>
+<td><a href="/k8s-academy/labs/08/16-chaos-detach-failure/"><strong>Volume detach failure</strong></a></td>
+<td>Where the retry loop lives, its period, and what the <code>VolumeAttachment</code> looks like while stuck</td>
+</tr>
+<tr>
+<td>8.C4</td>
+<td><a href="/k8s-academy/labs/08/19-chaos-node-loss/"><strong>Node loss with a volume attached</strong></a></td>
+<td>How long until the cluster gives up on the volume, what governs that (a hard-coded timeout, not a flag), and why it does not come back elsewhere on this lab. This is drill 8.C4 <em>and</em> the answer to module 8.4’s reading question</td>
+</tr>
+<tr>
+<td>8.C5</td>
+<td><a href="/k8s-academy/labs/08/17-chaos-disk-fill/"><strong>Disk fill</strong></a></td>
+<td>The eviction path for disk pressure versus memory pressure — connects to P6</td>
+</tr>
+<tr>
+<td>8.C6</td>
+<td><a href="/k8s-academy/labs/08/18-chaos-kubelet-restart/"><strong>Kubelet restart with mounts held</strong></a></td>
+<td>What reconstruction recovers and what it cannot (KEP-3756)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>8.C4 is the one to spend real time on.</strong> It is the storage failure most likely to be encountered in production, it has a genuinely surprising duration, and it cannot be scripted — which is the point. It runs last of the six because it ends the phase’s cluster.</p>
+<hr>
+<h2 id="5-talks">5. Talks<a class="hl" href="#5-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Slotted where they reinforce this phase. Full entries, with exact runtimes, under <a href="/k8s-academy/strands/talks/#storage">Storage</a> in the talk index.</p>
+<ul>
+<li><strong>Container Storage Interface: Present and Future</strong> — the CSI architecture from the people who designed it. Watch after module 8.1, so the spec is fresh.</li>
+<li><strong>Kubernetes Storage Lingo 101</strong> — worth it only if the PV/PVC/SC/VolumeAttachment vocabulary is still slippery after 8.2. Skip if not.</li>
+<li>Re-watch, from P6: <strong>Evicted! All the Ways Kubernetes Kills Your Pods</strong> — the disk-pressure section means something different now.</li>
+</ul>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="6-ecosystem">6. Ecosystem<a class="hl" href="#6-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>One light rock this phase, deliberately — the build artifact is the heavy item.</p>
+<p><strong><code>local-path-provisioner</code></strong> (Rancher) — the provisioner that k0s and k3s ship. Tiny footprint, which is why it is here rather than Longhorn or OpenEBS on a node with 9.5GB.</p>
+<ul>
+<li><strong>Hands-on:</strong> install it, provision against it, delete and observe the reclaim.</li>
+<li><strong>Internals note:</strong> it is not a CSI driver. It is a <strong>controller that watches PVCs and creates a <code>hostPath</code> PV</strong>, plus a helper pod that <code>mkdir</code>s on the node. Read its reconcile loop — perhaps 300 lines — and compare it to your CSI driver. The comparison is the lesson: two legitimate answers to the same problem, one inside the CSI contract and one outside it, with different trade-offs in portability and privilege.</li>
+<li><strong>CNCF maturity:</strong> not a CNCF project — a vendor-maintained component of k3s. Worth naming explicitly: it is production-used at scale <em>for its niche</em> (single-node, node-local storage) and inappropriate outside it, which is a cleaner example of “fit for purpose beats maturity tier” than anything in the graduated list.</li>
+</ul>
+<hr>
+<p><a id="cka-block"></a></p>
+<h2 id="7-cka-drill-block-12-weeks">7. ⏱ CKA drill block — 1–2 weeks<a class="hl" href="#7-cka-drill-block-12-weeks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p><strong>This section is a different activity from everything above.</strong> Everything above optimises for understanding; this optimises for <strong>speed and correctness under a clock</strong>. Do not blend them. Do not read source during this block. When it ends, it ends.</p>
+</blockquote>
+<p>Domain weights, exam mechanics, the practice-resource verdicts, the currency test and the speed tactics all live in the <a href="/k8s-academy/strands/certs/#cka">certs strand</a> and are not restated here. What follows is only what is specific to <em>this</em> phase’s relationship with the exam.</p>
+<p><strong>Why the checkpoint is here:</strong> CKA’s domains span P3 (Cluster Architecture), P5 (Workloads &#x26; Scheduling), P7 (Services &#x26; Networking) and P8 (Storage) — this is the first phase where all of it is covered.</p>
+<p><strong>What this phase contributed to the exam.</strong> A rare genuine alignment, worth noticing: CKA <strong>v1.32 moved Storage from “understand” to “implement”</strong> and added <em>“Understand extension interfaces (CNI, CSI, CRI, etc.)”</em> — see <a href="/k8s-academy/strands/certs/#cka-changes">Recent changes (CKA)</a>. So the CSI driver in §3 is not just internals indulgence: it services a listed competency, and you will be the rare candidate who has written one.</p>
+<p><strong>What NOT to drill, despite every older course insisting:</strong> <strong>etcd backup and restore was removed from the CKA curriculum entirely in v1.32.</strong> P2’s etcd month was internals work and is <em>not</em> billed as exam prep — which is a <a href="/k8s-academy/strands/certs/">standing rule of the certs strand</a>, not a note about this phase.</p>
+<p><strong>Drill focus, weighted to the exam rather than to this phase:</strong> troubleshooting above all, then cluster architecture and networking. <strong>Storage is the smallest of the four</strong> — resist the temptation to over-drill what you have just spent a month on. Weights and the drill list: <a href="/k8s-academy/strands/certs/#speed-tactics">Speed tactics</a>, <a href="/k8s-academy/strands/certs/#practice">Practice resources</a>.</p>
+<p><strong>The harness</strong> — clock, task list, pass mark and scoring rule: <a href="/k8s-academy/labs/08/20-cka-drill-block/">The CKA drill block</a>. It drills <a href="#checklist">this phase’s own checklist</a> and adds nothing to it.</p>
+<p><strong>Exit:</strong> CKA passed. If it is not passed, that is a drill-block problem, not a phase problem — the gate below is independent of it.</p>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="8-capstone">8. Capstone<a class="hl" href="#8-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Corpus trace #3 — a PVC gets bound and mounted — traced end to end, in writing, with citations.</strong></p>
+<p>PVC created → <code>pv_controller.syncClaim</code> (or delayed by the <code>volumebinding</code> plugin) → <code>csi-provisioner</code> calls <code>CreateVolume</code> → attach/detach controller → <code>VolumeAttachment</code> → kubelet volume manager → <code>NodeStageVolume</code> → <code>NodePublishVolume</code>.</p>
+<p>Requirements:</p>
+<ol>
+<li><strong>Every hop names the component that performs it and cites a <code>file:line</code> in current source.</strong> Not a package — a line. If you cannot cite it, you do not yet know it, which is the entire point of this format.</li>
+<li><strong>Do it twice</strong>: once for <code>Immediate</code> binding and once for <code>WaitForFirstConsumer</code>, and mark exactly where the two traces diverge and rejoin.</li>
+<li><strong>Use your own driver</strong> for one of the two runs, so at least one <code>CreateVolume</code> in the trace is code you wrote.</li>
+<li><strong>Attach the evidence</strong>: the <code>findmnt</code> output, the <code>VolumeAttachment</code> object, and the arrow diagram from <a href="/k8s-academy/labs/08/07-volume-to-mount-trace/">the mount trace</a>.</li>
+</ol>
+<p><strong>Plus:</strong> <code>csi-sanity</code> passing clean against your driver, output included.</p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="9-checklist">9. Checklist<a class="hl" href="#9-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete demonstrable outputs. No item says <em>understand</em> or <em>know</em>; each is either an artifact, a timed production, or a falsifiable claim.</p>
+<p><strong>Produce from a blank cluster, under time:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> A StorageClass with dynamic provisioning, a PVC, and a pod consuming it — <strong>under 4 minutes</strong>, from memory, no docs.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Diagnose a <code>Pending</code> PVC and state the cause from <code>describe</code> output alone — <strong>under 90 seconds</strong> — across all four causes you induced: no matching PV, no provisioner, <code>WaitForFirstConsumer</code> with an unschedulable pod, and a provisioner that accepts the claim and then fails.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Recover a PVC stuck in <code>Terminating</code> <strong>without stripping the finalizer</strong>.</li>
+</ul>
+<p><strong>Produce as a written artifact:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The completed capstone trace, both variants, every hop cited to <code>file:line</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The PVC-to-<code>mount</code>-line arrow diagram from <a href="/k8s-academy/labs/08/07-volume-to-mount-trace/">the mount trace</a>, drawn from memory in under 5 minutes.</li>
+<li class="task-list-item"><input type="checkbox" disabled> A one-paragraph explanation of the zone-mismatch failure that <code>WaitForFirstConsumer</code> prevents, written to be understood by someone who has not done this phase.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Your five bind predictions from <a href="/k8s-academy/labs/08/01-predict-the-bind/">the bind predictions</a>, with outcomes — including at least one you got wrong and why.</li>
+</ul>
+<p><strong>Objective harness:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> <code>csi-sanity</code> passes clean against your driver. Output committed.</li>
+</ul>
+<p><strong>Falsifiable claims — write the answer, then verify against source:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> What governs how long a stuck detach takes to resolve, its value, and the one flag that can turn it off.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Which phase of expansion sets <code>FileSystemResizePending</code>, and which clears it.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Which four scheduler extension points <code>volumebinding</code> implements, and what each does.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why <code>mountPropagation: Bidirectional</code> is required on a CSI node DaemonSet.</li>
+<li class="task-list-item"><input type="checkbox" disabled> What in <code>pkg/volume/</code> is dead code, and why it has not been deleted.</li>
+</ul>
+<p><strong>Cert:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> CKA passed.</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="10-gate">10. Gate<a class="hl" href="#10-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/09-service-mesh/">P9</a> when:</p>
+<ol>
+<li><strong><code>csi-sanity</code> passes.</strong> Objective, non-negotiable, no judgement required.</li>
+<li><strong>The capstone trace is complete with real citations.</strong> The standard is that a hostile reader with the source open could check every line and find you right. “I understand the binding flow” is unfalsifiable; “<code>syncClaim</code> calls <code>findBestMatchForClaim</code> at <code>pv_controller.go:NNN</code>” is either true or it is not.</li>
+<li><strong>No chaos drill remains mysterious.</strong> Specifically 8.C4: if you cannot explain the delay between node loss and volume reattachment, and name the flag that governs it, <strong>stay in this phase.</strong> A red drill is the one condition permitted to extend a phase without renegotiating the schedule.</li>
+</ol>
+<p>The CKA result is deliberately <strong>not</strong> a gate condition. It is a milestone in a different track, and a phase that produces a working CSI driver and a cited trace has succeeded regardless of what a 2-hour exam says.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

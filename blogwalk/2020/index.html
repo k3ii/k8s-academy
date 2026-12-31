@@ -1,0 +1,618 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2020 — the census · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2020/" style="color:inherit">2020</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2020/01-kubernetes-1-18-feature-server-side-apply-beta-2/" class>Of this post&#39;s two important limitations one is still conceded in the last note on the feature&#39;s own reference page, which two hundred lines earlier builds its longest worked example on that limitation being false, and the other was answered by a flag that page never mentions</a></li><li><a href="/k8s-academy/blogwalk/2020/02-improvements-to-the-ingress-api-in-kubernetes-1-18/" class>All three of the post&#39;s additions survive at v1, and the one it published as optional with a default is now required with none</a></li><li><a href="/k8s-academy/blogwalk/2020/03-kubernetes-1-18-feature-api-priority-and-fairness-alpha/" class>The post announces as new to 1.18 a feature already three releases into alpha under a name the pin keeps only to record the rename, both flags it tells you to set are gone in opposite directions, and its flattest sentence</a></li><li><a href="/k8s-academy/blogwalk/2020/04-introducing-podtopologyspread/" class>The four fields the post prints are still exactly right and are now four of eight, its closing config sample names a group-version the pin never mentions and a plugin that never existed under that name, and the pin still recommends the post as further reading on a field it has outgrown</a></li><li><a href="/k8s-academy/blogwalk/2020/05-ephemeral-volumes-with-storage-capacity-tracking/" class>Three of this post&#39;s paragraphs are now the documentation and its author is a listed reviewer of the page that carries them, the 188 lines that demonstrate anything cannot run at all, and the API reference documents a way out of the one failure the concept page says has none</a></li><li><a href="/k8s-academy/blogwalk/2020/06-scaling-kubernetes-networking-with-endpointslices/" class>The pin&#39;s own deprecation policy makes one of this post&#39;s two closing promises unbreakable and the other one broken, the third promise has no gate file and no page six years later, and the number the whole scalability argument rests on appears nowhere at all in the pinned tree</a></li><li><a href="/k8s-academy/blogwalk/2020/07-warnings/" class>Four pages of the pinned documentation cite this post as their own reference for what a warning is, three of them reviewed by its author, and the half of it no page absorbed</a></li><li><a href="/k8s-academy/blogwalk/2020/08-kubernetes-1-19-introducing-structured-logs/" class>All eleven klog flags the pinned page says were removed at v1.26 are still documented on one component&#39;s reference page, all five generated flag tables permit only text, and the page that lists four components as supporting JSON still stamps it alpha at the release the post carries</a></li><li><a href="/k8s-academy/blogwalk/2020/09-kubernetes-release-1-20-fsgroupchangepolicy-fsgrouppolicy/" class>The one page in the pin that documents fsGroupPolicy says to refer to the specific values for details and no page in the pin lists them, this post&#39;s five-line fence is now the task page&#39;s own sample byte for byte, and a gate that arrived two releases later turns the first half off</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#census">Census</a></li><li class="d2"><a href="#exercises">Exercises</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2020/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">2020 — the census</h1></div><div class="prose"><p>56 posts, 2020-01-08 to 2020-12-21. Seven percent of the corpus and <strong>8% more posts than 2019</strong>,
+only the second expansion the sweep has measured. Kubernetes 1.15 through 1.20 are in scope,
+three of them shipped inside the year. This is <strong>the year the archive stopped only aging and
+started arguing with itself</strong>: a post that promises something the project later reversed, and a
+post edited to strike a sentence out rather than correct it — see <a href="/k8s-academy/blogwalk/">the method</a>.</p>
+<p><strong>Yield: 9 <code>walk</code></strong>, one above the floor of the <a href="/k8s-academy/blogwalk/#the-budget">8–15 band</a>. 23 <code>read</code>, <strong>1
+<code>dated</code></strong>, 23 <code>skip</code>.</p>
+<p><strong>The best find in the year is a promise the project broke.</strong>
+<a href="https://kubernetes.io/blog/2020/09/02/scaling-kubernetes-networking-with-endpointslices/">Scaling Kubernetes Networking With EndpointSlices</a>
+says it twice and in as many words: the Endpoints API “will continue to be considered generally
+available and stable”, and “The Endpoints API is not going away.” At the pin the API reference
+for that object opens “Deprecated: This API is deprecated in v1.33+. Use discoveryv1.EndpointSlice.”
+Every staleness the census has recorded so far is a post overtaken by a decision taken after it
+was written. This is different in kind: the post makes a forecast, on the project’s own
+blog, about the project’s own plans, and the project went the other way. The rubric has a verdict
+for a post that has aged and one for a post that was wrong when it was published; it has no name
+for a post that was right at publication and was made wrong by the people who published it.</p>
+<p><strong>The second is the archive editing itself in public.</strong> 2019 gave the first later-added editorial
+note attached to a post. 2020 goes further twice over.
+<a href="https://kubernetes.io/blog/2020/12/02/dont-panic-kubernetes-and-docker/">Don’t Panic: Kubernetes and Docker</a>
+— the most-read thing the project has ever published — contains a sentence with a clause struck
+through inside the body: removal is “currently planned for the 1.22 release in late 2021”, the
+whole clause wrapped in <code>&#x3C;del></code>. It went in v1.24. Its companion
+<a href="https://kubernetes.io/blog/2020/12/02/dockershim-faq/">Dockershim Deprecation FAQ</a> carries an
+inline “<em>Update</em>: removal of dockershim is scheduled for Kubernetes v1.24” over an original that
+named no release at all. A note beside a post says <em>this has aged</em>. A strikethrough inside a post
+says <em>we said this and we were wrong</em>, and leaves the wrong thing legible underneath.</p>
+<p><strong>Third: the ladder, broken in both directions, in the year the project wrote the ladder down.</strong>
+<a href="https://kubernetes.io/blog/2020/08/21/moving-forward-from-beta/">Moving Forward From Beta</a>
+explains the alpha → beta → stable progression and states flatly that “beta features are enabled
+by default”; the pin has softened that to “Usually enabled by default, well-tested”, because new
+beta APIs stopped being on by default in v1.24. Six weeks earlier
+<a href="https://kubernetes.io/blog/2020/09/03/warnings/">Warning: Helpful Warnings Ahead</a> shipped a
+feature gate that <strong>has no alpha stage at all</strong> — <code>WarningHeaders</code> starts at beta, default-true,
+in 1.19. Two weeks after that,
+<a href="https://kubernetes.io/blog/2020/09/04/kubernetes-1-19-Introducing-Structured-Logs/">Introducing Structured Logs</a>
+announced JSON log output as alpha in 1.19, and it is <em>still</em> marked alpha for v1.19 in the
+pinned docs — six years stationary, while the klog flags the post writes against were deprecated
+in v1.23 and removed in v1.26 underneath it. One feature skipped a rung, one never climbed one,
+and both are in the same quarter as the post explaining what the rungs mean.</p>
+<p><strong>And the year’s headline event earns no walk.</strong> Dockershim deprecation is the biggest Kubernetes
+story of 2020 and both of its posts are <code>read</code>. Nothing in either breaks a manifest: the diff is
+a date, a strikethrough, and a migration path that survives intact — <code>migrating-from-dockershim</code>
+is six pages at the pin and <code>cri-dockerd</code> is documented as the supported way to keep the daemon.
+The walk machinery detects manifests that stop applying and commands that stop existing, and the
+defining change of the year is neither. It shows in the tallies: <code>nodes</code> takes 4 rows and <strong>zero
+<code>walk</code>s, the first year in the sweep where it earns none</strong>.</p>
+<p><strong><code>dated</code> earns one row.</strong> <a href="https://kubernetes.io/blog/2020/02/07/Deploying-External-OpenStack-Cloud-Provider-with-Kubeadm/">Deploying External OpenStack Cloud Provider with Kubeadm</a>
+passes both tests: fifty code fences of genuine bring-up — project, network, router, floating
+IPs, security groups, kubeadm on CentOS, then the out-of-tree provider and Cinder CSI — that
+needs an OpenStack cloud underneath before the first command runs. That is not a RAM problem the
+9.5GB ceiling can be argued around, it is a second infrastructure layer. The verdict is now at 11
+rows in 419.</p>
+<p>The 23 rejects are three release announcements, two memorials, twelve community-and-contributor
+posts, and six vendor or ecosystem posts recording no decision. At <strong>41% the reject rate turns up</strong>
+for the first time since 2018: 48%, 42%, 38%, 40%, 37%, 41%. <code>meta</code> takes 21 rows and 38%, its
+highest share since 2015, and the blog’s centre of gravity in a pandemic year is visibly the
+project talking about itself.</p>
+<p>Three things in the topic tallies are worth the taxonomy’s attention. <strong><code>ecosystem</code> collapses to
+3 rows and 5%, its lowest share of any year censused</strong> — 21%, 28%, 14%, 12%, now 5% — which is
+the vendor genre draining out of the blog rather than the vendor rule working harder. <strong><code>obs</code>
+returns from the empty column 2019 left</strong>, with 3 rows and the first observability <code>walk</code> since
+2016. And <strong><code>history</code> is empty for the first time</strong>, alongside <code>etcd</code>: in a year with three
+releases and a runtime deprecation, nobody wrote about where any of it came from.</p>
+<h2 id="census">Census<a class="hl" href="#census" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Verdicts and topics are defined in <a href="/k8s-academy/blogwalk/#the-census"><code>../README.md</code></a>. Every post has a
+row, and a row’s title always links the post — never the exercise file, so the row never
+changes once written. The <strong>Exercises</strong> table below is the progress record.</p>
+<table>
+<thead>
+<tr>
+<th>post</th>
+<th>date</th>
+<th>k8s</th>
+<th>verdict</th>
+<th>topic</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/01/08/csi-driver-testing/">Testing of CSI drivers</a></td>
+<td>01-08</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>Reusing the in-tree storage test suites and <code>csi-sanity</code> against a third-party driver, and the sequel to 2019’s <em>E2E Testing for Everyone</em>. Go development against a driver you already have, not cluster work.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/01/10/Remembering-Brad-Childs/">Remembering Brad Childs</a></td>
+<td>01-10</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>A memorial for a SIG Storage chair.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/01/14/kubernetes-bug-bounty-announcement/">Announcing the Kubernetes bug bounty program</a></td>
+<td>01-14</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>security</code></td>
+<td>The bug bounty launch, and the only place in the archive where the project writes down what it considers its own attack surface — the in-scope and out-of-scope lists are a trust boundary stated out loud. No technique in it.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/01/15/Kubernetes-on-MIPS/">Kubernetes on MIPS</a></td>
+<td>01-15</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>A MIPS port carried by cross-compilation under QEMU, with a component table pinning <code>hyperkube</code> v1.14.3 from a vendor registry. <code>hyperkube</code> was itself discontinued after v1.18 and survives at the pin only as three incidental mentions, so the artefact the port is built around outlived neither the architecture nor the release.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/01/21/csi-ephemeral-inline-volumes/">CSI Ephemeral Inline Volumes</a></td>
+<td>01-21</td>
+<td>1.16</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>Inline volumes served straight by a CSI driver, with <code>volumeLifecycleModes</code> on CSIDriver. Superseded inside its own year by the generic-ephemeral post seven months later, which does the same job with any storage class; the <code>CSIInlineVolume</code> gate went stable in 1.25 and is <code>removed: true</code> at the pin.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/01/21/reviewing-2019-in-docs/">Reviewing 2019 in Docs</a></td>
+<td>01-21</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>SIG Docs year in review.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/01/22/kubeinvaders-gamified-chaos-engineering-tool-for-kubernetes/">KubeInvaders - Gamified Chaos Engineering Tool for Kubernetes</a></td>
+<td>01-22</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>A chaos tool that renders Pods as Space Invaders. Fun, no decision.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/02/07/Deploying-External-OpenStack-Cloud-Provider-with-Kubeadm/">Deploying External OpenStack Cloud Provider with Kubeadm</a></td>
+<td>02-07</td>
+<td>1.15</td>
+<td><code>dated</code></td>
+<td><code>tooling</code></td>
+<td>Both <code>dated</code> tests hold. It is a full bring-up — OpenStack project, network, router, floating IPs, security groups, kubeadm on CentOS, then the out-of-tree cloud provider and Cinder CSI — 50 code fences of it, and it needs an OpenStack cloud underneath before the first command runs. That is not a RAM problem the 9.5GB ceiling can be argued around; it is a second infrastructure layer.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/02/18/Contributor-Summit-Amsterdam-Schedule-Announced/">Contributor Summit Amsterdam Schedule Announced</a></td>
+<td>02-18</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Summit schedule.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/02/28/bring-your-ideas-to-world-with-kubectl-plugins/">Bring your ideas to the world with kubectl plugins</a></td>
+<td>02-28</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>Writing a <code>kubectl</code> plugin instead of patching <code>kubectl</code>, with the KEP-and-review cost of the alternative spelled out as the reason. The plugin mechanism and Krew both survive at the pin unchanged, so there is no diff to walk.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/03/04/Contributor-Summit-Delayed/">Contributor Summit Amsterdam Postponed</a></td>
+<td>03-04</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Summit postponed.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/03/18/kong-ingress-controller-and-istio-service-mesh/">Kong Ingress Controller and Service Mesh: Setting up Ingress to Istio on Kubernetes</a></td>
+<td>03-18</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>A vendor ingress controller in front of a service mesh. Product capabilities, no decision.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/03/19/join-sig-scalability/">Join SIG Scalability and Learn Kubernetes the Hard Way</a></td>
+<td>03-19</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>A recruiting post for SIG Scalability.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/03/25/kubernetes-1-18-release-announcement/">Kubernetes 1.18: Fit &#x26; Finish</a></td>
+<td>03-25</td>
+<td>1.18</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Release announcement.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/04/01/Kubernetes-1.18-Feature-Server-side-Apply-Beta-2/">Kubernetes 1.18 Feature Server-side Apply Beta 2</a></td>
+<td>04-01</td>
+<td>1.18</td>
+<td><code>walk</code></td>
+<td><code>api</code></td>
+<td>A beta that shipped twice. The post’s own explanation — Server-side Apply “has been Beta since 1.16, but it didn’t track the owner for fields associated with objects that had not been applied” — describes a beta reissued because the first one did not do the thing it was for. The <code>ServerSideApply</code> gate reads beta 1.16–1.21, stable 1.22, <code>removed: true</code> at the pin. <code>kubectl apply --server-side</code> and <code>--force-conflicts</code> survive; what does not is the post’s premise that you can go and look at <code>managedFields</code>, which <code>kubectl get -o yaml</code> has hidden behind <code>--show-managed-fields</code> ever since it grew too noisy to print.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/04/01/kubernetes-1-18-feature-topology-manager-beta/">Kubernetes Topology Manager Moves to Beta - Align Up!</a></td>
+<td>04-01</td>
+<td>1.18</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>The best hardware-topology explanation in the archive — NUMA, TopologyHints, HintProviders, <code>Policy.Merge</code> — and it fails <code>dated</code>’s first test: it is a design document with thirty-two fenced blocks of Go and policy tables, not a walkthrough. <code>dated</code> is for a walkthrough the lab cannot run; a post that needs a two-socket machine but never asks you to run anything is a <code>read</code>. The gate went stable in 1.27 and is <code>removed: true</code>.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/04/02/Improvements-to-the-Ingress-API-in-Kubernetes-1.18/">Improvements to the Ingress API in Kubernetes 1.18</a></td>
+<td>04-02</td>
+<td>1.18</td>
+<td><code>walk</code></td>
+<td><code>net</code></td>
+<td><code>pathType</code> arrives here as an optional field defaulting to <code>ImplementationSpecific</code>. At the pin: “Paths that do not include an explicit <code>pathType</code> will fail validation” — an optional field with a default became mandatory with none. Both of the post’s manifests are <code>networking.k8s.io/v1beta1</code>, unserved since v1.22, and the <code>kubernetes.io/ingress.class</code> annotation the IngressClass resource replaces is “officially deprecated” while controllers are still told to honour it. Three separate ways for the same file to fail.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/04/03/kubernetes-1-18-feature-windows-csi-support-alpha/">Introducing Windows CSI support alpha for Kubernetes</a></td>
+<td>04-03</td>
+<td>1.18</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>CSI drivers on Windows nodes via a privileged proxy. Alpha, announcement-shaped, and the lab is Linux.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/04/06/kubernetes-1-18-feature-api-priority-and-fairness-alpha/">API Priority and Fairness Alpha</a></td>
+<td>04-06</td>
+<td>1.18</td>
+<td><code>walk</code></td>
+<td><code>api</code></td>
+<td>The most churned API in the archive. The post has you set <code>--runtime-config="flowcontrol.apiserver.k8s.io/v1alpha1=true"</code> and <code>--feature-gates=APIPriorityAndFairness=true</code>; at the pin the gate went stable in 1.29 and is <code>removed: true</code>, and that group has since been served and unserved four times over — <code>v1beta1</code> stopped at v1.26, <code>v1beta2</code> at v1.29, <code>v1beta3</code> at v1.32, with <code>v1</code> since v1.29 and <code>assuredConcurrencyShares</code> renamed to <code>nominalConcurrencyShares</code> on the way. Meanwhile <code>kubectl get flowschemas</code> needs no flags at all now.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/04/21/cluster-api-v1alpha3-delivers-new-features-and-an-improved-user-experience/">Cluster API v1alpha3 Delivers New Features and an Improved User Experience</a></td>
+<td>04-21</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>Cluster API at <code>v1alpha3</code>, with the machine-health-checking and control-plane provider design that survived. The project is now at <code>v1beta1</code>, so every manifest in the post is unserved, and running it needs a management cluster plus an infrastructure provider.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/04/21/contributor-communication/">How Kubernetes contributors are building a better communication process</a></td>
+<td>04-21</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>How the contributor community organises its own communication.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/04/Two-phased-Canary-Rollout-With-Gloo/">Two-phased Canary Rollout with Open Source Gloo</a></td>
+<td>04-22</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>A vendor gateway’s canary workflow.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/05/Introducing-PodTopologySpread/">Introducing PodTopologySpread</a></td>
+<td>05-05</td>
+<td>1.18</td>
+<td><code>walk</code></td>
+<td><code>sched</code></td>
+<td><code>topologySpreadConstraints</code> is still exactly as the post prints it, and everything around it moved. The scheduler config the post configures defaults with is <code>kubescheduler.config.k8s.io/v1alpha2</code>, a version the pinned docs no longer mention at all — <code>v1</code> accounts for 27 of the 31 occurrences left. Both gates are gone: <code>EvenPodsSpread</code> stable at 1.19, <code>DefaultPodTopologySpread</code> stable at 1.24, both <code>removed: true</code>. Three nodes and two labels reproduce the whole thing.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/05/third-party-dual-sourced-content/">How Docs Handle Third Party and Dual Sourced Content</a></td>
+<td>05-06</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>The docs policy on third-party content.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/05/21/wsl-docker-kubernetes-on-the-windows-desktop/">WSL+Docker: Kubernetes on the Windows Desktop</a></td>
+<td>05-21</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>KinD and Minikube under WSL2 on a Windows desktop, and Docker Desktop’s licence has changed underneath it since. The lab builds real multi-node clusters, so the local-cluster ground is covered twice over already.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/05/27/an-introduction-to-the-k8s-infrastructure-working-group/">An Introduction to the K8s-Infrastructure Working Group</a></td>
+<td>05-27</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>An introduction to the infrastructure working group.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/05/my-exciting-journey-into-kubernetes-history/">My exciting journey into Kubernetes’ history</a></td>
+<td>05-28</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>Ninety thousand issues and pull requests put through Kubeflow and TensorFlow to predict PR labels. A genuine end-to-end build, but what it teaches is data science; Kubernetes is the substrate, not the subject.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/05/29/k8s-kpis-with-kuberhealthy/">K8s KPIs with Kuberhealthy</a></td>
+<td>05-29</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>obs</code></td>
+<td>A synthetic-monitoring operator’s release update. Names no alternative it rejected.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/06/05/Supporting-the-Evolving-Ingress-Specification-in-Kubernetes-1.18/">Supporting the Evolving Ingress Specification in Kubernetes 1.18</a></td>
+<td>06-05</td>
+<td>1.18</td>
+<td><code>read</code></td>
+<td><code>net</code></td>
+<td>A vendor’s migration guide for the same 1.18 Ingress changes the API post above walks, written from the controller side. Read for what a spec change costs the implementers; the diff itself is carried first-party.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/06/better-docs-ux-with-docsy/">A Better Docs UX With Docsy</a></td>
+<td>06-15</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>The website changes theme.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/06/working-with-terraform-and-kubernetes/">Working with Terraform and Kubernetes</a></td>
+<td>06-29</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>Terraform for the cluster, Kustomize for what runs on it, with the Terraform Kubernetes provider named as the thing rejected and why. A decision with its alternative on the record, so it clears the vendor bar as a read.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/06/30/sig-windows-spotlight-2020/">SIG-Windows Spotlight</a></td>
+<td>06-30</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>A SIG spotlight interview about how the group works.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/07/27/kubernetes-1-17-release-interview/">Music and math: the Kubernetes 1.17 release interview</a></td>
+<td>07-27</td>
+<td>1.17</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>The 1.17 release lead on the release. <code>read</code> on the maintainer-interview rule, as with 2019’s two.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/08/03/kubernetes-1-18-release-interview/">Physics, politics and Pull Requests: the Kubernetes 1.18 release interview</a></td>
+<td>08-03</td>
+<td>1.18</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>The 1.18 release lead, on a release that a bug in <code>k8s.io/utils</code> delayed by a day.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/08/14/introducing-hierarchical-namespaces/">Introducing Hierarchical Namespaces</a></td>
+<td>08-14</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>security</code></td>
+<td>Hierarchical namespaces, proposed as the answer to multi-tenancy that RBAC and NetworkPolicy leave half-solved. At the pin the phrase “hierarchical namespace” and the <code>hnc.x-k8s.io</code> API group both return <strong>zero hits</strong> in the docs: it stayed a <code>kubernetes-sigs</code> project and never entered the thing it was designed to extend. Read for the tenancy argument, which is still the live one.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/08/21/moving-forward-from-beta/">Moving Forward From Beta</a></td>
+<td>08-21</td>
+<td>1.20</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td>The project writing down its own ladder, and the post the census’s beta-graduation rule is arguing with. It states flatly that “beta features are enabled by default”; the pin has softened that to “Usually enabled by default, well-tested” and new beta APIs have been off by default since v1.24. No commands in it, so the diff is a sentence rather than a manifest.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/08/26/kubernetes-release-1.19-accentuate-the-paw-sitive/">Kubernetes 1.19: Accentuate the Paw-sitive</a></td>
+<td>08-26</td>
+<td>1.19</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Release announcement.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/08/31/kubernetes-1-19-feature-one-year-support/">Increasing the Kubernetes Support Window to One Year</a></td>
+<td>08-31</td>
+<td>1.19</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>The support window goes from nine months to one year, on survey evidence. A schedule change with no surface a cluster can show you.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/09/01/ephemeral-volumes-with-storage-capacity-tracking/">Ephemeral volumes with storage capacity tracking: EmptyDir on steroids</a></td>
+<td>09-01</td>
+<td>1.19</td>
+<td><code>walk</code></td>
+<td><code>storage</code></td>
+<td><code>ephemeral.volumeClaimTemplate</code> gives a Pod a full PVC that dies with it — one manifest, any storage class, and the lab’s provisioner is enough. The <code>GenericEphemeralVolume</code> gate went stable at 1.23 and is <code>removed: true</code>, and the capacity-tracking half moved group-version: <code>storage.k8s.io/v1beta1</code> CSIStorageCapacity stopped being served at v1.27. The post’s own demonstration clones <code>intel/pmem-csi</code> and needs persistent memory, so the walk is the feature, not the tour.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/09/02/scaling-kubernetes-networking-with-endpointslices/">Scaling Kubernetes Networking With EndpointSlices</a></td>
+<td>09-02</td>
+<td>1.19</td>
+<td><code>walk</code></td>
+<td><code>net</code></td>
+<td>The post makes a promise and the project broke it. “The Endpoints API will continue to be considered generally available and stable”, it says, and “The Endpoints API is not going away”; at the pin the API reference reads “Deprecated: This API is deprecated in v1.33+. Use discoveryv1.EndpointSlice.” Its own API moved too — <code>discovery.k8s.io/v1beta1</code> unserved since v1.25, and the per-endpoint <code>topology</code> map it describes is now <code>deprecatedTopology</code> and not writable, replaced by <code>zone</code> and <code>nodeName</code>. One Service with a handful of Pods shows both objects side by side.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/09/03/warnings/">Warning: Helpful Warnings Ahead</a></td>
+<td>09-03</td>
+<td>1.19</td>
+<td><code>walk</code></td>
+<td><code>api</code></td>
+<td>A feature that has no alpha stage: the <code>WarningHeaders</code> gate starts at beta and default-true in 1.19, stable 1.22, <code>removed: true</code> — the only ladder in the year that skips a rung. The post’s worked example is a <code>kubectl apply</code> printing “networking.k8s.io/v1beta1 Ingress is deprecated in v1.19+, unavailable in v1.22+”, which at the pin is not a warning any more but a hard failure, so the demonstration has been overtaken by the thing it demonstrates. <code>--warnings-as-errors</code> and CRD <code>deprecationWarning</code> both survive.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/09/04/kubernetes-1-19-Introducing-Structured-Logs/">Introducing Structured Logs</a></td>
+<td>09-04</td>
+<td>1.19</td>
+<td><code>walk</code></td>
+<td><code>obs</code></td>
+<td>Six years and it never left alpha. The pinned docs still mark JSON log format <code>{{&#x3C; feature-state for_k8s_version="v1.19" state="alpha" >}}</code> — the release this post announces — while <code>--logging-format</code> sits on all five components defaulting to <code>text</code>. Underneath it the klog surface the post writes against was cut: eleven flags including <code>--log-file</code>, <code>--logtostderr</code> and <code>--alsologtostderr</code> deprecated at v1.23 and removed at v1.26, with <code>kube-log-runner</code> handed the job instead. The year’s only <code>obs</code> walk, and the tag’s first since the taxonomy was frozen.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/09/16/gsoc20-building-operators-for-cluster-addons/">GSoC 2020 - Building operators for cluster addons</a></td>
+<td>09-16</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>A Google Summer of Code report, and the declarative addon-operator pattern inside it is the payload rather than the programme framing. Read for how an addon becomes a controller.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/10/01/contributing-to-the-development-guide/">Contributing to the Development Guide</a></td>
+<td>10-01</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>A technical writer’s account of updating the development guide.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/10/12/steering-committee-results-2020/">Announcing the 2020 Steering Committee Election Results</a></td>
+<td>10-12</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Election results.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/11/02/remembering-dan-kohn/">Remembering Dan Kohn</a></td>
+<td>11-02</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>A memorial for the CNCF’s first executive director.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/11/18/cloud-native-security-for-your-clusters/">Cloud native security for your clusters</a></td>
+<td>11-18</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>security</code></td>
+<td>An announcement that a CNCF whitepaper exists.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/12/02/dockershim-faq/">Dockershim Deprecation FAQ</a></td>
+<td>12-02</td>
+<td>1.20</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>The FAQ half of the dockershim deprecation, and it has been edited in place — “<em>Update</em>: removal of dockershim is scheduled for Kubernetes v1.24” sits inside the body, over an original that named no release. Its migration path survived: <code>migrating-from-dockershim</code> is six pages at the pin and <code>cri-dockerd</code> is documented as the way to keep the daemon.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/12/02/dont-panic-kubernetes-and-docker/">Don’t Panic: Kubernetes and Docker</a></td>
+<td>12-02</td>
+<td>1.20</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>The most-read post the project ever published, and the one place in the archive where a sentence has been <strong>struck through rather than corrected</strong>: “removed in a future release (<code>&#x3C;del></code>currently planned for the 1.22 release in late 2021<code>&#x3C;/del></code>)”. It went in v1.24. Nothing here breaks a manifest — the diff is a date and a strikethrough — so the year’s biggest story is a read, not a walk.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/12/04/gsod-2020-improving-api-reference-experience/">GSoD 2020: Improving the API Reference Experience</a></td>
+<td>12-04</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>A Season of Docs report on the API reference generator.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/12/08/kubernetes-1-20-release-announcement/">Kubernetes 1.20: The Raddest Release</a></td>
+<td>12-08</td>
+<td>1.20</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Release announcement.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/12/10/kubernetes-1.20-volume-snapshot-moves-to-ga/">Kubernetes 1.20: Kubernetes Volume Snapshot Moves to GA</a></td>
+<td>12-10</td>
+<td>1.20</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>Snapshots reach GA, four years and two alphas after the 2018 post the census already walks. The ladder ran alpha 1.12, second alpha with breaking changes 1.13, beta 1.17, GA 1.20, and the interesting rung is the one 2019 already recorded.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/12/14/kubernetes-release-1.20-fsGroupChangePolicy-fsGroupPolicy/">Kubernetes 1.20: Granular Control of Volume Permission Changes</a></td>
+<td>12-14</td>
+<td>1.20</td>
+<td><code>walk</code></td>
+<td><code>storage</code></td>
+<td>The cheapest observable failure in the year: mount a volume with many files, set <code>fsGroup</code>, and watch the Pod sit in <code>ContainerCreating</code> while the kubelet recursively <code>chown</code>s every one of them. <code>fsGroupChangePolicy: "OnRootMismatch"</code> makes it instant. Both gates are stable-and-<code>removed: true</code> and both fields survive verbatim, so this is a walk on the second clause alone — plus one thing the post predates: the pin now warns that the policy has no effect once a CSI driver has been delegated the job.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/12/16/third-party-device-metrics-reaches-ga/">Third Party Device Metrics Reaches GA</a></td>
+<td>12-16</td>
+<td>1.20</td>
+<td><code>read</code></td>
+<td><code>obs</code></td>
+<td>The Pod Resources API at GA and kubelet’s own accelerator metrics turned off in favour of it. The plugin architecture is the point and the devices are the prerequisite.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/12/18/kubernetes-1.20-pod-impersonation-short-lived-volumes-in-csi/">Kubernetes 1.20: Pod Impersonation and Short-lived Volumes in CSI Drivers</a></td>
+<td>12-18</td>
+<td>1.20</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>Service-account tokens handed to CSI drivers so a driver stops needing the TokenRequest permission or the host filesystem. A least-privilege argument worth reading; acting on it means writing a driver.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2020/12/21/writing-crl-scheduler/">A Custom Kubernetes Scheduler to Orchestrate Highly Available Applications</a></td>
+<td>12-21</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>sched</code></td>
+<td>A vendor writes a second scheduler to keep a distributed database’s replicas apart, having found anti-affinity and StatefulSet ordering insufficient — the alternatives are named, which is what the vendor rule asks for. The scheduler framework has since made most of this an out-of-tree plugin rather than a second binary.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="exercises">Exercises<a class="hl" href="#exercises" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Nine <code>walk</code> verdicts, numbered in publication order. All nine are written. The rubric they are
+authored against was ratified in
+<a href="https://github.com/k3ii/k8s-academy/issues/57">#57</a>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>exercise</th>
+<th>state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><a href="/k8s-academy/blogwalk/2020/01-kubernetes-1-18-feature-server-side-apply-beta-2/">The limitation the page needs to be false</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="/k8s-academy/blogwalk/2020/02-improvements-to-the-ingress-api-in-kubernetes-1-18/">The field that stopped being optional</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="/k8s-academy/blogwalk/2020/03-kubernetes-1-18-feature-api-priority-and-fairness-alpha/">The alpha that was three releases old</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="/k8s-academy/blogwalk/2020/04-introducing-podtopologyspread/">The constraint survived, the config did not</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>05</td>
+<td><a href="/k8s-academy/blogwalk/2020/05-ephemeral-volumes-with-storage-capacity-tracking/">A claim that dies with the Pod</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>06</td>
+<td><a href="/k8s-academy/blogwalk/2020/06-scaling-kubernetes-networking-with-endpointslices/">The promise that held, and the one that did not</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>07</td>
+<td><a href="/k8s-academy/blogwalk/2020/07-warnings/">The post the reference pages cite</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>08</td>
+<td><a href="/k8s-academy/blogwalk/2020/08-kubernetes-1-19-introducing-structured-logs/">The format the flag tables never learned</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>09</td>
+<td><a href="/k8s-academy/blogwalk/2020/09-kubernetes-release-1-20-fsgroupchangepolicy-fsgrouppolicy/">The values the reference points at and does not list</a></td>
+<td>written</td>
+</tr>
+</tbody>
+</table></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

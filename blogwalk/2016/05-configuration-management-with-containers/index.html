@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2016/" style="color:inherit">2016</a><span>15</span></div><ol><li><a href="/k8s-academy/blogwalk/2016/01-simple-leader-election-with-kubernetes/" class>The trick in this post is now an API kind, and the object it borrowed is deprecated</a></li><li><a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/" class>The label in this post is still served, the name is gone, and the spreading it calls automatic is not a guarantee</a></li><li><a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/" class>Nothing in this post&#39;s fences ran as printed, and the manifest they were meant to create is three kinds of dead</a></li><li><a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/" class>Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone</a></li><li><a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/" class="on">Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes</a></li><li><a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/" class>The annotation in this post still applies cleanly and has never done anything, and the architecture it describes is now on the API&#39;s own list of what it cannot do</a></li><li><a href="/k8s-academy/blogwalk/2016/07-autoscaling-in-kubernetes/" class>The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms</a></li><li><a href="/k8s-academy/blogwalk/2016/08-security-best-practices-kubernetes-deployment/" class>The project marked this post partly obsolete without saying which part, its one still-exact snippet is the one nobody should use, and its example manifest contradicts its own table</a></li><li><a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/" class>The three stages in this post are still exactly right, all five of its own links are dead, and the hole its join command left open was renamed rather than closed</a></li><li><a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/" class>This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them</a></li><li><a href="/k8s-academy/blogwalk/2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes/" class>The canonical location this post promoted is unreachable from every page of the current documentation, and what outlived it is a label set the same documentation says nothing reads</a></li><li><a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/" class>The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha</a></li><li><a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/" class>Both switches this post asks you to set have been removed</a></li><li><a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/" class>Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates</a></li><li><a href="/k8s-academy/blogwalk/2016/15-kubernetes-supports-openapi/" class>The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2016/05-configuration-management-with-containers.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes</h1></div><div class="prose"><p><a id="configuration-management-with-containers"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2016/04/configuration-management-with-containers/">Configuration management with Containers</a>,
+2016-04-04, Kubernetes v1.2 — ConfigMap’s announcement, and the other post the <em>Five days of
+Kubernetes 1.2</em> series numbered seventh. It is three days younger than
+<a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/">04</a> and shares its Deployment idiom, which is useful: the two
+exercises break in different places from the same starting point.</p>
+<p><strong>As written</strong> — the post’s argument is that configuration should be separated from code, that
+Secret already did this for credentials, and that <em>“no object existed in the past for ordinary,
+non-secret configuration”</em>. ConfigMap fills the gap. It then states the shape of the API:</p>
+<blockquote>
+<p>The ConfigMap API is simple conceptually. From a data perspective, the ConfigMap type is just a
+set of key-value pairs. […] There are three ways to consume a ConfigMap in a pod:</p>
+<ul>
+<li>Command line arguments</li>
+<li>Environment variables</li>
+<li>Files in a volume</li>
+</ul>
+</blockquote>
+<p>and gives the distinction from Secret as a design principle:</p>
+<blockquote>
+<p>One major difference in these APIs is that Secret values are stored as byte arrays in order to
+support storing binaries like SSH keys. […] Since ConfigMap is intended to hold only configuration
+information and not binaries, values are stored as strings, and thus are readable in the
+serialized form.</p>
+</blockquote>
+<p>Two manifests follow. The ConfigMap, holding both “property-like” and “file-like” keys:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>apiVersion: v1</span></span>
+<span class="line"><span>kind: ConfigMap</span></span>
+<span class="line"><span>metadata:</span></span>
+<span class="line"><span>  Name: example-configmap</span></span>
+<span class="line"><span>data:</span></span>
+<span class="line"><span>  # property-like keys</span></span>
+<span class="line"><span>  game-properties-file-name: game.properties</span></span>
+<span class="line"><span>  ui-properties-file-name: ui.properties</span></span>
+<span class="line"><span>  # file-like keys</span></span>
+<span class="line"><span>  game.properties: |</span></span>
+<span class="line"><span>    enemies=aliens</span></span>
+<span class="line"><span>    lives=3</span></span>
+<span class="line"><span>    ...</span></span>
+<span class="line"><span>  ui.properties: |</span></span>
+<span class="line"><span>    color.good=purple</span></span>
+<span class="line"><span>    ...</span></span></code></pre>
+<p>a <code>kubectl create configmap</code> fence showing the three ways to supply pairs:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>    $ kubectl create configmap my-config \</span></span>
+<span class="line"><span>    --from-literal=literal-key=literal-value \</span></span>
+<span class="line"><span>    --from-file=ui.properties \</span></span>
+<span class="line"><span>    --from=file=path/to/config/dir</span></span></code></pre>
+<p>and a Deployment consuming the ConfigMap both ways at once — the property-like keys as environment
+variables, the file-like keys as a volume:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>apiVersion: extensions/v1beta1</span></span>
+<span class="line"><span>kind: Deployment</span></span>
+<span class="line"><span>...</span></span>
+<span class="line"><span>        env:</span></span>
+<span class="line"><span>        # consume the property-like keys in environment variables</span></span>
+<span class="line"><span>        - name: GAME\_PROPERTIES\_NAME</span></span>
+<span class="line"><span>          valueFrom:</span></span>
+<span class="line"><span>            configMapKeyRef:</span></span>
+<span class="line"><span>              name: example-configmap</span></span>
+<span class="line"><span>              key: game-properties-file-name</span></span>
+<span class="line"><span>...</span></span>
+<span class="line"><span>      volumes:</span></span>
+<span class="line"><span>      # consume the file-like keys of the configmap via volume plugin</span></span>
+<span class="line"><span>      - name: config-volume</span></span>
+<span class="line"><span>        configMap:</span></span>
+<span class="line"><span>          name: example-configmap</span></span>
+<span class="line"><span>          items:</span></span>
+<span class="line"><span>          - key: ui.properties</span></span>
+<span class="line"><span>            path: cfg/ui.properties</span></span>
+<span class="line"><span>         - key: game.properties</span></span>
+<span class="line"><span>           path: cfg/game.properties</span></span>
+<span class="line"><span>      restartPolicy: Never</span></span></code></pre>
+<p>The post closes by pointing at <a href="https://kubernetes.io/docs/user-guide/configmap/">the ConfigMap docs</a> for detail, and
+says nothing at all about what happens to either consumption path when the ConfigMap changes.</p>
+<p><strong>As it runs now</strong> — the census row for this post calls it <em>“the rare 2016 post whose manifests
+still apply unchanged.”</em> That is true of the API version and false of the manifests. <code>ConfigMap</code> has
+been <code>v1</code> since it arrived and the <code>data</code> block above is byte-for-byte valid at the pin. Neither
+manifest applies.</p>
+<ol>
+<li><strong>The ConfigMap fails on a capital letter, and the error will not tell you which one.</strong>
+<code>metadata:</code> carries <code>Name:</code>, not <code>name:</code>. YAML keys are case-sensitive and the Kubernetes API has
+no <code>metadata.Name</code>, so the object submitted has an unknown field <em>and</em> no name. kubectl defaults
+to strict server-side validation — <em>“The default validation setting for kubectl is
+<code>--validate=true</code>, which means strict server-side field validation”</em> — but the pin also documents
+what happens when a request is both unrecognised and invalid for another reason: the API server
+<em>“responds with a 400 Bad Request error, but will not provide any information on unknown or
+duplicate fields (only which fatal error it encountered first).”</em> So the reader is told about the
+name they did not set and not about the name they did.</li>
+<li><strong>The <code>kubectl create configmap</code> fence has a typo the shell reaches before the API does.</strong>
+<code>--from=file=path/to/config/dir</code> should be <code>--from-file=</code>. All three of the post’s modes survive
+at the pin — <code>--from-literal</code>, <code>--from-file</code>, and a directory argument to <code>--from-file</code> — and a
+fourth the post did not have, <code>--from-env-file</code>, plus <code>--append-hash</code>. So the sentence is right
+and the command is not.</li>
+<li><strong>The Deployment fails four times in a row, and only one of the four is about age.</strong> In order:
+the <code>volumes:</code> list is misindented — the <code>game.properties</code> item sits one space to the left of the
+<code>ui.properties</code> item above it — so the document does not parse. <code>extensions/v1beta1</code> is not
+served, exactly as in <a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/">04</a>. <code>restartPolicy: Never</code> is not a
+legal pod-template restart policy for a Deployment. And <code>image: imaginarygame</code> was never a real
+image. Note what does <em>not</em> fail: the post’s Deployment writes <code>spec.selector.matchLabels</code>
+explicitly, so the field that
+<a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/">04</a> had to add by hand is already here. Two posts three
+days apart, one of which converts to <code>apps/v1</code> cleanly and one of which does not.</li>
+<li><strong>The environment variable name is now legal, which is worse than failing.</strong>
+<code>GAME\_PROPERTIES\_NAME</code> is a Markdown escaping artifact of the same kind
+<a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/">03</a> found in an image
+path: the backslashes are inside a code fence, so they are not consumed, and a reader copying
+from the published page gets them. In 2016 the API rejected that name — environment variable
+names had to be C identifiers. At the pin the Pod API reference says the field <em>“May consist of
+any printable ASCII characters except ’=’.”</em> A backslash is printable ASCII and is not <code>=</code>. So
+the manifest that used to be caught now applies, and the container receives a variable whose name
+no shell can expand.</li>
+<li><strong>Still exact.</strong> The <code>data</code> block, the <code>configMapKeyRef</code> shape, the <code>configMap</code> volume source and
+its <code>items:</code> <code>key</code>/<code>path</code> projection are all unchanged. The blank line the blog’s editor inserted
+between every line of both fences is harmless — YAML ignores it — and is worth naming precisely
+because it looks like the same class of problem as the four above and is not.</li>
+</ol>
+<p>The dead link at the end, <code>/docs/user-guide/configmap/</code>, now resolves to nothing; its successor is
+<code>/docs/tasks/configure-pod-container/configure-pod-configmap/</code>. That page is where the era went to
+hide. Two of its Pod manifests still specify <code>image: gcr.io/google_containers/busybox</code> — the only
+occurrences of that registry path left anywhere in <code>content/en/docs</code>, in the current documentation
+for this post’s own subject.</p>
+<p><strong>The diff, and why</strong> — the post is <em>still right</em> about everything it says and wrong by omission
+about the only thing that distinguishes its two consumption paths. It describes three ways to
+consume a ConfigMap and does not say that they behave differently after the ConfigMap changes. That
+is not a small gap. It is the entire operational difference between them, and it is the reason
+choosing one over the other is a decision rather than a preference.</p>
+<p>At the pin the two behaviours are documented in adjacent paragraphs and they are opposites. For
+volumes: <em>“When a ConfigMap currently consumed in a volume is updated, projected keys are eventually
+updated as well. The kubelet checks whether the mounted ConfigMap is fresh on every periodic sync.”</em>
+The delay is bounded but not fixed — *“the total delay […] can be as long as the kubelet sync period</p>
+<ul>
+<li>cache propagation delay”*, where the propagation term depends on <code>configMapAndSecretChangeDetectionStrategy</code>
+and is <em>“watch propagation delay, ttl of cache, or zero”</em> for the three settings. For environment
+variables, one sentence: <em>“ConfigMaps consumed as environment variables are not updated
+automatically and require a pod restart.”</em> And a third case the post could not have had, because
+<code>subPath</code> mounts came later: <em>“A container using a ConfigMap as a subPath volume mount will not
+receive ConfigMap updates.”</em></li>
+</ul>
+<p>So the post’s own example Deployment, which reads the property-like keys as environment variables
+and the file-like keys as a volume, is a live demonstration of the asymmetry — and never mentions
+it. A reader who changes <code>game-properties-file-name</code> in the ConfigMap and <code>game.properties</code>
+alongside it will find one of the two changes has reached the container and the other has not, with
+no error anywhere and nothing in the post to explain it. This is the shape of failure the exercise
+exists for: not a command that errors, but a field the API accepts that means something different an
+hour later.</p>
+<p>Three things the post asserts have since been settled against it, each by a gate.</p>
+<p>The design principle — <em>“Since ConfigMap is intended to hold only configuration information and not
+binaries, values are stored as strings”</em> — was reversed. The pin: <em>“a ConfigMap has <code>data</code> and
+<code>binaryData</code> fields […] The <code>data</code> field is designed to contain UTF-8 strings while the <code>binaryData</code>
+field is designed to contain binary data as base64-encoded strings.”</em> The distinction from Secret
+that the post spends a paragraph establishing is now one of intent and access control, not of
+encoding. What survived instead is a limit the post does not mention: <em>“ConfigMap cannot exceed 1
+MiB.”</em></p>
+<p>The implicit promise that a ConfigMap is a mutable thing acquired an opt-out:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.18 – v1.18</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.19 – v1.20</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.21 – v1.24</td>
+</tr>
+</tbody>
+</table>
+<p><code>ImmutableEphemeralVolumes</code> declares <code>removed: true</code> in its file, which is the ordinary end state
+for a gate whose behaviour became unconditional. Note where the prose picks up the story: the
+concept page says <em>“Starting from v1.19, you can add an <code>immutable</code> field”</em>, and v1.19 is the
+<strong>beta</strong> row, not the alpha row and not the stable one — a reminder that documentation dates
+features from when they became usable by default rather than from when they existed. Once set,
+<em>“it is not possible to revert this change nor to mutate the contents”</em>; the only route is delete and
+recreate, and <em>“because existing Pods maintain a mount point to the deleted ConfigMap, it is
+recommended to recreate these pods.”</em> Immutability is therefore not the opposite of the update
+behaviour above — it removes the update path and leaves the mount point dangling.</p>
+<p>The name the post wrote by accident became legal:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.30 – v1.31</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.32 – v1.33</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>v1.34 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>RelaxedEnvironmentVariableValidation</code> is stable <strong>and locked</strong> from v1.34, so the behaviour cannot
+be switched off. Its entire description in the pinned tree is one line — <em>“Allow almost all
+printable ASCII characters in environment variables”</em> — and it appears in no prose page anywhere
+under <code>content/en/docs</code>; the only other trace of the change is the Pod API reference sentence quoted
+above. A validation rule that had held since before 1.0 was relaxed, locked, and never written up.
+Whether <code>GAME\_PROPERTIES\_NAME</code> is accepted by the cluster in front of you is therefore a question
+the documentation cannot answer, and <em>Do</em> settles it against the API server instead.</p>
+<p>And the fourth consumption path, which the post’s list of three did not have and which the pin
+counts alongside them:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.34 – v1.34</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.35 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>EnvFiles</code> is beta and on by default at the pin. It adds <code>fileKeyRef</code>: an init container writes an
+env-file into an <code>emptyDir</code>, and the consumer container names keys out of that file without mounting
+the volume at all. Read against this post it is the two paths converging — configuration arriving as
+a <em>file</em> and being consumed as an <em>environment variable</em> — and the convergence keeps the wrong half
+of the semantics. The task page says the kubelet retrieves the values <em>“during container
+initialization”</em>, so a <code>fileKeyRef</code> variable is fixed for the life of the container, like every other
+environment variable. Nineteen releases of work on this API, and the answer to <em>“what happens when
+the configuration changes”</em> is still: mount it, or restart.</p>
+<p>The pin also lists a way the post did not: <em>“Write code to run inside the Pod that uses the
+Kubernetes API to read a ConfigMap”</em>, which is the only route that gets updates on the
+application’s own terms — <em>“your application can subscribe to get updates whenever the ConfigMap
+changes, and react when that happens”</em> — and the only one that can read a ConfigMap from another
+namespace, the other constraint the post does not mention. Three ways became four, then five, and
+exactly one of them has ever notified anybody.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, fresh. One node, one kubelet, and the
+kubelet’s sync period is the thing being timed, so a second node would only add noise. Bring the
+guest up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, install Kubernetes with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, then
+<code>ssh zain@10.10.10.180</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Apply the post’s ConfigMap exactly as printed, capital <code>N</code> and all, into a file <code>cm.yaml</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  Name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">example-configmap</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">data</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  game-properties-file-name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">game.properties</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  ui-properties-file-name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">ui.properties</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  game.properties</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    enemies=aliens</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    lives=3</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  ui.properties</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    color.good=purple</span></span></code></pre>
+<p><code>kubectl apply -f cm.yaml</code>. Write down the error verbatim. Then run
+<code>kubectl apply -f cm.yaml --validate=warn</code> and write down what is different. One of the two
+runs names the actual defect.</p>
+</li>
+<li>
+<p>Change <code>Name</code> to <code>name</code>, apply, and confirm what got stored:
+<code>kubectl get cm example-configmap -o jsonpath='{.data.game\.properties}'</code>. The <code>data</code> half of this
+post is ten years old and unmodified; that is worth seeing directly rather than being told.</p>
+</li>
+<li>
+<p>Run the post’s create fence as printed — all four lines, with the continuation backslashes —
+against a file you make first (<code>echo 'color.good=purple' > ui.properties</code>). Then fix the one
+broken flag and run it again. Then run a third time with <code>--from-env-file=ui.properties</code> and
+compare the resulting <code>data</code> blocks with <code>kubectl get cm -o yaml</code>.</p>
+</li>
+<li>
+<p>Write the post’s Deployment into <code>deploy.yaml</code> with the indentation exactly as printed, including
+the two <code>volumes:</code> items at different depths, and apply it. Fix one defect at a time, applying
+after each, and keep every error string: the indentation, then <code>extensions/v1beta1</code> →
+<code>apps/v1</code>, then <code>restartPolicy: Never</code>, then <code>image: imaginarygame</code> →
+<code>registry.k8s.io/e2e-test-images/agnhost:2.53</code> with <code>command</code> replaced by
+<code>["/agnhost","netexec","--http-port=8080"]</code>. Four applies, four different failures, and then it
+runs. Do <strong>not</strong> fix the environment variable names.</p>
+</li>
+<li>
+<p>Find out what the container’s environment variables are actually called:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl exec deploy/configmap-example-deployment -- env | grep -i properties</span></span>
+<span class="line"><span>kubectl exec deploy/configmap-example-deployment -- sh -c 'echo "[$GAME_PROPERTIES_NAME]"'</span></span></code></pre>
+<p>The first command shows what the API stored. The second shows what a shell can reach. If they
+disagree, the backslash is legal.</p>
+</li>
+<li>
+<p>Confirm the volume half landed where the post’s <code>items:</code> block said it would:
+<code>kubectl exec deploy/configmap-example-deployment -- ls -R /etc/game</code> and
+<code>kubectl exec deploy/configmap-example-deployment -- cat /etc/game/cfg/game.properties</code>.</p>
+</li>
+<li>
+<p>Now the payload. Change both halves of the ConfigMap in one edit —
+<code>kubectl patch cm example-configmap --type merge -p '{"data":{"game-properties-file-name":"CHANGED.properties","game.properties":"enemies=robots\nlives=99\n"}}'</code> —
+and then poll both consumption paths for two minutes, once every ten seconds, recording the
+time of the first change in each:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl exec deploy/configmap-example-deployment -- cat /etc/game/cfg/game.properties</span></span>
+<span class="line"><span>kubectl exec deploy/configmap-example-deployment -- env | grep -i properties</span></span></code></pre>
+<p>Stop when one of them has changed and the other has not moved for a full minute.</p>
+</li>
+<li>
+<p>Add a third path that the post could not have written, and check it against the other two. Patch
+the Deployment to add a second mount of the same key using <code>subPath</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl patch deploy configmap-example-deployment --type json -p '[{"op":"add","path":"/spec/template/spec/containers/0/volumeMounts/-","value":{"name":"config-volume","mountPath":"/etc/single/game.properties","subPath":"cfg/game.properties"}}]'</span></span></code></pre>
+<p>Wait for the new pod, patch <code>game.properties</code> again, and poll <code>/etc/game/cfg/game.properties</code>
+and <code>/etc/single/game.properties</code> together.</p>
+</li>
+<li>
+<p>Close the update path entirely. <code>kubectl patch cm example-configmap --type merge -p '{"immutable":true}'</code>, then try to patch <code>data</code> again, then try to set <code>immutable</code> back to
+<code>false</code>. Two errors. Then check whether the already-mounted file is still readable.</p>
+</li>
+<li>
+<p>Apply the pinned documentation’s own ConfigMap example, unedited, from
+<code>content/en/docs/tasks/configure-pod-container/configure-pod-configmap.md</code> — the
+<code>dapi-test-pod</code> manifest with <code>image: gcr.io/google_containers/busybox</code> and
+<code>restartPolicy: Never</code> — and read the pod’s container status. Then say which of the two
+documents in front of you is out of date.</p>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 1: the default run reports a missing name, phrased as a <code>Required value</code> for
+<code>metadata.name</code> or a client-side refusal that the resource name may not be empty, and says nothing
+about <code>Name</code>. The <code>--validate=warn</code> run surfaces <code>unknown field "metadata.Name"</code> as a warning. The
+pinned API concepts page predicted exactly this ordering, and the point of running both is that the
+default setting is the one that hides the cause.</p>
+<p>Step 2: <code>enemies=aliens\nlives=3</code> back out of the API, unchanged, from a <code>v1</code> object.</p>
+<p>Step 3: <code>unknown flag: --from</code> — pflag never gets as far as the API server, and the misprint is one
+character. The fixed run creates two keys, <code>literal-key</code> and <code>ui.properties</code>. The
+<code>--from-env-file</code> run reads the file’s <em>contents</em> as pairs rather than storing the file as a value,
+so the key it creates is <code>color.good</code> and the value is <code>purple</code> — the pin’s rule for that flag is
+only <em>“Each line in an env file has to be in VAR=VAL format”</em>, and a dot is a legal ConfigMap key.
+Same file, two different ConfigMaps; name which of the post’s three modes each corresponds to, and
+if the dotted key is refused, record the error, because the flag’s documented rule does not predict
+it.</p>
+<p>Step 4, in order: a YAML parse error citing the line of the <code>game.properties</code> item — the parser’s
+complaint is about mapping structure, not about Kubernetes. Then <code>no matches for kind "Deployment" in version "extensions/v1beta1"</code>. Then an <code>Unsupported value: "Never"</code> naming
+<code>spec.template.spec.restartPolicy</code> and listing <code>"Always"</code> as the only supported value. Then a
+running pod, or an <code>ErrImagePull</code> if you changed the image but not the <code>command</code>.</p>
+<p>Step 5: <code>env</code> prints a variable whose name contains literal backslashes, and
+<code>echo "[$GAME_PROPERTIES_NAME]"</code> prints <code>[]</code>. Both facts at once are the finding: the API accepted a
+name in v1.37 that it would have rejected in v1.2, and nothing between the manifest and the shell
+noticed. If instead the apply in step 4 failed on the variable name, say so and record the error —
+that would mean the relaxation does not extend as far as the API reference’s sentence suggests, and
+the reference is the thing that is wrong.</p>
+<p>Step 6: <code>/etc/game/cfg/game.properties</code> and <code>/etc/game/cfg/ui.properties</code>, and nothing at
+<code>/etc/game/game.properties</code> — the <code>items:</code> <code>path</code> is relative to <code>mountPath</code>, which is why the
+post’s <code>--config-dir=/etc/game/cfg</code> matches.</p>
+<p>Step 7: the file changes; the environment variable does not, and will not, for the life of that
+pod. Record the elapsed time before the file changed. It should be under two minutes on a default
+kubelet, and the pinned bound is <em>“the kubelet sync period + cache propagation delay”</em> — so a
+number well under a minute means the default watch-based strategy is in play. The environment
+variable will still read <code>game.properties</code> after the pod has been running for an hour.</p>
+<p>Step 8: <code>/etc/game/cfg/game.properties</code> updates and <code>/etc/single/game.properties</code> does not. Three
+paths, three behaviours, one ConfigMap. The post named the first two and had no way to name the
+third.</p>
+<p>Step 9: the <code>data</code> patch is rejected as an attempt to modify an immutable field; setting
+<code>immutable</code> back to <code>false</code> is rejected for the same reason. The mounted file keeps its current
+contents and keeps serving — immutability freezes the source, not the projection.</p>
+<p>Step 10: the pod stays in <code>ErrImagePull</code> or <code>ImagePullBackOff</code>, from a manifest the project
+publishes today as the way to configure a Pod with a ConfigMap. Whatever message the kubelet gives
+about <code>gcr.io/google_containers/busybox</code> is the only evidence in this tree about that registry’s
+current state, so quote it.</p>
+<p><strong>Read on</strong> — the pin’s
+<a href="https://kubernetes.io/docs/concepts/configuration/configmap/">ConfigMap concept page</a>, the section
+<em>Mounted ConfigMaps are updated automatically</em>: find <code>configMapAndSecretChangeDetectionStrategy</code>,
+read the three values it accepts, and answer which one makes the propagation term of that delay
+<em>zero</em> — then say what that setting costs the API server on a cluster with ten thousand pods, and
+why it is not the default. Then read the
+<a href="https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/#EnvVar">Pod API reference’s <code>EnvVar</code> entry</a>
+against the one-line description of
+<a href="https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/"><code>RelaxedEnvironmentVariableValidation</code></a>
+and answer a narrower one: the gate is stable and <code>locked: true</code>, so no cluster can refuse the new
+rule — what does a cluster operator who wanted the old validation back have left to work with?</p>
+<p>That reference URL is worth one more minute than the reading takes. The pinned tree files it under
+<code>reference/kubernetes-api/core/</code>, but 49 links across 23 of its own pages send readers to
+<code>reference/kubernetes-api/workload-resources/</code>, a directory the tree does not contain, and not one
+page links to the path it does. Find which of the two the live site answers on, and then decide
+which is the error: the pages, or the layout.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete deploy configmap-example-deployment; kubectl delete pod dapi-test-pod --ignore-not-found; kubectl delete cm example-configmap my-config --ignore-not-found</code>. The immutable
+ConfigMap deletes normally; only its contents were frozen. Take the guest down with
+<a href="/k8s-academy/strands/lab-topologies/#teardown">teardown</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

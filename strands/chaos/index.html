@@ -1,0 +1,439 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chaos · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/strands/" style="color:inherit">Strands</a><span>7</span></div><ol><li><a href="/k8s-academy/strands/build-mechanics/" class>Build mechanics</a></li><li><a href="/k8s-academy/strands/certs/" class>Certification</a></li><li><a href="/k8s-academy/strands/chaos/" class="on">Chaos</a></li><li><a href="/k8s-academy/strands/lab-topologies/" class>Lab topologies</a></li><li><a href="/k8s-academy/strands/source-archaeology/" class>Source archaeology</a></li><li><a href="/k8s-academy/strands/source-reading/" class>Source reading</a></li><li><a href="/k8s-academy/strands/talks/" class>Talks</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#the-standing-principle">The standing principle</a></li><li class="d2"><a href="#which-phase-drills-how">Which phase drills how</a></li><li class="d2"><a href="#fault-catalogue">Fault catalogue</a></li><li class="d2"><a href="#what-neither-tool-can-do">What neither tool can do</a></li><li class="d2"><a href="#drills-that-stay-manual">Drills that stay manual</a></li><li class="d3"><a href="#two-drills-this-strand-inherited-from-other-decisions">Two drills this strand inherited from other decisions</a></li><li class="d2"><a href="#the-internals-hook-one-linux-primitive-per-fault-class">The internals hook — one Linux primitive per fault class</a></li><li class="d2"><a href="#installing-chaos-mesh-minimised">Installing Chaos Mesh, minimised</a></li><li class="d3"><a href="#verify-before-promising-kernelchaos">Verify before promising KernelChaos</a></li><li class="d2"><a href="#the-one-litmus-session">The one Litmus session</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Strand</b><a href="https://github.com/k3ii/k8s-academy/blob/main/strands/chaos.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Chaos</h1></div><div class="prose"><p>This document answers three questions. Which fault do you inject? By which Linux primitive?
+And with which tool? It also names the faults that no tool can express. You do those drills
+by hand, or you do not do them at all.</p>
+<p>It derives from <a href="/k8s-academy/research/chaos-tooling/"><code>../research/chaos-tooling.md</code></a>, research date
+2026-08-17. That file carries the full comparison of Chaos Mesh against Litmus, the footprint
+arithmetic and the project-health assessment. <strong>Chaos Mesh is primary, at 582Mi minimised.
+Litmus gets one comparative session, on the <code>litmus-core</code> chart. ChaosCenter is never
+installed.</strong> That verdict is settled. This document is the part that a phase file links into.</p>
+<p><a id="principle"></a></p>
+<h2 id="the-standing-principle">The standing principle<a class="hl" href="#the-standing-principle" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p><strong>Every drill is performed by hand first, and only then scripted.</strong></p>
+</blockquote>
+<p>The tool has two jobs: regression and repeatability. It proves that a fix holds, and it
+re-runs a scenario cheaply after a change. <strong>First contact with a failure mode is not one of
+its jobs.</strong> Consider a <code>NetworkChaos</code> CR that produces a partition. It teaches nothing about
+partitions to a person who has never watched <code>tc qdisc</code> do it. Inject the fault by hand, and
+the mechanism is the lesson. Inject it by CR, and the mechanism hides behind a controller.</p>
+<p>This is also why the chaos strand carries no dedicated phase. It spreads across eight months.
+It <em>is</em> the preparation for the Troubleshooting domain of the CKA, and that domain is the
+largest single domain in any of the three exams, at 30%. The two requirements reinforce each
+other, and they do not compete for a slot.</p>
+<h2 id="which-phase-drills-how">Which phase drills how<a class="hl" href="#which-phase-drills-how" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Phases</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P0–P5</strong></td>
+<td><strong>Hand-driven only.</strong> You use <code>tc netem</code>, <code>iptables</code>, cgroup writes, <code>kill -9</code>, <code>dd</code> and <code>qm stop</code>. No chaos tool is installed.</td>
+</tr>
+<tr>
+<td><strong>P6 onward</strong></td>
+<td>Chaos Mesh arrives. By then it reads as <em>a wrapper over the primitives from P0</em>, and not as magic. That ordering is the whole reason why it is not installed earlier.</td>
+</tr>
+<tr>
+<td><strong>One session, P6+</strong></td>
+<td>Litmus <code>litmus-core</code>, for the <a href="#litmus">probe model</a>. Chaos Mesh under-teaches that concept.</td>
+</tr>
+<tr>
+<td><strong>Every phase</strong></td>
+<td>At least one drill. The lab stanza of <a href="https://github.com/k3ii/k8s-academy/issues/11">#11</a> has a mandatory <strong>Break it</strong> field. That field is how “chaos is a strand, not a module” actually lands.</td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>red chaos drill blocks advancement</strong>, and it may extend a phase. It is a gate condition,
+and a cert result is not.</p>
+<hr>
+<p><a id="catalogue"></a></p>
+<h2 id="fault-catalogue">Fault catalogue<a class="hl" href="#fault-catalogue" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This table says what to reach for, and what each fault actually does to the kernel. <code>CM</code>
+means a Chaos Mesh CRD. <code>L</code> means a Litmus OSS fault. <strong>A dash is not a gap in this table. It
+is a statement that the tool cannot express the fault</strong>, and that is often the more useful
+fact.</p>
+<table>
+<thead>
+<tr>
+<th>Fault</th>
+<th>Chaos Mesh</th>
+<th>Litmus (OSS)</th>
+<th>Mechanism to teach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pod deleted</strong></td>
+<td><code>PodChaos: pod-kill</code></td>
+<td><code>pod-delete</code></td>
+<td>A plain API <code>DELETE</code>, with <code>gracePeriod: 0</code>. Nothing kernel-level happens. The controller reacts.</td>
+</tr>
+<tr>
+<td><strong>Container killed</strong></td>
+<td><code>PodChaos: container-kill</code></td>
+<td><code>container-kill</code></td>
+<td>A gRPC call to the runtime’s <code>StopContainer</code>. The pod object survives, and the restart count moves.</td>
+</tr>
+<tr>
+<td><strong>Workload gone, pod still there</strong></td>
+<td><code>PodChaos: pod-failure</code></td>
+<td>—</td>
+<td><strong>It rewrites the container image to <code>pause</code>.</strong> You get sustained unavailability with no deletion. That is the failure mode that looks healthiest in <code>kubectl get pods</code>. Litmus has no analogue.</td>
+</tr>
+<tr>
+<td><strong>Latency / loss / corruption / duplication</strong></td>
+<td><code>NetworkChaos: delay, loss, corrupt, duplicate</code> (with jitter and correlation on <code>delay</code>)</td>
+<td><code>pod-network-latency</code>, <code>-loss</code>, <code>-corruption</code>, <code>-duplication</code></td>
+<td>A <code>netem</code> qdisc inside the netns of the target. You can see it with <code>tc -s qdisc show</code>.</td>
+</tr>
+<tr>
+<td><strong>Bandwidth cap</strong></td>
+<td><code>NetworkChaos: bandwidth</code></td>
+<td><code>pod-network-rate-limit</code></td>
+<td>A <code>tbf</code> qdisc.</td>
+</tr>
+<tr>
+<td><strong>Network partition</strong></td>
+<td><code>NetworkChaos: partition</code>, <code>direction: to/from/both</code></td>
+<td>⚠️ <code>pod-network-partition</code></td>
+<td><strong>CM uses <code>iptables</code> plus <code>ipset</code> inside the netns, so it is CNI-independent.</strong> Litmus instead <strong>creates a Kubernetes <code>NetworkPolicy</code></strong>. It therefore needs a policy-enforcing CNI, and it silently does nothing without one. That is the wrong layer for teaching partitions. It is a good contrast to draw <em>against</em> the iptables version.</td>
+</tr>
+<tr>
+<td><strong>DNS failure</strong></td>
+<td><code>DNSChaos: error | random</code> (it needs <code>chaos-dns-server</code>; <strong>A/AAAA only, and wildcards are suffix-only</strong>)</td>
+<td><code>pod-dns-error</code>, <code>pod-dns-spoof</code></td>
+<td>CM runs <strong>CoreDNS with the <code>k8s_dns_chaos</code> plugin</strong>, and it steers the pod’s resolution to that server. The whole path from <code>resolv.conf</code> through <code>ndots</code> to the search domains becomes inspectable. Spoofing is Litmus-only.</td>
+</tr>
+<tr>
+<td><strong>CPU / memory / IO contention</strong></td>
+<td><code>StressChaos</code>, <code>IOChaos</code>, <code>BlockChaos</code></td>
+<td><code>pod-cpu-hog</code>, <code>pod-memory-hog</code>, <code>pod-io-stress</code>, <code>pod-fio-stress</code>, <code>disk-fill</code>, <code>node-*-hog</code></td>
+<td><code>stress-ng</code> joins the target’s <strong>existing cgroup</strong>. It therefore hits the real <code>memory.max</code>, and it produces a <strong>genuine OOMKill</strong>, because the pod’s limits are not raised. This is exactly the pressure that this lab wants to observe.</td>
+</tr>
+<tr>
+<td><strong>Filesystem lies</strong></td>
+<td><code>IOChaos: latency, fault, attrOverride, mistake</code></td>
+<td>—</td>
+<td><strong><code>toda</code>, a FUSE filesystem injected into the mount namespace</strong>, driven over JSON-RPC. It can add latency, return <code>EIO</code>, lie in <code>stat()</code>, or silently corrupt bytes. It needs <code>MKNOD</code> for <code>/dev/fuse</code>.</td>
+</tr>
+<tr>
+<td><strong>Slow disk under etcd</strong></td>
+<td><code>BlockChaos</code></td>
+<td>—</td>
+<td>A device-mapper delay or freeze on a block device. <strong>This is the honest way to give etcd a slow <code>fsync</code> without touching etcd.</strong> See <a href="#cannot-express">what neither tool can do</a>.</td>
+</tr>
+<tr>
+<td><strong>Clock skew</strong></td>
+<td><code>TimeChaos</code> (<code>timeOffset</code>, <code>clockIds</code>, <code>containerNames</code>)</td>
+<td>❌ <strong>none</strong></td>
+<td><code>ptrace</code> plus <strong>vDSO patching</strong>, described below. No time fault exists in the OSS <code>chaos-charts</code>. <code>time-chaos</code> is in the commercial catalogue of Harness only.</td>
+</tr>
+<tr>
+<td><strong>Kernel / syscall failure</strong></td>
+<td><code>KernelChaos</code> (<code>failKernRequest</code>, <code>failtype</code> 0=slab, 1=page, 2=bio, <code>callchain</code> predicates)</td>
+<td>❌ <strong>none</strong></td>
+<td>eBPF <strong>kprobe override</strong>, on the kernel’s own fault-injection points. It needs <code>bpfki.create=true</code>, Linux 4.18 or later, and <code>CONFIG_BPF_KPROBE_OVERRIDE=y</code>. <a href="#verify-first">Verify that first</a>.</td>
+</tr>
+<tr>
+<td><strong>HTTP-layer faults</strong></td>
+<td><code>HTTPChaos: abort, delay, replace, patch</code></td>
+<td><code>pod-http-latency</code>, <code>-reset-peer</code>, <code>-status-code</code>, <code>-modify-body</code>, <code>-modify-header</code></td>
+<td>Both are viable. They are useful in P9, against the mesh.</td>
+</tr>
+<tr>
+<td><strong>Node down / restart / drain</strong></td>
+<td>⚠️ <strong>no native node kind</strong></td>
+<td>✅ <code>node-poweroff</code>, <code>node-restart</code>, <code>node-drain</code>, <code>node-taint</code>, <code>kubelet-service-kill</code></td>
+<td>See <a href="#cannot-express">below</a>. On this lab the answer is <code>qm stop</code> on Proxmox. The SSH-key mechanism of Litmus is a hazard, and it is worth reading rather than running.</td>
+</tr>
+<tr>
+<td><strong>Bare-host / VM faults</strong></td>
+<td><code>PhysicalMachineChaos</code> plus <code>chaosd</code></td>
+<td>⚠️ VMware and cloud only</td>
+<td>This is the only path in either tool that reaches the <em>host</em> processes of a control-plane node. <strong>Cadence risk:</strong> <code>chaosd</code> went from v1.4.0 in February 2023 to v1.4.1 in April 2026. Do not build a required drill on it without testing it.</td>
+</tr>
+<tr>
+<td><strong>Steady-state hypothesis</strong></td>
+<td>⚠️ <code>StatusCheck</code>, and it is thin</td>
+<td>✅ <strong>best in class</strong>: 4 probe types × 5 modes</td>
+<td>This is the one reason why Litmus gets a session. See <a href="#litmus">Litmus</a>.</td>
+</tr>
+<tr>
+<td><strong>etcd corruption / restore</strong></td>
+<td>❌</td>
+<td>❌</td>
+<td><a href="#manual-drills">Manual</a>.</td>
+</tr>
+<tr>
+<td><strong>Control-plane quorum loss</strong></td>
+<td>⚠️ partial, and only via <code>chaosd</code></td>
+<td>❌</td>
+<td><a href="#manual-drills">Manual</a>.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="cannot-express"></a></p>
+<h2 id="what-neither-tool-can-do">What neither tool can do<a class="hl" href="#what-neither-tool-can-do" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Three gaps matter enough to state on their own. A phase file that assumes a CR exists for
+these will send the learner looking for one.</p>
+<p><strong>1. Node failure has no Chaos Mesh kind.</strong> There is no <code>NodeChaos</code>. You have three options.
+You can run <code>PhysicalMachineChaos</code> plus <code>chaosd</code> on the host. You can run <code>StressChaos</code> heavy
+enough to force eviction. Or you can run <strong><code>qm stop</code> on the Proxmox host</strong>, which is the
+right answer on this lab.</p>
+<p>Litmus does have real node faults, and they are genuinely its strongest area. But
+<code>node-restart</code> and <code>node-poweroff</code> require a <strong>Secret named <code>id-rsa</code> that holds an SSH
+private key for the node</strong>. That puts node-root credentials inside a Kubernetes Secret, and
+anything with <code>get secrets</code> in that namespace can read it. That directly contradicts the
+key-handling rule of the lab. <strong>Read the mechanism, discuss why it is a bad trade, and then
+use <code>qm stop</code>.</strong></p>
+<p><code>kubelet-service-kill</code> deserves the same treatment. The command of the helper pod is
+literally <code>sleep 10 &#x26;&#x26; systemctl stop kubelet &#x26;&#x26; sleep &#x3C;duration> &#x26;&#x26; systemctl start kubelet</code>, and it runs <strong>on the kubelet that it just stopped</strong>. If the helper is lost
+mid-experiment, then the node stays broken. That is excellent teaching material about
+self-referential blast radius. It is also a real footgun on a small lab.</p>
+<p><strong>2. No etcd-aware fault exists in either project.</strong> This was verified by enumerating all 36
+entries under <code>chaos-charts/faults/kubernetes/</code> and all 19 Chaos Mesh CRDs. The nearest
+adjacents are two. <code>BlockChaos</code> gives a device-mapper delay or freeze on the block device of
+etcd, which produces <code>fsync</code> latency, and that is legitimately useful. <code>chaosd process</code> sends
+SIGKILL to etcd. Corruption and restore are <a href="#manual-drills">manual</a>.</p>
+<p><strong>3. Control-plane quorum loss cannot be scripted honestly.</strong> In-cluster CRDs <em>can</em> select
+control-plane pods. But the kubelet immediately undoes a <code>PodKill</code> on a static pod, and
+<strong>that is a lesson about static pods, and not about quorum loss.</strong> The legitimate scripted
+approach is a <code>NetworkChaos partition</code> on etcd peer port 2380, between members. That gives
+you a good repeatable observation of what a minority member does. Actually losing quorum
+means stopping VMs.</p>
+<hr>
+<p><a id="manual-drills"></a></p>
+<h2 id="drills-that-stay-manual">Drills that stay manual<a class="hl" href="#drills-that-stay-manual" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>These drills stay manual for one reason. It is not that tooling is unavailable. It is that
+the tooling would hide the thing being learned.</p>
+<ol>
+<li><strong>etcd snapshot save and restore.</strong> Run <code>etcdctl snapshot save</code>. Restore to a fresh
+<code>--data-dir</code>, with a new <code>--initial-cluster-token</code>. Fix the static pod manifest, and watch
+the cluster come back. The learning is the <em>procedure and its ordering</em>. It is also the
+sinking realisation about what a stale snapshot means for everything created since.</li>
+<li><strong>etcd data corruption.</strong> Use <code>dd</code> on a page of <code>member/snap/db</code>. Then meet <code>etcdctl check</code>, a revision and consistency-index mismatch, and
+<code>--experimental-initial-corrupt-check</code>. Do this by hand. The point is the bbolt page
+layout, and what “corrupt” means to a Raft log. A CR would hide both.</li>
+<li><strong>Control-plane quorum loss and recovery.</strong> Stop 2 of the 3 control-plane VMs. Observe
+the read-only and unavailable behaviour. Then recover with <code>--force-new-cluster</code>, and
+rebuild the member list.</li>
+<li><strong>Version upgrade and migration.</strong> Run <code>kubeadm upgrade plan</code> and <code>apply</code>. Work through
+the kubelet and kubectl skew rules, an API deprecation, and a k0s upgrade. No chaos tool
+models any of it, because the failure modes are procedural rather than injected.</li>
+<li><strong>Botched rollout and rollback.</strong> Use a bad image, an impossible readiness probe, and a
+request that the node cannot satisfy. Then use <code>kubectl rollout status</code> and <code>undo</code>,
+<code>revisionHistoryLimit</code>, and <code>maxUnavailable</code> with <code>maxSurge</code>. <strong>The fault must be the
+learner’s own YAML.</strong> Injecting it externally removes exactly the skill being built, which
+is recognising your own mistake from the behaviour of the controller.</li>
+<li><strong>Certificate expiry.</strong> Run <code>kubeadm certs check-expiration</code>, then rotate the front-proxy
+and kubelet client certificates. This is explicitly <strong>not</strong> a <code>TimeChaos</code> drill, for two
+reasons. TimeChaos affects PID 1 and its children in one container only. And moving the
+node clock to force expiry will wreck etcd. Fake the expiry properly, or skip the drill.</li>
+<li><strong>Node join, and cordon then drain then uncordon.</strong> Do it by hand first, so that the
+learner watches <code>kubectl drain</code> fight PDBs and DaemonSets. <em>Then</em> script it with the
+Litmus <code>node-drain</code> fault, for repeatability.</li>
+</ol>
+<p><a id="borrowed-drills"></a></p>
+<h3 id="two-drills-this-strand-inherited-from-other-decisions">Two drills this strand inherited from other decisions<a class="hl" href="#two-drills-this-strand-inherited-from-other-decisions" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Corrupt the <code>caBundle</code> on a working admission webhook</strong>, and then diagnose it from the
+API server logs alone. With <code>failurePolicy: Fail</code> that is an outage, and the outage is the
+honest version: a broken admission webhook can wedge a cluster, and this is the place where
+wedging one costs nothing. From
+<a href="/k8s-academy/strands/build-mechanics/#webhook-tls"><code>build-mechanics.md</code></a>.</li>
+<li><strong>Boot the build guest on a different kernel than the nodes</strong>, and watch the eBPF artifact
+fail. You get either a verifier rejection or, much worse, a silently wrong field offset.
+From <a href="/k8s-academy/strands/build-mechanics/#kernel-lockstep"><code>build-mechanics.md</code></a>.</li>
+</ul>
+<hr>
+<p><a id="mechanisms"></a></p>
+<h2 id="the-internals-hook-one-linux-primitive-per-fault-class">The internals hook — one Linux primitive per fault class<a class="hl" href="#the-internals-hook-one-linux-primitive-per-fault-class" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This list is the reason why Chaos Mesh won. It is also a Linux-primitives syllabus in its own
+right. The architecture runs in one direction. <code>chaos-controller-manager</code> reconciles the CRDs
+and runs the admission webhooks. It talks over gRPC, with <strong>mTLS by default</strong>, on port 31767,
+to <code>chaos-daemon</code>. That daemon is a privileged DaemonSet, one per node. The daemon then
+reaches the kernel namespaces of the target container.</p>
+<p><strong>One mechanism unlocks everything.</strong> The daemon asks the <strong>CRI</strong> for the PID of the target
+container. It then enters the namespaces of that container from the host, with <code>nsexec -l -p /proc/&#x3C;pid>/ns/pid -m /proc/&#x3C;pid>/ns/mnt</code>. That is the <code>setns(2)</code> family. The fault then
+happens <em>inside</em> the namespace of the target. That is why it is contained to that container,
+and why it is invisible to the neighbours of that container on the same node.</p>
+<table>
+<thead>
+<tr>
+<th>Fault</th>
+<th>Primitive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NetworkChaos</code></td>
+<td>Traffic control, programmed <strong>in-process via netlink</strong> with <code>vishvananda/netlink</code> rather than by shelling out. It uses a <code>netem</code> qdisc for delay, loss, corruption and duplication, <code>tbf</code> for bandwidth, and <code>iptables</code> plus <code>ipset</code> for a partition. The teaching value is the qdisc hierarchy, the <code>prio</code> bands and the u32 filters. All of it is visible in <code>tc -s qdisc show</code>.</td>
+</tr>
+<tr>
+<td><code>StressChaos</code></td>
+<td><code>stress-ng</code>, <strong>paused and then resumed</strong>. The process therefore attaches to the cgroup of the target <em>before</em> it starts allocating. Pod limits are never modified, so the OOMKill is real.</td>
+</tr>
+<tr>
+<td><code>IOChaos</code></td>
+<td><strong><code>toda</code></strong>, a FUSE filesystem. It is injected into the mount namespace of the target, and driven over JSON-RPC 2.0. Every read and write now traverses a userspace filesystem that can lie.</td>
+</tr>
+<tr>
+<td><code>TimeChaos</code></td>
+<td><strong>The most instructive one.</strong> It calls <code>ptrace(PTRACE_ATTACH)</code> to stop the target. It finds the <strong>vDSO</strong> mapping in <code>/proc/&#x3C;pid>/maps</code>. It uses <code>process_vm_writev(2)</code> to write a <code>fake_clock_gettime</code>, plus its offset parameters, into a new mapping. Then it <strong>rewrites the <code>clock_gettime</code> entry in the vDSO to jump to the fake</strong>, and detaches. It patches the vDSO instead of using <code>LD_PRELOAD</code> <strong>because Go binaries parse the vDSO directly and never go through libc</strong>. That choice is also why it affects PID 1 and its children only, and why a process that <code>kubectl exec</code> starts later is untouched.</td>
+</tr>
+<tr>
+<td><code>DNSChaos</code></td>
+<td>CoreDNS, running the <code>k8s_dns_chaos</code> plugin. It returns <code>SERVFAIL</code> or a bogus address for matching names.</td>
+</tr>
+<tr>
+<td><code>KernelChaos</code></td>
+<td>eBPF with <strong>kprobe override</strong>, attached to the kernel’s own fault-injection points. You can filter by <code>callchain</code>, so that only allocations reached through a specific kernel call path fail. It is the deepest hook available in either tool.</td>
+</tr>
+<tr>
+<td><code>BlockChaos</code></td>
+<td>A device-mapper delay or freeze on a block device.</td>
+</tr>
+<tr>
+<td><code>PodChaos</code></td>
+<td>Three different layers of “the pod died”: an API <code>DELETE</code>, a runtime <code>StopContainer</code>, and the image rewritten to <code>pause</code>. <strong>That difference is itself the lesson.</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Litmus reaches the same kernel primitives by a different route. It uses <code>nsenter(1)</code>, and it
+shells out to <code>tc(8)</code>. It resolves cgroups by parsing <code>/proc/&#x3C;pid>/cgroup</code>, and its v1 and v2
+branching in <code>stress-helper.go</code> is worth reading. Cleanup is <code>tc qdisc delete dev &#x3C;if> root</code>.
+So <strong>if the helper pod dies first, then the qdisc is orphaned.</strong> A resident daemon does not
+have that failure mode.</p>
+<hr>
+<p><a id="install"></a></p>
+<h2 id="installing-chaos-mesh-minimised">Installing Chaos Mesh, minimised<a class="hl" href="#installing-chaos-mesh-minimised" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Budget 582Mi.</strong> The default install is 1350Mi, across three controller replicas, a
+dashboard and a DNS server. The dashboard is both the largest avoidable cost and the entire
+CVE surface.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">helm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> install</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaos-mesh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaos-mesh/chaos-mesh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaos-mesh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --create-namespace</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> controllerManager.replicaCount=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">1</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dashboard.create=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">false</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dnsServer.create=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">true</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaosDaemon.runtime=containerd</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaosDaemon.socketPath=/run/containerd/containerd.sock</span></span></code></pre>
+<ul>
+<li><strong><code>chaosDaemon.runtime</code> is a footgun, and not a preference.</strong> The chart still defaults to
+<code>docker</code> and <code>/var/run/docker.sock</code>. On Debian 13 with containerd, <strong>every runtime-touching
+fault fails silently-ish</strong> without the override.</li>
+<li><strong><code>dashboard.create=false</code> is also the security call.</strong> Chaos Mesh shipped four CVEs on
+2025-09-15, under the name “Chaotic Deputy”. <code>CVE-2025-59358</code> scores 7.5: an
+unauthenticated GraphQL debug server allows a cluster-wide DoS. <code>CVE-2025-59359</code>,
+<code>CVE-2025-59360</code> and <code>CVE-2025-59361</code> each score <strong>9.8</strong>: OS command injection allows full
+cluster takeover. All four are in the <code>CtrlServer</code> of the <strong>chaos-dashboard</strong>, and all four
+were fixed in v2.7.3. Turning the dashboard off costs nothing, and it removes the surface.
+<strong>This is not only a hardening default. It is a loop.</strong> <code>CVE-2025-59359</code> anchors the
+security-incident capstone of P10 (<a href="https://github.com/k3ii/k8s-academy/issues/15">#15</a>).
+There, the learner deliberately re-enables the dashboard on a pinned pre-2.7.3 install,
+exploits it, catches it with a Falco rule that they wrote, and <strong>remediates by returning to
+exactly the config on this line.</strong> Incident response then arrives at the hardening that is
+prescribed here, four phases earlier. So the P6 reader who wonders why the dashboard is off
+gets the answer as a P10 exercise, rather than as a footnote.</li>
+<li><strong>Set <code>resources.limits</code> explicitly on every component.</strong> The chart leaves limits unset on
+the controller manager, the dashboard and the DNS server. This node runs deliberately near
+its ceiling, and there the chart’s requests are a floor rather than a ceiling.</li>
+<li><strong><code>chaos-daemon</code> cannot be disabled</strong>, because it <em>is</em> the injector. It runs with
+<code>privileged: true</code> and <code>hostPID: true</code>, and it host-mounts <code>/sys</code> at <code>/host-sys</code>, plus
+<code>/lib/modules</code> and the runtime socket. If you drop privileged, then the capability set is
+<code>SYS_PTRACE, NET_ADMIN, NET_RAW, MKNOD, SYS_CHROOT, SYS_ADMIN, KILL, IPC_LOCK</code>. Read <em>why
+each one is needed</em> against the <a href="#mechanisms">mechanism table</a>. That reading is a better
+privilege lesson than any policy exercise.</li>
+<li><strong>No external dependencies.</strong> There is no database, because the embedded SQLite of the
+dashboard goes off with the dashboard. There is no Prometheus, and no cert-manager: webhook
+TLS is self-signed inline by the Helm <code>genCA</code> and <code>genSignedCert</code> functions, for 1825 days.</li>
+<li>Drop <code>dnsServer.create=true</code> and the install is 512Mi. But the DNS drills are required.</li>
+<li><strong><code>install.sh</code> is deprecated as of 2.8.2</strong>, so use Helm. The CRD API reference is off-site,
+at <code>chaos-mesh.dev/reference/master/</code>, and the docs sidebar does not link it.</li>
+<li><strong>This block is re-run at the start of every phase that needs it.</strong> It is not run once for
+the curriculum. Each phase provisions a fresh topology, so the install goes with the
+cluster when the cluster is destroyed. It is an exercise exactly once, in
+<a href="/k8s-academy/phases/06-kubelet-node/">P6</a>, where the <a href="#mechanisms">capability-to-mechanism
+reading</a> is done. Everywhere after that, it is one line of setup.</li>
+</ul>
+<p><a id="verify-first"></a></p>
+<h3 id="verify-before-promising-kernelchaos">Verify before promising KernelChaos<a class="hl" href="#verify-before-promising-kernelchaos" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> CONFIG_BPF_KPROBE_OVERRIDE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /boot/config-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">uname</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span></code></pre>
+<p>Run that on the Debian 13 guest, before any <code>KernelChaos</code> drill is written into a phase file.
+Treat KernelChaos as a <strong>stretch goal, and not as a required drill.</strong> Note also what the
+upstream docs say themselves: <em>“disabled by default. Do not use in production.”</em> It also
+needs <code>bpfki.create=true</code>, and that is a second DaemonSet.</p>
+<p><a id="litmus"></a></p>
+<h2 id="the-one-litmus-session">The one Litmus session<a class="hl" href="#the-one-litmus-session" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Use <code>litmus-helm/charts/litmus-core</code>. Its chart version and appVersion are both <strong>3.31.0</strong>,
+so it is actively versioned in lockstep with the main release. It is not a legacy leftover.
+It costs <strong>about 128Mi in total</strong>: one <code>chaos-operator</code> Deployment with requests equal to
+limits at 100m and 128Mi, the three CRDs (<code>chaosengine</code>, <code>chaosexperiment</code> and
+<code>chaosresult</code>), and <code>chaos-exporter</code>, which is off by default. Pair it with the
+<code>kubernetes-chaos</code> chart, which carries ChaosExperiment CRs and RBAC only and has no
+Deployment of its own. Then drive everything with <code>kubectl apply</code> of <code>ChaosEngine</code> CRs. Allow
+roughly 30 minutes to install it and tear it down.</p>
+<p><strong>Never install ChaosCenter.</strong> It costs 2.5GB to 3.8GB, which is 25% to 38% of the whole
+budget, and it buys a web UI. MongoDB is also still mandatory in 3.x, with hostile defaults:
+a <code>replicaset</code> architecture, <code>replicaCount: 3</code>, an 8Gi PVC per replica, <code>resources: {}</code>, and
+images pulled from <strong><code>bitnamilegacy/mongodb</code></strong> pinned to a 2022 chart. <code>litmusctl</code> is <em>not</em>
+the light path. It is a CLI alternative to the web UI, and it still registers against a
+running ChaosCenter GraphQL backend.</p>
+<p>The session covers exactly three things.</p>
+<ol>
+<li><strong>The probe model. This is the reason why the session exists.</strong> There are four probe
+types: <code>httpProbe</code>, <code>cmdProbe</code>, <code>k8sProbe</code> and <code>promProbe</code>. Each one runs in one of five
+modes: <code>SOT</code> (before), <code>EOT</code> (after), <code>Edge</code> (both), <code>Continuous</code> (polled throughout) or
+<code>OnChaos</code> (strictly during injection). Probe outcomes fold into the <code>ChaosResult</code> verdict.
+So <strong>a Litmus experiment fails when the hypothesis is violated</strong>, and not merely when the
+injection errors. That is the correct shape for a chaos experiment. The learner must own
+the steady-state hypothesis independently of any tooling. <code>StatusCheck</code> in Chaos Mesh is
+the thinner equivalent, so carry the concept back to it.</li>
+<li><strong><code>pod-network-partition</code> as a mechanism contrast.</strong> It is NetworkPolicy against
+iptables, and it shows why the layer matters.</li>
+<li><strong><code>kubelet-service-kill</code> as a blast-radius lesson.</strong> Read the command. Do not run it on a
+single-node lab.</li>
+</ol>
+<p><strong>Set <code>resources:</code> by hand on every transient pod.</strong> <code>RunnerInfo.Resources</code> and
+<code>ExperimentComponents.Resources</code> are both <code>json:"resources,omitempty"</code>, with no defaults. The
+shipped <code>ChaosExperiment</code> templates carry no <code>resources:</code> block either. So every runner,
+experiment and helper pod is <strong>BestEffort</strong>, unless you set
+<code>spec.components.runner.resources</code> and <code>spec.experiments[].spec.components.resources</code> in the
+<code>ChaosEngine</code>. On a node near its ceiling, those pods then silently compete with the very
+resource-pressure drills that you are observing.</p>
+<p>The documentation for the CRD-only path lives on
+<strong><code>litmuschaos.github.io/litmus/experiments/</code></strong>, and not on <code>docs.litmuschaos.io</code>. No primary
+doc says in one sentence that standalone <code>chaos-operator</code> is supported in 3.x. The conclusion
+rests on three things: the versioned <code>litmus-core</code> chart, the <code>ChaosEngine</code> CRD still
+shipping, and the <em>Construct Chaos Scenario YAML without ChaosCenter</em> user guide.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

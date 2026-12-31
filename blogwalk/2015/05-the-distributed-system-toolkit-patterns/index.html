@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Two of the three patterns are still patterns; one became a field · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2015/" style="color:inherit">2015</a><span>10</span></div><ol><li><a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/" class>Every version in this post is dead, and every rename in it is still law</a></li><li><a href="/k8s-academy/blogwalk/2015/02-resource-usage-monitoring-kubernetes/" class>The pipeline in this post is gone; the sentence describing the kubelet&#39;s role is still exact</a></li><li><a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/" class>Both runtimes this post promises to support are gone, and the promise underneath them was kept</a></li><li><a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/" class>The manifest in this post never parsed, and the stack it describes is no longer shipped at all</a></li><li><a href="/k8s-academy/blogwalk/2015/05-the-distributed-system-toolkit-patterns/" class="on">Two of the three patterns are still patterns; one became a field</a></li><li><a href="/k8s-academy/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work/" class>Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process</a></li><li><a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/" class>Every line of this post still runs, and the sentence it quotes to justify itself is gone</a></li><li><a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/" class>The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters</a></li><li><a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/" class>Nine features, six fates, and the one command in the post that never ran at all</a></li><li><a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/" class>The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2015/05-the-distributed-system-toolkit-patterns.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Two of the three patterns are still patterns; one became a field</h1></div><div class="prose"><p><a id="distributed-system-toolkit-patterns"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2015/06/the-distributed-system-toolkit-patterns/">The Distributed System ToolKit: Patterns for Composite Containers</a>,
+2015-06-29, Kubernetes pre-1.0 — three weeks before the 1.0 release.</p>
+<p><strong>As written</strong> — the argument first: a container image should be “analogous to a class in an
+object-oriented language”, so a pod of several containers is composition, and the reason to put
+them in one pod is that they need to share a filesystem and a network namespace. Then three
+examples, each one prose and a diagram — the post ships no manifests at all:</p>
+<ul>
+<li><strong>Sidecar</strong> — an <code>nginx</code> container serving files out of a volume, plus a <em>git synchronizer</em>
+container that pulls a repository into that same volume. Push to git, the site updates. Two
+images, separately built and separately reusable, sharing one filesystem.</li>
+<li><strong>Ambassador</strong> — an application that talks to a redis on <code>localhost</code>, and a proxy container in
+the same pod that splits reads from writes across a real redis cluster. The application’s
+configuration is <code>localhost</code>, forever, in every environment.</li>
+<li><strong>Adapter</strong> — several different applications each emitting monitoring data in its own format,
+each with a small container beside it that normalises the output to one interface, so the
+monitoring system sees a uniform fleet.</li>
+</ul>
+<p><strong>As it runs now</strong> — every word of it still runs. Same pod, same shared network namespace, same
+shared volume, same <code>localhost</code>. Eleven years and the three examples need no translation; this
+is the far end of the range from
+<a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/">the v1beta3 exercise</a>, where nothing ran at all.</p>
+<p>What changed is not the patterns. It is that <strong>the first one stopped being a pattern and became
+an API field</strong>, because a plain second container has two failure modes this post could not see
+in June 2015 — there was no Job object worth speaking of and no service mesh to be a sidecar of.</p>
+<ul>
+<li><strong>No defined startup order.</strong> Containers in <code>containers</code> start concurrently. A proxy that
+comes up after the application misses the application’s first outbound calls.</li>
+<li><strong>No defined shutdown order, and no notion of “not the point of the pod”.</strong> A container that
+never exits keeps its pod <code>Running</code> forever. Under a Deployment nobody notices. Under a Job it
+means the Job never completes.</li>
+</ul>
+<p><strong>The diff, and why</strong> — a native sidecar at the pin is an entry in <code>initContainers</code> carrying
+<code>restartPolicy: Always</code>. That placement is the whole design: it inherits <code>initContainers</code>’
+ordering guarantee — it is started, and becomes ready, before the containers after it — while
+<code>restartPolicy: Always</code> tells the kubelet it is long-running rather than a step that finishes,
+and that it should be terminated once the main containers are done and excluded from deciding
+whether the pod succeeded.</p>
+<p>Alpha in <strong>v1.28</strong> behind the <code>SidecarContainers</code> gate, beta and on by default in <strong>v1.29</strong>, GA
+in <strong>v1.33</strong>; <code>LegacySidecarContainers</code> removed in <strong>v1.34</strong>, and the <code>SidecarContainers</code> gate
+itself deleted from the codebase in <strong>v1.37</strong>. At the pin there is no gate to enable. KEP-753’s
+<code>kep.yaml</code> reads <code>status: implemented</code>, <code>stage: stable</code>.</p>
+<p>The decision behind it: the pattern had been load-bearing for eight years — meshes, log
+shippers, secret agents — while the API had no word for it, so every user of it rebuilt the same
+two workarounds. The field did not invent anything. It named something that already existed and
+handed the lifecycle problem to the kubelet, which is the only component positioned to solve it.</p>
+<p>Full release provenance in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a> — the removal
+releases there were confirmed by reading the source tree at each release tag, because
+Kubernetes’ own deprecation notices get their own removals wrong in both directions.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, fresh — not because this exercise
+wants a clean node but because you will not have a dirty one:
+<a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/">the logging exercise</a> tears the lab down when it
+finishes, and that takes any <code>solo</code> with it. Bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, then <code>ssh zain@10.10.10.180</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>First, confirm what did <em>not</em> change — the ambassador’s premise. One pod, two containers, one
+network namespace:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> amb</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=client</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --local</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=json</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">    -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '[{"op":"add","path":"/spec/containers/-","value":{"name":"app","image":"busybox","command":["sh","-c","sleep 3600"]}}]'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> amb</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wget</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -qO-</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> http://localhost/</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span></code></pre>
+</li>
+<li>
+<p>Now build the post’s sidecar the only way the post could have built it — a second entry in
+<code>containers</code> — and put it under a Job, so the lifecycle problem shows:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">batch/v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Job</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">legacy</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  template</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      restartPolicy</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Never</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      volumes</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">      - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">shared</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        emptyDir</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: {}</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      containers</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">      - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">worker</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        image</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">busybox</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        command</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"sh"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"-c"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"cat /shared/ready 2>/dev/null || echo 'NO CONFIG'; sleep 5; echo work done"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        volumeMounts</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [{</span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">shared</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">mountPath</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/shared</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}]</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">      - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">shipper</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        image</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">busybox</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        command</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"sh"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"-c"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"echo ready > /shared/ready; while true; do sleep 5; done"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        volumeMounts</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [{</span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">shared</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">mountPath</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/shared</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}]</span></span></code></pre>
+<p><code>kubectl apply -f legacy.yaml</code>, then watch for a full minute:
+<code>kubectl get job legacy -w</code>. In another shell:
+<code>kubectl logs job/legacy -c worker</code>.</p>
+</li>
+<li>
+<p>Delete it (<code>kubectl delete job legacy</code>) and re-apply the same two containers with one
+change — the shipper moves into <code>initContainers</code> and gains a restart policy:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">batch/v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Job</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">native</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  template</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      restartPolicy</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Never</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      volumes</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">      - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">shared</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        emptyDir</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: {}</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      initContainers</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">      - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">shipper</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        image</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">busybox</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        restartPolicy</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Always</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        command</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"sh"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"-c"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"echo ready > /shared/ready; while true; do sleep 5; done"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        volumeMounts</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [{</span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">shared</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">mountPath</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/shared</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}]</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      containers</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">      - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">worker</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        image</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">busybox</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        command</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"sh"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"-c"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"cat /shared/ready 2>/dev/null || echo 'NO CONFIG'; sleep 5; echo work done"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        volumeMounts</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [{</span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">shared</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">mountPath</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/shared</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}]</span></span></code></pre>
+<p><code>kubectl apply -f native.yaml</code>, then <code>kubectl get job native -w</code> and
+<code>kubectl logs job/native -c worker</code>.</p>
+</li>
+<li>
+<p>Ask the API where the field lives, and note that it is a <code>Container</code> field, not a new kind:
+<code>kubectl explain job.spec.template.spec.initContainers.restartPolicy</code>.</p>
+</li>
+<li>
+<p>Repeat step 2 several times if the worker printed <code>ready</code>. Startup order is <em>undefined</em>, not
+<em>reversed</em> — you are looking for the race, and on a quiet single node it will often go the
+convenient way.</p>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 1 succeeds: <code>app</code> fetches nginx on <code>localhost</code> with no service, no DNS, no
+port published. The ambassador pattern needs nothing that 2015 did not have.</p>
+<p>Step 2 fails in two ways at once, and only one of them is honest with you. The <code>worker</code> may
+print <code>NO CONFIG</code> — it started concurrently with the shipper and read the file before it
+existed. And whatever the worker prints, <code>kubectl get job legacy -w</code> never reaches
+<code>COMPLETIONS 1/1</code>: the pod stays <code>Running</code> because <code>shipper</code> is still alive, and the Job has no
+signal that <code>shipper</code> was never the point. Nothing errors. Nothing warns. It just sits
+there.</p>
+<p>Step 3, with the same two images and the same volume, prints <code>ready</code> every time — the sidecar
+is started and ready before <code>worker</code> begins — and the Job reaches <code>1/1</code> a few seconds after
+<code>worker</code> exits, because the kubelet terminates the sidecar once the main containers are done.</p>
+<p>One field. That is the entire difference, and it is the difference between a pattern you
+implement carefully and a guarantee you can rely on.</p>
+<p><strong>Read on</strong> — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/753-sidecar-containers">KEP-753</a>:
+find the alternatives that were rejected before <code>initContainers</code> + <code>restartPolicy</code> was chosen,
+and work out what a new top-level <code>sidecarContainers</code> list would have cost every existing
+consumer of the Pod API.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete pod amb; kubectl delete job native --ignore-not-found</code>. When
+you are done with the guest,
+<a href="/k8s-academy/strands/lab-topologies/#teardown">tear the lab down properly</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

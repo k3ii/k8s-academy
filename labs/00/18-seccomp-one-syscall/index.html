@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>18. A filter that kills on a syscall, not on a permission · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/00/" style="color:inherit">Phase 0 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/00/01-uts-namespace/" class data-key="lab-done-00-1"><span class="n">1</span><span>One flag, one thing hidden</span></a></li><li><a href="/k8s-academy/labs/00/02-pid-namespace-and-proc/" class data-key="lab-done-00-2"><span class="n">2</span><span>ps lies until you remount /proc</span></a></li><li><a href="/k8s-academy/labs/00/03-namespaces-are-inodes/" class data-key="lab-done-00-3"><span class="n">3</span><span>A namespace is a file you can point at</span></a></li><li><a href="/k8s-academy/labs/00/04-kill-pid-1/" class data-key="lab-done-00-4"><span class="n">4</span><span>Kill PID 1 and take the namespace with it</span></a></li><li><a href="/k8s-academy/labs/00/05-move-a-process-into-a-cgroup/" class data-key="lab-done-00-5"><span class="n">5</span><span>Membership is a write to a file</span></a></li><li><a href="/k8s-academy/labs/00/06-oom-inside-a-wall/" class data-key="lab-done-00-6"><span class="n">6</span><span>Chaos drill 0.C1 — OOMKilled while the host barely notices</span></a></li><li><a href="/k8s-academy/labs/00/07-cpu-max-throttles/" class data-key="lab-done-00-7"><span class="n">7</span><span>CPU limits throttle; they never kill</span></a></li><li><a href="/k8s-academy/labs/00/08-exhaust-the-pid-limit/" class data-key="lab-done-00-8"><span class="n">8</span><span>Chaos drill 0.C3 — fork-bomb a wall you built</span></a></li><li><a href="/k8s-academy/labs/00/09-link-address-route/" class data-key="lab-done-00-9"><span class="n">9</span><span>Three things must be true before a ping crosses</span></a></li><li><a href="/k8s-academy/labs/00/10-a-bridge-for-three/" class data-key="lab-done-00-10"><span class="n">10</span><span>A bridge is what replaces N² cables</span></a></li><li><a href="/k8s-academy/labs/00/11-masquerade-out/" class data-key="lab-done-00-11"><span class="n">11</span><span>The namespace reaches the internet through one NAT rule</span></a></li><li><a href="/k8s-academy/labs/00/12-cut-a-link-then-slow-it/" class data-key="lab-done-00-12"><span class="n">12</span><span>Chaos drill 0.C2 — sever a link, then merely delay it</span></a></li><li><a href="/k8s-academy/labs/00/13-overlayfs-by-hand/" class data-key="lab-done-00-13"><span class="n">13</span><span>Predict which layer a write lands in</span></a></li><li><a href="/k8s-academy/labs/00/14-pivot-root-vs-chroot/" class data-key="lab-done-00-14"><span class="n">14</span><span>The old root has to become unreachable, not just unused</span></a></li><li><a href="/k8s-academy/labs/00/15-mount-propagation/" class data-key="lab-done-00-15"><span class="n">15</span><span>Predict whether a mount crosses the namespace boundary</span></a></li><li><a href="/k8s-academy/labs/00/16-fill-the-upper-layer/" class data-key="lab-done-00-16"><span class="n">16</span><span>Chaos drill 0.C4 — the writable layer fills</span></a></li><li><a href="/k8s-academy/labs/00/17-drop-a-capability/" class data-key="lab-done-00-17"><span class="n">17</span><span>Drop one capability, lose one syscall</span></a></li><li><a href="/k8s-academy/labs/00/18-seccomp-one-syscall/" class="on" data-key="lab-done-00-18"><span class="n">18</span><span>A filter that kills on a syscall, not on a permission</span></a></li><li><a href="/k8s-academy/labs/00/19-the-privileged-delta/" class data-key="lab-done-00-19"><span class="n">19</span><span>Find one operation that only the privileged version can do</span></a></li><li><a href="/k8s-academy/labs/00/20-container-from-scratch/" class data-key="lab-done-00-20"><span class="n">20</span><span>A container with no container runtime</span></a></li><li><a href="/k8s-academy/labs/00/21-docker-flags-to-primitives/" class data-key="lab-done-00-21"><span class="n">21</span><span>Every container flag, mapped to the primitive it sets</span></a></li><li><a href="/k8s-academy/labs/00/22-find-your-container-in-config-json/" class data-key="lab-done-00-22"><span class="n">22</span><span>Find your script inside the OCI runtime spec</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 0.18</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/00/18-seccomp-one-syscall.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>A filter that kills on a syscall, not on a permission</h1></div><div class="prose"><p><a id="seccomp-one-syscall"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> seccomp denies by syscall number, whatever the privilege. A process running as root with every capability still dies on a filtered call. Capabilities and seccomp are two independent gates, and a program can pass one and fail the other.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#bare"><code>bare</code></a> is still up, and you are root. Do <a href="/k8s-academy/labs/00/17-drop-a-capability/">lab 17</a> first.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>In lab 17 you took away a permission. Seccomp works differently: it doesn’t care who you are, only which syscall you make. Its default symptom is also different. The process doesn’t get an error message, it just dies. That’s why a seccomp denial often looks like an unexplained crash. Knowing both gates is the frame for attacking containers in <a href="/k8s-academy/phases/10-security/">Phase 10</a>.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You need a way to install a filter without writing a BPF program by hand. This lab uses a transient systemd <strong>service</strong>: <code>systemd-run</code> without <code>--scope</code>. <code>SystemCallFilter=</code> is an execution setting, so it only applies to services. A <code>--scope</code> unit wraps a process that’s already running and ignores it.</p>
+<p>The filter lists both <code>mkdir</code> and <code>mkdirat</code>. Depending on the libc and the tool, <code>mkdir</code> can reach the kernel through either one.</p>
+<details class="admonition info">
+<summary>Prefer to write it yourself?</summary>
+<p>A short C program can install the same filter with <code>libseccomp</code> (<code>apt install libseccomp-dev</code>), using <code>seccomp_rule_add(ctx, SCMP_ACT_KILL, SCMP_SYS(mkdir), 0)</code> and the same for <code>mkdirat</code>. It proves the same thing.</p>
+</details>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-make-a-directory-with-no-filter">1. Make a directory with no filter<a class="hl" href="#1-make-a-directory-with-no-filter" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mkdir</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/works</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>it succeeds. You are root, with all capabilities and no filter.</p>
+</details>
+<h3 id="2-deny-mkdir-with-the-default-kill-action">2. Deny <code>mkdir</code> with the default kill action<a class="hl" href="#2-deny-mkdir-with-the-default-kill-action" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">systemd-run</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --pty</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --collect</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> SystemCallFilter='~mkdir mkdirat'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  mkdir</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/blocked</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">dmesg</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">      # the audit line naming the syscall</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li><code>mkdir</code> prints nothing. <code>systemd-run</code> reports the service finished with result <code>signal</code>, and the main process was killed with <strong><code>SYS</code></strong> (<code>SIGSYS</code>, signal 31), not <code>EPERM</code>.</li>
+<li><code>dmesg</code> has an audit line with <code>sig=31</code> and the syscall number.</li>
+<li><code>/tmp/blocked</code> doesn’t exist.</li>
+</ul>
+<p><strong>Why:</strong> there’s no error return, no <code>errno</code>, and no chance for the program to handle it. That’s why a seccomp denial often shows up as a crash, not a permission message. Run directly in a shell, the same death shows as exit status 159 (128 + 31).</p>
+<h3 id="3-switch-the-action-to-return-eperm">3. Switch the action to “return <code>EPERM</code>”<a class="hl" href="#3-switch-the-action-to-return-eperm" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">systemd-run</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --pty</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --collect</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> SystemCallFilter='~mkdir mkdirat'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> SystemCallErrorNumber=EPERM</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  mkdir</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/blocked</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>mkdir: cannot create directory '/tmp/blocked': Operation not permitted</code>. This time the call returns <code>-EPERM</code>, and the program can carry on.</p>
+</details>
+<h3 id="4-confirm-the-process-was-still-fully-privileged">4. Confirm the process was still fully privileged<a class="hl" href="#4-confirm-the-process-was-still-fully-privileged" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Read the state from inside a filtered service, then from your own shell:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">systemd-run</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --pty</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --collect</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> SystemCallFilter='~mkdir mkdirat'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^(Seccomp|Seccomp_filters|CapEff)'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /proc/self/status</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^(Seccomp|Seccomp_filters|CapEff)'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /proc/self/status</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>Inside, <code>Seccomp</code> is <code>2</code> (filter mode) and <code>Seccomp_filters</code> is at least <code>1</code>. Outside, both are <code>0</code>.</li>
+<li><code>CapEff</code> is the same full mask in both. Privilege was never the question.</li>
+</ul>
+<h3 id="5-name-the-two-gates-in-your-own-words">5. Name the two gates in your own words<a class="hl" href="#5-name-the-two-gates-in-your-own-words" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Compare with <a href="/k8s-academy/labs/00/17-drop-a-capability/">lab 17</a>. There, the process lost a capability and the kernel refused one kind of socket. Here, the process kept every capability and the kernel refused one syscall number.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>one sentence in your notes for each gate.</p>
+</details>
+<h3 id="6-try-to-remove-the-filter">6. Try to remove the filter<a class="hl" href="#6-try-to-remove-the-filter" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>From inside the filtered process, try to remove the filter.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>you can’t. This is deliberate: a filter is one-way.</p>
+</details>
+<p><strong>Why:</strong> because a filter can’t be removed, the kernel requires <code>no_new_privs</code> before an unprivileged process may install one.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>Capabilities ask <em>may this process do X</em>. Seccomp asks <em>may this process make call number N</em>.</p>
+</blockquote>
+<p>A container hardened with one and not the other has closed only one of two doors. You’ll attack from that angle in <a href="/k8s-academy/phases/10-security/">Phase 10</a>.</p>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The two actions and their two very different symptoms (<code>SIGSYS</code> versus <code>EPERM</code>).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The takeaway line that tells the two gates apart.</li>
+</ul>
+<details class="admonition question">
+<summary>Check yourself</summary>
+<p>A program inside a container exits with status 159 and prints nothing. <code>CapEff</code> is full. What should you suspect first?</p>
+<details class="admonition success">
+<summary>Answer</summary>
+<p>A seccomp filter with a kill action. 159 is 128+31, which is <code>SIGSYS</code>. Check <code>dmesg</code> for the audit line that names the syscall.</p>
+</details>
+</details>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The filter dies with its service, and <code>--collect</code> removes the unit. Remove the test directory:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rmdir</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/works</span></span></code></pre>
+<p>Keep the guest up for the next lab.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-00-18" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/00/17-drop-a-capability/">← 17. Drop one capability, lose one syscall</a><a href="/k8s-academy/labs/00/19-the-privileged-delta/">19. Find one operation that only the privileged version can do →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

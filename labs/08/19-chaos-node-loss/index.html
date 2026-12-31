@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>19. Chaos drill 8.C4 — lose a node with a volume attached · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/08/" style="color:inherit">Phase 8 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/08/01-predict-the-bind/" class data-key="lab-done-08-1"><span class="n">1</span><span>Predict which PV a PVC will bind to</span></a></li><li><a href="/k8s-academy/labs/08/02-released-not-available/" class data-key="lab-done-08-2"><span class="n">2</span><span>A released PV does not return to the pool</span></a></li><li><a href="/k8s-academy/labs/08/03-rewrite-a-claimref/" class data-key="lab-done-08-3"><span class="n">3</span><span>Binding is reconciled state, not a transaction</span></a></li><li><a href="/k8s-academy/labs/08/04-delayed-binding-observed/" class data-key="lab-done-08-4"><span class="n">4</span><span>Delayed binding, observed delaying something</span></a></li><li><a href="/k8s-academy/labs/08/05-zone-mismatch-by-construction/" class data-key="lab-done-08-5"><span class="n">5</span><span>Build the failure that delayed binding prevents</span></a></li><li><a href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/" class data-key="lab-solved-08-06"><span class="n">6</span><span>Five Claims, All Pending</span><span class="kind-dot" title="Challenge"></span></a></li><li><a href="/k8s-academy/labs/08/07-volume-to-mount-trace/" class data-key="lab-done-08-7"><span class="n">7</span><span>Follow one volume down to a mount line</span></a></li><li><a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/" class data-key="lab-done-08-8"><span class="n">8</span><span>Unmount a volume out from under a running pod</span></a></li><li><a href="/k8s-academy/labs/08/09-expansion-two-phase/" class data-key="lab-done-08-9"><span class="n">9</span><span>Expansion is two phases, and you can get stuck between them</span></a></li><li><a href="/k8s-academy/labs/08/10-snapshot-and-restore/" class data-key="lab-done-08-10"><span class="n">10</span><span>Snapshot a volume, destroy the source, restore from it</span></a></li><li><a href="/k8s-academy/labs/08/11-finalizer-deadlock/" class data-key="lab-done-08-11"><span class="n">11</span><span>A PVC that will not delete, cleared correctly</span></a></li><li><a href="/k8s-academy/labs/08/12-csi-driver-sanity/" class data-key="lab-done-08-12"><span class="n">12</span><span>A CSI driver that passes csi-sanity, with no Kubernetes anywhere</span></a></li><li><a href="/k8s-academy/labs/08/13-csi-driver-in-cluster/" class data-key="lab-done-08-13"><span class="n">13</span><span>Deploy the driver with its sidecars and provision a volume with it</span></a></li><li><a href="/k8s-academy/labs/08/14-chaos-slow-disk/" class data-key="lab-done-08-14"><span class="n">14</span><span>Chaos drill 8.C1 — a slow disk under a live workload</span></a></li><li><a href="/k8s-academy/labs/08/15-chaos-io-errors/" class data-key="lab-done-08-15"><span class="n">15</span><span>Chaos drill 8.C2 — I/O errors on a fraction of calls</span></a></li><li><a href="/k8s-academy/labs/08/16-chaos-detach-failure/" class data-key="lab-done-08-16"><span class="n">16</span><span>Chaos drill 8.C3 — make your own driver refuse to unstage</span></a></li><li><a href="/k8s-academy/labs/08/17-chaos-disk-fill/" class data-key="lab-done-08-17"><span class="n">17</span><span>Chaos drill 8.C5 — fill the disk</span></a></li><li><a href="/k8s-academy/labs/08/18-chaos-kubelet-restart/" class data-key="lab-done-08-18"><span class="n">18</span><span>Chaos drill 8.C6 — restart the kubelet with mounts held</span></a></li><li><a href="/k8s-academy/labs/08/19-chaos-node-loss/" class="on" data-key="lab-done-08-19"><span class="n">19</span><span>Chaos drill 8.C4 — lose a node with a volume attached</span></a></li><li><a href="/k8s-academy/labs/08/20-cka-drill-block/" class data-key="lab-done-08-20"><span class="n">20</span><span>The CKA drill block, as a timed harness</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 8.19</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/08/19-chaos-node-loss.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Chaos drill 8.C4 — lose a node with a volume attached</h1></div><div class="prose"><p><a id="chaos-node-loss"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> how long the cluster takes to give up on a volume attached to a dead node, what governs each part of that time, and why the volume doesn’t come back on another node in this lab.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, continued from <a href="/k8s-academy/labs/08/18-chaos-kubelet-restart/">8.C6</a>, with your driver deployed. <strong>This drill ends the cluster.</strong> Have <a href="/k8s-academy/phases/08-storage/#m8-4">module 8.4’s reading answer</a> to hand.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This is <a href="/k8s-academy/phases/08-storage/#chaos">drill 8.C4</a>. <strong>It is the drill to spend real time on.</strong> It is the storage failure you are most likely to meet in production, its duration is surprising, and it can’t be scripted. <strong><a href="/k8s-academy/phases/08-storage/#gate">The gate</a> names it explicitly</strong>: if you can’t explain the delay and name what governs it, the phase isn’t finished.</p>
+<p>The fault is manual. <a href="/k8s-academy/strands/chaos/#cannot-express">Chaos Mesh has no native node-failure kind</a>, and Litmus’s substitute wants an SSH private key in a Secret, which is a hazard worth reading about rather than running. Here you run <code>qm stop</code> on Proxmox, which is as real as node loss gets.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-run-a-pod-on-the-worker-with-your-drivers-volume">1. Run a pod on the worker with your driver’s volume<a class="hl" href="#1-run-a-pod-on-the-worker-with-your-drivers-volume" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>A Deployment, so you can watch the controller try to replace the pod:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c4</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: data, namespace: c4}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: &#x3C;your driver's StorageClass></span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteOnce]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: {requests: {storage: 1Gi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Deployment</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: holder, namespace: c4}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  replicas: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: {matchLabels: {app: holder}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: {labels: {app: holder}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        image: debian:trixie-slim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        command: ["sleep", "infinity"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: {requests: {memory: 8Mi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        volumeMounts: [{name: data, mountPath: /data}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      volumes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: data</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        persistentVolumeClaim: {claimName: data}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c4</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> holder</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c4</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>one pod <code>Running</code> on <code>pair-worker</code>.</p>
+</details>
+<h3 id="2-record-the-attachment-state-before-the-fault">2. Record the attachment state before the fault<a class="hl" href="#2-record-the-attachment-state-before-the-fault" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> volumeattachment</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pair-worker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.volumesInUse}{"\n"}{.status.volumesAttached}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c4</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> data</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.volumeName}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">) </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.nodeAffinity}{"\n"}'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>One <code>VolumeAttachment</code> for <code>pair-worker</code>, <code>ATTACHED</code> <code>true</code>, and the volume in both <code>volumesInUse</code> and <code>volumesAttached</code>.</li>
+<li>An empty <code>nodeAffinity</code>. Your driver reports no topology, so its PVs aren’t pinned to a node in the API. The data still is: it lives in a directory on the worker’s disk.</li>
+</ul>
+<p>⚠️ <strong>If there is no <code>VolumeAttachment</code>:</strong> your driver’s <code>CSIDriver</code> has <code>attachRequired: false</code> (see <a href="/k8s-academy/labs/08/16-chaos-detach-failure/">8.C3</a>). Run the drill anyway and follow <code>volumesInUse</code> in place of the attachment.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-open-the-watches">1. Open the watches<a class="hl" href="#1-open-the-watches" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>One terminal each, with timestamps. Keep them running through every step:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> while</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> read</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> l</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">date</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> +%T) </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> volumeattachment</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> while</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> read</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> l</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">date</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> +%T) </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c4</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> while</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> read</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> l</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">date</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> +%T) </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>both nodes <code>Ready</code>, one attachment, one <code>Running</code> pod.</p>
+</details>
+<h3 id="2-stop-the-worker">2. Stop the worker<a class="hl" href="#2-stop-the-worker" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The worker’s vmid is its last octet, <code>131</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hopper</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">date</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> +%T</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">qm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> stop</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 131</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the command returns at once. Write down the time; it is zero on your clock.</p>
+</details>
+<h3 id="3-mark-the-node-going-notready">3. Mark the node going <code>NotReady</code><a class="hl" href="#3-mark-the-node-going-notready" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pair-worker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/Taints/,/Unschedulable/p;/Conditions/,/Addresses/p'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>about 50 seconds after zero, the node goes <code>NotReady</code> and its conditions turn <code>Unknown</code> with <code>Kubelet stopped posting node status</code>. The taints <code>node.kubernetes.io/unreachable:NoExecute</code> and <code>:NoSchedule</code> appear.</p>
+</details>
+<p><strong>Why 50 seconds:</strong> that is the controller manager’s <code>--node-monitor-grace-period</code> default in 1.35.</p>
+<h3 id="4-mark-the-pods-deletion">4. Mark the pod’s deletion<a class="hl" href="#4-mark-the-pods-deletion" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c4</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns=NAME:.metadata.name,NODE:.spec.nodeName,DELETED:.metadata.deletionTimestamp,STATUS:.status.phase</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>about 5 minutes after the taint, the pod gets a <code>deletionTimestamp</code> and shows <code>Terminating</code>. It stays <code>Terminating</code>. The Deployment creates a replacement, which stays <code>Pending</code>.</p>
+</details>
+<p><strong>Why 5 minutes:</strong> every pod gets a default toleration for <code>unreachable:NoExecute</code> with <code>tolerationSeconds: 300</code>. When it runs out, the taint manager deletes the pod. Nothing can finish that deletion: the kubelet that would confirm the container stopped is dead.</p>
+<p><strong>Why <code>Pending</code>:</strong> <code>pair-cp</code> is tainted, and <code>pair-worker</code> is unreachable. Read the replacement’s events to confirm it.</p>
+<h3 id="5-watch-the-volumeattachment-not-move">5. Watch the <code>VolumeAttachment</code> not move<a class="hl" href="#5-watch-the-volumeattachment-not-move" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Wait 10 minutes past the pod’s deletion timestamp:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> volumeattachment</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pair-worker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.volumesInUse}{"\n"}'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>still <code>ATTACHED</code> <code>true</code>, and the volume still in <code>volumesInUse</code>. <strong>Left alone, it stays like this for ever.</strong></p>
+</details>
+<p><strong>Why:</strong> the attach/detach controller only detaches a volume when no pod on that node wants it. A pod that is <code>Terminating</code> still counts until its containers are confirmed stopped, and no one can confirm that now. The 6-minute force-detach timer you read about hasn’t even started.</p>
+<h3 id="6-force-delete-the-stuck-pod">6. Force-delete the stuck pod<a class="hl" href="#6-force-delete-the-stuck-pod" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>This is the operator’s move: you are telling the API that the pod is gone, which only you know.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">date</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> +%T</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c4</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">the</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> Terminating</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> po</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">d</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --grace-period=0</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --force</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-controller-manager</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> detach</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>about 6 minutes after the force-delete, the controller logs <code>this volume is not safe to detach, but maxWaitForUnmountDuration expired, force detaching</code>, and the <code>VolumeAttachment</code> is deleted.</p>
+</details>
+<p><strong>Why 6 minutes:</strong> the controller waits for the kubelet to report the volume unmounted. On an unhealthy node it gives up after <code>maxWaitForUnmountDuration</code>, a hard-coded 6 minutes in <code>attach_detach_controller.go</code>. No flag sets that time. The only related flag is <code>--disable-force-detach-on-timeout</code> (default <code>false</code>), which turns the force-detach off completely. Compare with your module 8.4 answer: <code>--attach-detach-reconcile-sync-period</code> (default <code>1m</code>) re-checks attachments, but it is not what sets this delay.</p>
+<h3 id="7-add-up-the-timeline">7. Add up the timeline<a class="hl" href="#7-add-up-the-timeline" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Fill in the wall-clock from zero.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>roughly:</p>
+</details>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>After zero</th>
+<th>Governed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node <code>NotReady</code>, taints added</td>
+<td>~50s</td>
+<td><code>--node-monitor-grace-period</code> (50s)</td>
+</tr>
+<tr>
+<td>Pod <code>Terminating</code></td>
+<td>~5m50s</td>
+<td>default <code>tolerationSeconds: 300</code></td>
+</tr>
+<tr>
+<td>Pod gone from the API</td>
+<td>never, until you force-delete it</td>
+<td>nothing: an operator decision</td>
+</tr>
+<tr>
+<td><code>VolumeAttachment</code> deleted</td>
+<td>force-delete + ~6m</td>
+<td><code>maxWaitForUnmountDuration</code> (6m, hard-coded)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8-reason-about-reattachment">8. Reason about reattachment<a class="hl" href="#8-reason-about-reattachment" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The phase’s original framing asks how long until the volume is reattached elsewhere. <strong>In this lab it never is, and that’s the more useful answer.</strong></p>
+<details class="expect">
+<summary>Expect</summary>
+<p>the replacement is still <code>Pending</code>, even with the attachment gone. Every backend here (<code>hostPath</code>, <code>local-path-provisioner</code> and your own driver) is node-local. A <code>local-path</code> PV carries node affinity for the dead node, so its pod can never schedule elsewhere. Your driver’s PV carries none, so a pod could be placed on another node, but the data it expects is in a directory on a powered-off disk.</p>
+</details>
+<p><strong>Measure the detach timeline, which is real. Reason about the reattachment, which you can’t observe here.</strong> Don’t add a topology to chase it: the blocker is storage locality, not node count.</p>
+<h3 id="9-start-the-node-and-watch-it-reconcile">9. Start the node and watch it reconcile<a class="hl" href="#9-start-the-node-and-watch-it-reconcile" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hopper</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">date</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> +%T</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">qm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> start</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 131</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the node returns to <code>Ready</code> within a couple of minutes, and the unreachable taints go. The kubelet finds the old pod’s container and mounts with no pod in the API, and cleans them up. The <code>Pending</code> replacement schedules on <code>pair-worker</code>, a new <code>VolumeAttachment</code> appears, and the pod starts with its data intact.</p>
+</details>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>A dead node pins its volumes until a person declares its pods gone. The timers only start after that: 50 seconds to notice, 5 minutes to evict, and 6 minutes to force-detach once the pod is truly deleted. With node-local storage, a detach doesn’t move the data.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The timeline with timestamps, and what governs each part.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why the <code>VolumeAttachment</code> never cleared until you force-deleted the pod.</li>
+<li class="task-list-item"><input type="checkbox" disabled> One paragraph on why node-local storage turns a node failure into a data-placement problem. The gate asks for exactly this.</li>
+</ul>
+<details class="admonition question">
+<summary>Check yourself</summary>
+<p>What could an operator do instead of force-deleting pods one at a time, when they know a node is gone for good?</p>
+<details class="admonition success">
+<summary>Answer</summary>
+<p>Put the <code>node.kubernetes.io/out-of-service=nodeshutdown:NoExecute</code> taint on the node (GA since 1.28). Pods without a matching toleration are deleted at once, even the ones that are <code>Terminating</code>. The attach/detach controller then detaches their volumes immediately, without the 6-minute wait. Like the force-delete, it is a claim that the node is really down, and only the operator can make it.</p>
+</details>
+</details>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The phase’s cluster ends here:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hopper</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tofu</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> labs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> destroy</span></span></code></pre>
+<p>Then clear the build caches too, per <a href="/k8s-academy/strands/build-mechanics/#p5-split">the disk arithmetic</a>: run <code>go clean -modcache</code> and <code>docker system prune</code> on <code>forge</code>.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-08-19" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/08/18-chaos-kubelet-restart/">← 18. Chaos drill 8.C6 — restart the kubelet with mounts held</a><a href="/k8s-academy/labs/08/20-cka-drill-block/">20. The CKA drill block, as a timed harness →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

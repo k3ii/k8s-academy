@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2016/" style="color:inherit">2016</a><span>15</span></div><ol><li><a href="/k8s-academy/blogwalk/2016/01-simple-leader-election-with-kubernetes/" class>The trick in this post is now an API kind, and the object it borrowed is deprecated</a></li><li><a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/" class>The label in this post is still served, the name is gone, and the spreading it calls automatic is not a guarantee</a></li><li><a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/" class>Nothing in this post&#39;s fences ran as printed, and the manifest they were meant to create is three kinds of dead</a></li><li><a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/" class>Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone</a></li><li><a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/" class>Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes</a></li><li><a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/" class>The annotation in this post still applies cleanly and has never done anything, and the architecture it describes is now on the API&#39;s own list of what it cannot do</a></li><li><a href="/k8s-academy/blogwalk/2016/07-autoscaling-in-kubernetes/" class>The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms</a></li><li><a href="/k8s-academy/blogwalk/2016/08-security-best-practices-kubernetes-deployment/" class>The project marked this post partly obsolete without saying which part, its one still-exact snippet is the one nobody should use, and its example manifest contradicts its own table</a></li><li><a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/" class>The three stages in this post are still exactly right, all five of its own links are dead, and the hole its join command left open was renamed rather than closed</a></li><li><a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/" class>This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them</a></li><li><a href="/k8s-academy/blogwalk/2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes/" class>The canonical location this post promoted is unreachable from every page of the current documentation, and what outlived it is a label set the same documentation says nothing reads</a></li><li><a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/" class="on">The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha</a></li><li><a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/" class>Both switches this post asks you to set have been removed</a></li><li><a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/" class>Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates</a></li><li><a href="/k8s-academy/blogwalk/2016/15-kubernetes-supports-openapi/" class>The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#podandcontainerstatsfromcri">PodAndContainerStatsFromCRI</a></li><li class="d2"><a href="#componentslis">ComponentSLIs</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha</h1></div><div class="prose"><p><a id="visualize-kubelet-performance-with-node-dashboard"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2016/11/visualize-kubelet-performance-with-node-dashboard/">Visualize Kubelet Performance with Node Dashboard</a>,
+2016-11-17, Kubernetes v1.4 — Zhou Fang of Google, for SIG Node. This is the only post in the year
+that the project has explicitly marked dead in the post’s own body, which makes the interesting
+question not <em>what replaced the tool</em> but <em>what of it survived into the binary</em>.</p>
+<p><strong>As written</strong> — the post carries an editor’s note above its first paragraph:</p>
+<blockquote>
+<p><em>Since this article was published, the Node Performance Dashboard was retired and is no longer
+available.</em></p>
+<p><em>This retirement happened in early 2019, as part of the</em> <code>kubernetes/contrib</code>
+<em>repository deprecation.</em></p>
+</blockquote>
+<p>Read past it, because the post underneath is doing something more durable than hosting a web page.
+It starts from a measurement problem. Kubernetes had two published benchmarks:</p>
+<blockquote>
+<p><strong>* API responsiveness</strong> : 99% of all API calls return in less than 1s.
+<strong>* Pod startup time</strong> : 99% of pods and their containers (with pre-pulled images) start within 5s.</p>
+</blockquote>
+<p>and only cluster-level tests to check them against:</p>
+<blockquote>
+<p>Prior to 1.4 release, we’ve only measured and defined these at the cluster level, opening up the
+risk that other factors could influence the results.</p>
+</blockquote>
+<p>So the post adds node-isolated tests, collects resource usage from <em>“a standalone cAdvisor pod for
+flexible monitoring interval (comparing with Kubelet integrated cAdvisor)”</em>, and — the part that
+matters — decomposes pod startup into eight timestamps, six of which it obtains by <strong>parsing the
+kubelet’s log</strong>:</p>
+<blockquote>
+<ul>
+<li>“create” (in test): the test creates pods through API client;</li>
+<li>“running” (in test): the test watches that pods are running from API server;</li>
+<li>“pod_config_change”: pod config change detected by Kubelet SyncLoop;</li>
+<li>“runtime_manager”: runtime manager starts to create containers;</li>
+<li>“infra_container_start”: the infra container of a pod starts;</li>
+<li>“container_start’: the container of a pod starts;</li>
+<li>“pod_running”: a pod is running;</li>
+<li>“pod_status_running”: status manager updates status for a running pod;</li>
+</ul>
+</blockquote>
+<p>That decomposition immediately earns its keep. Comparing two builds of identical code, the post
+finds a 40-second spread in 99th-percentile startup latency, drills into the time series, and lands
+on a specific cause:</p>
+<blockquote>
+<p>We figure out this latency is introduced due to the query per second (QPS) limits of Kubelet to
+the API server (default is 5). After being aware of this, we find in additional tests that by
+increasing QPS limits, curve “running” gradually converges with “pod_running’, and results in
+much lower latency. Therefore the previous e2e test pod startup results reflect the combined
+latency of both Kubelet and time of uploading status, the performance of Kubelet is thus
+under-estimated.</p>
+</blockquote>
+<p>And it forecasts its own replacement:</p>
+<blockquote>
+<p>In future we plan to use events in Kubernetes which has a fixed log format to collect tracing
+data more conveniently. Instead of extracting existing log entries, then you can insert your own
+tracing probes inside Kubelet and obtain the break-down latency of each segment.</p>
+</blockquote>
+<p><strong>As it runs now</strong> — the tool is gone as advertised. <code>node-perf-dash</code> has <strong>zero</strong> occurrences
+anywhere under <code>docs/</code> at the pin, and so does <code>node-perf</code>. The post’s link to the kubelet’s
+documentation, <code>/docs/admin/kubelet/</code>, also has zero occurrences; the page now lives at
+<code>docs/reference/command-line-tools-reference/kubelet.md</code>.</p>
+<p>The two benchmarks are gone from the documentation too. Search the pin for <code>99% of</code> and you get
+<strong>nothing</strong> — neither the one-second API figure nor the five-second startup figure appears anywhere
+under <code>docs/</code>. The numbers the post organised itself around are not published targets any more.</p>
+<p>What replaced them is a different shape of claim. The kubelet emits the post’s decomposition as
+first-class histograms, and the pin’s metrics reference prints them four in a row:</p>
+<blockquote>
+<p><code>kubelet_pod_start_duration_seconds</code> — Duration in seconds from kubelet seeing a pod for the
+first time to the pod starting to run</p>
+<p><code>kubelet_pod_start_sli_duration_seconds</code> — Duration in seconds to start a pod, excluding time to
+pull images and run init containers, measured from pod creation timestamp to when all its
+containers are reported as started and observed via watch</p>
+<p><code>kubelet_pod_start_total_duration_seconds</code> — Duration in seconds to start a pod since creation,
+including time to pull images and run init containers, measured from pod creation timestamp to
+when all its containers are reported as started and observed via watch</p>
+<p><code>kubelet_pod_status_sync_duration_seconds</code> — Duration in seconds to sync a pod status update.
+Measures time from detection of a change to pod status until the API is successfully updated for
+that pod, even if multiple intevening changes to pod status occur.</p>
+<p>— <code>docs/reference/instrumentation/metrics.md:2786-2812</code>, help text as printed</p>
+</blockquote>
+<p>Line them up against the post’s probe list and the mapping is one to one. <code>pod_config_change</code> →
+<code>pod_running</code> is <code>kubelet_pod_start_duration_seconds</code>. <code>create</code> → <code>running</code> is
+<code>kubelet_pod_start_total_duration_seconds</code>. The status-manager segment the post diagnosed as the
+bottleneck is <code>kubelet_pod_status_sync_duration_seconds</code>, its own histogram. And the third one is
+the post’s segment with image pulls removed — the measurement the post’s <em>“with pre-pulled images”</em>
+parenthetical was trying to approximate by hand.</p>
+<p>Every one of the four is marked <code>Stability Level: ALPHA</code>, and every one is served on plain
+<code>/metrics</code>.</p>
+<p>The bottleneck itself was fixed. The post found a default of 5; the pin’s kubelet configuration
+reference says:</p>
+<blockquote>
+<p><code>kubeAPIQPS</code> is the QPS to use while talking with kubernetes apiserver. Default: 50</p>
+<p>— <code>docs/reference/config-api/kubelet-config.v1beta1.md:1198-1199</code></p>
+</blockquote>
+<p>Tenfold, with <code>kubeAPIBurst</code> at 100 alongside it.</p>
+<p>Two further things changed under the post’s feet. The first is what alpha means for a metric. The
+pin publishes a lifecycle the post had no equivalent of:</p>
+<blockquote>
+<p>Alpha metric → Beta metric → Stable metric → Deprecated metric → Hidden metric → Deleted metric</p>
+<p>Alpha metrics have no stability guarantees. These metrics can be modified or deleted at any time.</p>
+<p>— <code>docs/concepts/cluster-administration/system-metrics.md:60-64</code></p>
+</blockquote>
+<p>with a rule that decides how long a rename gives you warning, graded by stability — <em>“<strong>ALPHA</strong>
+metrics can be hidden or removed in the same release in which they are deprecated”</em> (<code>:96</code>). So the
+four histograms carrying the post’s decomposition sit in the one tier that is allowed to vanish
+without notice, ten years after the decomposition was published.</p>
+<p>The second is that the post’s <em>“standalone cAdvisor pod … comparing with Kubelet integrated
+cAdvisor”</em> choice has been overtaken from the other side. The integrated one is now the deprecated
+one:</p>
+<blockquote>
+<p>As of Kubernetes v1.37, cAdvisor-based pod and container metrics collection in the kubelet is
+deprecated. CRI runtimes that do not support the required metrics will lose pod and container
+level metrics collection when this feature reaches general availability (GA).</p>
+<p>— <code>docs/reference/instrumentation/cri-pod-container-metrics.md:39-43</code></p>
+</blockquote>
+<p>and the endpoint named after cAdvisor is explicitly no longer promised to be cAdvisor:</p>
+<blockquote>
+<p>The kubelet queries the CRI runtime for pod and container metrics via the <code>ListPodSandboxMetrics</code>
+RPC and serves them on the <code>/metrics/cadvisor</code> endpoint. This replaces the cAdvisor-based
+collection at the pod and container level while preserving the same endpoint path and metric
+names.</p>
+<p>— <code>docs/reference/instrumentation/cri-pod-container-metrics.md:60-64</code></p>
+</blockquote>
+<p>which is why a metric exists whose only job is to say which of the two you are actually reading:
+<em>“The kubelet exposes a <code>kubelet_metrics_provider</code> metric with a <code>provider</code> label set to either
+<code>cri</code> or <code>cadvisor</code>”</em> (<code>:69-71</code>).</p>
+<p><strong>The diff, and why</strong> — this is the case where <strong>the post was right, the fix shipped, and the
+artifact still died</strong> — and the reason the artifact died is the same reason the fix survived.</p>
+<p>Separate the two things the post produced. One is a web application: a Go service, a set of charts,
+a hostname, a build index, and a scraper that parsed kubelet log lines to recover timestamps. The
+other is a <em>claim about what pod startup is made of</em> — that the number everyone was quoting
+conflated the kubelet’s work with the time taken to upload a status, and that the kubelet was being
+blamed for the second.</p>
+<p>Only one of those can move into the binary. The dashboard lived in <code>kubernetes/contrib</code>, outside
+the release, parsing a log format nothing promised to keep stable; the post says as much when it
+plans to stop <em>“extracting existing log entries”</em>. A consumer that depends on an unversioned
+by-product of somebody else’s logging is not a component, it is a guess that keeps working, and it
+stopped working the way such guesses always do — the repository holding it was deprecated, and
+nothing in the release noticed. The claim, by contrast, could be answered by instrumenting the
+thing itself, which is exactly what the post asked for in its <em>Future Work</em>: probes inside the
+kubelet rather than a parser outside it. That request was granted, and the granting is why there is
+no dashboard: once the kubelet emits the segments, the visualiser is somebody else’s Prometheus.</p>
+<p>So the retirement note at the top of the post is accurate and misleading at once. Accurate: the URL
+is dead. Misleading: it reads like a failure, and the post got what it wanted.</p>
+<p>What it did not get is a promise. The decomposition arrived as four alpha metrics and has stayed
+alpha across every release since, which by the pin’s own lifecycle means it can be renamed or
+deleted in a single release with no deprecation period. A reader building on it today is in a
+recognisably similar position to the post’s author: depending on an interface the project has
+declined to guarantee. The difference — and it is the whole difference — is that this one is
+<em>inside</em> the binary, versioned with it, and documented as unstable rather than undocumented and
+assumed stable. That is a smaller promise, honestly labelled, and it has now outlived the tool that
+asked for it by seven years.</p>
+<p>One artifact of the drift is worth naming, because it is the kind of thing that makes a reader
+doubt the whole page. The scheduler’s requested-resources metrics are documented like this:</p>
+<blockquote>
+<p>The metrics are exposed at the HTTP endpoint <code>/metrics/resources</code>. […]</p>
+<p>On Kubernetes 1.21 you must use the <code>--show-hidden-metrics-for-version=1.20</code> flag to expose these
+alpha stability metrics.</p>
+<p>— <code>docs/concepts/cluster-administration/system-metrics.md:171-176</code></p>
+</blockquote>
+<p>Two traps in six lines. The instruction is addressed to a release sixteen behind the pin and is
+carried unqualified in current documentation. And the endpoint is <code>/metrics/resources</code>, <strong>plural</strong>,
+on the <strong>kube-scheduler</strong> — one letter and one component away from the kubelet’s
+<code>/metrics/resource</code>, singular, which is a different endpoint serving different data. The plural
+spelling appears in exactly three lines at the pin, all three of them these.</p>
+<p>Resource usage — cAdvisor, the summary API, <code>metrics-server</code> and the four endpoints that carry
+them — is
+<a href="/k8s-academy/blogwalk/2015/02-resource-usage-monitoring-kubernetes/">the 2015 monitoring post’s subject</a> and is
+settled there. This exercise stays on the latency side: what the kubelet says about its own
+operations, and how much that saying is worth.</p>
+<p><strong>The ladder</strong> — the two gates a reader chasing this post’s replacement will meet. Neither belongs
+to the post, which announced a tool and not a feature; both decide what the reader’s own kubelet
+will answer.</p>
+<p>The gate that decides whether <code>/metrics/cadvisor</code> is cAdvisor:</p>
+<h2 id="podandcontainerstatsfromcri">PodAndContainerStatsFromCRI<a class="hl" href="#podandcontainerstatsfromcri" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.23 – v1.36</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p>Fourteen releases at alpha, and the promotion to beta lands on the pinned release itself — with the
+default still <code>false</code>. This is the rarer kind of beta: available and off. The prose page calls it
+<em>“a beta feature”</em> in its second sentence and the reader who takes that as “enabled” will read
+cAdvisor’s numbers all afternoon while looking for CRI’s.</p>
+<p>The gate that decides whether <code>/metrics/slis</code> exists:</p>
+<h2 id="componentslis">ComponentSLIs<a class="hl" href="#componentslis" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.26 – v1.26</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.27 – v1.31</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>v1.32 – v1.34</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code> is declared at file level, and the last release the file names is v1.34 — three
+before the pin. The gate is gone; you cannot set it either way. Yet the page describing the endpoint
+still says <em>“The <code>ComponentSLIs</code> feature gate defaults to enabled for each Kubernetes component as
+of v1.27”</em> (<code>docs/reference/instrumentation/slis.md:19-21</code>) and still renders a feature-state
+banner keyed to it. The endpoint is unconditional now, which is the outcome the sentence was
+describing; the sentence just hasn’t been told it won.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, fresh. One node, one kubelet, and
+every question here is about what that kubelet says about itself. Bring the guest up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, install Kubernetes with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, then
+<code>ssh zain@10.10.10.180</code>.</p>
+<p>Nothing is installed on top. The post’s dashboard is unreachable and its charts are screenshots;
+what the exercise measures is the metric surface the pinned kubelet ships with.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Find the post’s decomposition. Set <code>N</code> once and reuse it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">N</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].metadata.name}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^# HELP kubelet_pod_start'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^# HELP kubelet_pod_status_sync'</span></span></code></pre>
+<p>Four <code># HELP</code> lines. Each carries a bracketed stability marker; read what it says and hold onto
+it for step 9.</p>
+</li>
+<li>
+<p>Produce a startup event and watch which histograms move. Capture the counts first:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubelet_pod_start_(duration|total_duration|sli_duration)_seconds_count'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/before</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> p1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=registry.k8s.io/pause:3.10</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/p1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubelet_pod_start_(duration|total_duration|sli_duration)_seconds_count'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/after</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">diff</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/before</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/after</span></span></code></pre>
+<p>Not all three necessarily advance by one. Before reading the diff, predict which do, from the
+help text in step 1 — in particular, which of them requires the kubelet to have <em>observed the
+pod via watch</em> rather than merely started it.</p>
+</li>
+<li>
+<p>Recover the post’s central finding — that a single startup number conflates two different
+waits — by reading the sums rather than the counts:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubelet_pod_start_(duration|total_duration)_seconds_sum'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubelet_pod_status_sync_duration_seconds_sum'</span></span></code></pre>
+<p>The post had to plot two curves and observe that one lagged the other. Say which subtraction of
+these three numbers is the post’s <em>“combined latency of both Kubelet and time of uploading
+status”</em> minus the kubelet’s own part, and why that subtraction is only approximately the thing
+the post plotted.</p>
+</li>
+<li>
+<p>Make the difference visible by making the image pull expensive, which is the segment
+<code>sli_duration</code> exists to exclude:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> p2</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=docker.io/library/debian:bookworm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --command</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 3600</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/p2</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=300s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubelet_pod_start_(sli_duration|total_duration)_seconds_bucket'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -30</span></span></code></pre>
+<p>Two histograms over the same event, differing by the pull. Identify the bucket each landed in
+and state which of the post’s two published benchmarks — the one-second or the five-second
+figure — would have been reported as met or missed depending purely on which metric you chose.</p>
+</li>
+<li>
+<p>Check the post’s diagnosed bottleneck against your own kubelet’s setting, rather than against
+the documented default:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeAPIQPS</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeAPIBurst</span></span></code></pre>
+<p>Compare with the post’s <em>“default is 5”</em> and with the pin’s documented default of 50. If your
+value is neither, find what set it — the kubelet config file on the node is where kubeadm writes
+its answer.</p>
+</li>
+<li>
+<p>Establish that these endpoints are not one permission but two. Read the pin’s own mapping first:</p>
+<blockquote>
+<p>| Kubelet API | resource | subresource |
+| <code>/stats/*</code> | nodes | stats |
+| <code>/metrics/*</code> | nodes | metrics |
+| <em>all others</em> | nodes | proxy |</p>
+<p>— <code>docs/reference/access-authn-authz/kubelet-authn-authz.md:66-72</code></p>
+</blockquote>
+<p>then test whether the split is reachable through the path you have been using:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> serviceaccount</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> reader</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clusterrole</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> metrics-only</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --resource=nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --subresource=metrics</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --verb=get</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clusterrolebinding</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> reader-metrics</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --clusterrole=metrics-only</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --serviceaccount=default:reader</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes/metrics</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=system:serviceaccount:default:reader</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes/proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">   --as=system:serviceaccount:default:reader</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=system:serviceaccount:default:reader</span></span></code></pre>
+<p>The last command fails despite the second-to-last succeeding on <code>nodes/metrics</code>. Explain the
+failure in terms of which authorizer is refusing: the API server deciding whether you may use
+the node proxy at all, or the kubelet deciding which of its paths you may read.</p>
+</li>
+<li>
+<p>Read the warning that makes step 6 more than bookkeeping:</p>
+<blockquote>
+<p><strong>get</strong> permission on <code>nodes/proxy</code> is not a read-only permission, and authorizes executing
+commands in any container running on the node.</p>
+<p>— <code>docs/reference/access-authn-authz/kubelet-authn-authz.md:81-84</code></p>
+</blockquote>
+<p>Every <code>kubectl get --raw .../proxy/...</code> in this exercise is exercising that permission. Say what
+a monitoring agent should be granted instead, given the subresource table in step 6, and what it
+would then have to do differently to reach the kubelet.</p>
+</li>
+<li>
+<p>Settle which of two nearly-identical endpoint names belongs to which component:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics/resource"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics/resources"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/metrics/resources"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+<p>One serves, one 404s on the kubelet, and the third asks the API server for the scheduler’s
+plural-spelled endpoint and will not find it there either. Work out from the results which
+component you would have to reach, and on which port, to see <code>kube_pod_resource_request</code>.</p>
+</li>
+<li>
+<p>Test the lifecycle rule from <code>system-metrics.md</code> against a metric that has actually been through
+it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'Deprecated since'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'Deprecated since'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\[ALPHA\]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\[STABLE\]'</span></span></code></pre>
+<p>Count how many of the kubelet’s metrics carry each marker. Then answer the question that decides
+whether the post’s decomposition is safe to build on: for a metric marked <code>[ALPHA]</code>, how much
+notice does the documented lifecycle oblige the project to give you before the name disappears?</p>
+</li>
+<li>
+<p>Determine which source is behind the endpoint named after cAdvisor on <em>your</em> node:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet_metrics_provider</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> featureGates</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A5</span></span></code></pre>
+<p>If the provider metric is absent or reports <code>cadvisor</code>, reconcile that with the ladder above —
+which stage the gate reached at this release, and what its default is. Do not enable the gate;
+the point is that a beta feature named in prose as beta is off, and that the endpoint’s name
+tells you nothing either way.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubelet_'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubelet_pod_start.*_count'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics/slis"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubernetes_healthcheck'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes/proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=system:serviceaccount:default:reader</span></span></code></pre>
+<p>Several hundred kubelet metrics, the pod-start counters showing your two pods, a populated
+<code>/metrics/slis</code> on an endpoint whose feature gate no longer exists, and a <code>no</code> from the last
+command.</p>
+<p>By the end you should be able to state the post’s finding without the post: that pod startup time,
+quoted as one number, is at least three measurements, and that choosing among them changes whether
+a cluster passes. You should also be able to say why the dashboard’s death is not evidence against
+the post — and to point at the exact tier of the metric lifecycle that the post’s surviving
+contribution has never left.</p>
+<p><strong>Read on</strong> — the pin’s
+<a href="https://kubernetes.io/docs/reference/instrumentation/metrics/">metrics reference</a> lists every
+metric with its stability level and the endpoint that serves it. Filter it to the kubelet and
+answer: of the metrics the kubelet serves, how many are <code>STABLE</code>, and does the set of stable ones
+include anything at all about how long the kubelet takes to do its work? Then say what that implies
+about writing an alert on kubelet latency.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete pod p1 p2 --ignore-not-found</code> and
+<code>kubectl delete clusterrolebinding reader-metrics; kubectl delete clusterrole metrics-only; kubectl delete serviceaccount reader</code> if you are keeping the node, otherwise
+<a href="/k8s-academy/strands/lab-topologies/#teardown">the teardown step</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

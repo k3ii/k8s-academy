@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2016/" style="color:inherit">2016</a><span>15</span></div><ol><li><a href="/k8s-academy/blogwalk/2016/01-simple-leader-election-with-kubernetes/" class>The trick in this post is now an API kind, and the object it borrowed is deprecated</a></li><li><a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/" class>The label in this post is still served, the name is gone, and the spreading it calls automatic is not a guarantee</a></li><li><a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/" class>Nothing in this post&#39;s fences ran as printed, and the manifest they were meant to create is three kinds of dead</a></li><li><a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/" class="on">Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone</a></li><li><a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/" class>Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes</a></li><li><a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/" class>The annotation in this post still applies cleanly and has never done anything, and the architecture it describes is now on the API&#39;s own list of what it cannot do</a></li><li><a href="/k8s-academy/blogwalk/2016/07-autoscaling-in-kubernetes/" class>The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms</a></li><li><a href="/k8s-academy/blogwalk/2016/08-security-best-practices-kubernetes-deployment/" class>The project marked this post partly obsolete without saying which part, its one still-exact snippet is the one nobody should use, and its example manifest contradicts its own table</a></li><li><a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/" class>The three stages in this post are still exactly right, all five of its own links are dead, and the hole its join command left open was renamed rather than closed</a></li><li><a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/" class>This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them</a></li><li><a href="/k8s-academy/blogwalk/2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes/" class>The canonical location this post promoted is unreachable from every page of the current documentation, and what outlived it is a label set the same documentation says nothing reads</a></li><li><a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/" class>The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha</a></li><li><a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/" class>Both switches this post asks you to set have been removed</a></li><li><a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/" class>Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates</a></li><li><a href="/k8s-academy/blogwalk/2016/15-kubernetes-supports-openapi/" class>The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2016/04-using-deployment-objects-with.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone</h1></div><div class="prose"><p><a id="using-deployment-objects-with"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2016/04/using-deployment-objects-with/">Using Deployment objects with Kubernetes 1.2</a>,
+2016-04-01, Kubernetes v1.2 — the seventh instalment of the <em>Five days of Kubernetes 1.2</em> series,
+written while Deployment was still beta. The post says so itself, in a note under the conclusion:
+<em>“In Kubernetes 1.2, Deployment (beta release) is now feature-complete and enabled by default.”</em></p>
+<p><strong>As written</strong> — the post opens by asking why Deployments are needed at all, and answers with a
+comparison:</p>
+<blockquote>
+<p>Compared with kubectl rolling-update, Deployment API is much faster, is declarative, is
+implemented server-side and has more features (for example, you can rollback to any previous
+revision even after the rolling update is done).</p>
+</blockquote>
+<p>Then five commands, in order, and no manifest anywhere. First, serve the demo’s static site out of
+a checkout of the website repository:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl proxy --www=docs/user-guide/update-demo/local/ &#x26;</span></span></code></pre>
+<p>with the reader told to visit <code>http://localhost:8001/static/</code>. Then create the app:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl run update-demo</span></span>
+<span class="line"><span>--image=gcr.io/google\_containers/update-demo:nautilus --port=80 -l name=update-demo</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>deployment “update-demo” created</span></span></code></pre>
+<p>Then scale it, edit it, and break it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl scale deployment/update-demo --replicas=4</span></span>
+<span class="line"><span>deployment "update-demo" scaled</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>$ kubectl edit deployment/update-demo</span></span></code></pre>
+<p>— changing <code>.spec.template.spec.containers[0].image</code> from <code>nautilus</code> to <code>kitty</code>, a tag that does not
+exist. The post’s account of what happens next is one sentence:</p>
+<blockquote>
+<p>If you look closer, you’ll find that the pods with the new “kitty” tagged image stays pending. The
+Deployment automatically stops the rollout if it’s failing.</p>
+</blockquote>
+<p>and the fix is one command:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl rollout undo deployment/update-demo</span></span>
+<span class="line"><span>deployment "update-demo" rolled back</span></span></code></pre>
+<p>A footnote explains how <code>kubectl run</code> decides what to create:</p>
+<blockquote>
+<p>The “—generator” flag can be used with “kubectl run” to generate other types of resources, for
+example, set it to “run/v1” to create a Replication Controller, which was the default in 1.1 and
+1.0, and to “run-pod/v1” to create a Pod, such as for —restart=Never pods.</p>
+</blockquote>
+<p><strong>As it runs now</strong> — four different fates, and the second is the one that will cost you an
+afternoon if you do not separate it from the first.</p>
+<ol>
+<li><strong>Still exact.</strong> <code>kubectl proxy --www=DIR</code> is intact at the pin, down to the two defaults the
+post relies on without naming them: <code>-p, --port int</code> is <code>Default: 8001</code> and <code>-P, --www-prefix string</code> is <code>Default: "/static/"</code>, so <code>http://localhost:8001/static/</code> is still the right URL. The
+reference even keeps an example of the pairing, <code>kubectl proxy --www=/my/files --www-prefix=/static/</code>. <code>kubectl scale</code>, <code>kubectl edit</code>, <code>kubectl describe</code> and <code>kubectl rollout undo</code> — including <code>--to-revision</code> — are all still there, spelled as printed.</li>
+<li><strong>Succeeds, and creates something else.</strong> <code>kubectl run</code> no longer creates a Deployment. Its
+synopsis at the pin is <em>“Create and run a particular image in a pod”</em>, and every example it
+carries produces a Pod. The post’s flags all survive — <code>--image</code>, <code>--port</code>, and <code>-l</code> as the
+shorthand for <code>--labels</code> — so the command exits zero and prints a creation message. It is the
+<em>kind</em> that changed, silently, and the next command in the post is the one that notices.</li>
+<li><strong>Errors outright.</strong> <code>kubectl scale deployment/update-demo</code> and <code>kubectl edit deployment/update-demo</code> both fail, because there is no Deployment to scale or edit. <code>--generator</code>
+is gone from <code>kubectl run</code> entirely, so the footnote’s escape hatch is not a deprecated flag but
+an unknown one. And the API version any 2016 Deployment manifest carries is not served:
+<em>“The <strong>extensions/v1beta1</strong>, <strong>apps/v1beta1</strong>, and <strong>apps/v1beta2</strong> API versions of Deployment
+are no longer served as of v1.16.”</em></li>
+<li><strong>Not recoverable, and worth saying so.</strong> The post’s step 3 asks you to fetch
+<code>github.com/kubernetes/kubernetes.github.io/tree/master/docs/user-guide/update-demo</code>. That
+repository was renamed, and there is no <code>user-guide/update-demo</code> in the pinned tree; across all
+of <code>content/en/docs</code> the string <code>kubernetes.github.io</code> survives in exactly one file. Five of the
+post’s six internal doc links — <code>/docs/getting-started-guides/</code>, <code>/docs/user-guide/prereqs/</code>,
+<code>/docs/user-guide/update-demo</code>, <code>/docs/user-guide/deployments/</code>, <code>/docs/user-guide/replicasets/</code>
+— resolve to nothing at the pin. So the little website of pod cards cannot be brought back, and
+<em>Do</em> does not pretend otherwise: it serves a directory of your own through the same flag, which
+is the part of the demo that still works.</li>
+</ol>
+<p>The image path is its own small archaeology. <code>gcr.io/google_containers</code> survives in the whole pinned
+docs tree in exactly one file, a ConfigMap task page, where it appears twice. <code>k8s.gcr.io</code>, the registry that
+replaced it, appears <strong>zero</strong> times, having been scrubbed in favour of <code>registry.k8s.io</code> across 47
+files. Whether the old path still answers is not something this repository can tell you, so <em>Do</em>
+runs the post’s image reference and has you report what the kubelet says rather than being told in
+advance.</p>
+<p><strong>The diff, and why</strong> — the post broke, but not where it looks like it broke. Every individual
+command still parses; what came apart is the sentence that justifies them. Take the four claims in
+it one at a time.</p>
+<p><em>“Compared with kubectl rolling-update”</em> — there is nothing to compare against. <code>kubectl rolling-update</code> is not deprecated in the pinned reference; it is absent. The generated command
+directory holds <code>kubectl_rollout</code> and nothing matching <code>rolling</code>. The post’s framing question —
+<em>why would we need Deployments?</em> — is one no reader can now ask, because the alternative it was
+arguing against left no trace in the documentation. This is the ordinary fate of a post written to
+persuade rather than to instruct: the argument decays faster than the commands.</p>
+<p><em>“is implemented server-side”</em> — this is the claim that actually broke, and the mechanism is
+precise. In <code>extensions/v1beta1</code> a rollback was a write to the object: you set <code>spec.rollbackTo</code> and
+the controller performed the revert. The deprecation guide’s notable-changes list for the move to
+<code>apps/v1</code> opens with <code>spec.rollbackTo</code> <strong>is removed</strong>, and across the entire pinned docs tree the
+string <code>rollbackTo</code> survives in exactly one file — that list. It is not in the <code>apps/v1</code> Deployment
+API reference, because there is no such field to document. Meanwhile <code>kubectl rollout undo</code> still
+works and the concept page still shows it printing <code>deployment.apps/nginx-deployment rolled back</code>.
+So the operation the post singles out as <em>server-side</em> is the one operation that stopped being a
+field, while keeping its command intact — the most misleading possible combination. The pinned
+documentation never says who computes the revert now, which is why <em>Do</em> settles it with
+<code>--dry-run=client</code> instead of asserting it.</p>
+<p><em>“you can rollback to any previous revision”</em> — literally true when written, and literally false
+now, by a default. The same notable-changes list records that <code>spec.revisionHistoryLimit</code> <em>“now
+defaults to <code>10</code> (the default in <code>apps/v1beta1</code> was <code>2</code>, the default in <code>extensions/v1beta1</code> was to
+retain all)”</em>. Retain all is what makes <em>any previous revision</em> a true sentence. Ten is what makes
+it a true sentence about the last ten. The concept page adds the sharp end of it: <em>“Explicitly
+setting this field to 0, will result in cleaning up all the history of your Deployment thus that
+Deployment will not be able to roll back.”</em> The feature the post sells hardest is the one that
+quietly acquired a ceiling.</p>
+<p><em>“The Deployment automatically stops the rollout if it’s failing”</em> — here the pin contradicts
+itself, and the disagreement is the most useful thing in the exercise. <code>deployment.md</code> carries a
+note beside a stuck <code>ImagePullBackOff</code> rollout saying <em>“The Deployment controller stops the bad
+rollout automatically, and stops scaling up the new ReplicaSet. This depends on the rollingUpdate
+parameters (<code>maxUnavailable</code> specifically) that you have specified.”</em> Almost nine hundred lines further down, the same page says <em>“Kubernetes takes no action on a stalled Deployment other than to report a status
+condition with <code>reason: ProgressDeadlineExceeded</code>. Higher level orchestrators can take advantage of
+it and act accordingly, for example, rollback the Deployment to its previous version.”</em> Both
+sentences are in the pinned tree at one commit and they do not describe the same system. Read
+together, what they mean is that nothing <em>stops</em>: the new ReplicaSet simply cannot grow past
+<code>maxSurge</code> while the old one cannot shrink past <code>maxUnavailable</code>, so a failing rollout stalls
+against arithmetic. That is not a decision, and in 2016 it was not even reported — the deadline
+that produces the condition did not exist, since <code>spec.progressDeadlineSeconds</code> <em>“now defaults to
+<code>600</code> seconds (the default in <code>extensions/v1beta1</code> was no deadline)”</em>. So the post described an
+emergent stall as though it were a safety mechanism; ten years later a report arrived, and the
+mechanism still has not.</p>
+<p>The arithmetic itself moved, which matters for the post’s other promise — <em>“without a service
+outage”</em>. <code>maxSurge</code> and <code>maxUnavailable</code> <em>“now default to <code>25%</code> (the default in <code>extensions/v1beta1</code>
+was <code>1</code>)”</em>, with <code>maxUnavailable</code> computed <em>“by rounding down”</em> and <code>maxSurge</code> <em>“by rounding up”</em>. At
+the post’s four replicas the two eras agree: one and one either way. At the single replica the post
+starts with, they do not. Twenty-five percent of one rounds down to zero unavailable and up to one
+surge, so the replacement must be Ready before the original goes; an absolute <code>1</code> permitted the
+original to go first. The post’s outage-free claim is truer now than when it was made, at exactly
+the replica count where it was making it.</p>
+<p>One more redefinition sits under the screenshots. <code>.status.replicas</code> in the <code>apps/v1</code> reference is
+<em>“Total number of non-terminating pods targeted by this deployment”</em>, and terminating pods are
+counted separately in a field that did not exist for the post’s first nine years:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.33 – v1.34</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.35 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>DeploymentReplicaSetTerminatingReplicas</code> is beta and <strong>on</strong> at the pin — the API reference says so
+in the field’s own description, <em>“This is a beta field and requires enabling
+DeploymentReplicaSetTerminatingReplicas feature (enabled by default)”</em> — so <code>.status.terminatingReplicas</code>
+is readable on a v1.37 cluster with no flags touched. The gate file declares no <code>removed:</code> and no
+<code>former_titles:</code>. What it buys a reader of this post is the missing half of <em>“the update seems
+stuck”</em>: the concept page notes that terminating pods <em>“may take a long time to terminate”</em> so <em>“the
+total number of all pods can temporarily exceed <code>.spec.replicas</code>”</em>. The 2016 reader watching four
+cards on a web page had no field that distinguished a pod on its way up from one on its way out.
+<code>kubectl get pods</code> did not tell them, and neither did the Deployment’s status.</p>
+<p>Finally, the post’s own output betrays its era in a way the pinned documentation has not finished
+cleaning up. The post describes a pod as <code>update-demo-1326485872-a4key</code>; the middle segment is the
+<code>pod-template-hash</code>, and it is a decimal number. At the pin the same page that documents the label
+shows it as <code>pod-template-hash=75675f5897</code> on pods named <code>nginx-deployment-75675f5897-7ci7o</code> — and
+then, four hundred lines further down, still prints <code>pod-template-hash=1159050644</code> and
+<code>nginx-deployment-1564180365-70iae</code> inside two sample outputs it never regenerated, one of them
+alongside a <code>QoS Tier:</code> block that <code>kubectl describe</code> has not emitted in years. The current
+Deployment page carries both eras of hash, which is a fair warning about how much of any
+documentation tree is a screenshot of an older cluster.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, fresh. One node is enough: the whole
+exercise is four tiny pods and a great deal of reading of <code>.status</code>, and nothing here depends on
+scheduling across nodes. Bring the guest up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, install Kubernetes with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, then
+<code>ssh zain@10.10.10.180</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Prove the survivor, then prove what it cannot serve. Make a directory with one file in it —
+<code>mkdir -p ~/www &#x26;&#x26; echo 'still here' > ~/www/index.html</code> — and run <code>kubectl proxy --www=$HOME/www &#x26;</code>, with no other flags. <code>curl -s localhost:8001/static/</code>. Then look for what the post actually
+pointed the flag at: is there a <code>docs/user-guide/update-demo/local/</code> anywhere you can obtain?
+Write down where you looked. Kill the proxy when you are done reading step 2’s output.</p>
+</li>
+<li>
+<p>Run the post’s create command verbatim, era image and all, and then ask what appeared:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl run update-demo --image=gcr.io/google_containers/update-demo:nautilus --port=80 -l name=update-demo</span></span>
+<span class="line"><span>kubectl get all -l name=update-demo</span></span>
+<span class="line"><span>kubectl get pod update-demo -o jsonpath='{.status.containerStatuses[0].state}{"\n"}'</span></span></code></pre>
+<p>Record two things separately: what kind of object the first command reports creating, and what
+the container’s state is. These are different failures and only one of them is about the image.</p>
+</li>
+<li>
+<p>Continue the post as written, both commands, and then try its footnote:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl scale deployment/update-demo --replicas=4</span></span>
+<span class="line"><span>kubectl edit deployment/update-demo</span></span>
+<span class="line"><span>kubectl run gen-test --image=registry.k8s.io/e2e-test-images/agnhost:2.53 --generator=run/v1</span></span></code></pre>
+<p>Note which of the three complains about the object and which complains about the command line.</p>
+</li>
+<li>
+<p>Clear the ground — <code>kubectl delete pod update-demo</code> — and write what the post meant, in the
+version it would have written it in. Apply this first:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">extensions/v1beta1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Deployment</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">update-demo</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  replicas</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  template</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      labels</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">update-demo</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      containers</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">      - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">update-demo</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        image</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">registry.k8s.io/e2e-test-images/agnhost:2.53</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        args</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"netexec"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"--http-port=8080"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        ports</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">        - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">containerPort</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">8080</span></span></code></pre>
+</li>
+<li>
+<p>Now change only <code>apiVersion</code> to <code>apps/v1</code> and apply it again. Read the error, add the one field
+it names — <code>spec.selector.matchLabels.name: update-demo</code> — and apply a third time. Three
+attempts, three different outcomes; keep all three error strings.</p>
+</li>
+<li>
+<p><code>kubectl scale deployment/update-demo --replicas=4</code>, then <code>kubectl rollout history deployment/update-demo</code>. How many revisions? Compare against the concept page’s rule that a
+rollout fires <em>“if and only if”</em> <code>.spec.template</code> changed.</p>
+</li>
+<li>
+<p>Break it the post’s way and read the status the post could not:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl set image deployment/update-demo update-demo=registry.k8s.io/e2e-test-images/agnhost:kitty</span></span>
+<span class="line"><span>kubectl get rs -l name=update-demo</span></span>
+<span class="line"><span>kubectl get pods -l name=update-demo</span></span>
+<span class="line"><span>kubectl get deploy update-demo -o jsonpath='{range .status.conditions[*]}{.type}={.status} {.reason}{"\n"}{end}'</span></span>
+<span class="line"><span>kubectl get deploy update-demo -o jsonpath='replicas={.status.replicas} updated={.status.updatedReplicas} unavailable={.status.unavailableReplicas} terminating={.status.terminatingReplicas}{"\n"}'</span></span></code></pre>
+<p>Count how many new pods the controller created before it stopped. Then work out from
+<code>maxSurge</code> and <code>maxUnavailable</code> at four replicas whether it could have created any more.</p>
+</li>
+<li>
+<p>Test whether anything stops the rollout. <code>kubectl patch deployment update-demo -p '{"spec": {"progressDeadlineSeconds":30}}'</code>, re-run the bad <code>set image</code> if the rollout has settled, wait a
+minute, and re-read <code>.status.conditions</code>. Then re-read <code>kubectl get rs -l name=update-demo</code>. Did
+the deadline change the ReplicaSets, or only the conditions?</p>
+</li>
+<li>
+<p>Roll back, but find out who does the work first:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl rollout undo deployment/update-demo --dry-run=client</span></span>
+<span class="line"><span>kubectl rollout undo deployment/update-demo</span></span>
+<span class="line"><span>kubectl rollout history deployment/update-demo --revision=2</span></span></code></pre>
+<p>The first command prints only what would be sent to the server. Whatever it prints answers the
+question the pinned documentation does not. Then compare the third command’s output against the
+sample the concept page prints for the same command, field by field.</p>
+</li>
+<li>
+<p>Put a ceiling on the history and try to reach past it. <code>kubectl patch deployment update-demo -p '{"spec":{"revisionHistoryLimit":1}}'</code>, then change <code>.spec.template</code> three times in a
+row — <code>kubectl set env deployment/update-demo ROUND=1</code>, then <code>ROUND=2</code>, then <code>ROUND=3</code> —
+waiting for each rollout to finish.
+<code>kubectl get rs -l name=update-demo</code> and <code>kubectl rollout history deployment/update-demo</code>, then
+<code>kubectl rollout undo deployment/update-demo --to-revision=1</code>.</p>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 1: <code>still here</code>, served from a path the API server never sees, which is
+the point — <code>--www</code> is a kubectl feature, not an API one. The post’s directory is not obtainable
+from the pinned tree.</p>
+<p>Step 2: <code>pod/update-demo created</code>, not <code>deployment "update-demo" created</code>. Then a container state
+of <code>waiting</code> with a reason of <code>ErrImagePull</code> or <code>ImagePullBackOff</code> — report which, and the message
+alongside it, since that message is the only evidence in this exercise about the old registry.</p>
+<p>Step 3: the first two commands return <code>Error from server (NotFound)</code> naming
+<code>deployments.apps "update-demo"</code> — the object, not the verb, is what is missing. The third returns
+<code>unknown flag: --generator</code> before it ever reaches the API server. Two commands failed on state and
+one failed on syntax.</p>
+<p>Step 4: <code>no matches for kind "Deployment" in version "extensions/v1beta1"</code>, the same shape of
+refusal that <code>extensions/v1beta1</code> Ingress gives in
+<a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/">03</a>. The group-version is
+not served, so nothing in the body is even read.</p>
+<p>Step 5: a <code>Required value</code> error naming <code>spec.selector</code>, then success. The manifest that used to be
+complete is now short one field — and note what the missing field would have defaulted to in the
+version that accepted it, since that default is what let the post get away with never writing a
+manifest at all.</p>
+<p>Step 6: one revision, not two. Scaling changed <code>.spec.replicas</code>, not <code>.spec.template</code>.</p>
+<p>Step 7: the new ReplicaSet reaches one pod, stuck in <code>ImagePullBackOff</code>, and stays there while the
+old ReplicaSet keeps three of its four. <code>Available=True</code>, <code>Progressing=True</code> with a reason of
+<code>ReplicaSetUpdated</code> at first. <code>terminating=0</code> — nothing is on its way out, because nothing was
+allowed to leave. The arithmetic: <code>maxSurge</code> 25% of 4 rounds up to 1, <code>maxUnavailable</code> 25% of 4
+rounds down to 1, so five pods total and three old ones minimum is the whole envelope, and the
+controller is already at the edge of it.</p>
+<p>Step 8: <code>Progressing=False</code> with <code>reason: ProgressDeadlineExceeded</code>, and the ReplicaSets exactly as
+they were. The deadline wrote a sentence into <code>.status</code> and touched nothing else. That is the
+disagreement in the pinned docs resolved by observation: the note that says the controller <em>“stops
+the bad rollout”</em> is describing the arithmetic of step 7, and the note that says Kubernetes <em>“takes
+no action”</em> is describing step 8.</p>
+<p>Step 9: <code>--dry-run=client</code> prints a whole object. Which one, and what is different about its
+<code>.spec.template</code> — that is the answer to <em>is the rollback server-side</em>. Then the real command
+prints <code>deployment.apps/update-demo rolled back</code>. The <code>--revision=2</code> output will not match the
+concept page’s sample: the page’s <code>pod-template-hash</code> is a decimal number and yours will not be,
+and the page’s <code>QoS Tier:</code> block will not appear at all.</p>
+<p>Step 10: two ReplicaSets survive rather than four, <code>rollout history</code> lists two revisions rather
+than four, and <code>--to-revision=1</code> fails because the ReplicaSet holding revision 1 was garbage
+collected. Name the error. This is <em>“any previous revision”</em> meeting its default.</p>
+<p><strong>Read on</strong> — the pin’s <a href="https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/">Deployment <code>apps/v1</code> API reference</a>:
+search the whole page for <code>rollbackTo</code> and confirm it is not there, then read the <code>.status</code>
+descriptions for <code>replicas</code>, <code>updatedReplicas</code>, <code>unavailableReplicas</code> and <code>terminatingReplicas</code>
+together and answer one question — with <code>rollbackTo</code> gone and nothing in the spec naming a
+revision, which of the fields on this page would a <em>server-side</em> rollback have had to write to, and
+what does its absence say about where <code>kubectl rollout undo</code> does its arithmetic? Then read the
+<a href="https://kubernetes.io/docs/reference/using-api/deprecation-guide/#deployment-v116">deprecation guide’s Deployment entry</a>
+and pick out which of its five notable changes a 2016 reader would have noticed immediately and
+which four they would only have noticed months later.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete deploy update-demo; kubectl delete pod gen-test --ignore-not-found</code>.
+Kill the backgrounded <code>kubectl proxy</code> and remove <code>~/www</code>. Take the guest down with
+<a href="/k8s-academy/strands/lab-topologies/#teardown">teardown</a>; the next exercise wants a clean cluster and
+nothing here is worth carrying forward.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>14. Chaos drill 8.C1 — a slow disk under a live workload · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/08/" style="color:inherit">Phase 8 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/08/01-predict-the-bind/" class data-key="lab-done-08-1"><span class="n">1</span><span>Predict which PV a PVC will bind to</span></a></li><li><a href="/k8s-academy/labs/08/02-released-not-available/" class data-key="lab-done-08-2"><span class="n">2</span><span>A released PV does not return to the pool</span></a></li><li><a href="/k8s-academy/labs/08/03-rewrite-a-claimref/" class data-key="lab-done-08-3"><span class="n">3</span><span>Binding is reconciled state, not a transaction</span></a></li><li><a href="/k8s-academy/labs/08/04-delayed-binding-observed/" class data-key="lab-done-08-4"><span class="n">4</span><span>Delayed binding, observed delaying something</span></a></li><li><a href="/k8s-academy/labs/08/05-zone-mismatch-by-construction/" class data-key="lab-done-08-5"><span class="n">5</span><span>Build the failure that delayed binding prevents</span></a></li><li><a href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/" class data-key="lab-solved-08-06"><span class="n">6</span><span>Five Claims, All Pending</span><span class="kind-dot" title="Challenge"></span></a></li><li><a href="/k8s-academy/labs/08/07-volume-to-mount-trace/" class data-key="lab-done-08-7"><span class="n">7</span><span>Follow one volume down to a mount line</span></a></li><li><a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/" class data-key="lab-done-08-8"><span class="n">8</span><span>Unmount a volume out from under a running pod</span></a></li><li><a href="/k8s-academy/labs/08/09-expansion-two-phase/" class data-key="lab-done-08-9"><span class="n">9</span><span>Expansion is two phases, and you can get stuck between them</span></a></li><li><a href="/k8s-academy/labs/08/10-snapshot-and-restore/" class data-key="lab-done-08-10"><span class="n">10</span><span>Snapshot a volume, destroy the source, restore from it</span></a></li><li><a href="/k8s-academy/labs/08/11-finalizer-deadlock/" class data-key="lab-done-08-11"><span class="n">11</span><span>A PVC that will not delete, cleared correctly</span></a></li><li><a href="/k8s-academy/labs/08/12-csi-driver-sanity/" class data-key="lab-done-08-12"><span class="n">12</span><span>A CSI driver that passes csi-sanity, with no Kubernetes anywhere</span></a></li><li><a href="/k8s-academy/labs/08/13-csi-driver-in-cluster/" class data-key="lab-done-08-13"><span class="n">13</span><span>Deploy the driver with its sidecars and provision a volume with it</span></a></li><li><a href="/k8s-academy/labs/08/14-chaos-slow-disk/" class="on" data-key="lab-done-08-14"><span class="n">14</span><span>Chaos drill 8.C1 — a slow disk under a live workload</span></a></li><li><a href="/k8s-academy/labs/08/15-chaos-io-errors/" class data-key="lab-done-08-15"><span class="n">15</span><span>Chaos drill 8.C2 — I/O errors on a fraction of calls</span></a></li><li><a href="/k8s-academy/labs/08/16-chaos-detach-failure/" class data-key="lab-done-08-16"><span class="n">16</span><span>Chaos drill 8.C3 — make your own driver refuse to unstage</span></a></li><li><a href="/k8s-academy/labs/08/17-chaos-disk-fill/" class data-key="lab-done-08-17"><span class="n">17</span><span>Chaos drill 8.C5 — fill the disk</span></a></li><li><a href="/k8s-academy/labs/08/18-chaos-kubelet-restart/" class data-key="lab-done-08-18"><span class="n">18</span><span>Chaos drill 8.C6 — restart the kubelet with mounts held</span></a></li><li><a href="/k8s-academy/labs/08/19-chaos-node-loss/" class data-key="lab-done-08-19"><span class="n">19</span><span>Chaos drill 8.C4 — lose a node with a volume attached</span></a></li><li><a href="/k8s-academy/labs/08/20-cka-drill-block/" class data-key="lab-done-08-20"><span class="n">20</span><span>The CKA drill block, as a timed harness</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 8.14</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/08/14-chaos-slow-disk.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Chaos drill 8.C1 — a slow disk under a live workload</h1></div><div class="prose"><p><a id="chaos-slow-disk"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> which layer shows a slow disk first, and how a pod can be <code>Running</code>, <code>Ready</code> and useless at the same time.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, with your driver from <a href="/k8s-academy/labs/08/13-csi-driver-in-cluster/">the in-cluster driver</a> still deployed. Chaos Mesh arrives on this cluster here.</p>
+<p><strong>Keep it running:</strong> Chaos Mesh and the <code>writer</code> workload. <a href="/k8s-academy/labs/08/15-chaos-io-errors/">8.C2</a> injects into the same pod.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This is <a href="/k8s-academy/phases/08-storage/#chaos">drill 8.C1</a>. Storage failures are slow, and the first thing to notice them is usually the application, not Kubernetes. Neither <code>Running</code> nor <code>Ready</code> says anything about throughput. The fault here is not a real slow disk: <a href="/k8s-academy/strands/chaos/#catalogue">IOChaos injects a FUSE filesystem into the container’s mount namespace</a>. Step 3 shows you that mount by hand, which is worth remembering when the symptoms look too clean.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-install-chaos-mesh">1. Install Chaos Mesh<a class="hl" href="#1-install-chaos-mesh" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Use the same install as <a href="/k8s-academy/phases/06-kubelet-node/#chaos">P6</a>: <a href="/k8s-academy/strands/chaos/#install">the strand’s minimised block</a> with the version pin and memory limits. Skip this if <code>helm -n chaos-mesh list</code> already shows it.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">helm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> repo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> add</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaos-mesh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> https://charts.chaos-mesh.org</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">helm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> repo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> update</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">helm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> install</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaos-mesh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaos-mesh/chaos-mesh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaos-mesh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --create-namespace</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> controllerManager.replicaCount=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dashboard.create=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">false</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dnsServer.create=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">true</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaosDaemon.runtime=containerd</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaosDaemon.socketPath=/run/containerd/containerd.sock</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --version</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 2.8.2</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> controllerManager.resources.limits.memory=256Mi</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> controllerManager.resources.requests.memory=192Mi</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaosDaemon.resources.limits.memory=100Mi</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaosDaemon.resources.requests.memory=64Mi</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dnsServer.resources.limits.memory=128Mi</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --set</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dnsServer.resources.requests.memory=96Mi</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chaos-mesh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the controller manager, one <code>chaos-daemon</code> and the DNS server, all <code>Running</code> and all on the worker. The control plane is tainted, so no chaos-daemon runs there. That’s fine: the workload runs on the worker too.</p>
+</details>
+<h3 id="2-run-a-workload-whose-slowness-you-can-see">2. Run a workload whose slowness you can see<a class="hl" href="#2-run-a-workload-whose-slowness-you-can-see" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The <code>writer</code> appends a line to the volume every second, <code>fsync</code>s it, and prints how long that took as <code>write_ms</code>. Its readiness probe doesn’t touch the disk, like most real readiness probes. Its liveness probe does. Use your driver’s StorageClass:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: data, namespace: c1}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: &#x3C;your driver's StorageClass></span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteOnce]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: {requests: {storage: 1Gi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Deployment</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: writer, namespace: c1}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  replicas: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: {matchLabels: {app: writer}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: {labels: {app: writer}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: writer</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        image: debian:trixie-slim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        command: ["bash", "-c"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        args:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - |</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          while :; do</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            s=$(date +%s%N)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            if date +%T >> /data/log &#x26;&#x26; sync /data/log; then r=ok; else r=FAILED; fi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            e=$(date +%s%N)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            echo "$(date +%T) $r write_ms=$(( (e - s) / 1000000 ))"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            sleep 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          done</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        readinessProbe:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          exec: {command: ["true"]}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          periodSeconds: 5</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        livenessProbe:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          exec: {command: ["sh", "-c", "echo ok > /data/probe"]}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          periodSeconds: 10</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          timeoutSeconds: 5</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          failureThreshold: 3</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: {requests: {memory: 16Mi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        volumeMounts: [{name: data, mountPath: /data}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      volumes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: data</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        persistentVolumeClaim: {claimName: data}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> writer</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/writer</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --tail=5</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the pod <code>Running</code> and <code>Ready</code> on <code>pair-worker</code>, and log lines like <code>12:00:01 ok write_ms=4</code>. Keep <code>kubectl -n c1 logs deploy/writer -f</code> open in its own terminal. It is the application’s view, and you watch it first.</p>
+</details>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Record the wall-clock time at every step.</p>
+<h3 id="1-open-the-other-three-views">1. Open the other three views<a class="hl" href="#1-open-the-other-three-views" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>One terminal each, so you can see which one moves first:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'iostat -x 2'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span></span></code></pre>
+<p>If <code>iostat</code> is missing on the worker, install it with <code>sudo apt-get install -y sysstat</code>.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>a quiet baseline. The pod is <code>1/1 Running</code>, the node <code>Ready</code>, and the worker’s disk is nearly idle.</p>
+</details>
+<h3 id="2-inject-500ms-of-latency-on-the-volume">2. Inject 500ms of latency on the volume<a class="hl" href="#2-inject-500ms-of-latency-on-the-volume" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>volumePath</code> must be the volume’s mount point inside the container:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: chaos-mesh.org/v1alpha1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: IOChaos</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: slow-disk, namespace: c1}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  action: latency</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  mode: all</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    namespaces: [c1]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    labelSelectors: {app: writer}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  volumePath: /data</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  path: '/data/**/*'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  delay: '500ms'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  percent: 100</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  duration: '5m'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iochaos</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-disk</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/Status/,$p'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>The application moves first. <code>write_ms</code> jumps from single digits to several thousand. Each line does several file operations (open, write, close, fsync), and each one waits 500ms.</li>
+<li>The pod stays <code>1/1 Running</code>. The node stays <code>Ready</code>.</li>
+<li><code>iostat</code> shows nothing new. The disk is not slow; the delay is added in userspace, before any I/O reaches the block layer.</li>
+</ul>
+<p><strong>Why:</strong> the readiness probe runs <code>true</code>, which touches nothing. Neither <code>Running</code> nor <code>Ready</code> is a statement about throughput.</p>
+<h3 id="3-see-the-faults-mechanism-by-hand">3. See the fault’s mechanism by hand<a class="hl" href="#3-see-the-faults-mechanism-by-hand" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/writer</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'toda|chaosfs'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /proc/self/mountinfo</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>a <code>fuse</code> mount at <code>/data</code> whose source is <code>toda</code>, and the real volume moved aside to <code>/__chaosfs__data__</code>. Every read and write on <code>/data</code> now goes through a userspace filesystem that adds the delay.</p>
+</details>
+<h3 id="4-read-what-the-api-and-the-node-say">4. Read what the API and the node say<a class="hl" href="#4-read-what-the-api-and-the-node-say" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=writer</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/Events/,$p'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /api/v1/nodes/pair-worker/proxy/stats/summary</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.pods[] | select(.podRef.namespace=="c1") | {cpu: .cpu.usageNanoCores, mem: .memory.workingSetBytes}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo dmesg -T | tail -30'</span></span></code></pre>
+<p>There is no metrics-server on this cluster, so <code>kubectl top</code> won’t work. The kubelet’s summary API gives the same numbers.</p>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>No new pod events, unless the liveness probe has already started failing.</li>
+<li>CPU near zero. A process blocked on I/O uses no CPU, so it looks idle, not busy.</li>
+<li>Nothing in <code>dmesg</code>. The kernel’s block layer never saw a slow request.</li>
+</ul>
+<h3 id="5-raise-the-delay-until-the-liveness-probe-fails">5. Raise the delay until the liveness probe fails<a class="hl" href="#5-raise-the-delay-until-the-liveness-probe-fails" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Delete the object and apply it again with a larger <code>delay</code>, so each run starts from a clean injection. Try <code>1s</code>, then <code>2s</code>, then <code>3s</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iochaos</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-disk</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># re-apply the manifest from step 2 with delay: '1s', then '2s', ...</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>at some delay the pod’s events show <code>Liveness probe failed</code> (<code>command timed out</code>), and after three failures in a row the container restarts. It happens when the probe’s file operations, times the delay, pass its 5-second <code>timeoutSeconds</code>. Note the delay at which it happened. After the restart, check whether <code>write_ms</code> stays slow, and record what you see.</p>
+</details>
+<p><strong>Why:</strong> the liveness probe is the only check here that touches the disk. Only after a restart does Kubernetes see something, and even then it says “probe timed out”, not “disk is slow”.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>A pod can be <code>Running</code> and <code>Ready</code> while its application waits seconds for every write. Kubernetes only notices if a probe does the same I/O the application does.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The order the layers reacted in (application, pod readiness, node, API), with how long each lagged.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The delay at which the liveness probe failed, and how many file operations the probe makes.</li>
+<li class="task-list-item"><input type="checkbox" disabled> One sentence on what you would add to a readiness probe to catch this.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iochaos</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-disk</span></span></code></pre>
+<p>Delete only the <code>IOChaos</code> object. Leave the <code>writer</code> workload, Chaos Mesh and the cluster up for <a href="/k8s-academy/labs/08/15-chaos-io-errors/">8.C2</a>.</p>
+<details class="admonition info">
+<summary>Resource notes</summary>
+<p>Chaos Mesh costs about 582Mi, and all of it lands on the 2048MB worker, because the control plane is tainted. The <code>writer</code> pod adds a few MB.</p>
+</details></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-08-14" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/08/13-csi-driver-in-cluster/">← 13. Deploy the driver with its sidecars and provision a volume with it</a><a href="/k8s-academy/labs/08/15-chaos-io-errors/">15. Chaos drill 8.C2 — I/O errors on a fraction of calls →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The trick in this post is now an API kind, and the object it borrowed is deprecated · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2016/" style="color:inherit">2016</a><span>15</span></div><ol><li><a href="/k8s-academy/blogwalk/2016/01-simple-leader-election-with-kubernetes/" class="on">The trick in this post is now an API kind, and the object it borrowed is deprecated</a></li><li><a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/" class>The label in this post is still served, the name is gone, and the spreading it calls automatic is not a guarantee</a></li><li><a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/" class>Nothing in this post&#39;s fences ran as printed, and the manifest they were meant to create is three kinds of dead</a></li><li><a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/" class>Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone</a></li><li><a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/" class>Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes</a></li><li><a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/" class>The annotation in this post still applies cleanly and has never done anything, and the architecture it describes is now on the API&#39;s own list of what it cannot do</a></li><li><a href="/k8s-academy/blogwalk/2016/07-autoscaling-in-kubernetes/" class>The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms</a></li><li><a href="/k8s-academy/blogwalk/2016/08-security-best-practices-kubernetes-deployment/" class>The project marked this post partly obsolete without saying which part, its one still-exact snippet is the one nobody should use, and its example manifest contradicts its own table</a></li><li><a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/" class>The three stages in this post are still exactly right, all five of its own links are dead, and the hole its join command left open was renamed rather than closed</a></li><li><a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/" class>This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them</a></li><li><a href="/k8s-academy/blogwalk/2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes/" class>The canonical location this post promoted is unreachable from every page of the current documentation, and what outlived it is a label set the same documentation says nothing reads</a></li><li><a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/" class>The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha</a></li><li><a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/" class>Both switches this post asks you to set have been removed</a></li><li><a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/" class>Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates</a></li><li><a href="/k8s-academy/blogwalk/2016/15-kubernetes-supports-openapi/" class>The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2016/01-simple-leader-election-with-kubernetes.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The trick in this post is now an API kind, and the object it borrowed is deprecated</h1></div><div class="prose"><p><a id="simple-leader-election-with-kubernetes"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2016/01/simple-leader-election-with-kubernetes/">Simple leader election with Kubernetes and Docker</a>,
+2016-01-11, Kubernetes v1.1 — six months after 1.0.</p>
+<p><strong>As written</strong> — you do not need ZooKeeper, etcd or Consul to elect a leader among your
+replicas, because two properties of <em>every</em> Kubernetes API object are already enough:</p>
+<blockquote>
+<ul>
+<li>ResourceVersions - Every API object has a unique ResourceVersion, and you can use these
+versions to perform compare-and-swap on Kubernetes objects</li>
+<li>Annotations - Every API object can be annotated with arbitrary key/value pairs to be used by
+clients.</li>
+</ul>
+</blockquote>
+<p>The candidate set is an <strong>Endpoints</strong> object, chosen deliberately over a ReplicationController
+because “they are tied to a specific binary, and generally you want to have a single leader even
+if you are in the process of performing a rolling update”. Run three racers:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl run leader-elector --image=gcr.io/google_containers/leader-elector:0.4 --replicas=3 -- --election=example</span></span></code></pre>
+<p>Read the winner from a pod’s logs, or from the object directly — “‘example’ is the name of the
+candidate set from the above kubectl run … command”:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl get endpoints example -o yaml</span></span></code></pre>
+<p>Kill the leader with <code>kubectl delete pods (leader-pod-name)</code>; the replication controller replaces
+it, the survivors re-race, and failover takes “30-40 seconds” because of the pod grace period.
+Then the second half: rerun with <code>--http=0.0.0.0:4040</code> so each member serves the leader’s name as
+JSON, and reach it through the API server —</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>http://localhost:8001/api/v1/proxy/namespaces/default/pods/(leader-pod-name):4040/</span></span></code></pre>
+<p>— which returns <code>{"name":"(name-of-leader-here)"}</code>. Any container in the pod can now ask
+<code>http://localhost:4040</code> who the leader is, “since all containers in a Pod share the same network
+namespace, there’s no service discovery required!”</p>
+<p><strong>As it runs now</strong> — four fates, and the first two are the honest kind:</p>
+<ol>
+<li><strong>The command hard-errors, in the client.</strong> <code>kubectl run</code> has no <code>--replicas</code> flag; the pin’s
+reference gives its whole synopsis as
+<code>kubectl run NAME --image=image [--env="key=value"] [--port=port] …</code> and describes it as
+“Create and run a particular image in a pod” — singular. It creates a Pod and nothing else, so
+the post’s <code>kubectl delete rc leader-elector</code> has nothing to delete either.</li>
+<li><strong>The image does not pull.</strong> <code>gcr.io/google_containers</code> is two registry migrations behind:
+that host, then <code>k8s.gcr.io</code>, then <code>registry.k8s.io</code>. Do not take the failure on trust — step 3
+makes the kubelet say it.</li>
+<li><strong>The URL is accepted and 404s.</strong> <code>kubectl proxy</code> still works and the pod proxy subresource
+still exists, but the <code>proxy</code> segment moved from <em>before</em> the namespace to <em>after</em> the resource
+name: the pin writes <code>/api/v1/namespaces/default/pods/$POD_NAME:8080/proxy/</code>. The post’s shape
+is not an old spelling of a live route; it is a path the API server does not serve at all.</li>
+<li><strong>The two primitives are both still there, and only one of them is still the answer.</strong>
+Compare-and-swap on <code>resourceVersion</code> is exactly how leader election is implemented today —
+step 7 makes the server prove it. Annotations as the place the winner is recorded is what got
+replaced, because a typed object arrived that means it.</li>
+</ol>
+<p><strong>The diff, and why</strong> — the post is not wrong about the mechanism. It is wrong about there being
+nothing to install, in the same way that a hand-rolled linked list is not wrong about pointers.</p>
+<p>Leader election is now <code>Lease</code> in <code>coordination.k8s.io/v1</code>, and what a <code>Lease</code> adds over an
+annotation is a <em>schema for the thing everyone was already writing</em>: <code>holderIdentity</code>,
+<code>acquireTime</code>, <code>renewTime</code>, <code>leaseDurationSeconds</code> — the post’s “heartbeat to renew their
+position” as four fields instead of a blob a client has to agree with itself about — plus
+<code>leaseTransitions</code>, a counter of how many times the lease has changed hands, which no annotation
+scheme ever bothered to keep. The control plane runs on it: <code>kube-controller-manager</code> and
+<code>kube-scheduler</code> elect through Leases in <code>kube-system</code>, and every kubelet heartbeat is an update
+to a Lease in <code>kube-node-lease</code>. The pin’s own advice for your workload is the post’s advice with
+the object swapped — “you might run a custom controller where a primary or leader member performs
+operations that its peers do not. You define a Lease so that the controller replicas can select
+or elect a leader.”</p>
+<p>The borrowed object, meanwhile, lost. <code>Endpoints</code> is deprecated as of v1.33, and its reference at
+the pin opens on it: <em>“Deprecated: This API is deprecated in v1.33+. Use
+discoveryv1.EndpointSlice.”</em> The reasons are nothing to do with leader election — no dual-stack,
+no <code>trafficDistribution</code>, and it “will truncate the list of endpoints if it is too long to fit in
+a single object” — which is the price of having repurposed a Service-shaped object as a lock:
+when the thing it was actually for outgrew it, the lock went down with it. That is the pressure
+the post’s cleverness could not see, and the reason a lock now has a kind of its own.</p>
+<p>The part still being negotiated is <em>who gets to decide the winner</em>. Ordinary Lease election is
+first-past-the-post: whoever wins the compare-and-swap holds it. Coordinated leader election adds
+a <code>strategy</code> field and a <code>preferredHolder</code>, so the control plane can ask a holder to <em>give the
+lease up</em> to a better candidate — during a skewed upgrade, the oldest-version instance. Its gate:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.31 – v1.32</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.33 –</td>
+</tr>
+</tbody>
+</table>
+<p>Two rows, and the second one is the finding: <strong>beta since v1.33 and still off by default at the
+pin</strong> — five releases of beta that nobody’s cluster has switched on. The two sources disagree
+about even that. <code>CoordinatedLeaderElection.md</code>’s frontmatter says <code>stage: beta</code>; the <code>Lease</code>
+reference, at the same commit, documents <code>spec.strategy</code> as “(Alpha) Using this field requires the
+CoordinatedLeaderElection feature gate to be enabled.” Cite both, and note which one a reader
+would have found first.</p>
+<p>Release facts and the pressure behind each one are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#ha"><code>ha</code></a>, fresh: three stacked control planes are
+the only way to watch a control-plane lease change hands rather than be told that it does. Bring
+it up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=ha</code>, install Kubernetes with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, then
+<code>ssh zain@10.10.10.150</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Run the post’s command exactly as written. Record the error verbatim, and note which process
+produced it — nothing reached the API server.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> leader-elector</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=gcr.io/google_containers/leader-elector:0.4</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --replicas=3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --election=example</span></span></code></pre>
+</li>
+<li>
+<p>Ask what <code>kubectl run</code> does create, then look for what the post assumed it created:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> leader-elector</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=gcr.io/google_containers/leader-elector:0.4</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --election=example</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> leader-elector</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.ownerReferences}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span></span></code></pre>
+</li>
+<li>
+<p>Now find out whether the image is the second failure or only the first one restated:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> leader-elector</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> leader-elector</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -15</span></span></code></pre>
+<p>Write down the message. Then delete the pod: <code>kubectl delete pod leader-elector</code>.</p>
+</li>
+<li>
+<p>Look for the object the post parks the leader in, and then for the object itself:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> endpoints</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> example</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -iE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'endpoint'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> endpoints</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -8</span></span></code></pre>
+</li>
+<li>
+<p>Read the live election. Three control planes, one holder each for two components:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> leases</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> lease</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-scheduler</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> leases</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns=NS:.metadata.namespace,NAME:.metadata.name,HOLDER:.spec.holderIdentity,TRANSITIONS:.spec.leaseTransitions</span></span></code></pre>
+<p>The holder identity begins with a node name. Which node holds the scheduler, and is it the same
+one holding the controller manager?</p>
+</li>
+<li>
+<p>Take the leader away and watch, rather than waiting to be told. In one terminal:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> lease</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-scheduler</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.holderIdentity}{"  t="}{.spec.leaseTransitions}{"\n"}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --watch</span></span></code></pre>
+<p>In another, delete the scheduler on the node from step 5 —
+<code>kubectl -n kube-system delete pod kube-scheduler-&#x3C;that-node></code> — and time the handover against
+the post’s “30-40 seconds”. Compare <code>leaseDurationSeconds</code> on the object with what you measured.</p>
+</li>
+<li>
+<p><strong>The compare-and-swap, on a modern object.</strong> This is the post’s first primitive, unchanged:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: coordination.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Lease</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: my-app</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  holderIdentity: candidate-a</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  leaseDurationSeconds: 15</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> lease</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> my-app</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> candidate-b.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> lease</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> my-app</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec":{"holderIdentity":"candidate-a-renewed"}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/candidate-a/candidate-b/'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> candidate-b.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> replace</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> candidate-b.yaml</span></span></code></pre>
+<p>Candidate B read the object, candidate A renewed first, and B is now writing back what it read.
+Record the exact status and message the server returns, and find the field in <code>candidate-b.yaml</code>
+that made it possible for the server to notice.</p>
+</li>
+<li>
+<p>Ask whether the coordination half is even on:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubernetes_feature_enabled.*CoordinatedLeaderElection'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubernetes_feature_enabled.*CoordinatedLeaderElection'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> leasecandidate</span></span></code></pre>
+<p>Then read <code>spec.strategy</code> in <code>kubectl explain lease.spec</code> and set it against the ladder above.</p>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 1 fails with <code>unknown flag: --replicas</code> before any request is made; <code>kubectl</code>
+rejected it locally, so no <code>leader-elector</code> anything exists. Step 2 gets <code>No resources found in default namespace.</code> from <code>kubectl get rc</code> and an empty <code>ownerReferences</code>: a bare Pod, owned by
+nothing, which is why the post’s <code>kubectl delete rc</code> line was already dead before the flag was.</p>
+<p>Step 3 is the second failure and a real one: <code>ErrImagePull</code> or <code>ImagePullBackOff</code>, and the
+<code>describe</code> events name the host that does not answer. Two independent breakages in one line of
+2016 shell.</p>
+<p>Step 4 finds <code>endpoints</code> still served in <code>v1</code> alongside <code>endpointslices</code> in <code>discovery.k8s.io/v1</code>,
+and <code>kubectl explain</code> reads out the sentence the reference opens with:
+<code>Deprecated: This API is deprecated in v1.33+. Use discoveryv1.EndpointSlice.</code> The <code>example</code>
+object is <code>NotFound</code> — nothing created it, and nothing would.</p>
+<p>Step 5 lists at least <code>kube-controller-manager</code> and <code>kube-scheduler</code> in <code>kube-system</code>, one Lease
+per node in <code>kube-node-lease</code>, and <code>apiserver-&#x3C;hash></code> Leases if API server identity is on. The two
+control-plane components need not agree on a holder; there is no cluster-wide leader, only a
+leader per component.</p>
+<p>Step 6 is the exercise. <code>leaseTransitions</code> increments by exactly one and <code>holderIdentity</code> changes
+to another node’s — and the handover is <em>faster</em> than the post’s 30–40 seconds, because it is
+bounded by <code>leaseDurationSeconds</code> on the object rather than by a pod’s grace period. Read
+<code>leaseDurationSeconds</code> and say which of the two numbers you should have predicted from.</p>
+<p>Step 7 fails with <code>409 Conflict</code> and the phrase <code>the object has been modified; please apply your changes to the latest version and try again</code>. That is the post’s compare-and-swap, eleven years
+later, on a kind that did not exist when it was written; the field the server compared is
+<code>metadata.resourceVersion</code>, and every leader election in the cluster is that 409 happening to the
+loser.</p>
+<p>Step 8: <code>kubernetes_feature_enabled</code> reports <code>CoordinatedLeaderElection</code> present with value <code>0</code>,
+<code>leasecandidates</code> may not appear in <code>api-resources</code> at all, and <code>explain</code> calls <code>strategy</code> alpha
+while the gate file calls it beta. Write down which of the three you would trust and why.</p>
+<p><strong>Read on</strong> — <code>client-go</code>’s <code>tools/leaderelection/leaderelection.go</code> in <code>kubernetes/client-go</code>:
+find what it does when its update returns the conflict from step 7, and say why that single branch
+is the whole election. Then find where it decides it has <em>lost</em> the lease rather than merely
+failed to renew it — a distinction the post does not make, and the one that decides whether your
+two replicas are briefly both leaders.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete lease my-app</code>, and let the scheduler you deleted come back
+(<code>kubectl -n kube-system get pods | grep scheduler</code> — three of three Running). Leave the three
+guests up; a multi-node topology is expensive to rebuild and the next exercise in this year uses
+one.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

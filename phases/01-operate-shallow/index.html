@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 1 — Operate a cluster (deliberately shallow) + CKAD · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class="on">Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-11-stand-up-a-control-plane-by-hand-with-kubeadm-4-days">Module 1.1 — Stand up a control plane by hand, with kubeadm (~4 days)</a></li><li class="d3"><a href="#module-12-the-object-model-as-referents-3-days">Module 1.2 — The object model, as referents (~3 days)</a></li><li class="d3"><a href="#module-13-workloads-the-controllers-you-will-later-read-operated-4-days">Module 1.3 — Workloads: the controllers you will later read, operated (~4 days)</a></li><li class="d3"><a href="#module-14-services-ingress-and-access-3-days">Module 1.4 — Services, Ingress, and access (~3 days)</a></li><li class="d3"><a href="#module-15-helm-and-kustomize-3-days">Module 1.5 — Helm and kustomize (~3 days)</a></li><li class="d3"><a href="#module-16-the-go-primer-a-few-days-last">Module 1.6 — The Go primer (~ a few days, last)</a></li><li class="d2"><a href="#3-chaos-drills">3. Chaos drills</a></li><li class="d2"><a href="#4-talks">4. Talks</a></li><li class="d2"><a href="#5-ecosystem">5. Ecosystem</a></li><li class="d2"><a href="#6-ckad-drill-block-12-weeks">6. ⏱ CKAD drill block — 1–2 weeks</a></li><li class="d2"><a href="#7-capstone">7. Capstone</a></li><li class="d2"><a href="#8-checklist">8. Checklist</a></li><li class="d2"><a href="#9-gate">9. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/01-operate-shallow.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 1 — Operate a cluster (deliberately shallow) + CKAD</h1></div><div class="prose"><blockquote>
+<p><strong>2–3 weeks</strong>, plus a <strong>1–2 week CKAD drill block</strong> at the end, plus a <strong>few-day Go primer</strong> as the closing module.
+The range is planning information. <strong>The gate at the bottom of this file decides when the phase is finished</strong> — not the calendar, and <em>not</em> the exam.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><a href="/k8s-academy/phases/00-linux-primitives/">P0</a> — a Pod is namespaces + cgroups + a root filesystem, and you built that by hand, so “container” is already mechanism rather than magic. <code>securityContext.capabilities</code> here is the P0 capability drop, wearing a manifest.</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td>Everything downward. This phase exists to build <strong>referents</strong>: when <a href="/k8s-academy/phases/02-etcd/">P2</a> says “the watch cache serves this read” and <a href="/k8s-academy/phases/03-api-machinery/">P3</a> says “admission mutated it before storage,” <em>this</em> is the object, the rollout, the <code>kubectl get -w</code> you will already have seen. The kubeadm cluster you stand up by hand is also the exact artifact <a href="/k8s-academy/phases/03-api-machinery/">P3</a> reads back — you will grep the PKI and static-pod manifests you generate here.</td>
+</tr>
+<tr>
+<td><strong>Source area</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-0-foundational">Area 0 — Foundational</a>, the <strong>operational half</strong> (items 7–12) that <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> deferred to here: <code>api-conventions.md</code>’s named sections, <code>feature-gates.md</code>, <code>staging.md</code>, and <code>local-up-cluster.sh</code> as the honest inventory of what a control plane <em>is</em>.</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Go (<a href="https://github.com/k3ii/k8s-academy/issues/9">#9</a>). The <strong>Go primer is module 1.6</strong>, at the very end — days, not weeks — because <a href="/k8s-academy/phases/02-etcd/">P2</a> is the first phase that opens Go source in anger and must not be blocked on the language.</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/certs/#ckad">certs</a> · <a href="/k8s-academy/strands/talks/#debugging">talks</a> · <a href="/k8s-academy/strands/chaos/#principle">chaos</a> · <a href="/k8s-academy/strands/source-reading/#area-0-foundational">source reading</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Mechanism-level where it can be, operational where the phase is deliberately shallow. Each is phrased so failing it is detectable — <em>understand</em> appears nowhere.</p>
+<p><strong>This phase is held short on purpose.</strong> Its job is fluency and referents, not internals. Resist every urge to descend — that is what the next nine phases are for. By the end you can:</p>
+<ol>
+<li><strong>Stand up a working cluster with <code>kubeadm</code> by hand</strong>, and afterwards <em>point at what it generated</em>: the static-pod manifests in <code>/etc/kubernetes/manifests</code>, the PKI under <code>/etc/kubernetes/pki</code>, the kubeconfigs, and the <code>kubelet</code> that bootstraps the rest. Naming these is the deliverable <a href="/k8s-academy/phases/03-api-machinery/">P3</a> depends on.</li>
+<li><strong>State any object’s GVK, which fields are <code>spec</code> versus <code>status</code>, and who writes each</strong> — and say what a changed <code>resourceVersion</code> does and does not promise, from the named sections of <code>api-conventions.md</code>.</li>
+<li><strong>Perform a rolling update and a rollback</strong>, and narrate the Deployment → ReplicaSet → Pod chain at each step by naming the object that changed — not by watching it happen, by predicting it.</li>
+<li><strong>Trip a readiness probe and show traffic drain</strong> from the Service’s EndpointSlice, then restore it — the level-triggered reconciliation from <a href="/k8s-academy/phases/00-linux-primitives/">P0’s <code>controllers.md</code> reading</a> made visible in one <code>kubectl get endpointslices -w</code>.</li>
+<li><strong>Expose one app four ways</strong> — ClusterIP, NodePort, LoadBalancer (via MetalLB), and Ingress — and say which OSI layer and which component each relies on.</li>
+<li><strong>Author a nontrivial Helm chart</strong> (values, templates, a subchart dependency), and state <strong>where Helm stores release state and what <code>helm upgrade</code> actually diffs</strong>.</li>
+<li><strong>Write a small Go program</strong> exercising the primer’s constructs — a goroutine feeding a channel, an interface with two implementations, wrapped errors, one table test — because that is the floor for reading <code>k/k</code> in <a href="/k8s-academy/phases/02-etcd/">P2</a>.</li>
+<li><strong>Read a manifest field back to its P0 mechanism</strong>: given <code>resources.limits.memory</code>, <code>securityContext.capabilities.drop</code>, or <code>emptyDir</code>, name the cgroup, capability set, or mount you manipulated by hand in P0.</li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The reading (Area 0 items 7–12) is interleaved into the modules that give it something to point at — the whole reason P0 deferred it here. There is <strong>no build-track artifact</strong> this phase; the Go primer that would normally underpin one is instead the closing module, deliberately after everything that does not need it.</p>
+<p><a id="m1-1"></a></p>
+<h3 id="module-11-stand-up-a-control-plane-by-hand-with-kubeadm-4-days">Module 1.1 — Stand up a control plane by hand, with kubeadm (~4 days)<a class="hl" href="#module-11-stand-up-a-control-plane-by-hand-with-kubeadm-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The tool CKA expects, stood up deliberately so that P3 can <em>read what it left behind</em>. Do not use a one-command distro here — the point is the parts.</p>
+<p><strong>Read</strong> — <a href="/k8s-academy/strands/source-reading/#area-0-foundational">Area 0</a> items 11–12, with a question to answer from each:</p>
+<table>
+<thead>
+<tr>
+<th>Read</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>staging.md</code> (item 11)</td>
+<td>Why does <code>staging/src/k8s.io/*</code> exist, and how does <code>client-go</code> get published from inside the monorepo? Two pages that stop months of repo-layout confusion.</td>
+</tr>
+<tr>
+<td><code>local-up-cluster.sh</code> (item 12)</td>
+<td>Not prose — the most honest inventory of what a control plane <em>is</em>. <strong>List the flags it passes to each of <code>kube-apiserver</code>, <code>kube-controller-manager</code>, <code>kube-scheduler</code>.</strong> You will meet a third of them again in P3.</td>
+</tr>
+</tbody>
+</table>
+<p>The control plane it leaves behind runs as <strong>static pods</strong> — the kubelet watches a <em>directory</em>, not the API — which is a <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> mechanism rather than a new one, and the most clarifying single fact about how Kubernetes runs itself. The map of what it generated is a required input to <a href="/k8s-academy/phases/03-api-machinery/">P3</a>, which reads these files as <em>source</em>.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/01/01-provision-and-kubeadm-init/">A two-node cluster, stood up by hand</a> · <a href="/k8s-academy/labs/01/02-what-kubeadm-generated/">The map of what kubeadm left on disk</a> · <a href="/k8s-academy/labs/01/03-static-pod-flags-vs-local-up/">Two control planes, one flag list</a> · <a href="/k8s-academy/labs/01/04-static-pod-blip/">1.C4 — move the apiserver’s manifest out of the directory</a></p>
+<p><a id="m1-2"></a></p>
+<h3 id="module-12-the-object-model-as-referents-3-days">Module 1.2 — The object model, as referents (~3 days)<a class="hl" href="#module-12-the-object-model-as-referents-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Shallow by design: name the parts, do not open the machinery. Every term here is a hook P2–P4 will hang mechanism on.</p>
+<p><strong>Read</strong> — <a href="/k8s-academy/strands/source-reading/#area-0-foundational">Area 0</a> item 8, <code>api-conventions.md</code>, <strong>named sections only</strong> (it is 115 KB — never linear): <em>Types (Kinds)</em>, <em>Spec and Status</em>, <em>Typical status properties / Conditions</em>, <em>Resource Version</em>, <em>Lists</em>.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> the conventions say <code>resourceVersion</code> is <em>opaque</em> and must not be interpreted by clients. What are you allowed to do with it, and what does the doc explicitly forbid? You will see <em>why</em> in <a href="/k8s-academy/phases/02-etcd/">P2</a>, where it turns out to be an etcd revision.</p>
+</blockquote>
+<p>Hand-editing a <code>status</code> and watching a controller stomp it back is the reconcile loop made visible, and it is objective 8 from <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> arriving as an object rather than as a shell script: re-read desired state, correct drift, forget nothing because you remembered nothing.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/01/05-spec-status-ownership/">Who writes each half of an object</a> · <a href="/k8s-academy/labs/01/06-resourceversion-moves/">What <code>resourceVersion</code> does and does not promise</a> · <a href="/k8s-academy/labs/01/07-stomp-the-status/">Write a lie into status and time the correction</a></p>
+<p><a id="m1-3"></a></p>
+<h3 id="module-13-workloads-the-controllers-you-will-later-read-operated-4-days">Module 1.3 — Workloads: the controllers you will later read, operated (~4 days)<a class="hl" href="#module-13-workloads-the-controllers-you-will-later-read-operated-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>CKAD’s centre of gravity, and a gallery of the controllers P4 dissects. Here you <em>drive</em> them; there you read them.</p>
+<p>Two of these are P0 mechanisms wearing manifest fields — one mount type, one capability set — and the labs treat them that way rather than as new material, which is why <a href="#objectives">objective 8</a> asks you to read a field back to its primitive rather than forward from the docs. The workload gallery is sized to <em>choose</em> the right shape, not to read its controller — that is <a href="/k8s-academy/phases/04-controllers/">P4</a>.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/01/08-rolling-update-predictions/">Predict the ReplicaSet counts at every step</a> · <a href="/k8s-academy/labs/01/09-probes-three-kinds/">Three probes, three different consequences</a> · <a href="/k8s-academy/labs/01/10-config-as-env-and-volume/">The same ConfigMap, two ways in</a> · <a href="/k8s-academy/labs/01/11-drop-a-capability-in-a-manifest/">The P0 capability drop, as a manifest field</a> · <a href="/k8s-academy/labs/01/12-choose-the-workload-shape/">Five workload kinds, chosen by the forcing property</a> · <a href="/k8s-academy/labs/01/13-delete-a-managed-pod/">1.C1 — delete a pod that something is watching</a></p>
+<p><a id="m1-4"></a></p>
+<h3 id="module-14-services-ingress-and-access-3-days">Module 1.4 — Services, Ingress, and access (~3 days)<a class="hl" href="#module-14-services-ingress-and-access-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>CKAD Services &#x26; Networking (20%), operated shallowly. P7 owns the datapath; here you own the <em>abstractions</em>.</p>
+<p>This is the module that installs <strong>MetalLB</strong>, which becomes <a href="/k8s-academy/strands/lab-topologies/#access">the standard UI-access path</a> for every later phase. <strong>CKAD uses Ingress, not Gateway API</strong> — Gateway API is a CKA topic (<a href="/k8s-academy/strands/certs/#cka-changes">Recent changes</a>) and drilling it here is wasted time.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/01/14-four-ways-to-expose/">One Deployment, four exposures</a> · <a href="/k8s-academy/labs/01/15-endpointslice-drains/">A readiness probe, followed to an endpoint list</a> · <a href="/k8s-academy/labs/01/16-dns-from-a-pod/">Why a short name costs extra DNS queries</a> · <a href="/k8s-academy/labs/01/17-break-the-endpoints/">1.C2 — an empty endpoint list, from <code>describe</code> alone</a></p>
+<p><a id="m1-5"></a></p>
+<h3 id="module-15-helm-and-kustomize-3-days">Module 1.5 — Helm and kustomize (~3 days)<a class="hl" href="#module-15-helm-and-kustomize-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Package management, required by the brief and an explicit CKAD competency (Application Deployment, 20%).</p>
+<p>The chart authored here is <a href="#capstone">the capstone’s</a> input, not a demo — build it once, properly, and grow it. And the module’s most useful half-hour is the one that fails: Helm is a client-side templating-and-release tool with <strong>no controller</strong>, so a resource deleted behind its back stays deleted. That gap is exactly the one <a href="/k8s-academy/phases/04-controllers/">Flux</a> closes in P4, and the contrast is the lesson.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/01/18-kustomize-base-and-overlays/">Two overlays over one base</a> · <a href="/k8s-academy/labs/01/19-author-a-helm-chart/">A chart with a subchart, a helper and a real conditional</a> · <a href="/k8s-academy/labs/01/20-helm-upgrade-and-release-state/">Find the release on the cluster and read it</a> · <a href="/k8s-academy/labs/01/21-helm-does-not-reconcile/">Delete something Helm created and watch nothing happen</a></p>
+<p><a id="m1-6"></a></p>
+<h3 id="module-16-the-go-primer-a-few-days-last">Module 1.6 — The Go primer (~ a few days, last)<a class="hl" href="#module-16-the-go-primer-a-few-days-last" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Deliberately last, deliberately short. The learner can already read Go; this is the floor for reading <code>k/k</code> and, later, writing it. Sized in days (<a href="https://github.com/k3ii/k8s-academy/issues/9">#9</a>), not the multi-week course it is not.</p>
+<p>Cover, each with a tiny program that proves it:</p>
+<ul>
+<li><code>context.Context</code> — cancellation and deadlines (it is in every <code>k/k</code> function signature).</li>
+<li>Goroutines and channels — a producer/consumer, a <code>select</code>, a <code>sync.WaitGroup</code>.</li>
+<li>Interfaces and struct embedding — the pattern behind every <code>k/k</code> <code>Interface</code> type.</li>
+<li>Error wrapping — <code>fmt.Errorf("...: %w", err)</code>, <code>errors.Is</code>/<code>errors.As</code>.</li>
+<li>Generics — enough to read them, since <code>client-go</code> now uses them.</li>
+<li><code>go mod</code>, and <strong>table-driven tests</strong> — the universal <code>k/k</code> test shape, and the one you will write against <code>envtest</code> in P4.</li>
+</ul>
+<p><strong>No cluster of its own</strong> — the proof is one program, and it is written on <a href="/k8s-academy/strands/lab-topologies/#build-guest"><code>forge</code></a> after this phase’s cluster is gone. It exists to remove the language as a variable before P2.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/01/25-the-go-primer-program/">One program that exercises every primer construct</a></p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="3-chaos-drills">3. Chaos drills<a class="hl" href="#3-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Hand-driven, every one</strong> — no chaos tool until <a href="/k8s-academy/phases/06-kubelet-node/">P6</a>, per <a href="/k8s-academy/strands/chaos/#principle">the standing principle</a>. This phase’s drills are all <em>reconciliation made visible</em>: the payoff of P0’s <code>controllers.md</code> reading, now something you can trigger with <code>kubectl</code>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>By hand</th>
+<th>What you must be able to say afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.C1</td>
+<td><a href="/k8s-academy/labs/01/13-delete-a-managed-pod/"><strong>Delete a managed pod</strong></a></td>
+<td><code>kubectl delete pod</code> under a Deployment</td>
+<td>Which controller recreated it, what it compared (desired vs actual replica count), and why deleting the <em>pod</em> is futile against a <em>Deployment</em></td>
+</tr>
+<tr>
+<td>1.C2</td>
+<td><a href="/k8s-academy/labs/01/17-break-the-endpoints/"><strong>Break a Service’s endpoints</strong></a></td>
+<td>delete the EndpointSlice; then a selector typo</td>
+<td>That endpoints are reconciled from pod readiness, not configured — diagnosed from <code>describe</code> alone</td>
+</tr>
+<tr>
+<td>1.C3</td>
+<td><a href="/k8s-academy/labs/01/22-botch-a-rollout-and-roll-back/"><strong>Botch a rollout, then roll back</strong></a></td>
+<td>roll a broken image, <code>rollout undo</code></td>
+<td>The Deployment→ReplicaSet history mechanism, and why the old ReplicaSet was kept around</td>
+</tr>
+<tr>
+<td>1.C4</td>
+<td><a href="/k8s-academy/labs/01/04-static-pod-blip/"><strong>Static-pod control-plane blip</strong></a></td>
+<td><code>mv</code> a manifest out of <code>/etc/kubernetes/manifests</code> and back (<a href="#m1-1">module 1.1</a>)</td>
+<td>That the control plane is itself reconciled by a kubelet watching a directory</td>
+</tr>
+</tbody>
+</table>
+<p><strong>1.C3 is the capstone’s rehearsal</strong> — the incident note you write there is this drill, documented properly.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="4-talks">4. Talks<a class="hl" href="#4-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Full entries, with runtimes, under <a href="/k8s-academy/strands/talks/#debugging">debugging</a> in the talk index.</p>
+<ul>
+<li><strong>CrashLoopBackoff, Pending, FailedMount and Friends</strong> (Thompson) — the systematic triage talk: for each bad pod state, which object to inspect and in what order. Labelled beginner, structurally sound, and <em>exactly</em> the right talk this early. Watch it during module 1.3.</li>
+<li>Optional, watch-now-reread-later: <strong>Logs Told Us It Was DNS… It Wasn’t DNS</strong> (Bernaille) — the best debugging talk in the corpus, but its payoff (conntrack, kernel descent) lands properly after P7. Watching it now plants the <em>method</em>; you will re-watch it in <a href="/k8s-academy/phases/11-synthesis/">P11</a>.</li>
+</ul>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="5-ecosystem">5. Ecosystem<a class="hl" href="#5-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Helm</strong> — the package manager, treated for its internals rather than re-taught (module 1.5 is the hands-on).</p>
+<ul>
+<li><strong>Hands-on:</strong> module 1.5 — a chart with a subchart, upgrade, rollback.</li>
+<li><strong>Internals note:</strong> Helm is <strong>entirely client-side</strong>. There is no operator, no CRD, no reconcile loop — the release is an object on the cluster and nothing watches it. That makes it the deliberate foil for <a href="/k8s-academy/phases/04-controllers/">Flux</a> in P4, which <em>does</em> reconcile, and the whole GitOps argument is visible in the gap module 1.5 opens. Where the release lives and what an upgrade diffs are <a href="/k8s-academy/labs/01/20-helm-upgrade-and-release-state/">the labs’</a> to answer, and <a href="#checklist">the checklist</a> asks you for both.</li>
+<li><strong>Maturity:</strong> CNCF <strong>graduated</strong>. The default packaging tool for the ecosystem; <code>kustomize</code> (also here, built into <code>kubectl</code>) is the templating-free alternative, not a competitor for the same job.</li>
+</ul>
+<hr>
+<p><a id="ckad-block"></a></p>
+<h2 id="6-ckad-drill-block-12-weeks">6. ⏱ CKAD drill block — 1–2 weeks<a class="hl" href="#6-ckad-drill-block-12-weeks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p><strong>This section is a different activity from everything above.</strong> Everything above optimises for referents and fluency; this optimises for <strong>speed and correctness under a clock</strong>. Do not blend them. Do not read source during this block. When it ends, it ends.</p>
+</blockquote>
+<p>Domain weights, exam mechanics, the practice-resource verdicts and the speed tactics live in the <a href="/k8s-academy/strands/certs/#ckad">certs strand</a> and are <strong>not restated here</strong>. What follows is only this phase’s relationship with the exam.</p>
+<p><strong>Why the checkpoint is here:</strong> CKAD is application-developer scope — workloads, config, services, Helm, observability — which is precisely what this phase operated. It is <a href="/k8s-academy/strands/certs/#ckad-changes">the lowest-risk of the three exams</a>: substantively stable, no retired topics to dodge.</p>
+<p><strong>A genuine alignment, worth noticing.</strong> CKAD’s <em>Application Environment, Configuration and Security (25%)</em> lists <strong>SecurityContexts and Capabilities</strong> — which you did <strong>by hand in <a href="/k8s-academy/phases/00-linux-primitives/">P0</a></strong> and again as manifest fields in module 1.3. Most candidates memorise these; you can derive them. Likewise Helm sits in <em>Application Deployment (20%)</em> and you authored a real chart, not a <code>helm install</code> demo.</p>
+<p><strong>What NOT to drill:</strong></p>
+<ul>
+<li><strong>Ingress, not Gateway API.</strong> Gateway API is a <strong>CKA</strong> topic; drilling it for CKAD is wasted time (<a href="/k8s-academy/strands/certs/#ckad-changes">Recent changes</a>).</li>
+<li><strong>The <code>k</code> alias and completion are pre-provisioned in the exam</strong> — do not spend practice time building muscle memory for setup that is already done for you.</li>
+<li><strong>Nothing about etcd, the scheduler internals, or RBAC administration</strong> — those are CKA/CKS scope. Weights and the drill list: <a href="/k8s-academy/strands/certs/#speed-tactics">Speed tactics</a>, <a href="/k8s-academy/strands/certs/#practice">Practice resources</a>.</li>
+</ul>
+<p><strong>The harness</strong> — the clock, the rules and the task list are <a href="/k8s-academy/labs/01/26-ckad-drill-block/">the drill block</a>, which runs on a <strong>fresh</strong> cluster it did not build.</p>
+<p><strong>Exit:</strong> CKAD passed. If not, that is a drill-block problem, not a phase problem — the gate below is independent of it, <a href="/k8s-academy/strands/certs/#rules">by standing rule</a>.</p>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="7-capstone">7. Capstone<a class="hl" href="#7-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>A nontrivial Helm-deployed application, plus a written incident note from a rollout you deliberately broke.</strong></p>
+<p>Two artifacts, because this phase installs the habit every later capstone leans on: <em>trace it, then write it down</em>.</p>
+<ol>
+<li><strong><a href="/k8s-academy/labs/01/23-the-multi-service-app/">The chart</a></strong> — grown from module 1.5’s, not started fresh. A multi-service app deployed by one <code>helm install</code>, exposed via MetalLB, reachable in a browser.</li>
+<li><strong><a href="/k8s-academy/labs/01/24-the-incident-note/">The incident note</a></strong> — drill 1.C3, documented properly. One page: symptom, the objects you inspected in order, the mechanism, the fix. This is the format <a href="/k8s-academy/phases/06-kubelet-node/">P6</a>, <a href="/k8s-academy/phases/08-storage/">P8</a> and <a href="/k8s-academy/phases/11-synthesis/">P11</a> capstones escalate.</li>
+</ol>
+<p><strong>No <code>file:line</code> citations required here</strong> — this phase is deliberately above the source. The trace is in terms of <em>objects and controllers</em>, not code. That standard returns in P2.</p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="8-checklist">8. Checklist<a class="hl" href="#8-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete demonstrable outputs. No item says <em>understand</em> or <em>know</em>; each is an artifact, a timed production, or a falsifiable claim.</p>
+<p><strong>Produce from a blank cluster, under time:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> A Deployment, Service and ConfigMap-configured app exposed via NodePort — <strong>under 4 minutes</strong>, from memory, no docs.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Diagnose a wedged rollout and roll it back from <code>kubectl</code> output alone — <strong>under 3 minutes</strong>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> A Pod with a dropped-and-re-added capability and <code>runAsNonRoot</code>, proven with <code>capsh</code> inside — <strong>under 3 minutes</strong>.</li>
+</ul>
+<p><strong>Produce as a written artifact:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The Helm-deployed multi-service app (chart committed) reachable in a browser.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The one-page rollout incident note from drill 1.C3.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The kubeadm “what it generated and where” map from module 1.1 — the input P3 consumes.</li>
+<li class="task-list-item"><input type="checkbox" disabled> A single small Go program exercising all six primer constructs, with its table test passing.</li>
+</ul>
+<p><strong>Falsifiable claims — write the answer, then verify:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> What <code>resourceVersion</code> may and may not be used for, per <code>api-conventions.md</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Where Helm stores a release, and the three inputs <code>helm upgrade</code> diffs.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Which manifest fields map to which P0 primitive (cgroup / capability / mount) — at least three.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why deleting a Pod under a Deployment does not remove it, in terms of what reconciles.</li>
+</ul>
+<p><strong>Cert:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> CKAD passed.</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="9-gate">9. Gate<a class="hl" href="#9-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/02-etcd/">P2</a> when:</p>
+<ol>
+<li><strong>A cluster is running that you stood up by hand, and you can locate what <code>kubeadm</code> generated.</strong> The static-pod manifests, the PKI, the kubeconfigs — named and mapped. This is objective and it is <a href="/k8s-academy/phases/03-api-machinery/">P3</a>’s prerequisite, not busywork: P3 reads these files.</li>
+<li><strong>The rollout incident note is complete</strong>, and the Helm chart deploys the multi-service app cleanly. The standard is a note another person could follow to reproduce your diagnosis.</li>
+<li><strong>No chaos drill remains mysterious</strong> — specifically 1.C1: if you cannot say which controller recreated the pod and what it compared, <strong>stay here.</strong> Every reconciliation conversation from P2 onward assumes this is reflexive.</li>
+</ol>
+<p><strong>CKAD is deliberately not a gate condition</strong> — it is a milestone in a different track (<a href="/k8s-academy/strands/certs/#rules">standing rule</a>). A phase that produced a hand-built cluster, a real chart, and a written incident has succeeded regardless of an exam booking.</p>
+<p>The shallowness is the point. You now have the referents — objects, controllers, rollouts, a control plane you can see the parts of — that make <a href="/k8s-academy/phases/02-etcd/">P2</a>’s descent into etcd, and everything below it, land on something already familiar rather than on nothing.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

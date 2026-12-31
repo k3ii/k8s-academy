@@ -1,0 +1,565 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nine tenths of this tutorial still runs exactly as printed, which is what makes the rest worth an hour: one sentence was already false on the day it published, one field stopped being printed, and the one modern switch that promises to ignore finalizer constraints refuses this object · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2021/" style="color:inherit">2021</a><span>11</span></div><ol><li><a href="/k8s-academy/blogwalk/2021/01-kubernetes-release-1-21-cronjob-ga/" class>The census row promises a manifest this post does not contain, the one API claim in it is the only thing here that did not move, and the command it closes with is wrong twice over: a flag name the pin has never spelled that way, and a gate that was deleted for winning</a></li><li><a href="/k8s-academy/blogwalk/2021/02-evolving-kubernetes-networking-with-the-gateway-api/" class>Every kind in this post has to be re-grouped before the apiserver will look at it, and then it refuses all of them anyway, because the pin ships none of this: the API is an add-on whose version the tree never names, and the one relationship that reversed kept the word the post gave it</a></li><li><a href="/k8s-academy/blogwalk/2021/03-using-finalizers-to-control-deletion/" class="on">Nine tenths of this tutorial still runs exactly as printed, which is what makes the rest worth an hour: one sentence was already false on the day it published, one field stopped being printed, and the one modern switch that promises to ignore finalizer constraints refuses this object</a></li><li><a href="/k8s-academy/blogwalk/2021/04-upcoming-changes-in-kubernetes-1-22/" class>The announcement lists eight removals where the guide it links to at the anchor it links to records twelve, its rehearsal recipe omits exactly the three of those it forgot, and the API version at the top of its own list is still what the apiserver sends to webhooks by default</a></li><li><a href="/k8s-academy/blogwalk/2021/05-run-nodes-with-swap-alpha/" class>The one configuration value this post documents does not parse at the pin, the default it names in parentheses is not the default any more, and both rows of its cgroups table are void</a></li><li><a href="/k8s-academy/blogwalk/2021/06-seccomp-default/" class>The gate reached stable and left the tree in seven releases, the default it was built to change is still Unconfined at the pin, and the post&#39;s two-step recipe now works only if you skip step one</a></li><li><a href="/k8s-academy/blogwalk/2021/07-read-write-once-pod-access-mode-alpha/" class>The access mode&#39;s own gate was deleted after v1.30, its migration recipe was promoted into a task page with the cat pictures intact, the eighty-seven lines written for storage vendors left no trace anywhere, and a second gate named after it went stable one release before the pin</a></li><li><a href="/k8s-academy/blogwalk/2021/08-qos-memory-resources/" class>Fifteen releases in alpha, beta on the newest release the pin carries, a throttling formula replaced by a different one, a default factor documented twice with two different answers, and the memory.min this post is built around is now set only by a field the post never names</a></li><li><a href="/k8s-academy/blogwalk/2021/09-pod-security-admission-beta/" class>The gate that switched this on is gone, the configuration file this post builds will not start an API server on the pin, an unlabelled namespace is still privileged because the plan quoted here never shipped, and the control the version pin exists for moved again eleven releases later</a></li><li><a href="/k8s-academy/blogwalk/2021/10-prevent-persistentvolume-leaks/" class>The gate this post tells you to set in two places is gone from the half Kubernetes owns, the transcript of the bug still reproduces step for step on the only volume a single node can make by hand, and the fix the post says will never reach in-tree storage arrived eight releases later</a></li><li><a href="/k8s-academy/blogwalk/2021/11-statefulset-pvc-auto-deletion/" class>Three lines under a shortcode that reads stable since v1.32, the page still tells you to switch this on in two components, the half of the matrix that deletes a claim does it by making the doomed Pod the claim&#39;s owner, and the beta announcement seventeen months later is this post again</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2021/03-using-finalizers-to-control-deletion.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Nine tenths of this tutorial still runs exactly as printed, which is what makes the rest worth an hour: one sentence was already false on the day it published, one field stopped being printed, and the one modern switch that promises to ignore finalizer constraints refuses this object</h1></div><div class="prose"><p><a id="using-finalizers-to-control-deletion"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2021/05/14/using-finalizers-to-control-deletion/">Using Finalizers to Control
+Deletion</a>, 2021-05-14,
+by Aaron Alpar (Kasten) — one author, one vendor, and no release announcement attached: 269 lines,
+12,396 bytes, no <code>k8s</code> version in the frontmatter and none in the body. The census row leaves the
+version column empty because there is nothing to put in it. This is a tutorial about a mechanism
+that was already old in 2021, and it is the only 2021 post in this year’s shelf whose commands you
+can run without translating them first.</p>
+<p><strong>As written</strong></p>
+<p>The post opens on a complaint rather than a feature: <code>Deleting objects in Kubernetes can be challenging. You may think you've deleted something, only to find it still persists.</code> Four questions
+are listed at <code>:14-17</code> — what properties of a resource govern deletion, how finalizers and owner
+references impact deletion, how the propagation policy changes the order of deletions, and how
+deletion works with examples. Then the constraint that makes the whole thing reproducible, at <code>:19</code>:
+<code>all examples will use ConfigMaps and basic shell commands</code>.</p>
+<p>The basic <code>delete</code> comes first, as four separate fences at <code>:27-46</code> — create a ConfigMap, <code>get</code> it,
+delete it, <code>get</code> it again and read <code>Error from server (NotFound)</code>. The prose at <code>:48</code> calls that
+last result <code>an HTTP 404 error</code>, and says <code>Shell commands preceded by $ are followed by their output</code>, which is a convention the post then never uses: not one command in any fence carries a
+prompt. A state diagram follows as an image, and the section closes by naming the two things that
+complicate the picture — finalizers and owner references.</p>
+<p>The definition at <code>:61</code> is the one the exercise is built on. Finalizers <code>are keys on resources that signal pre-delete operations</code>, they <code>control the garbage collection on resources</code>, and they <code>are designed to alert controllers what cleanup operations to perform prior to removing a resource</code>. Then
+the sentence that makes the rest of the tutorial possible: <code>they don't necessarily name code that should be executed; finalizers on resources are basically just lists of keys much like annotations. Like annotations, they can be manipulated.</code> Two real ones are named at <code>:65-66</code>,
+<code>kubernetes.io/pv-protection</code> and <code>kubernetes.io/pvc-protection</code>, both described as preventing
+accidental deletion of volumes.</p>
+<p>The demonstration at <code>:72-81</code> creates a ConfigMap carrying a single finalizer, the bare word
+<code>kubernetes</code>. The post is explicit about why it chose that word: <code>The configmap resource controller doesn't understand what to do with the kubernetes finalizer key. I term these "dead" finalizers for configmaps as it is normally used on namespaces.</code> A delete is then issued in the background with
+<code>&#x26;</code>, <code>jobs</code> shows it still running, and the object comes back from the API server with
+<code>deletionGracePeriodSeconds: 0</code>, a <code>deletionTimestamp</code>, the finalizer list intact — and, at <code>:107</code>,
+a <code>selfLink</code>. The reading at <code>:111</code> is exact: <code>the object was updated, not deleted</code>, because
+<code>Kubernetes saw that the object contained finalizers and blocked removal of the object from etcd</code>.</p>
+<p>The way out, at <code>:116-118</code>, is a JSON patch that removes <code>/metadata/finalizers</code>. The backgrounded
+delete then reports <code>Done</code> and the object is gone. A second state diagram follows, and <code>:130</code> states
+the rule: the object <code>will remain in finalization until the controller has removed the finalizer keys or the finalizers are removed using Kubectl</code>.</p>
+<p>Owner references are next, at <code>:134-136</code>: <code>properties on resources that specify the relationship to one another, so entire trees of resources can be deleted</code>, where <code>An owner reference consists of a name and a UID</code>, they <code>link resources within the same namespace</code>, and <code>it also needs a UID for that reference to work</code>. Two experiments follow, both with ConfigMaps and both reproduced character for
+character in step 8 below. Deleting the child leaves the parent. Deleting the parent takes both.
+<code>:193</code> names that <code>cascade</code>, says the default is <code>true</code>, offers <code>--cascade=orphan</code> as the way out,
+and then carries an inline correction: <code>*Update: starting with kubectl v1.20, the default for cascade is background.*</code></p>
+<p>The last mechanism is the propagation policy, reached at <code>:212-231</code> through <code>kubectl proxy</code> and a
+<code>curl -X DELETE</code> carrying a <code>DeleteOptions</code> body. The three values are listed at <code>:235-237</code> —
+<code>Foreground: Children are deleted before the parent (post-order)</code>, <code>Background: Parent is deleted before the children (pre-order)</code>, <code>Orphan: Owner references are ignored</code>. The sentence introducing
+them, at <code>:231</code>, is the one claim in this post that does not survive contact with the post itself:
+<code>Note that the propagation policy cannot be specified on the command line using kubectl. You have to specify it using a custom API call.</code></p>
+<p>Then a coda that is in a different register from everything before it. <code>:241-263</code> shows how to force
+a namespace out of <code>Terminating</code> by <code>PUT</code>ing to the namespace’s <code>finalize</code> subresource with
+<code>spec.finalizers</code> set to <code>null</code>, and immediately warns that this <code>may delete the namespace only and leave orphan objects within the, now non-exiting, namespace - a confusing state for Kubernetes</code>. The
+Key Takeaways at <code>:267</code> close on caution — <code>there is a reason for adding a finalizer into the code, so you should always investigate before manually deleting it</code> — followed by an embedded conference
+talk, which is the only part of the post this lab cannot reproduce.</p>
+<p><strong>As it runs now</strong> — almost all of it, and the exceptions are precise enough to be worth naming one
+at a time. This is the rare post that the documentation did not overtake, absorb or quietly
+contradict; it is the post the documentation points at.</p>
+<p><strong>The tree cites this post, and it is the only blog post the finalizers concept page cites.</strong>
+<code>concepts/overview/working-with-objects/finalizers.md:100</code> is the whole of that page’s whatsnext: a
+single bullet reading <code>Read Using Finalizers to Control Deletion on the Kubernetes blog</code>. Across the
+pinned docs tree the post’s slug occurs exactly once, and that is where. 102 files under
+<code>content/en/docs</code> mention a finalizer — 105 if you count the three feature-gate files — so the
+subject is everywhere, and the one place the tree hands a reader off to a blog post for it is the
+concept page that defines the word.</p>
+<p><strong>Every sentence of the post’s definition is now in the concept page, in the post’s own order.</strong>
+<code>finalizers.md:15-18</code> carries <code>Finalizers don't usually specify the code to execute. Instead, they are typically lists of keys on a specific resource similar to annotations</code> — the post’s <code>:61</code> with
+the hedging removed. <code>:22-30</code> turns the post’s observed behaviour into three stated guarantees: the
+API server adds <code>metadata.deletionTimestamp</code>, prevents removal until the <code>finalizers</code> field is
+empty, and returns <code>a 202 status code (HTTP "Accepted")</code>. <code>:32-38</code> is the controller loop the post
+describes from the outside. And <code>:40-46</code> promotes the post’s first named example,
+<code>kubernetes.io/pv-protection</code>, to the page’s only worked example.</p>
+<p><strong>The one claim that broke was already broken when it was published, and the post breaks it
+itself.</strong> <code>:231</code> says the propagation policy cannot be given on the command line. <code>:193</code>, two
+paragraphs earlier, says the default value of <code>--cascade</code> became <code>background</code> — a propagation policy
+name, as a flag value — as of kubectl v1.20, which the post dates before its own publication. And
+<code>:204</code> runs <code>kubectl delete --cascade=orphan</code>. At the pin the flag takes all three:
+<code>tasks/administer-cluster/use-cascading-deletion.md:61</code>, <code>:119</code> and <code>:168</code> give
+<code>--cascade=foreground</code>, <code>--cascade=background</code> and <code>--cascade=orphan</code> as the first of two documented
+routes, with the post’s <code>curl</code> as the second.</p>
+<p><strong>The default the post corrected itself about belongs to the client, not to the API.</strong>
+<code>reference/kubectl/generated/kubectl_delete/_index.md:101</code> is where <code>background</code> actually lives:
+<code>--cascade string[="background"]</code> with <code>Default: "background"</code>. The API’s own account is different.
+<code>reference/kubernetes-api/definitions/delete-options-v1-meta.md</code> says of <code>propagationPolicy</code> that
+<code>The default policy is decided by the existing finalizer set in the metadata.finalizers and the resource-specific default policy</code>. Both sentences are true and they are about different programs.</p>
+<p><strong>One line of the post’s printed output is no longer printed.</strong> The YAML at <code>:95-109</code> includes
+<code>selfLink: /api/v1/namespaces/default/configmaps/mymap</code>.
+<code>reference/kubernetes-api/definitions/object-meta-v1-meta.md:92</code> now reads <code>Deprecated: selfLink is a legacy read-only field that is no longer populated by the system</code>, and says the same thing about
+list metadata at <code>list-meta-v1-meta.md:52</code>. Everything else in that block — the timestamps, the
+grace period, the finalizer list, the <code>uid</code>, the <code>resourceVersion</code> — comes back unchanged.</p>
+<p><strong>The field the post’s <code>curl</code> was built to avoid is still deprecated toward a release that happened
+nineteen releases ago.</strong> <code>DeleteOptions</code> still carries <code>orphanDependents</code>, and its description still
+reads <code>Deprecated: please use the PropagationPolicy, this field will be deprecated in 1.7</code>. That
+sentence occurs 136 times across 69 files in the pinned API reference, in a tree whose newest
+release is v1.37. The post never mentions the field, which is the right call, and the tree has not
+been able to stop mentioning it.</p>
+<p><strong>The three options became two types and an override.</strong>
+<code>concepts/architecture/garbage-collection.md:58-67</code> says there are <code>two types of cascading deletion</code>
+and lists Foreground and Background. Orphaning gets its own subsection at <code>:110-114</code>, as a behaviour
+you override rather than a policy you choose. The API has not changed — <code>propagationPolicy</code> still
+takes the post’s three words — so this is a taxonomy edit, and it is the only place where reading
+the pin first would leave you worse prepared for the post than reading the post first.</p>
+<p><strong>The tree names the foreground finalizer twice and spells it two different ways.</strong>
+<code>garbage-collection.md:80-81</code> says the API server sets <code>metadata.finalizers</code> to
+<code>foregroundDeletion</code>, and <code>use-cascading-deletion.md:80-94</code> shows it inside a captured API response,
+so that spelling is attested by an actual server. <code>owners-dependents.md:79</code> says <code>it adds the foreground finalizer</code>. Step 9 reads the name off your own cluster, which is the only way to settle
+it from inside the lab.</p>
+<p><strong>The glossary calls a finalizer a namespaced key; the tree shows three that are not.</strong>
+<code>reference/glossary/finalizer.md:6</code> and <code>:13</code> both say <code>namespaced keys</code>, and <code>finalizers.md:59-60</code>
+sharpens it into a rule: <code>Custom finalizer names must be publicly qualified finalizer names, such as example.com/finalizer-name</code>, and <code>the API server rejects writes to objects where the change does not use qualified finalizer names for any custom finalizer</code>. The word carrying that sentence is
+<em>custom</em>. The post’s <code>kubernetes</code> is not custom, and neither are the <code>foregroundDeletion</code> and
+<code>orphan</code> that <code>use-cascading-deletion.md:87</code> and <code>:180</code> show the server writing by itself. Step 2
+walks the boundary with three names.</p>
+<p><strong>Two rules the post demonstrates without stating are now stated.</strong> <code>finalizers.md:49-55</code>: once the
+deletion timestamp is set the API server <code>immediately starts to restrict changes to the .metadata.finalizers field</code>, so <code>You can remove existing finalizers ... but you cannot add a new finalizer</code>, you <code>cannot modify the deletionTimestamp</code>, and <code>After the deletion is requested, you can not resurrect this object</code>. The post’s patch works because removal is the one edit still allowed.</p>
+<p><strong>Finalizer ordering is documented now, and the reason is the post’s own failure mode.</strong>
+<code>reference/using-api/api-concepts.md:1126-1143</code> says external controllers may act <code>at any time, in any order</code>, that order is <code>not enforced between finalizers because it would introduce significant risk of stuck .metadata.finalizers</code>, and that the list <code>is shared: any actor with permission can reorder it</code>. The deadlock it describes — one finalizer’s owner waiting on a signal from another’s —
+is the multi-holder version of the single dead key the post invents by hand.</p>
+<p><strong>The owner reference grew a field, a guard and a failure mode.</strong>
+<code>concepts/overview/working-with-objects/owners-dependents.md:33-44</code> documents
+<code>ownerReferences.blockOwnerDeletion</code>, set to <code>true</code> automatically when a controller writes the owner
+reference, and says <code>A Kubernetes admission controller controls user access to change this field for dependent resources, based on the delete permissions of the owner</code>. <code>:46-62</code> — repeated word for
+word at <code>garbage-collection.md:40-56</code> — turns the post’s <code>link resources within the same namespace</code>
+into enforcement: cross-namespace owner references are <code>disallowed by design</code>, a namespaced owner
+<code>must exist in the same namespace as the dependent</code>, and if it does not, <code>the owner reference is treated as absent, and the dependent is subject to deletion once all owners are verified absent</code>.
+Since v1.20 a warning Event with the reason <code>OwnerRefInvalidNamespace</code> is reported for the invalid
+dependent.</p>
+<p><strong>The post’s last technique is the only thing in it the tree does not document at all.</strong> The
+<code>finalize</code> subresource occurs exactly once in <code>content/en</code> at the pin, and the occurrence is this
+post. No task page, no concept page and no API reference page in the tree shows a reader how to
+force a namespace out of <code>Terminating</code>, and <code>finalizers.md:89-96</code> says the opposite in a note: <code>In cases where objects are stuck in a deleting state, avoid manually removing finalizers to allow deletion to continue ... This should only be done when the purpose of the finalizer is understood and is accomplished in another way</code>. That is the post’s own Key Takeaways, promoted into the
+documentation and then pointed back at the post that carries the recipe it warns you about.</p>
+<p><strong>There is now a gated, permissioned, audited way to ignore finalizers, and it will refuse this
+post’s object.</strong> <code>api-concepts.md:1145-1185</code> adds a <em>Force deletion</em> section: the delete option
+<code>ignoreStoreReadErrorWithClusterBreakingPotential</code>, available <code>since Kubernetes v1.37</code> by default,
+which <code>ignores finalizer constraints, and skips precondition checks</code>. It needs both the <strong>delete</strong>
+and <strong>unsafe-delete-ignore-read-errors</strong> verbs on the resource. It applies only to a resource that
+<code>can not be successfully retrieved from the storage</code> — decryption failure or a decode failure — and
+<code>:1182-1185</code> closes the door on everything else: <code>If the user issues a delete request with ignoreStoreReadErrorWithClusterBreakingPotential set to true on an otherwise readable resource, the API server aborts the request with an error.</code> A ConfigMap held by a dead finalizer is perfectly
+readable.</p>
+<p><strong>What this exercise does not cover.</strong> The conference talk embedded at <code>:269</code> is outside the pin’s
+text. The two state diagrams are images, and this lab replaces them with the API responses they
+draw. <code>kubernetes.io/pvc-protection</code>, the post’s second named finalizer, is already walked in <a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/">the
+CSI beta exercise</a>, and the finalizer that makes a
+PersistentVolume’s reclaim policy honour its claim is the subject of a later row in this same year —
+that row owns it, and this exercise stays on ConfigMaps, exactly as the post does. Release facts and
+the pressure behind each are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+<p><strong>The diff, and why</strong> — four of the seven cases, and the dominant one is the one this archive
+records least often.</p>
+<p><strong>What is still right is almost everything, and it is right in the strongest available sense: the
+documentation now says it.</strong> The mechanism, the vocabulary, the worked example and the escape hatch
+all survived from 2021 to v1.37 without a rename, a group change or a gate. Every command in the
+post’s finalizer sections runs verbatim, and the tree’s own concept page ends by sending its reader
+here. In an archive where most five-year-old posts need translating before they can be executed,
+this is the control case — the one that shows how much of the churn elsewhere was churn rather than
+progress.</p>
+<p><strong>It was also, three times over, load-bearing.</strong> Three later posts in the blog archive — the
+December 2021 PersistentVolume leak announcement, the 2024 beta announcement and the 2025 GA
+announcement for the same fix — each end their finalizer paragraph with a character-identical
+sentence: <code>To learn more about finalizers, please refer to Using Finalizers to Control Deletion.</code>
+Four years apart, copied unchanged, because the thing being explained did not change either. That is
+the test for the <em>never absorbed</em> case run in reverse, and this post fails it in the best way: it
+was absorbed, it is cited inline, and the citation is load-bearing.</p>
+<p><strong>Wrong when it was published</strong> is the rarest case in this archive, and it applies to exactly one
+sentence here. <code>:231</code> tells the reader that the propagation policy <code>cannot be specified on the command line using kubectl</code>, in a post whose own inline update names a propagation policy as the
+default value of a <code>kubectl</code> flag, and which runs that flag with a policy name twenty lines earlier.
+It is not a claim that aged: it contradicted the adjacent paragraph on the day of publication. What
+makes it worth an hour is why it survived review — the API-first route was true, complete and
+demonstrable, and nobody checks a sentence that introduces a working example.</p>
+<p><strong>The post broke in one line of output and nowhere else.</strong> <code>selfLink</code> was a real field in 2021 and
+is a tombstone in the API reference at the pin. Nothing the post teaches depends on it; it is simply
+there in the printed block, and a reader diffing their terminal against the page will find it
+missing and have to go and discover why. That is the whole of the <em>broke</em> case for this post, which
+is a remarkable sentence to be able to write about a 2021 tutorial.</p>
+<p><strong>Overtaken by stasis</strong> attaches to <code>orphanDependents</code>, the field the post’s <code>curl</code> route exists to
+replace. It has been deprecated <code>in 1.7</code> for nineteen releases, the deprecation notice is still
+copied into 69 files of generated API reference, and nothing has removed it. The post routed around
+a field that was already legacy and is still legacy; the propagation policy it recommended instead
+is now the documented default route in <code>kubectl</code> as well, which is the shape of a recommendation
+that won without anything being deleted.</p>
+<p><strong>The ladder</strong></p>
+<p>Two gates, transcribed from their <code>stages:</code> lists parsed as YAML. Neither is the post’s — the post
+has no gate and never could, because finalizers are not a feature you enable. Both are gates the pin
+added to the machinery the post describes, and both are readable only because the exercise provokes
+them.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>AllowUnsafeMalformedObjectDeletion  alpha  false  1.32 - 1.36</span></span>
+<span class="line"><span>                                    beta   true   1.37 -</span></span>
+<span class="line"><span>OrderedNamespaceDeletion            beta   false  1.30 - 1.32</span></span>
+<span class="line"><span>                                    beta   true   1.33 - 1.33</span></span>
+<span class="line"><span>                                    stable true   1.34 -        locked</span></span></code></pre>
+<p>The first gate is the one the <em>Force deletion</em> section depends on, and the pin catches it mid step:
+five releases of alpha, then the beta row whose <code>fromVersion</code> is <code>1.37</code>, the newest release the pin
+knows. Read that as an instruction to check your own server before you predict step 6’s result — on
+v1.36 the option is not there at all, and on v1.37 it is there and refuses you. Its body text is the
+plainest statement in the directory of what it buys: <code>Enables the cluster operator to identify corrupt resource(s) using the list operation, and introduces an option ignoreStoreReadErrorWithClusterBreakingPotential that the operator can set to perform unsafe and force delete operation of such corrupt resource(s) using the Kubernetes API.</code></p>
+<p>The second gate has the shape worth learning to recognise: two consecutive <code>beta</code> rows whose only
+difference is <code>defaultValue</code>, then <code>stable</code> with <code>locked</code> — the switch exists, then it is on, then
+it is welded on. <code>locked</code> is the key the pin actually uses, on 51 stage entries across 50 of the 487
+gate files, and the reason the distinction matters is walked in <a href="/k8s-academy/blogwalk/2019/05-pid-limiting/">the PID-limiting
+exercise</a>. Its body is one sentence: <code>While deleting namespace, the pods resources is going to be deleted before the rest of resources.</code> Typo and all, that is the only
+account the tree gives of the ordering, and it is the ordering step 10 leans on when a namespace
+refuses to finish.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>: one node at <code>10.10.10.180</code>, 4096MB, 4
+CPUs, 25G. The post’s own constraint at <code>:19</code> is the lab’s: <code>all examples will use ConfigMaps and basic shell commands</code>, so nothing here schedules a Pod, pulls an image or sends a packet between
+nodes. Every observation is a decision kube-apiserver or kube-controller-manager makes about an
+object’s <code>metadata</code>, which means one node with no workloads is the entire rig and the control-plane
+taint can stay exactly where it is. If the guest from the previous exercise in this year is still
+up, keep it; if you are starting here, bring it up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision
+steps</a>, substituting <code>topology=solo</code>, then <code>ssh zain@10.10.10.180</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Establish that the post’s opening still holds, command for command. These are the four fences at
+<code>:27-46</code>, unchanged:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mymap</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span></span></code></pre>
+</li>
+<li>
+<p>Walk the boundary of the rule at <code>finalizers.md:59-60</code> with three names. The first block is the
+post’s <code>:72-81</code>, character for character; the other two change one word each:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: mymap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  finalizers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - kubernetes</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: bare-custom</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  finalizers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - mycompany</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: qualified-custom</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  finalizers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - example.com/finalizer-name</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+</li>
+<li>
+<p>Start the proxy the post needs later, delete in the background exactly as <code>:86-89</code> does, and then
+read the status code the concept page promises at <code>finalizers.md:30</code> — once against an object
+that has a finalizer and once against one that does not:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --port=8080</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">jobs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> plain</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'plain: %{http_code}\n'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -X</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> DELETE</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  localhost:8080/api/v1/namespaces/default/configmaps/plain</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'qualified-custom: %{http_code}\n'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -X</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> DELETE</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  localhost:8080/api/v1/namespaces/default/configmaps/qualified-custom</span></span></code></pre>
+</li>
+<li>
+<p>Read the object the post says was updated rather than deleted, and diff the block you get against
+the post’s <code>:95-109</code> line by line:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> selfLink</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "no selfLink in the output"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.deletionTimestamp}{"  grace="}{.metadata.deletionGracePeriodSeconds}{"  finalizers="}{.metadata.finalizers}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Test the two restrictions the post never states and <code>finalizers.md:49-55</code> does. Both of these are
+edits to an object that is already pending deletion:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"metadata":{"finalizers":["kubernetes","example.com/second"]}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"metadata":{"deletionTimestamp":null}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.finalizers}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Reach for the only switch in the API that advertises ignoring finalizer constraints. Check your
+server’s release against the ladder first, because the option’s availability is the ladder’s top
+row:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A5</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> serverVersion</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> unsafe-delete-ignore-read-errors</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmaps</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -X</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> DELETE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> localhost:8080/api/v1/namespaces/default/configmaps/mymap</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -H</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "Content-Type: application/json"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -d</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"kind":"DeleteOptions","apiVersion":"v1","ignoreStoreReadErrorWithClusterBreakingPotential":true}'</span></span></code></pre>
+</li>
+<li>
+<p>Finish the delete the post’s way. This is <code>:116-118</code> verbatim, and <code>jobs</code> is the point of it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">    --type</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">    --patch=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'[ { "op": "remove", "path": "/metadata/finalizers" } ]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">jobs</span></span></code></pre>
+</li>
+<li>
+<p>Run the post’s two owner-reference experiments, then a third it sets up and never tries. The
+first block is <code>:141-159</code> and <code>:164-175</code>; the second re-creates the pair and deletes from the
+top; the third gives a child a <code>uid</code> that belongs to nothing:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: mymap-parent</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">CM_UID</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mymap-parent</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath="{.metadata.uid}"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: mymap-child</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ownerReferences:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    name: mymap-parent</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    uid: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CM_UID</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap-child</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span></span></code></pre>
+<p>Then the same pair again, deleted from the parent, and finally the orphan case:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: mymap-child</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ownerReferences:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    name: mymap-parent</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    uid: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CM_UID</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/mymap-parent</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: no-such-owner</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ownerReferences:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    name: ghost</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    uid: 00000000-0000-0000-0000-000000000000</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 30</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> no-such-owner</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> events</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --field-selector=reason=OwnerRefInvalidNamespace</span></span></code></pre>
+</li>
+<li>
+<p>Put both halves of the post together and make a foreground delete hang, which is the only way to
+read the finalizer the API server writes for itself. The child here carries both a dead finalizer
+and <code>blockOwnerDeletion</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> owner</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">UID</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> owner</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath="{.metadata.uid}"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: blocker</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  finalizers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - example.com/never-clears</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ownerReferences:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    name: owner</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    uid: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$UID</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    blockOwnerDeletion: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> owner</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --cascade=foreground</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=false</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> owner</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.finalizers}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> owner</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> blocker</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/blocker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">    --patch=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'[ { "op": "remove", "path": "/metadata/finalizers" } ]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span></span></code></pre>
+</li>
+<li>
+<p>Run the coda. A namespace with one stuck object in it, and then the <code>PUT</code> from <code>:246-260</code>, which
+is the one technique in this post that appears nowhere in the pinned documentation:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: stuck</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  namespace: test</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  finalizers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - example.com/never-clears</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=false</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.phase}{"  spec.finalizers="}{.spec.finalizers}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -X</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> PUT</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  localhost:8080/api/v1/namespaces/test/finalize </span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  -H "Content-Type: application/json" </span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  --data-binary @-</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">{</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "kind": "Namespace",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "apiVersion": "v1",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "metadata": {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    "name": "test"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  },</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "spec": {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    "finalizers": null</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 reproduces exactly, including the column headers. <code>NAME DATA AGE</code> with <code>mymap 0</code> and an age
+in seconds is what the post printed and what you get, and the last command prints <code>Error from server (NotFound): configmaps "mymap" not found</code> — the same string, five years and sixteen releases later.
+The post calls that <code>an HTTP 404 error</code>; <code>kubectl</code> does not print a code, and step 3 is where you
+get to see one.</p>
+<p>Step 2 is the rule at <code>finalizers.md:59-60</code> held against three inputs, and the sentence’s weight is
+on the word <em>custom</em>. <code>mymap</code> with the bare word <code>kubernetes</code> is the post’s own manifest and the
+census row’s claim that it still applies verbatim; <code>qualified-custom</code> carries the exact form the
+page recommends. <code>bare-custom</code> is the one under test: an unqualified name that no part of Kubernetes
+owns. Write down which of the three the API server takes and quote the error for any it refuses,
+because that message is the only statement of the rule you will get from a running cluster — the
+tree states it in prose, on one page, in a note.</p>
+<p>Step 3: <code>jobs</code> shows two entries now, the proxy and the delete, and the delete stays <code>Running</code>
+exactly as <code>:89</code> shows. The two status codes are the finding. Deleting <code>plain</code>, which has no
+finalizer, completes; deleting <code>qualified-custom</code>, which has one, returns <code>202</code> — the <code>202 status code (HTTP "Accepted")</code> that <code>finalizers.md:30</code> promises and that no <code>kubectl</code> output in the post
+could have shown you. That is the difference between <em>deleted</em> and <em>accepted for deletion</em>, printed
+as a number.</p>
+<p>Step 4 is the diff the exercise exists for. <code>deletionGracePeriodSeconds: 0</code>, a <code>deletionTimestamp</code>,
+<code>finalizers: [kubernetes]</code>, <code>name</code>, <code>namespace</code>, <code>resourceVersion</code>, <code>uid</code> — all present, all in the
+post’s own shape. The <code>grep</code> fires its fallback: <code>selfLink</code> is gone, because the API reference at
+<code>object-meta-v1-meta.md:92</code> marks it a legacy field <code>no longer populated by the system</code>. One line of
+a fourteen-line block, and it is the only line of the post’s output that a current cluster will not
+give you.</p>
+<p>Step 5: both patches are refused, and the reasons are different. Adding <code>example.com/second</code> to an
+object that already has a <code>deletionTimestamp</code> runs into the restriction at <code>finalizers.md:49-53</code> —
+removal is allowed, addition is not — and clearing the timestamp runs into the next clause of the
+same note. The third command confirms the list is untouched. Read that pair as the reason the post’s
+escape hatch is a <em>remove</em> operation and not an <em>edit</em>: there is exactly one legal move on a dying
+object, and the post found it.</p>
+<p>Step 6 is the modern hammer refusing to be one. If <code>serverVersion</code> reads v1.37 or later the gate is
+on by default, <code>can-i</code> answers <code>yes</code> for a cluster-admin, the option is accepted by the decoder —
+and the request still fails, because <code>api-concepts.md:1182-1185</code> says the API server <code>aborts the request with an error</code> when the target is readable. Your ConfigMap is readable; it is held by a key,
+not by a corrupt row in etcd. On a server older than v1.37 you get a different refusal, from the
+gate rather than from the check. Either way the sentence to carry out of this step is that the one
+documented way to <code>ignore finalizer constraints</code> is scoped to objects the API server cannot decode,
+and there is still no API for the post’s problem.</p>
+<p>Step 7 is the post’s ending and it is unchanged. The JSON patch returns <code>configmap/mymap patched</code>,
+the backgrounded delete from step 3 reports <code>Done</code>, and the <code>get</code> returns <code>NotFound</code>. Two commands,
+one of which was already running, and the object leaves etcd — <code>:130</code> in prose, on your terminal,
+verbatim.</p>
+<p>Step 8: the first block prints both ConfigMaps, deletes the child, and leaves <code>mymap-parent</code> alone,
+exactly as <code>:164-175</code> shows. The second deletes the parent and takes the child with it — <code>No resources found in default namespace.</code> is the post’s line and it is still the output. The third is
+the experiment the post sets up with <code>it also needs a UID for that reference to work</code> and never
+runs: a child whose owner does not exist is deleted by the garbage collector within a minute,
+unasked, because <code>owners-dependents.md:50-51</code> treats an unresolvable reference as an absent owner
+and an object with no owners as garbage. The Event query returns nothing here — that reason is
+reserved for cross-namespace and cluster-scoped mistakes, not for a <code>uid</code> that matches nothing — and
+a <code>get</code> that returns <code>NotFound</code> on an object you just created is the point. The post’s owner
+references are not a link to a parent; they are a claim to be checked, and failing the check is
+fatal.</p>
+<p>Step 9 settles the spelling. <code>owner</code> goes into foreground deletion, and its own <code>finalizers</code> list
+comes back holding one entry written by the API server, not by you. Two of the three places the tree
+names it — <code>garbage-collection.md:80-81</code> and the captured response at
+<code>use-cascading-deletion.md:80-94</code> — say <code>foregroundDeletion</code>; <code>owners-dependents.md:79</code> says
+<code>foreground</code>. Your cluster is the tiebreaker, and it is also the answer to the sentence at <code>:231</code>:
+the flag you just used put a propagation policy on the command line, which the post says you cannot
+do. Both objects stay listed until you remove the child’s dead finalizer, and then both disappear in
+the same second — post-order deletion, demonstrated by preventing it.</p>
+<p>Step 10 ends somewhere the documentation will not follow you. The namespace goes to <code>Terminating</code>
+with <code>spec.finalizers</code> still <code>["kubernetes"]</code>, and it stays there, because the namespace controller
+cannot finish while one ConfigMap inside it is held by a key nothing will remove. The <code>PUT</code> returns
+the namespace object with <code>spec.finalizers</code> cleared, and the namespace disappears from <code>get namespace</code> — the whole of the post’s recipe, working. Then read the next two lines carefully and
+write down what they say, because that state is the post’s own warning at <code>:263</code> made real: an
+object with a <code>deletionTimestamp</code>, a finalizer and a namespace that does not exist. Recreating the
+namespace is the last command, and whether your ConfigMap comes back into view is the question the
+post leaves open with <code>sometimes</code>. Either way you now own the mess that <a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/">the namespaces
+exercise</a> declined to make, and its advice —
+look for the finalizer before you look for a bigger hammer — reads differently from this side of it.</p>
+<p><strong>Read on</strong></p>
+<ol>
+<li>
+<p><code>reference/using-api/api-concepts.md:1126-1143</code> is the paragraph the post could not have written:
+why finalizer processing has no defined order, and why giving it one would create stuck objects
+rather than prevent them. Read it with step 5 in mind. The post’s single dead key is the
+degenerate case of a deadlock between two live ones, and the reason the API server refuses to let
+you add a finalizer after the timestamp is set is the reason that deadlock has to be resolved by
+the holders rather than by the server.</p>
+</li>
+<li>
+<p><code>concepts/overview/working-with-objects/owners-dependents.md:33-44</code> and
+<code>concepts/architecture/garbage-collection.md:90-94</code> are the two reasons a foreground delete
+stalls that the post never mentions — a dependent with <code>blockOwnerDeletion: true</code>, and a
+dependent the garbage collection controller’s cache does not hold because its type <code>cannot be listed / watched successfully</code>. Step 9 builds the first on purpose. The second is what a stuck
+delete looks like when nobody did anything wrong.</p>
+</li>
+<li>
+<p>The citation chain is worth following outside this exercise. Three release announcements in the
+blog archive — December 2021, 2024 and 2025, all three about making a PersistentVolume’s reclaim
+policy survive an out-of-order delete — end their finalizer paragraph with the same sentence
+pointing here, byte for byte identical across four years. The 2021 one is a <code>walk</code> in this very
+year and a later row owns it. Read <code>finalizers.md:89-96</code> before you get there, because the note
+that tells you to avoid removing finalizers by hand is the post’s Key Takeaways promoted to
+documentation, and the feature those three posts announce is a finalizer added specifically so
+that nobody has to.</p>
+</li>
+<li>
+<p><code>kubernetes.io/pvc-protection</code>, the second finalizer the post names at <code>:66</code>, is walked where it
+belongs — in <a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/">the CSI beta exercise</a>, where a
+half-deleted PersistentVolume is a thing you have to clean up rather than a name in a list. The
+namespace half of step 10 is walked backwards in <a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/">the namespaces
+exercise</a>, which reads <code>.spec.finalizers</code>
+and <code>.status.phase</code> on a namespace that is deleting properly. Between them and this exercise,
+every finalizer the post names has been seen doing its job.</p>
+</li>
+<li>
+<p>Unanswerable from the pin: which unqualified finalizer names the API server accepts. The tree
+shows three — <code>kubernetes</code> in this post, <code>orphan</code> and <code>foregroundDeletion</code> in the captured
+responses on <code>use-cascading-deletion.md</code> — and states the rule only for the <em>custom</em> case, so
+whether those three are a closed set, and what the error is for a fourth, is something step 2
+measures and no page at the pin declares. Also unanswerable: which <code>kubectl</code> release turned
+<code>--cascade</code> into a string taking policy names, the fact that would date the wrong sentence at
+<code>:231</code> precisely. The pin’s own task page carries an unresolved authoring note asking exactly
+that, which <a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/">the StatefulSets and DaemonSets
+exercise</a> reads in place.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong></p>
+<p>One object here cannot be deleted the ordinary way, which is the exercise’s own fault and the right
+place to finish: patch the finalizer off the orphan from step 10 first, then let the namespace go
+normally.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap/stuck</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">    --patch=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'[ { "op": "remove", "path": "/metadata/finalizers" } ]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --all</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">jobs</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">kill</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> %1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap,namespaces</span></span></code></pre>
+<p>If the <code>patch</code> reports that the ConfigMap is not found, the re-created namespace never brought it
+back into view and it left with the namespace; either result is a finding worth keeping. <code>kill %1</code>
+stops the proxy. Nothing else on the node was touched, and no Pod ever ran — leave the guest up, the
+next exercise in this year reuses it.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

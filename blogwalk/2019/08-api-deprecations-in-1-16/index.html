@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>This post was absorbed into a reference page so completely that its opening two sentences are that page&#39;s overview and its only heading is that page&#39;s only heading, and of the three migration targets it names, one was deleted and one was unserved by the release it forecasts · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2019/" style="color:inherit">2019</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2019/01-apiserver-dry-run-and-kubectl-diff/" class>Three of this post&#39;s four commands have to be retyped, the gate it tells you to switch on is absent from the server because the feature can no longer be switched off, and the one thing it offers as optional advice is now a required field with two of its four values withdrawn</a></li><li><a href="/k8s-academy/blogwalk/2019/02-runc-cve-2019-5736/" class>The per-Pod mitigation in this post is still the pinned docs&#39; own first security example and is no longer sufficient, the rule name in its global one survives in one line of the whole tree, and the project&#39;s answer was to make the post&#39;s premise false and then stop checking</a></li><li><a href="/k8s-academy/blogwalk/2019/03-raw-block-volume-support-to-beta/" class>Both of this post&#39;s manifests were wrong on the day it was published and only one of them has since become loud, the capability its single gotcha tells you to grant appears nowhere in the pinned docs, and one page still calls this feature beta seven years after it went stable</a></li><li><a href="/k8s-academy/blogwalk/2019/04-kube-proxy-subtleties-debugging-an-intermittent-connection-resets/" class>Kubernetes shipped one of this post&#39;s two mitigations, later found that it caused other problems, and now offers the other as a flag in the mode that will replace today&#39;s default, while the conntrack state the entire argument turns on is named exactly once in the pinned docs</a></li><li><a href="/k8s-academy/blogwalk/2019/05-pid-limiting/" class>This post became a documentation page that replaced all three of its numbers and links back to it through a path the pinned tree does not serve, both features it announces reached stable and then lost their gates, and the fork bomb it describes still works on a fresh cluster</a></li><li><a href="/k8s-academy/blogwalk/2019/06-crd-structural-schema/" class>Every plan this post makes for apiextensions.k8s.io/v1 was carried out, and the pin now states its three rules as four with one banned keyword traded for another, names the condition reporting violations once in the tree, and misnames the extension that replaces the opt-out</a></li><li><a href="/k8s-academy/blogwalk/2019/07-kubeadm-ha-v115/" class>The commands staged under kubeadm alpha moved up so completely that the staging area is now an empty page that five other pages link to, the config format this post releases cannot be read by the migration command it recommends, and the CA rotation it forecasts never landed</a></li><li><a href="/k8s-academy/blogwalk/2019/08-api-deprecations-in-1-16/" class="on">This post was absorbed into a reference page so completely that its opening two sentences are that page&#39;s overview and its only heading is that page&#39;s only heading, and of the three migration targets it names, one was deleted and one was unserved by the release it forecasts</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2019/08-api-deprecations-in-1-16.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">This post was absorbed into a reference page so completely that its opening two sentences are that page&#39;s overview and its only heading is that page&#39;s only heading, and of the three migration targets it names, one was deleted and one was unserved by the release it forecasts</h1></div><div class="prose"><p><a id="api-deprecations-in-1-16"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2019/07/18/api-deprecations-in-1-16/">Deprecated APIs Removed In 1.16: Here’s What You Need To
+Know</a>, 18 July 2019, by Vallery
+Lancey (Lyft). 109 lines. An advisory: six API versions stop being served in v1.16, here is where to
+move, here is one more coming in v1.22, and here are three things to do about it.</p>
+<p>Most posts in this archive were overtaken by a version. This one was overtaken by a <em>page</em>. The
+thing to hold onto while working through it is that almost every sentence in it is still true, and
+the reason you would no longer read it is that somebody moved it.</p>
+<p><strong>As written</strong> — the post has one structural idea and executes it cleanly. An intro of two sentences
+(<code>:10-11</code>). A list of six kinds whose old group-versions v1.16 stops serving, each with a
+destination and an “available since” release and, where relevant, the field changes that come with
+the move (<code>:15-47</code>). One forecast: v1.22 will stop serving <code>extensions/v1beta1</code> Ingress, so move to
+<code>networking.k8s.io/v1beta1</code>, available since v1.14 (<code>:49-53</code>). Then a heading, <code># What To Do</code>
+(<code>:55</code>), under which sit three imperatives (<code>:60-63</code>) — change your YAML, update your custom
+integrations and controllers, update your third-party tools — followed by the tool that does the
+first one for you, <code>kubectl convert -f &#x3C;file> --output-version &#x3C;group>/&#x3C;version></code> (<code>:69</code>), the
+rehearsal technique that tells you whether you are done, an apiserver started with the doomed
+group-versions switched off (<code>:77-81</code>), and a closing block of release notes and a mailing-list
+quotation from Jordan Liggitt (<code>:83-109</code>).</p>
+<p>The deadline is in the text: <em>“Kubernetes 1.16 is due to be released in September 2019, so be sure
+to audit your configuration and integrations now!”</em> (<code>:57-58</code>). It shipped on schedule.</p>
+<p><strong>As it runs now</strong> — the pin is <code>kubernetes/website</code> at <code>7c76070faf9b19e6a417c446043dbafd10a7aa1d</code>,
+and the post is not so much stale as rehoused.</p>
+<p><strong>The post’s first two sentences are the opening of the page that replaced it.</strong> Compare the post’s
+<code>:10-11</code> with <code>reference/using-api/deprecation-guide.md:13-14</code>: <em>“As the Kubernetes API evolves,
+APIs are periodically reorganized or upgraded. When APIs evolve, the old API is deprecated and
+eventually removed.”</em> Word for word, punctuation for punctuation. The page then adds one sentence
+the post does not have — <em>“This page contains information you need to know when migrating from
+deprecated API versions to newer and more stable API versions”</em> (<code>:15-16</code>) — which is the post’s
+subtitle rewritten as a permanent brief.</p>
+<p><strong>Its one section heading is the page’s one section heading.</strong> The post’s <code># What To Do</code> (<code>:55</code>) is
+the page’s <code>## What to do</code> (<code>:377</code>), and underneath it the page has three subsections in the post’s
+order: <code>### Test with deprecated APIs disabled</code> (<code>:379</code>), which is the post’s <code>--runtime-config</code>
+rehearsal; <code>### Locate use of deprecated APIs</code> (<code>:390</code>), which the post does not have; and <code>### Migrate to non-deprecated APIs</code> (<code>:395</code>), which is the post’s three imperatives plus <code>kubectl convert</code>. Two of the three subsections are this post’s paragraphs with a heading put over them.</p>
+<p><strong>The six kinds are all there, in a section named after the release the post is about.</strong> <code>### v1.16</code>
+at <code>:308</code>, opening <em>“The v1.16 release stopped serving the following deprecated API versions:”</em>
+against the post’s <em>“The v1.16 release will stop serving the following deprecated API versions in
+favor of newer and more stable API versions”</em> (<code>:13</code>) — same sentence, tense corrected. Then the
+same six kinds: NetworkPolicy (<code>:312</code>), DaemonSet (<code>:319</code>), Deployment (<code>:332</code>), StatefulSet
+(<code>:349</code>), ReplicaSet (<code>:361</code>), PodSecurityPolicy (<code>:370</code>). The post’s order put PodSecurityPolicy
+second; the page puts it last. Every “available since” release matches, and every one of the post’s
+notable-change bullets is reproduced, down to the parenthetical old defaults.</p>
+<p><strong>One of the six destinations has since been deleted, and the page says so 224 lines before it
+recommends it.</strong> At <code>:374</code> the page tells you to <em>“Migrate manifests and API client to use the
+policy/v1beta1 API version, available since v1.10”</em> — the post’s advice at <code>:19</code>. At <code>:150</code>, in the
+<code>### v1.25</code> section, the same page says <em>“PodSecurityPolicy in the policy/v1beta1 API version is no
+longer served as of v1.25, and the PodSecurityPolicy admission controller will be removed.”</em> There
+is no successor API version and no successor kind: <code>:153-154</code> sends you to Pod Security Admission or
+a third-party admission webhook instead. So of the post’s six migrations, five point at an API that
+is still served at the pin and one points at an API that was itself removed nine releases after the
+removal this post is about.</p>
+<p><strong>The page still says that removal is in the future.</strong> <code>:375</code>, the second bullet of the v1.16
+PodSecurityPolicy entry: <em>“Note that the policy/v1beta1 API version of PodSecurityPolicy will be
+removed in v1.25.”</em> Twelve releases after v1.25, in the same file that records the removal as having
+happened. The tense survives because the sentence was correct when written and nothing in the page’s
+structure forces a second look at an entry once its release section is closed.</p>
+<p><strong>The Ingress forecast was right about the release and wrong about the destination.</strong> The post
+(<code>:49-53</code>) says v1.22 will stop serving Ingress in <code>extensions/v1beta1</code>, and to move to
+<code>networking.k8s.io/v1beta1</code>. The page’s <code>:259</code> says <em>“The extensions/v1beta1 and
+networking.k8s.io/v1beta1 API versions of Ingress is no longer served as of v1.22”</em> — both of them,
+in the release the post named, and the destination is <code>networking.k8s.io/v1</code>, <em>“available since
+v1.19”</em> (<code>:260</code>). v1.19 shipped a year after this post, so in July 2019 the destination the post
+should have named did not exist yet. The advice was the best available and had a shelf life of one
+release either way.</p>
+<p><strong>And the promise attached to it does not describe the migration that was actually needed.</strong> The
+post: <em>“Migrating to the new Ingress API will only require changing the API path - the API fields
+remain the same”</em> (<code>:65</code>). True of the move to <code>networking.k8s.io/v1beta1</code>. Not true of the move to
+<code>networking.k8s.io/v1</code>, which the page lists five notable changes for (<code>:264-270</code>): <code>spec.backend</code>
+renamed to <code>spec.defaultBackend</code>, <code>serviceName</code> to <code>service.name</code>, numeric <code>servicePort</code> to
+<code>service.port.number</code>, string <code>servicePort</code> to <code>service.port.name</code>, and <code>pathType</code> <em>“now required
+for each specified path”</em>.</p>
+<p><strong>The rehearsal flag names a granularity the flag’s own documentation does not offer.</strong> The post’s
+recipe (<code>:81</code>) is
+<code>--runtime-config=apps/v1beta1=false,apps/v1beta2=false,extensions/v1beta1/daemonsets=false,...</code> and
+so on for five <code>extensions/v1beta1/&#x3C;resource></code> entries. The flag’s reference entry at
+<code>reference/command-line-tools-reference/kube-apiserver.md:997-1000</code> lists what it supports:
+<code>v1=true|false</code> for the core group, <code>&#x3C;group>/&#x3C;version>=true|false</code> <em>“for a specific API group and
+version (e.g. apps/v1=true)”</em>, and four <code>api/&#x3C;track></code> wildcards. A three-segment
+group/version/resource key is not among them. Whether the apiserver still accepts one is the
+question the exercise puts to a running cluster.</p>
+<p><strong>The page’s own example of that flag would not parse.</strong> <code>:388</code>:
+<code>--runtime-config=admissionregistration.k8s.io/v1beta1=false,apiextensions.k8s.io/v1beta1,...</code> — the
+second element has no <code>=false</code> and the third is a literal ellipsis. The post’s flag, whatever else
+is wrong with it, is a complete argument you can paste. Its descendant is not.</p>
+<p><strong>The gap the post left was closed in the very next release, by the apiserver.</strong> The post tells you
+to <em>“audit your configuration and integrations now”</em> (<code>:58</code>) and gives you no way to do it: no
+command, no metric, nothing but read your YAML. <code>reference/using-api/deprecation-policy.md:288-303</code>
+records what arrived in v1.19 — a request to a deprecated endpoint returns a <code>Warning</code> header, adds
+a <code>"k8s.io/deprecated":"true"</code> annotation to the audit event, and sets an
+<code>apiserver_requested_deprecated_apis</code> gauge with <code>group</code>, <code>version</code>, <code>resource</code>, <code>subresource</code> and
+<code>removed_release</code> labels, joinable to <code>apiserver_request_total</code>. The metric is listed at
+<code>reference/instrumentation/metrics.md:70</code>. v1.16 was the last removal a cluster could not tell you
+about itself, which makes this post the last of its genre that had to exist.</p>
+<p><strong>The page that inherited that gap fills it with a link to another blog post.</strong> <code>### Locate use of deprecated APIs</code> is two lines long (<code>:392-393</code>), and its whole content is a pointer to a September
+2020 post about warnings. The retrospective half of this post’s job was institutionalised into a
+reference page; the how-do-I-find-them half is still a blog link.</p>
+<p><strong>Nothing in the pin does the forecasting half at all.</strong> <code>## Removed APIs by release</code> (<code>:21</code>) has
+seven release sections — v1.32, v1.29, v1.27, v1.26, v1.25, v1.22, v1.16 — and thirty entries under
+them. There is no section for a release that has not happened. The word “upcoming” appears once in
+the file, inside the rehearsal instruction (<code>:382</code>), and the newest section is five releases behind
+the pin’s newest Kubernetes. The page records removals; it does not announce them. Whatever tells a
+v1.37 operator what v1.38 will stop serving, it is not this page, and it is not a successor to this
+post.</p>
+<p><strong>The rehearsal technique does have a successor, with a floor this post’s APIs are below.</strong>
+<code>concepts/cluster-administration/compatibility-version.md</code> — 25 lines, the whole subsystem — says
+that <em>“Since release v1.32, we introduced configurable version compatibility and emulation options”</em>
+(<code>:12</code>) and that with <code>--emulated-version</code> set, <em>“Any capabilities removed after the emulation
+version will be available”</em> (<code>:22</code>). That is the post’s rehearsal turned into a supported mechanism,
+one whole release at a time instead of a hand-typed list. The flag’s reference entry
+(<code>kube-apiserver.md:514-517</code>) gives the accepted range as <code>kube=1.33..1.36</code>. Everything this post is
+about was removed at v1.16 or v1.22, so the mechanism cannot reach it and never will.</p>
+<p><strong>A resource table in the kubectl reference disagrees with itself about the post’s destination.</strong>
+<code>reference/kubectl/_index.md:186</code> introduces the table with a parenthesis: <em>“(This output can be
+retrieved from <code>kubectl api-resources</code>, and was accurate as of Kubernetes 1.25.0)”</em>. Fifty-six rows
+follow. One of them, <code>:235</code>, is <code>podsecuritypolicies</code> / <code>psp</code> / <code>policy/v1beta1</code> / <code>false</code> /
+<code>PodSecurityPolicy</code> — a resource that v1.25.0 removed, in a table stamped accurate as of v1.25.0.
+Two more, <code>:228-229</code>, put FlowSchema and PriorityLevelConfiguration at
+<code>flowcontrol.apiserver.k8s.io/v1beta2</code>, which the deprecation guide records as unserved since v1.29
+(<code>:42</code>). The page’s prose was maintained; the pasted output was not. This is a claim a single
+command settles, so settling it is a step in <em>Do</em>.</p>
+<p><strong>What is still exactly right.</strong> All six kinds and their old group-versions. Five of the six
+destinations. Every “available since” release. Every notable change, including all four Deployment
+default changes and both <code>updateStrategy.type</code> flips. The promise that <em>“Existing persisted data can
+be retrieved/updated via the new version”</em>, which the page repeats as a bullet under five of the six
+v1.16 entries — every one but PodSecurityPolicy’s, the entry whose destination was later deleted.
+The three imperatives at <code>:60-63</code>, which are still the whole job. The release date. And the link at
+<code>:90</code> to the deprecation policy, whose anchor <code>#deprecating-parts-of-the-api</code> still resolves to
+<code>deprecation-policy.md:21</code>, as does the API-reference link at <code>:75</code> to <code>reference/_index.md:18</code>. For
+a seven-year-old advisory about a completed migration, the error rate is one destination and one
+promise.</p>
+<p><strong>What this exercise does not cover, and where it lives.</strong> Five of the post’s six bullets are
+already walked elsewhere, and this exercise cedes them rather than repeat them. NetworkPolicy’s move
+out of <code>extensions</code> belongs to <a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/">the network-policy API
+exercise</a>. DaemonSet’s notable changes, including
+<code>templateGeneration</code> and the <code>OnDelete</code> default, belong to <a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/">the StatefulSet and DaemonSet updates
+exercise</a>. Deployment’s four default changes,
+<code>spec.rollbackTo</code>, and the shape of the refusal you get from a dead group-version belong to <a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/">the
+Deployment objects exercise</a>. StatefulSet’s belong to
+<a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/">the StatefulSet GA
+exercise</a>. The Ingress
+group-version hard-error belongs to <a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/">the Ingress
+exercise</a>, and
+<code>kubectl convert</code> no longer shipping inside <code>kubectl</code> belongs to <a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/">the v1beta3
+exercise</a>. What is left, and what this exercise is
+about, is the post as a <em>document</em>: where it went, what the thing that replaced it does and does not
+do, and the two of its instructions that a v1.37 cluster will not carry out.</p>
+<p><strong>The diff, and why</strong> — five of the seven cases at once, which is what an advisory gets when the thing
+it advises about completes.</p>
+<p><strong>Retired by being agreed with.</strong> The post argued that six removals needed a single place that
+explained where to go. That place exists, it is <code>reference/using-api/deprecation-guide.md</code>, and its
+overview is this post’s first paragraph unedited and its one heading is this post’s one heading. The
+post did not become wrong. It became a page, and the page has a <code>weight</code> and a <code>content_type</code> and a
+list of reviewers, which is what winning looks like for a piece of writing like this.</p>
+<p><strong>The post broke.</strong> Two of its instructions will not run. <code>kubectl convert</code> is not in <code>kubectl</code> —
+the guide’s own note (<code>:411-422</code>) concedes it <em>“is not installed by default, although in fact it
+once was part of <code>kubectl</code> itself”</em> and sends you to three per-operating-system plugin install
+pages, of which <code>tasks/tools/install-kubectl-linux.md:316</code> is the Linux one. And the
+<code>--runtime-config</code> rehearsal names seven group-versions of which none is served at the pin, in a
+per-resource form the flag’s documentation does not list.</p>
+<p><strong>A plan the project abandoned.</strong> Not by the post, but of it: the half of this post’s job that
+looked forward. The guide records seven completed releases of removals and forecasts nothing. The
+post’s own forecast — one line about v1.22 Ingress — turned out to be the more valuable half, and it
+is the half that has no home in the pin.</p>
+<p><strong>Overtaken by stasis.</strong> Three sentences in the pin were true when written and have not been read
+since. <code>deprecation-guide.md:375</code> still says <code>policy/v1beta1</code> PodSecurityPolicy <em>“will be removed in
+v1.25”</em>. <code>deprecation-policy.md:301</code> still offers a PromQL example for <em>“requests made to deprecated
+APIs which will be removed in v1.22”</em>. <code>reference/kubectl/_index.md:186</code> still certifies a table as
+accurate as of v1.25.0 while a row in it names an API v1.25.0 deleted. All three sit in maintained
+pages, and all three are the parts of a maintained page nobody re-reads.</p>
+<p><strong>Still right.</strong> The body of the post — six kinds, five destinations, every field change, every
+availability release, and the three things to do — is reproduced in the pin nearly verbatim, which
+is a stronger form of correct than surviving unchallenged.</p>
+<p><strong>No gate</strong> — there is no feature gate anywhere near this post, and the pin has no file for one. API
+removals are governed by the deprecation policy, not by a gate: the tracks table at
+<code>deprecation-policy.md:23-34</code> and the rules under <code>## Deprecating parts of the API</code> (<code>:21</code>) are what
+decide when a group-version stops being served, and none of that is switchable at runtime. The two
+runtime switches this exercise does touch — <code>--runtime-config</code> and <code>--emulated-version</code> — are
+apiserver flags, not gates, and neither has a stage or a graduation. Where a ladder would go, read
+<code>kube-apiserver.md:997-1000</code> for what <code>--runtime-config</code> claims to accept and <code>:514-517</code> for
+<code>--emulated-version</code>’s accepted range, and treat those two as the maturity statement for this
+exercise’s subject matter.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, one node at <code>10.10.10.180</code>, guest
+account <code>zain</code>, provisioned by the <a href="/k8s-academy/strands/lab-topologies/#provision">standard steps</a>.
+Every question here is answered by the apiserver about itself, so a second node would add nothing:
+there is no scheduling, no networking and no cross-node behaviour in play. What the topology cannot
+show is the thing the post is actually about — a migration under load. A single-node cluster with no
+workloads has nothing stored under a doomed group-version, so when you switch a group-version off
+you will see the apiserver’s reaction to the flag and not the reaction of a fleet of controllers to
+a missing API. That second reaction is the one the post’s readers were afraid of, and it is not
+reproducible here at any node count, because the APIs are gone from the binary.</p>
+<p>Four steps edit <code>/etc/kubernetes/manifests/kube-apiserver.yaml</code> and restart the control plane. Copy
+the file first, in step 5, before touching anything: if the apiserver refuses to start, <code>kubectl</code>
+stops answering and the backup is the only way back. The kubelet re-reads the manifest directory
+within seconds of a write, so restoring the copy is enough — no <code>systemctl</code>, no reboot.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Take the census the post asks you to take, seven years late.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl api-versions | sort > /tmp/served.txt</span></span>
+<span class="line"><span>wc -l &#x3C; /tmp/served.txt</span></span>
+<span class="line"><span>grep '^extensions' /tmp/served.txt || echo "no extensions group is served"</span></span>
+<span class="line"><span>grep -E '^apps/|^policy/|^networking' /tmp/served.txt</span></span></code></pre>
+</li>
+<li>
+<p>Ask the apiserver about each group-version the post names, and each destination it names.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>for gv in extensions/v1beta1 apps/v1beta1 apps/v1beta2 policy/v1beta1 \</span></span>
+<span class="line"><span>          networking.k8s.io/v1beta1 apps/v1 policy/v1 networking.k8s.io/v1; do</span></span>
+<span class="line"><span>  printf '%-28s ' "$gv"</span></span>
+<span class="line"><span>  kubectl get --raw "/apis/$gv" >/dev/null 2>&#x26;1 &#x26;&#x26; echo served || echo "not served"</span></span>
+<span class="line"><span>done</span></span></code></pre>
+</li>
+<li>
+<p>Follow the post’s PodSecurityPolicy bullet (<code>:18-20</code>) to its destination and record what is
+there.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl api-resources 2>/dev/null | grep -i podsecuritypolic || echo "no such resource"</span></span>
+<span class="line"><span>kubectl get psp 2>&#x26;1 | head -3</span></span>
+<span class="line"><span>kubectl explain psp 2>&#x26;1 | head -3</span></span>
+<span class="line"><span>kubectl get --raw /apis/policy/v1beta1 2>&#x26;1 | head -2</span></span>
+<span class="line"><span>kubectl api-resources --api-group=policy</span></span></code></pre>
+</li>
+<li>
+<p>Settle the kubectl reference’s resource table (<code>reference/kubectl/_index.md:186-245</code>) against the
+cluster it claims to describe.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl api-resources | tail -n +2 | wc -l</span></span>
+<span class="line"><span>kubectl api-resources -o wide | grep -E 'flowschemas|prioritylevel'</span></span>
+<span class="line"><span>kubectl api-resources -o wide | grep -E '^ingresses|^networkpolicies'</span></span></code></pre>
+</li>
+<li>
+<p>Copy the apiserver manifest, then paste the post’s rehearsal flag (<code>:81</code>) into it verbatim and
+watch what the apiserver makes of a three-segment key.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo cp /etc/kubernetes/manifests/kube-apiserver.yaml /root/kube-apiserver.yaml.bak</span></span>
+<span class="line"><span>sudo sed -i '/- kube-apiserver$/a\    - --runtime-config=apps/v1beta1=false,apps/v1beta2=false,extensions/v1beta1/daemonsets=false,extensions/v1beta1/deployments=false,extensions/v1beta1/replicasets=false,extensions/v1beta1/networkpolicies=false,extensions/v1beta1/podsecuritypolicies=false' /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>grep -c runtime-config /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>sleep 30</span></span>
+<span class="line"><span>kubectl get --raw /readyz 2>&#x26;1 | head -2</span></span>
+<span class="line"><span>sudo crictl logs --tail 15 $(sudo crictl ps -a --name kube-apiserver -q | head -1) 2>&#x26;1 | tail -15</span></span></code></pre>
+<p>Then put it back, and wait for the API to answer before going on.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo cp /root/kube-apiserver.yaml.bak /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>sleep 30; kubectl get --raw /readyz</span></span></code></pre>
+</li>
+<li>
+<p>Repeat with the documented two-segment form for a group-version the binary no longer has. This
+separates “the flag rejects the key shape” from “the flag rejects the dead group”.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo sed -i '/- kube-apiserver$/a\    - --runtime-config=apps/v1beta1=false' /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>sleep 30</span></span>
+<span class="line"><span>kubectl get --raw /readyz 2>&#x26;1 | head -2</span></span>
+<span class="line"><span>sudo crictl logs --tail 15 $(sudo crictl ps -a --name kube-apiserver -q | head -1) 2>&#x26;1 | tail -15</span></span>
+<span class="line"><span>sudo cp /root/kube-apiserver.yaml.bak /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>sleep 30; kubectl get --raw /readyz</span></span></code></pre>
+</li>
+<li>
+<p>Repeat with the deprecation guide’s own example of the flag (<code>:388</code>), ellipsis and missing
+<code>=false</code> included.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo sed -i '/- kube-apiserver$/a\    - --runtime-config=admissionregistration.k8s.io/v1beta1=false,apiextensions.k8s.io/v1beta1,...' /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>sleep 30</span></span>
+<span class="line"><span>kubectl get --raw /readyz 2>&#x26;1 | head -2</span></span>
+<span class="line"><span>sudo crictl logs --tail 15 $(sudo crictl ps -a --name kube-apiserver -q | head -1) 2>&#x26;1 | tail -15</span></span>
+<span class="line"><span>sudo cp /root/kube-apiserver.yaml.bak /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>sleep 30; kubectl get --raw /readyz</span></span></code></pre>
+</li>
+<li>
+<p>Ask the successor mechanism to rehearse the release this post is about, and read the range it
+gives you back.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo sed -i '/- kube-apiserver$/a\    - --emulated-version=kube=1.16' /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>sleep 30</span></span>
+<span class="line"><span>kubectl get --raw /readyz 2>&#x26;1 | head -2</span></span>
+<span class="line"><span>sudo crictl logs --tail 15 $(sudo crictl ps -a --name kube-apiserver -q | head -1) 2>&#x26;1 | tail -15</span></span>
+<span class="line"><span>sudo cp /root/kube-apiserver.yaml.bak /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>sleep 30; kubectl get --raw /readyz</span></span></code></pre>
+</li>
+<li>
+<p>Look for the audit mechanism the post could not offer, on a cluster with nothing to report.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get --raw /metrics | grep apiserver_requested_deprecated_apis | head -5</span></span>
+<span class="line"><span>kubectl get --raw /metrics | grep -c '^apiserver_requested_deprecated_apis{' || \</span></span>
+<span class="line"><span>  echo "the gauge has no series"</span></span>
+<span class="line"><span>kubectl get --raw /metrics | grep -c '^apiserver_request_total{'</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<ol>
+<li>
+<p><code>extensions</code> is not served at all — not the group-version, the group. The post’s five
+<code>extensions/v1beta1</code> resources have no group to belong to. <code>apps/</code> should show <code>apps/v1</code> alone,
+<code>policy/</code> should show <code>policy/v1</code> alone, and <code>networking.k8s.io/</code> should show <code>v1</code> alone. Record
+the total count of served group-versions: it is a number the post’s readers would not recognise.</p>
+</li>
+<li>
+<p>Five “not served” and three “served”, in that order — the post’s five doomed group-versions gone,
+its three surviving destinations present. <code>policy/v1beta1</code> is in the doomed list even though the
+post puts it in the destination column, which is the whole finding in one line of output.</p>
+</li>
+<li>
+<p><code>kubectl api-resources</code> has no <code>podsecuritypolicies</code> row, and <code>kubectl get psp</code> and <code>kubectl explain psp</code> both fail. The exact wording of both failures is open — record it, because the two
+commands fail for different reasons: one cannot resolve a resource name against the discovery
+document, the other cannot find a schema. <code>kubectl get --raw /apis/policy/v1beta1</code> should return
+a 404. <code>kubectl api-resources --api-group=policy</code> should list <code>poddisruptionbudgets</code> at
+<code>policy/v1</code> and nothing else, against the reference table’s two <code>policy</code> rows.</p>
+</li>
+<li>
+<p>Fifty-six rows in the documentation, some other number on the cluster — record both. The
+<code>flowcontrol.apiserver.k8s.io</code> group-version the cluster reports should not be the <code>v1beta2</code> the
+table gives at <code>:228-229</code>. Between the missing <code>podsecuritypolicies</code> and the wrong <code>flowcontrol</code>
+version, three of fifty-six rows in a table stamped <em>“accurate as of Kubernetes 1.25.0”</em> are
+wrong, and one of them was wrong on the day it was stamped.</p>
+</li>
+<li>
+<p>Genuinely open, and the centre of the exercise. The apiserver either ignores unknown
+group-versions in <code>--runtime-config</code>, warns about them, or refuses to start. Record which, and
+record the exact message. If it refuses, the post’s rehearsal instruction is not merely useless
+at the pin — pasting it into a running cluster takes the control plane down, which is a strong
+argument for the copy in step 5’s first line. <code>grep -c runtime-config</code> should print <code>1</code> before
+the wait; if it prints <code>0</code> the <code>sed</code> address did not match, and the manifest’s command line is
+worth reading before retrying.</p>
+</li>
+<li>
+<p>Open, and the point is the comparison with step 5. Same outcome in both means the flag objects to
+the dead group. Different outcomes mean it objects to the three-segment key shape, and the post’s
+flag was already using an undocumented granularity in 2019.</p>
+</li>
+<li>
+<p>Open. Whatever the apiserver does with a bare <code>apiextensions.k8s.io/v1beta1</code> and a literal <code>...</code>,
+the deprecation guide’s example is not something a reader can paste, and this is the step that
+proves it rather than asserting it.</p>
+</li>
+<li>
+<p>Open, and the useful part is the message rather than the outcome. <code>1.16</code> is far below the
+documented floor, so expect a refusal; the thing to write down is the range the binary itself
+names, and whether it matches the <code>kube=1.33..1.36</code> at <code>kube-apiserver.md:517</code>. If it does not,
+the generated reference page was built from a different binary than the one you are running,
+which is worth knowing before trusting any other range on that page.</p>
+</li>
+<li>
+<p>Expect the metric name to appear only in its <code># HELP</code> and <code># TYPE</code> lines, with no labelled series
+— a fresh cluster running current APIs has nothing deprecated to count. That is the correct
+answer and it is also the unsatisfying one: the mechanism that closed this post’s audit gap
+reports zero on a cluster that has nothing to migrate, which is exactly when nobody looks at it.
+<code>apiserver_request_total</code> should have many series, so the join in <code>deprecation-policy.md:301</code>
+would work if there were anything to join.</p>
+</li>
+</ol>
+<p><strong>Read on</strong> — four of these are answerable from the pin and one is not.</p>
+<ol>
+<li>
+<p>The guide’s <code>### v1.22</code> section (<code>:166-307</code>) has twelve entries. The post forecast one of them.
+Read the other eleven and sort them by their “available since” line into those whose destination
+already existed in July 2019 and those whose did not. The post could have warned about the first
+group and could not have warned about the second; the ratio is a measurement of how much of an
+advisory’s value is available to its author.</p>
+</li>
+<li>
+<p><code>deprecation-policy.md</code> — the tracks table at <code>:23-34</code> and the rules under <code>## Deprecating parts of the API</code> (<code>:21</code>), with <code>### REST resources (aka API objects)</code> at <code>:277</code>. Find the clause that
+let <code>extensions/v1beta1</code> PodSecurityPolicy go at v1.16 while <code>policy/v1beta1</code> PodSecurityPolicy
+survived to v1.25, and then find the clause that covers a beta API with no successor version at
+all. Write down whether the second case is provided for or merely permitted.</p>
+</li>
+<li>
+<p><code>tasks/configure-pod-container/migrate-from-psp.md</code>, 345 lines. This is the migration the post’s
+PodSecurityPolicy bullet eventually required. Count how many of its steps have any counterpart in
+the post’s three imperatives at <code>:60-63</code>, and note what kind of change it asks for that “change
+your YAML” does not describe.</p>
+</li>
+<li>
+<p><code>concepts/cluster-administration/compatibility-version.md</code> is 25 lines for a subsystem introduced
+in v1.32. Read it against <code>kube-apiserver.md:514-517</code> and <code>:818</code>, and write down which of the two
+flags in that reference the concept page never mentions, and what a reader who only read the
+concept page would therefore get wrong.</p>
+</li>
+<li>
+<p>Not answerable from the pin: whether the guide’s newest section being v1.32 means nothing has
+been removed since, or means the page stopped being updated. The page has no way to say “nothing
+was removed in this release”, so silence and absence look identical from inside the tree. Decide
+what you would have to read outside the pin to tell them apart, and write that down instead.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo cp /root/kube-apiserver.yaml.bak /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>sleep 30</span></span>
+<span class="line"><span>kubectl get --raw /readyz</span></span>
+<span class="line"><span>kubectl get nodes</span></span>
+<span class="line"><span>grep -c 'runtime-config\|emulated-version' /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span>sudo rm -f /root/kube-apiserver.yaml.bak</span></span>
+<span class="line"><span>rm -f /tmp/served.txt</span></span></code></pre>
+<p>The last <code>grep -c</code> should print <code>0</code>: no flag from steps 5 through 8 survives in the restored
+manifest. No API objects were created anywhere in this exercise, so there is nothing else to delete
+— which is itself worth noticing, since the post’s subject is what happens to objects you have
+already stored.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,658 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The manifest at the centre of this post cannot be pasted at all — not because of its API version, which is the smaller problem, but because Blogger&#39;s escaping and a line-number gutter are inside the code fence — and once you have retyped it the API server rejects it on two fields that did not exist in 2018, defaults four more against it, tells you nothing about the one rule shape that has silently stopped matching, and would have you register a webhook the project&#39;s own guidance now says to reach for last · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2018/" style="color:inherit">2018</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/" class="on">The manifest at the centre of this post cannot be pasted at all</a></li><li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/" class>Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed</a></li><li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/" class>Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm</a></li><li><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/" class>The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it</a></li><li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/" class>The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago</a></li><li><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/" class>The advice in this post is still the project&#39;s advice and the post can no longer be followed: four of its nine links into kubernetes.io are broken, nothing in the pinned tree redirects any of them, two of the dead paths survive nowhere in the whole checkout except inside this post, and the pin&#39;s own removal reference still says in the future tense that the object at the centre of it will be removed</a></li><li><a href="/k8s-academy/blogwalk/2018/07-health-checking-grpc/" class>The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost</a></li><li><a href="/k8s-academy/blogwalk/2018/08-volume-snapshot-alpha/" class>The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create</a></li><li><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/" class>The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2018/01-extensible-admission-is-beta.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The manifest at the centre of this post cannot be pasted at all — not because of its API version, which is the smaller problem, but because Blogger&#39;s escaping and a line-number gutter are inside the code fence — and once you have retyped it the API server rejects it on two fields that did not exist in 2018, defaults four more against it, tells you nothing about the one rule shape that has silently stopped matching, and would have you register a webhook the project&#39;s own guidance now says to reach for last</h1></div><div class="prose"><p><a id="extensible-admission-is-beta"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2018/01/extensible-admission-is-beta/">Extensible Admission is Beta</a>,
+2018-01-11, Kubernetes v1.9. Part of the <em>Five Days of Kubernetes 1.9</em> series whose index post the
+census marks <code>skip</code>. It carries no author frontmatter; the credit is a sentence in its last
+paragraph — <em>“this work, driven by both Red Hat and Google”</em> — and the reviewer list on the pinned
+page that replaced it is where you can still read who owned this area.</p>
+<p><strong>As written</strong> — the post is an explainer, not a walkthrough, and it has exactly one artefact you
+are meant to copy. Everything before that artefact exists to make it legible.</p>
+<p>It sets the stage first. <em>“The admission stage of API server processing is one of the most powerful
+tools for securing a Kubernetes cluster by restricting the objects that can be created, but it has
+always been limited to compiled code. In 1.9, we promoted webhooks for admission to beta, allowing
+you to leverage admission from outside the API server process.”</em></p>
+<p>Then the two-phase model, which the post states as a rule:</p>
+<blockquote>
+<ol>
+<li>Mutation, which allows modification of the body content itself as well as rejection of an API
+request.</li>
+<li>Validation, which allows introspection queries and rejection of an API request.</li>
+</ol>
+<p>An admission plugin can be in both phases, but all mutation happens before validation.</p>
+</blockquote>
+<p>Its worked example of a plugin in both phases is <code>PodNodeSelector</code>, and the post describes it
+twice. In the mutation phase it <em>“uses an annotation on a namespace
+<code>namespace.annotations[“scheduler.alpha.kubernetes.io/node-selector”]</code> to find a label selector and
+add it to the <code>pod.spec.nodeselector</code> field.”</em> In the validation phase the same plugin <em>“ensures
+that all pods’ <code>spec.nodeSelector</code> fields are constrained by the node selector restrictions on the
+namespace. Even if a mutating admission plugin tries to change the <code>spec.nodeSelector</code> field after
+the PodNodeSelector runs in the mutating chain, the PodNodeSelector in the validating chain
+prevents the API resource from being created because it fails validation.”</em> Its two other named
+compiled plugins are <code>PodSecurityPolicy</code> (<em>“prevents escalating containers”</em>) and <code>ResourceQuota</code>.</p>
+<p>Four use cases follow, numbered, and they are the post’s argument for why you would want this:</p>
+<blockquote>
+<ol>
+<li>Mutation of resources like pods. Istio has talked about doing this to inject side-car
+containers into pods. You could also write a plugin which forcefully resolves image tags into
+image SHAs.</li>
+<li>Name restrictions. On multi-tenant systems, reserving namespaces has emerged as a use-case.</li>
+<li>Complex CustomResource validation. Because the entire object is visible, a clever admission
+plugin can perform complex validation on dependent fields (A requires B) and even external
+resources (compare to LimitRanges).</li>
+<li>Security response. If you forced image tags into image SHAs, you could write an admission
+plugin that prevents certain SHAs from running.</li>
+</ol>
+</blockquote>
+<p>Then registration, five things a webhook must declare — how to connect, how to verify the server,
+which URL path, which resources and verbs, and <em>“What an API server should do on connection
+failures”</em> — and the manifest. This is reproduced here exactly as the pinned source carries it,
+because how it is carried is half the exercise:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1 apiVersion: admissionregistration.k8s.io/v1beta1  </span></span>
+<span class="line"><span>2 kind: ValidatingWebhookConfiguration  </span></span>
+<span class="line"><span>3 metadata:  </span></span>
+<span class="line"><span>4   name: namespacereservations.admission.online.openshift.io  </span></span>
+<span class="line"><span>5 webhooks:  </span></span>
+<span class="line"><span>6 - name: namespacereservations.admission.online.openshift.io  </span></span>
+<span class="line"><span>7   clientConfig:  </span></span>
+<span class="line"><span>8     service:  </span></span>
+<span class="line"><span>9       namespace: default  </span></span>
+<span class="line"><span>10      name: kubernetes  </span></span>
+<span class="line"><span>11     path: /apis/admission.online.openshift.io/v1alpha1/namespacereservations  </span></span>
+<span class="line"><span>12    caBundle: KUBE\_CA\_HERE  </span></span>
+<span class="line"><span>13  rules:  </span></span>
+<span class="line"><span>14  - operations:  </span></span>
+<span class="line"><span>15    - CREATE  </span></span>
+<span class="line"><span>16    apiGroups:  </span></span>
+<span class="line"><span>17    - ""  </span></span>
+<span class="line"><span>18    apiVersions:  </span></span>
+<span class="line"><span>19    - "\*"  </span></span>
+<span class="line"><span>20    resources:  </span></span>
+<span class="line"><span>21    - namespaces  </span></span>
+<span class="line"><span>22  failurePolicy: Fail</span></span></code></pre>
+<p>Four of those twenty-two lines are then annotated by number, and the last annotation is the one the
+post cares most about: <em>“Line 22: <code>failurePolicy</code> - says what to do if the webhook admission server
+is unavailable. Choices are “Ignore” (fail open) or “Fail” (fail closed). Failing open makes for
+unpredictable behavior for all clients.”</em> The manifest sets <code>Fail</code>, which in v1beta1 was not the
+default, so this is a deliberate choice the post argues for.</p>
+<p>It closes on topology, and here it is at its most confident. The recommendation is to build your
+webhook server as an <em>extension API server</em> and aggregate it:</p>
+<blockquote>
+<h3 id="simple-secure-portable-zero-config-topology">Simple, secure, portable, zero-config topology<a class="hl" href="#simple-secure-portable-zero-config-topology" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>If you build your webhook admission server to also be an extension API server, it becomes
+possible to aggregate it as a normal API server.</p>
+</blockquote>
+<p>Four advantages are listed for that shape — the webhook becomes reachable at
+<code>kubernetes.default.svc</code> so <em>“you can test using <code>kubectl</code>”</em>; it inherits in-cluster authentication
+and authorization <em>“(without any config)”</em>; extension API servers reach it with their own
+in-cluster credentials, also without config; and <em>“Extension API servers do not leak their service
+account token to your webhook because they go through kube-apiserver, which is a secure front
+proxy.”</em> The section ends: <em>“The topology above is zero-config and portable to every Kubernetes
+cluster.”</em> For the alternatives the post is blunt — <em>“Other topologies are possible but require
+additional manual configuration as well as a lot of effort to create a secure setup”</em> — and for
+externally hosted webhooks it says flatly that <em>“there is really no alternative to configuring that
+file manually.”</em></p>
+<p>Two libraries are offered to make the 200-line server real, <code>generic-admission-apiserver</code> and
+<code>kubernetes-namespace-reservation</code>, both <code>openshift/</code>. The manifest’s names —
+<code>namespacereservations.admission.online.openshift.io</code>, and a <code>clientConfig.service.path</code> under
+<code>/apis/admission.online.openshift.io/v1alpha1/</code> — are that second project, so the manifest is not
+an invented illustration. It is the registration record of a webhook that was running in
+production somewhere, pasted into a blog post.</p>
+<p><strong>As it runs now</strong> — five distinct failures, and the difference between them is the exercise.</p>
+<p><em>It cannot be copied.</em> The fence above is verbatim from the pinned source. The gutter <code>1</code>–<code>22</code> is
+<em>inside</em> the fence, and so are Blogger’s escapes: <code>KUBE\_CA\_HERE</code> on line 12, <code>"\*"</code> on line 19.
+Markdown does not process escapes inside a fenced block, so a reader on kubernetes.io today sees
+the backslashes and the numbers on the page. Nothing about this is an API question; the manifest
+has to be retyped before any version of Kubernetes can reject it. The same class of artefact is in
+the prose — the curly quotes inside the inline code span
+<code>namespace.annotations[“scheduler.alpha.kubernetes.io/node-selector”]</code> are the annotation key with
+two characters that are not in it.</p>
+<p><em>It errors, first on the group version.</em> <code>admissionregistration.k8s.io/v1beta1</code> has not been served
+since v1.22 (<code>deprecation-guide.md:172-175</code>), so a retyped manifest fails on the kind before any
+field is looked at.</p>
+<p><em>It errors again, on two fields that did not exist when it was written.</em> Change the version to <code>v1</code>
+and the API server rejects the object for missing <code>admissionReviewVersions</code> and <code>sideEffects</code>.
+Neither word appears anywhere in the post. <code>extensible-admission-controllers.md:353</code> states the
+first one as flatly as it can be stated — <em>“<code>admissionReviewVersions</code> is a required field when
+creating webhook configurations”</em> — and the API reference marks it required with a bare asterisk
+(<code>validating-webhook-configuration-v1.md:97</code>). <code>sideEffects</code> is required and constrained: only
+<code>None</code> and <code>NoneOnDryRun</code> are permitted for <code>v1</code> (<code>deprecation-guide.md:183-184</code>), which means the
+post’s webhook must now declare something the post never asks it to consider.</p>
+<p><em>It errors a third time, on a placeholder.</em> <code>caBundle: KUBE\_CA\_HERE</code> is not valid base64. It is
+also not required: <em>“caBundle is a PEM encoded CA bundle which will be used to validate the
+webhook’s server certificate. If unspecified, system trust roots on the apiserver are used”</em>
+(<code>webhook-client-config-v1-admissionregistration.md:40</code>). So the field can be deleted rather than
+filled, and deleting it changes the trust model without saying so.</p>
+<p><em>Then it succeeds, and four things you did not write are now true.</em> A registration that clears all
+of the above is accepted, and reading it back shows defaults the post’s era did not have.
+<code>failurePolicy</code> is the one the post chose, so it looks unchanged — but it is now also the default
+(<code>extensible-admission-controllers.md:1154</code>), which means it is no longer evidence of a decision.
+<code>matchPolicy</code> defaults to <code>Equivalent</code> where v1beta1 defaulted to <code>Exact</code>; <code>timeoutSeconds</code> is 10
+where v1beta1 gave 30 (<code>extensible-admission-controllers.md:1080</code>); <code>scope</code> is <code>"*"</code>. All four
+crossings are recorded in one place, <code>deprecation-guide.md:178-186</code>, and the <em>why</em> for each is in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a> rather than re-derived
+here.</p>
+<p><em>And one thing succeeds while doing nothing, silently.</em> The post’s rule names <code>namespaces</code> in the
+core group explicitly, so it still matches. But a rule of the shape the pinned page itself now
+prints as an example — <code>apiGroups: ["*"]</code>, <code>resources: ["*"]</code> — no longer reaches TokenReview,
+SubjectAccessReview, SelfSubjectReview, LocalSubjectAccessReview, SelfSubjectAccessReview or
+SelfSubjectRulesReview, as of v1.37 (<code>extensible-admission-controllers.md:680-717</code>). A rule that
+names one of them outright gets a warning; a wildcard that used to cover them gets nothing, and the
+page says why: <em>“Rules that match these resources only through a wildcard (<code>"*"</code>) in <code>apiGroups</code> or
+<code>resources</code> are not flagged, because their intent is ambiguous”</em> (<code>:707-709</code>).</p>
+<p><strong>The diff, and why</strong> — this post is on the winning side of its own argument and it is still almost
+entirely unusable, which is a combination the verdict vocabulary has no word for. Five things moved,
+in four different directions.</p>
+<p><em>The post broke, and the release is v1.22.</em> Nothing about admission webhooks was withdrawn; the
+group version was. <code>admissionregistration.k8s.io/v1</code> has been available since v1.16
+(<code>deprecation-guide.md:175</code>) and v1beta1 stopped being served in v1.22. The five field-level
+crossings at <code>deprecation-guide.md:178-186</code> are not a rename — each one is a default the project
+decided had been wrong, and
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a> names the pressure:
+<code>Ignore</code> by default meant a security webhook failed open, and <code>Exact</code> meant a webhook registered
+for one group version never saw the same object submitted under another. The post is a casualty of
+its own case being accepted. It argued for fail-closed in a release where fail-open was the
+default, and four releases later fail-closed <em>was</em> the default — which is why the one field the
+post sets by hand is the only one a reader today would not think to check.</p>
+<p><em>The post was wrong when it was published, in the smallest possible way.</em> Line numbers and
+backslashes inside a code fence are not a Kubernetes fact and no release fixed them, because there
+is nothing in Kubernetes to fix. The post’s only artefact never worked as printed, and a reader who
+assumes it did will read the resulting parse error as a cluster problem. The precedent for treating
+this as a diff rather than a typo is <a href="https://github.com/k3ii/k8s-academy/issues/67">#67</a>, which
+found two 2019 posts with typographic quotes in code fences; this is the same failure a year
+earlier, in a different flavour, on a post whose fence is the whole reason it earned a <code>walk</code>.</p>
+<p><em>The project abandoned the plan, and the plan was the topology.</em> The post’s <em>“simple, secure,
+portable, zero-config”</em> recommendation — make the webhook server an aggregated extension API server
+— has no counterpart in the pinned tree. Neither <code>extensible-admission-controllers.md</code> nor
+<code>admission-webhooks-good-practices.md</code> mentions aggregation as a webhook deployment shape at all;
+the single occurrence of the word in either page is about aggregated API servers <em>calling</em> webhooks
+(<code>extensible-admission-controllers.md:243</code>). What replaced it is not a better version of the same
+idea. <code>admission-webhooks-good-practices.md</code> tells you to run the webhook as an ordinary Service
+with several backends behind it, in a high-availability deployment, with a small timeout
+(<code>:209-237</code>) — the
+shape the post dismissed as <em>“a lot of effort to create a secure setup”</em>. And the post’s flat claim
+that manual kubeconfig is the only option for external webhooks is now merely almost true: v1.37
+added an alpha mechanism for the API server to issue short-lived ServiceAccount tokens bound to a
+specific webhook configuration and scoped by API group. Read the note that ships with it before
+counting it as the answer, though — <em>“Automatic token acquisition and presentation by the
+<code>kube-apiserver</code> and aggregated API servers when calling webhooks, along with a webhook-side token
+verification library, are not part of this mechanism”</em> (<code>:241-245</code>). The mechanism issues the
+token. Nothing yet carries it.</p>
+<p><em>The post is still right about the thing it was not aware it was arguing.</em> Its rule that <em>“all
+mutation happens before validation”</em> holds, and the pinned page turns it into advice: <em>“Admission
+webhooks that need to guarantee they see the final state of the object in order to enforce policy
+should use a validating admission webhook, since objects can be modified after being seen by
+mutating webhooks”</em> (<code>extensible-admission-controllers.md:33-34</code>). But the mechanism the post names
+for controlling order within the mutating phase is gone from the documentation. The post says of
+the webhook <code>name</code> field: <em>“For mutating webhooks, these are sorted to provide ordering.”</em> No page
+in the pinned admission set says that. What they say instead is <em>“A single ordering of mutating
+admissions plugins (including webhooks) does not work for all cases”</em>
+(<code>extensible-admission-controllers.md:1084</code>) and <em>“Mutating admission webhooks don’t run in a
+consistent order”</em> (<code>admission-webhooks-good-practices.md:465</code>). The replacement is
+<code>reinvocationPolicy</code>, defaulting to <code>Never</code>, with three warnings attached, of which the sharpest is
+that <em>“The number of additional invocations is not guaranteed to be exactly one”</em>
+(<code>:1101</code>). So the post’s ordering rule survived and the post’s ordering <em>mechanism</em> was
+withdrawn — and a reader who takes the naming advice will build a dependency on something that is
+now documented as unreliable.</p>
+<p><em>And the post’s own worked example has been overtaken by stasis.</em> <code>PodNodeSelector</code> is still
+<code>{{&#x3C; feature-state for_k8s_version="v1.5" state="alpha" >}}</code> at the pin
+(<code>admission-controllers.md:682</code>) — alpha since the release before this post’s predecessor,
+still disabled by default, still keyed on <code>scheduler.alpha.kubernetes.io/node-selector</code>
+(<code>:718</code>), and its configuration file still carries the promise that <em>“the configuration file format
+will move to a versioned file in a future release”</em> (<code>:694</code>). Nine years of future releases have
+gone by. And the pin disagrees with the post about what the plugin does: the post puts it in both
+chains, while the page labels it <strong>Type: Validating</strong> (<code>:684</code>) one line before describing it as one
+that <em>“defaults and limits what node selectors may be used within a namespace”</em> (<code>:686</code>) —
+defaulting being mutation. The post and the label cannot both be right, and the pinned page
+contradicts itself in two consecutive lines, so this exercise records the disagreement rather than
+resolving it. The post’s second named plugin fared worse: <code>PodSecurityPolicy</code> appears once in the
+whole pinned tree, in a sentence about its own replacement (<code>admission-controllers.md:762</code>).</p>
+<p><em>The use cases are the measuring instrument.</em> The post’s four reasons to want a webhook, read
+against the pin one at a time, are what tell you how far this went:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>the post’s use case</th>
+<th>at the pin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Mutate pods — <em>“Istio has talked about doing this to inject side-car containers”</em></td>
+<td>Still a webhook case, and named as one: <em>“Make complex modifications that require advanced logic, like calling external APIs”</em> (<code>admission-webhooks-good-practices.md:99-100</code>). Istio appears five times in the pinned docs and not once in connection with admission (glossary, ingress controllers, a sidecar-conversation link)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Name restrictions — reserving namespaces</td>
+<td>A ValidatingAdmissionPolicy, with no server, no Service, no CA bundle and no failure-mode decision to make</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Complex CustomResource validation</td>
+<td>Told not to: <em>“don’t use admission webhooks to validate values in CustomResource specifications or to set default values for fields”</em> (<code>admission-webhooks-good-practices.md:146-147</code>), because CRDs carry validation rules and defaulting themselves</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Security response — block particular image SHAs</td>
+<td>Never modernised in-tree. <code>ImagePolicyWebhook</code> is still documented, still disabled by default, still configured by a file on the API server’s disk (<code>admission-controllers.md:323-329</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>And the pinned guidance closes the argument the post opened. Its four-mechanism table
+(<code>admission-webhooks-good-practices.md:83-134</code>) is followed by one sentence: <em>“The Kubernetes
+project recommends that you use CEL-based admission control when possible”</em> (<code>:139-140</code>). The post
+made admission extensible from outside the API server process. The project then spent six releases
+building a way to do most of it back inside.</p>
+<p><strong>No gate</strong> — for the post’s subject, and this is the finding rather than a gap in the search.
+There is no feature gate for admission webhooks. No file in the 487 under <code>feature-gates/</code> is named
+for <code>MutatingAdmissionWebhook</code>, <code>ValidatingAdmissionWebhook</code>, dynamic admission or extensible
+admission; the mechanism went from beta in v1.9 to a served <code>v1</code> in v1.16 and its history is
+readable only from <code>deprecation-guide.md:172-186</code> and from the fact that both plugins ship in the
+default-enabled set — which <code>admission-controllers.md:916-918</code> asserts without printing (<em>“The
+recommended admission controllers are enabled by default”</em>, the list itself deferred to the
+kube-apiserver options reference; the v1.37 list is in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>). The two plugin
+sections are <code>admission-controllers.md:519</code> and <code>:897</code>. Five gate files mention
+admission webhooks in their bodies. Every one of them is for something built around the mechanism
+after this post, and their ladders are below.</p>
+<p>The three that replace it. <code>ValidatingAdmissionPolicy</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.26 – v1.27</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.28 – v1.29</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.30 – v1.31</td>
+</tr>
+</tbody>
+</table>
+<p>The file declares <code>removed: true</code> — the gate is gone, the feature is unconditional, and
+<code>validating-admission-policy.md:12</code> carries <code>state="stable" for_k8s_version="v1.30"</code> to match.
+<code>MutatingAdmissionPolicy</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.30 – v1.33</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.34 – v1.35</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.36 –</td>
+</tr>
+</tbody>
+</table>
+<p>No <code>removed:</code>, so this gate still exists at the pin even though its stage is stable. And the body
+of the gate file carries a fact the table cannot hold: <em>“For Kubernetes v1.30 and v1.31, this
+feature gate existed but had no effect.”</em> Two of the four releases in the alpha row are a gate you
+could set that did nothing.
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a> dates this feature’s
+alpha to v1.32 from KEP-3962, which is the first release the gate did anything; the gate file dates
+it to v1.30, which is the first release the gate existed. Both are recorded; they are answering
+different questions. <code>ManifestBasedAdmissionControlConfig</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.36 – v1.36</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p>One release of alpha, then on by default (<code>manifest-admission-control.md:26</code>). This is the newest
+mechanism in the pin and the one that most directly answers the post’s <em>“Registration”</em> section:
+webhook configurations and CEL policies can be loaded from files on disk instead of from the API,
+which the page justifies with three limitations of API registration — a bootstrap gap, a
+self-protection gap, and an etcd dependency (<code>:32-46</code>). The post’s fifth registration fact was what
+the API server should do on connection failures. The pin’s answer includes not having to be
+registered through the API at all.</p>
+<p>The two that modify it. <code>AdmissionWebhookMatchConditions</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.27 – v1.27</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.28 – v1.29</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.30 – v1.32</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>. This is the only one of the five that changes the post’s own <code>rules</code> block: a
+second filter, up to 64 CEL expressions per webhook, evaluated before the call
+(<code>extensible-admission-controllers.md:861-950</code>). Its cost validation has its own gate,
+<code>StrictCostEnforcementForWebhooks</code> — beta <code>false</code> v1.31, stable <code>true</code> from v1.32 — which is a
+gate for the enforcement of a limit on a filter on the mechanism the post announces, three
+removes from the post. And <code>ExcludeAdmissionWebhookVirtualResources</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p>Straight to beta and on, in the pin’s own release, with the deprecation of the old behaviour dated
+in prose rather than in the ladder: <em>“Webhook interception of these virtual resources is deprecated
+as of Kubernetes v1.37”</em>, and the gate <em>“is planned to be locked to enabled when this feature
+graduates to stable”</em> (<code>extensible-admission-controllers.md:711-717</code>). A <code>locked</code> column that is
+<code>—</code> today with a stated plan to become <code>true</code> is the clearest reading in this file of why <code>locked</code>
+is a column and not a suffix.</p>
+<p>Read the five together and the shape is this: the post’s mechanism has no gate because it is
+finished, and everything gated around it is either a way to call it less often or a way not to call
+it at all.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>: one node at <code>10.10.10.180</code>. Every
+step below is an API-server decision — registration validation, defaulting, admission-time
+rejection — and none of it needs a second node or a running Pod. Bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, then
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline</a>, then
+<code>ssh zain@10.10.10.180</code>.</p>
+<p>Say plainly what this topology cannot show. It never runs a webhook server, so nothing here
+observes an <code>AdmissionReview</code> on the wire or a webhook returning <code>allowed: false</code>. That is
+deliberate and it is the exercise’s title: every failure below lands before the call. A webhook that
+is never reached is the post’s own <code>failurePolicy</code> sentence, tested.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Confirm which versions of the post’s API group your cluster serves, and compare against the
+pinned reference.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl api-versions | grep admissionregistration</span></span>
+<span class="line"><span>kubectl api-resources --api-group=admissionregistration.k8s.io</span></span></code></pre>
+<p><code>group-versions.md:13</code> lists three versions for this group — <code>v1, v1beta1, v1alpha1</code>. Note which
+of them your cluster answers for, and note that all six kinds in
+<code>docs/reference/kubernetes-api/admissionregistration/</code> are <code>-v1</code> pages.</p>
+</li>
+<li>
+<p>Retype the post’s manifest into <code>post-webhook.yaml</code>, without the gutter and without the
+backslashes, changing nothing else. Then apply it.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl apply -f post-webhook.yaml</span></span></code></pre>
+</li>
+<li>
+<p>Change only <code>apiVersion</code> to <code>admissionregistration.k8s.io/v1</code> and apply again. Read the error to
+the end and count the field paths it names.</p>
+</li>
+<li>
+<p>Add the two required fields and nothing else — <code>admissionReviewVersions: ["v1"]</code> and
+<code>sideEffects: None</code> on the webhook entry — and apply again.</p>
+</li>
+<li>
+<p>Delete the <code>caBundle</code> line entirely and apply again. Before you do, decide what deleting it
+changes about who the API server will trust, then check your answer against
+<code>webhook-client-config-v1-admissionregistration.md:40</code>.</p>
+</li>
+<li>
+<p>Read back what the API server stored, and diff it against what you sent.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get validatingwebhookconfiguration \</span></span>
+<span class="line"><span>  namespacereservations.admission.online.openshift.io \</span></span>
+<span class="line"><span>  -o yaml | grep -E 'failurePolicy|matchPolicy|timeoutSeconds|scope|sideEffects|admissionReviewVersions'</span></span></code></pre>
+<p>Four of these you did not write. One of them the post wrote by hand for a reason it explains.
+Say which is which, then find all five in <code>deprecation-guide.md:178-186</code>.</p>
+</li>
+<li>
+<p>Now find out what the registered webhook costs. The rule is <code>CREATE</code> on core <code>namespaces</code>, the
+<code>failurePolicy</code> is <code>Fail</code>, and <code>clientConfig.service</code> points at the <code>kubernetes</code> Service in
+<code>default</code> at an OpenShift path that has never existed on your cluster.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl create namespace probe</span></span></code></pre>
+</li>
+<li>
+<p>Undo it, and confirm the cluster is whole again.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl delete validatingwebhookconfiguration \</span></span>
+<span class="line"><span>  namespacereservations.admission.online.openshift.io</span></span>
+<span class="line"><span>kubectl create namespace probe &#x26;&#x26; kubectl delete namespace probe</span></span></code></pre>
+</li>
+<li>
+<p>Re-register the webhook with one <code>matchConditions</code> entry that is valid CEL and evaluates false
+for this namespace — for example a condition named <code>only-team-namespaces</code> with the expression
+<code>object.metadata.name.startsWith("team-")</code> — then create a namespace whose name does not start
+with <code>team-</code>. The configuration is registered, the rule matches, and the request succeeds.
+Explain, from <code>extensible-admission-controllers.md:945-950</code>, why a request that matched the rule
+was admitted without the webhook being contacted, and what would have happened instead if the
+expression had errored rather than returned false. Then delete the configuration.</p>
+</li>
+<li>
+<p>Register a webhook whose rule explicitly names <code>subjectaccessreviews</code> in the
+<code>authorization.k8s.io</code> group, and read what <code>kubectl</code> prints alongside the success.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl apply -f sar-webhook.yaml</span></span></code></pre>
+<p>Then change that rule to <code>apiGroups: ["*"], resources: ["*"]</code> and apply again. One of these two
+tells you the rule has no effect and the other does not, and the reason is at
+<code>extensible-admission-controllers.md:703-710</code>. Delete the configuration.</p>
+</li>
+<li>
+<p>Do the post’s use case 2 with no webhook server at all. Apply the pinned tree’s own
+ValidatingAdmissionPolicy pair from
+<code>content/en/examples/validatingadmissionpolicy/basic-example-policy.yaml</code> and
+<code>basic-example-binding.yaml</code> — a policy requiring <code>object.spec.replicas &#x3C;= 5</code> on <code>apps/v1</code>
+deployments, bound to namespaces labelled <code>environment: test</code>. Label a namespace to match, then
+test both sides against the server without scheduling anything:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl label namespace default environment=test</span></span>
+<span class="line"><span>kubectl create deployment six --image=registry.k8s.io/pause:3.10 --replicas=6 --dry-run=server</span></span>
+<span class="line"><span>kubectl create deployment four --image=registry.k8s.io/pause:3.10 --replicas=4 --dry-run=server</span></span></code></pre>
+<p><code>--dry-run=server</code> runs the full admission chain, which is why step 4’s <code>sideEffects: None</code>
+matters: a webhook that has not declared itself dry-run-safe is not sent dry-run requests at
+all (<code>extensible-admission-controllers.md:1039-1040</code>). Note that no Service, no certificate and
+no <code>failurePolicy</code> decision was involved in any of this.</p>
+</li>
+<li>
+<p>Find the two places the pinned tree contradicts itself about the mechanism from step 11.
+<code>admission-controllers.md:894</code> says ValidatingAdmissionPolicy <em>“is enabled when both feature
+gate <code>validatingadmissionpolicy</code> and <code>admissionregistration.k8s.io/v1alpha1</code> group/version are
+enabled”</em>, while its gate file records <code>stable</code> from v1.30 and <code>removed: true</code>. And
+<code>validating-admission-policy.md:298</code>, on the stable page, gives a
+<code>ValidatingAdmissionPolicyBinding</code> example at <code>admissionregistration.k8s.io/v1alpha1</code> where
+every other example on the page uses <code>v1</code>. Apply that one example and see what your cluster
+says.</p>
+</li>
+<li>
+<p>Ask the list where the fourth mechanism went.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl api-resources --api-group=admissionregistration.k8s.io -o name</span></span></code></pre>
+<p><code>admission-controllers.md:43-46</code> claims to list the admission controllers in this Kubernetes
+version, and <code>:50-54</code> names exactly three extension points — MutatingAdmissionWebhook,
+ValidatingAdmissionWebhook and ValidatingAdmissionPolicy. <code>MutatingAdmissionPolicy</code> appears
+nowhere in that file. Its gate says <code>stable</code>, <code>true</code>, from v1.36.</p>
+</li>
+<li>
+<p>Last, the post’s worked example, which needs no cluster change to check.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get --raw /metrics | grep -c apiserver_admission_webhook_rejection_count</span></span>
+<span class="line"><span>tr ' ' '\n' &#x3C; /proc/"$(pgrep kube-apiserver)"/cmdline | grep -E 'admission|feature-gates'</span></span></code></pre>
+<p>Then read <code>admission-controllers.md:680-694</code> and answer whether <code>PodNodeSelector</code> is running on
+your cluster, whether it could be, and how many releases have passed since the note about the
+versioned configuration file was written.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 — <code>admissionregistration.k8s.io/v1</code> at minimum, and six resources:
+<code>mutatingwebhookconfigurations</code>, <code>validatingwebhookconfigurations</code>, <code>validatingadmissionpolicies</code>,
+<code>validatingadmissionpolicybindings</code>, <code>mutatingadmissionpolicies</code>, <code>mutatingadmissionpolicybindings</code>.
+Alpha group versions are not served unless enabled (<code>using-api/_index.md:108-116</code>), so if
+<code>v1alpha1</code> is absent from <code>api-versions</code> while <code>group-versions.md:13</code> lists it, you have found the
+difference between what the API can serve and what your API server was started with.</p>
+<p>Step 2 — a failure naming the kind, of the form
+<code>error: resource mapping not found for name: "namespacereservations.admission.online.openshift.io" ... no matches for kind "ValidatingWebhookConfiguration" in version "admissionregistration.k8s.io/v1beta1"</code>. Not a field error. The object was never parsed as a
+webhook configuration.</p>
+<p>Step 3 — a validation error naming exactly two paths,
+<code>webhooks[0].sideEffects</code> and <code>webhooks[0].admissionReviewVersions</code>, each <code>Required value</code>. If you
+see three, you left the <code>caBundle</code> placeholder in and the third is <code>webhooks[0].clientConfig.caBundle</code>
+failing to decode.</p>
+<p>Step 4 — either success, or the <code>caBundle</code> error alone.</p>
+<p>Step 5 — <code>validatingwebhookconfiguration.admissionregistration.k8s.io/namespacereservations.admission.online.openshift.io created</code>.</p>
+<p>Step 6 — <code>failurePolicy: Fail</code>, <code>matchPolicy: Equivalent</code>, <code>timeoutSeconds: 10</code>, <code>scope: '*'</code>,
+plus the two fields you added. The post wrote one of those five values; the API server chose the
+other four.</p>
+<p>Step 7 — the namespace is <strong>not</strong> created, and the error names the webhook rather than the
+namespace: <code>Error from server (InternalError): Internal error occurred: failed calling webhook "namespacereservations.admission.online.openshift.io"</code>. Read the tail of that message for whether
+the API server got a connection error or an HTTP status, and match it against the four error
+classes at <code>extensible-admission-controllers.md:1131-1136</code>.</p>
+<p>Step 8 — the delete succeeds, and so does the namespace. If the delete had also been blocked you
+would have found the failure mode <code>manifest-admission-control.md:40-43</code> calls the self-protection
+gap; it is not blocked here because the post’s rule is scoped to <code>namespaces</code>.</p>
+<p>Step 9 — <code>namespace/probe created</code>, with the webhook configuration still registered and still
+<code>failurePolicy: Fail</code>. The webhook was skipped, not called and not failed.</p>
+<p>Step 10 — the explicit rule is accepted <strong>with</strong> a warning that the rule has no effect; the wildcard
+rule is accepted silently. Both webhooks are registered and neither will ever see a
+SubjectAccessReview.</p>
+<p>Step 11 — the six-replica dry run is denied with a message of the form <code>ValidatingAdmissionPolicy 'demo-policy.example.com' with binding 'demo-binding-test.example.com' denied request: failed expression: object.spec.replicas &#x3C;= 5</code> (<code>validating-admission-policy.md:85-87</code>); the four-replica
+dry run reports <code>deployment.apps/four created (server dry run)</code>.</p>
+<p>Step 12 — the <code>v1alpha1</code> binding does not create anything on a default cluster. Whether the error
+names the version or the kind tells you which of the two claims in this step is stale prose and
+which is a live API question.</p>
+<p>Step 13 — six resource names including <code>mutatingadmissionpolicies</code>, from a group whose reference
+list of admission controllers does not mention the kind.</p>
+<p>Step 14 — a non-zero count for the rejection-count metric line, and no <code>PodNodeSelector</code> in the API
+server’s arguments. It is disabled by default and kubeadm does not enable it.</p>
+<p><strong>Read on</strong> — four questions. Three are answerable from the pinned tree; the fourth is the one to
+carry.</p>
+<ol>
+<li><code>manifest-admission-control.md:341</code> cites KEP-5793 for manifest-based admission control. Read
+the three limitations of API-registered admission at <code>:31-47</code> and ask which of them the post’s
+own manifest is an instance of — it registers a webhook whose <code>clientConfig</code> points at the
+<code>kubernetes</code> Service in <code>default</code>, so the webhook that gates namespace creation is reached
+through the same API server whose availability it depends on.</li>
+<li><code>extensible-admission-controllers.md:1082-1121</code> is the replacement for the post’s sentence about
+webhook names being sorted. Read the section and ask why <code>reinvocationPolicy</code> defaults to
+<code>Never</code> when the problem it solves — a mutating webhook not seeing a later webhook’s changes —
+is the exact problem the post’s ordering advice was for.</li>
+<li><code>admission-webhooks-good-practices.md:398-418</code> tells you to set <code>failurePolicy: Ignore</code> on
+mutating webhooks and validate the final state separately. The post says <em>“Failing open makes
+for unpredictable behavior for all clients”</em>, and v1 made <code>Fail</code> the default
+(<code>extensible-admission-controllers.md:1154</code>). Both are in the pin. Work out what distinction
+reconciles them, and which of the two the post’s own <code>ValidatingWebhookConfiguration</code> falls
+under.</li>
+<li>The unanswerable one. The post’s recommended topology — the webhook as an aggregated extension
+API server — is not deprecated anywhere in the pinned tree, is not argued against anywhere, and
+is not mentioned. <code>admission-webhooks-good-practices.md</code> is 651 lines of deployment advice for a
+shape the post called <em>“a lot of effort”</em>. Nothing in the pin records a decision to stop
+recommending aggregation; the recommendation simply is not there. Whether it was withdrawn, or
+whether the page that would have carried it was written by people who had never read this post,
+is not in the pinned tree. It is the difference between a plan the project abandoned and a plan
+the project forgot, and the archive can tell you which only by not finding it.</li>
+</ol>
+<p>Sibling exercises worth reading first, both backward: RBAC went GA one release before this post
+(<a href="/k8s-academy/blogwalk/2017/06-using-rbac-generally-available-18/"><code>../2017/06-using-rbac-generally-available-18.md</code></a>),
+and admission runs after authorization, so the <code>authorizer</code> CEL variable in step 9’s mechanism and
+the <code>attest</code> permission the v1.37 token mechanism requires are both RBAC objects. And the post’s
+fourth use case — blocking particular image SHAs — was already a forecast in 2016
+(<a href="/k8s-academy/blogwalk/2016/08-security-best-practices-kubernetes-deployment/"><code>../2016/08-security-best-practices-kubernetes-deployment.md</code></a>),
+where it appears as <em>“image authorization plugins (expected in Kubernetes 1.4)”</em> with a link to an
+open pull request. Reading them in order gives you the same feature promised in 2016, offered as a
+use case in 2018, and still an off-by-default file-configured plugin at the pin.</p>
+<p><strong>Teardown</strong> — leave the cluster up. The next exercise in this year’s table needs a worker node, so
+<code>solo</code> goes away when you get there; until then this cluster is the cheapest place to keep poking at
+admission. Delete every object this exercise created first — both webhook
+configurations, the policy, the binding and the <code>environment</code> label on <code>default</code> — because a
+<code>failurePolicy: Fail</code> webhook left registered will make the next exercise’s first <code>kubectl apply</code>
+fail for a reason that has nothing to do with storage:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl delete validatingwebhookconfiguration --all</span></span>
+<span class="line"><span>kubectl delete validatingadmissionpolicybinding demo-binding-test.example.com</span></span>
+<span class="line"><span>kubectl delete validatingadmissionpolicy demo-policy.example.com</span></span>
+<span class="line"><span>kubectl label namespace default environment-</span></span></code></pre>
+<p>When you are done with <code>solo</code> entirely, <a href="/k8s-academy/strands/lab-topologies/#teardown">tear it down</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

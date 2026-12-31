@@ -1,0 +1,596 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2024 — the census · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2024/" style="color:inherit">2024</a><span>13</span></div><ol><li><a href="/k8s-academy/blogwalk/2024/01-kubernetes-separate-image-filesystem/" class>The post files under future work a split whose alpha had already shipped in the release it was written against, the image filesystem it says is ignored was being measured all along, and the signals for the thing it promised exist on a node whose runtime cannot produce them</a></li><li><a href="/k8s-academy/blogwalk/2024/02-userns-beta/" class>The post&#39;s only evidence is a video the pinned documentation never names, the two container runtimes it says cannot do this are exactly the two this lab already runs, and one process writes two files in the same second that the node reports as belonging to two different users</a></li><li><a href="/k8s-academy/blogwalk/2024/03-recursive-read-only-mounts/" class>The same page that tells you to require read-only mounts says eight hundred lines later that a read-only mount is not recursive, the gate it still tells you to enable has been locked for five releases, and the fix this post announces is still not the default and never will be</a></li><li><a href="/k8s-academy/blogwalk/2024/04-validating-admission-policy-ga/" class>The only Go source file in the whole blog archive dereferences a pointer it has just finished proving is nil, the post never once sends the input that would reveal that, and the loose end its own narrative leaves behind is settled only by the monitoring appendix at the bottom</a></li><li><a href="/k8s-academy/blogwalk/2024/05-cgroup-v1-maintenance-mode/" class>The state this post announces, and links to its own definition of, appears nowhere in the pinned documentation; the one sentence that carries the idea calls it something else on a page about kernel version floors; and what is left of it on a node is a kubelet field with no flag</a></li><li><a href="/k8s-academy/blogwalk/2024/06-honor-pv-reclaim-policy-beta/" class>Every one of the fifty lines inside this post&#39;s twelve code fences was copied from the edition published three years earlier, the paragraph the rewrite deleted is the prediction that the one sentence it added refutes, and the set that new sentence describes is empty at the pin</a></li><li><a href="/k8s-academy/blogwalk/2024/07-image-volume-source/" class>A gate is not a schedule</a></li><li><a href="/k8s-academy/blogwalk/2024/08-matchlabelkeys-podaffinity/" class>Neither term of this post&#39;s second worked example can be submitted to the API it describes, both of its translated blocks depict objects that the same validation forbids you to write, and the page that replaced the example fixed one of the two violations and inherited the other</a></li><li><a href="/k8s-academy/blogwalk/2024/09-pod-failure-policy-for-jobs-goes-ga/" class>The reason string this post gives for scheduler preemption is spelled a way nothing else in the pinned tree spells it, the second rule of its worked example matches a condition no Kubernetes component sets, and both gates behind the feature were deleted after it went stable</a></li><li><a href="/k8s-academy/blogwalk/2024/10-websocket-transition/" class>The protocol changed, and so did who is allowed to use it</a></li><li><a href="/k8s-academy/blogwalk/2024/11-custom-profiling-kubectl-debug/" class>Two of the three fields the post&#39;s second worked example changes are forbidden on the kind of container its first example creates, the default profile the task page names is not the one the reference page names, and the switch that made this beta has no record anywhere in the tree</a></li><li><a href="/k8s-academy/blogwalk/2024/12-fine-grained-supplementalgroups-control/" class>The generated API reference calls this field alpha, its own gate record calls it beta, the project announced it stable in the release this lab runs, and the two kubectl apply commands the post gives you are the only ones in the whole blog archive whose path has never existed</a></li><li><a href="/k8s-academy/blogwalk/2024/13-kubeadm-v1beta4/" class>The fully populated example on the page this post sends you to does not parse, the same block on the deprecated page it replaces does, five of the ten changes announced here are named at the pin by nothing but that same generated page, and twice the post spells a field it misspells</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#what-the-rubric-could-not-decide">What the rubric could not decide</a></li><li class="d2"><a href="#census">Census</a></li><li class="d2"><a href="#exercises">Exercises</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2024/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">2024 — the census</h1></div><div class="prose"><p>54 posts, 2024-01-15 to 2024-12-18. Kubernetes v1.30 <em>Uwubernetes</em>, v1.31 <em>Elli</em> and v1.32
+<em>Penelope</em>. <strong>Almost everything here still runs</strong>, which is the opposite problem from
+<a href="/k8s-academy/blogwalk/2015/">2015</a> and the reason this year was censused second — see
+<a href="/k8s-academy/blogwalk/">the method</a>.</p>
+<p><strong>Yield: 13 <code>walk</code></strong>, at the top of the <a href="/k8s-academy/blogwalk/#the-budget">8–15 band</a> and inside it. 28 <code>read</code>,
+3 <code>dated</code>, 10 <code>skip</code>.</p>
+<p>The three <code>dated</code> rows are the <em>DIY: Create Your Own Cloud</em> series, and they are the cleanest
+example of what that verdict now means: genuinely hands-on, genuinely current, and needing
+KubeVirt, LINSTOR, Kube-OVN and nested tenant clusters — nowhere near the
+<a href="/k8s-academy/strands/lab-topologies/#ceiling">9.5GB ceiling</a>. Nothing else in the year fails on the
+lab; the year’s rejects fail on having nothing to do.</p>
+<p>Triage cost: 568KB of source, an 82KB first-screen digest, ~390 tokens a post — <strong>14% of reading
+the year end-to-end</strong>, against 2015’s 31%. 2024’s posts are twice as long and their first screen
+is a far better predictor of the rest, because the genre is fixed: <em>what it was, what it is now,
+which gate, how to try it</em>.</p>
+<h2 id="what-the-rubric-could-not-decide">What the rubric could not decide<a class="hl" href="#what-the-rubric-could-not-decide" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Three findings, all reported rather than quietly resolved. Each was ruled on in
+<a href="https://github.com/k3ii/k8s-academy/issues/56">#56</a>; the rulings are <strong>proposed</strong> amendments
+and are frozen in the ratification ticket, not applied here. No ruling moved a row in this
+census — two <code>walk</code> rows had their <code>why</code> rewritten to argue against the new rule instead of
+around it.</p>
+<p><strong>The SIG spotlight interview is a genre with no rule.</strong> Nine of 54 posts are interviews — six
+with a technical SIG (Release, Cloud Provider, Architecture/Code Organization, Node, API
+Machinery, Scheduling) and three with a community group (Book Club, CNCF DHHWG, Upstream
+Training Japan). They are not vendor posts, not release notes, and not hangout minutes. The
+technical six carry real design rationale straight from maintainers; the community three carry
+none. Provisionally <code>read</code> and <code>skip</code> respectively, which is a judgement the rubric does not
+license.</p>
+<p><strong>The <code>dated</code>/<code>read</code> line does not survive a modern year.</strong> <a href="/k8s-academy/blogwalk/"><code>dated</code></a> is defined
+as “hardware or scale beyond the <a href="/k8s-academy/strands/lab-topologies/#ceiling">9.5GB ceiling</a>” and
+called the one verdict decided by a fact. Eleven of this year’s 28 <code>read</code> rows fail on the lab
+just as squarely, but on a <em>missing component</em> rather than on RAM: a CSI driver implementing
+<code>ModifyVolume</code>, or snapshots, or group snapshots; a real OIDC issuer; CRI-O instead of
+containerd; Windows nodes; NUMA or SMT topology; load a 4-vCPU guest cannot generate. The line
+I drew, and the rubric does not state, is that <code>dated</code> needs the post to be a <em>walkthrough</em> the
+reader could follow on bigger hardware, while an announcement with a snippet that needs a driver
+nobody has is <code>read</code>. That is a judgement about the post’s genre wearing a fact’s clothes.</p>
+<p><strong><code>obs</code> earns zero rows in 2024.</strong> The topic added on 2015’s evidence matches nothing here. It
+is not wrong — it is unexercised, and one year of evidence for a twelve-slot vocabulary is thin.</p>
+<h2 id="census">Census<a class="hl" href="#census" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Verdicts and topics are defined in <a href="/k8s-academy/blogwalk/#the-census"><code>../README.md</code></a>. Every post has a
+row, and a row’s title always links the post — never the exercise file, so the row never
+changes once written. The <strong>Exercises</strong> table below is the progress record.</p>
+<table>
+<thead>
+<tr>
+<th>post</th>
+<th>date</th>
+<th>k8s</th>
+<th>verdict</th>
+<th>topic</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/01/15/sig-release-spotlight-2023/">Spotlight on SIG Release</a></td>
+<td>01-15</td>
+<td>1.29</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>Interview. How the 4-month cycle, code freeze and release artefacts actually get made — the process every “Kubernetes 1.X: Y graduates” post is downstream of.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/01/23/kubernetes-separate-image-filesystem/">Image Filesystem: storing containers on a separate filesystem</a></td>
+<td>01-23</td>
+<td>1.29</td>
+<td><code>walk</code></td>
+<td><code>nodes</code></td>
+<td>Split the container store off the root filesystem, then fill it and watch which eviction signal fires. The one 2024 post whose subject is a node you can break.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/02/22/k8s-book-club/">A look into the Kubernetes Book Club</a></td>
+<td>02-22</td>
+<td>1.29</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Interview about a reading group. No technical content.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/03/01/sig-cloud-provider-spotlight-2024/">Spotlight on SIG Cloud Provider</a></td>
+<td>03-01</td>
+<td>1.29</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>Interview. Read it beside the migration post below: this is the SIG that had to make “vendor-neutral” mean something in code.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/03/07/cri-o-seccomp-oci-artifacts/">CRI-O: Applying seccomp profiles from OCI registries</a></td>
+<td>03-07</td>
+<td>1.29</td>
+<td><code>read</code></td>
+<td><code>security</code></td>
+<td>A real idea — ship seccomp profiles as OCI artifacts instead of files on every node — but it is CRI-O-only and the lab runs containerd. The argument transfers; the commands do not.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/03/12/kubernetes-1-30-upcoming-changes/">A Peek at Kubernetes v1.30</a></td>
+<td>03-12</td>
+<td>1.30</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Mid-cycle preview. Every item in it is covered by its own post six weeks later.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/03/intro-windows-ops-readiness/">Introducing the Windows Operational Readiness Specification</a></td>
+<td>04-03</td>
+<td>1.29</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>The lab has no Windows nodes, so nothing here is runnable, but the framing is worth one read: conformance has to be certifiable without buying a licence.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/05/diy-create-your-own-cloud-with-kubernetes-part-1/">DIY: Create Your Own Cloud with Kubernetes (Part 1)</a></td>
+<td>04-05</td>
+<td>1.29</td>
+<td><code>dated</code></td>
+<td><code>ecosystem</code></td>
+<td>Talos plus Flux on bare metal. Hands-on and current; needs bare metal.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/05/diy-create-your-own-cloud-with-kubernetes-part-2/">DIY: Create Your Own Cloud with Kubernetes (Part 2)</a></td>
+<td>04-05</td>
+<td>1.29</td>
+<td><code>dated</code></td>
+<td><code>ecosystem</code></td>
+<td>KubeVirt, LINSTOR and Kube-OVN. Replicated block storage and VMs inside the cluster, far past the ceiling.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/05/diy-create-your-own-cloud-with-kubernetes-part-3/">DIY: Create Your Own Cloud with Kubernetes (Part 3)</a></td>
+<td>04-05</td>
+<td>1.29</td>
+<td><code>dated</code></td>
+<td><code>ecosystem</code></td>
+<td>Kamaji and Cluster API running tenant clusters inside a cluster. The <code>nested</code> topology gestures at this; three control planes do not fit in it.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/11/sig-architecture-code-spotlight-2024/">Spotlight on SIG Architecture: Code Organization</a></td>
+<td>04-11</td>
+<td>1.29</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>Interview. Why staging repos and <code>k8s.io/*</code> published modules exist, and what “stay on supported Go versions” costs a project this size.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/17/kubernetes-v1-30-release/">Kubernetes v1.30: Uwubernetes</a></td>
+<td>04-17</td>
+<td>1.30</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Release announcement, 45 enhancements. Every load-bearing item has its own post.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/22/userns-beta/">Beta Support For Pods With User Namespaces</a></td>
+<td>04-22</td>
+<td>1.30</td>
+<td><code>walk</code></td>
+<td><code>security</code></td>
+<td><code>hostUsers: false</code>. The post says beta-and-off; at the pin it is stable and locked on. Root in the container, nobody on the host — provable in one <code>id</code> and one file write.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/23/recursive-read-only-mounts/">Read-only volume mounts can be finally literally read-only</a></td>
+<td>04-23</td>
+<td>1.30</td>
+<td><code>walk</code></td>
+<td><code>storage</code></td>
+<td><code>readOnly: true</code> was never recursive, and for nine years nothing told you. Alpha here, locked-stable at the pin. The bug is the lesson.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/24/validating-admission-policy-ga/">Validating Admission Policy Is Generally Available</a></td>
+<td>04-24</td>
+<td>1.30</td>
+<td><code>walk</code></td>
+<td><code>security</code></td>
+<td>No ladder discontinuity — GA here, GA at the pin — so this one earns <code>walk</code> on the observable half: a CEL expression rejecting a Deployment with a message you wrote, against the served TLS endpoint and Go binary the same rule needed a release earlier. What the post could not say is that the mutating half arrived too, so the genre stopped being “webhooks or nothing”.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/25/structured-authentication-moves-to-beta/">Structured Authentication Configuration Moves to Beta</a></td>
+<td>04-25</td>
+<td>1.30</td>
+<td><code>read</code></td>
+<td><code>security</code></td>
+<td>Multiple JWT authenticators, reloadable without an API server restart. Needs a real OIDC issuer to exercise; read it for the reason the flag-based design ran out of room.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/26/multi-webhook-and-modular-authorization-made-much-easier/">Multi-Webhook and Modular Authorization Made Much Easier</a></td>
+<td>04-26</td>
+<td>1.30</td>
+<td><code>read</code></td>
+<td><code>security</code></td>
+<td>The authorization chain becomes a file instead of a flag. Pairs with the <code>AlwaysAllow</code> trap in the <a href="/k8s-academy/research/blog-era-translation/">translation record</a>.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/04/30/prevent-unauthorized-volume-mode-conversion-ga/">Preventing unauthorized volume mode conversion moves to GA</a></td>
+<td>04-30</td>
+<td>1.30</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>Needs a CSI driver with snapshot support. The security gap it closes — snapshot a filesystem volume, restore it as raw block — is worth the two minutes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/05/01/cri-streaming-explained/">Container Runtime Interface streaming explained</a></td>
+<td>05-01</td>
+<td>1.30</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>Exec, Attach and PortForward are unlike every other CRI call. Read this before the WebSockets exercise; it is the half the exercise assumes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/05/09/gateway-api-v1-1/">Gateway API v1.1: Service mesh, GRPCRoute, and more</a></td>
+<td>05-09</td>
+<td>1.30</td>
+<td><code>read</code></td>
+<td><code>net</code></td>
+<td>Mesh and GRPCRoute reach Standard. The hands-on half is <a href="/k8s-academy/labs/09/"><code>labs/09</code></a>’s, so this is a <code>read</code> under the redundancy clause, not for lack of substance.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/05/20/completing-cloud-provider-migration/">Completing the largest migration in Kubernetes history</a></td>
+<td>05-20</td>
+<td>1.30</td>
+<td><code>read</code></td>
+<td><code>history</code></td>
+<td>1.5M lines of Go removed, core binaries 40% smaller, four new subsystems built to do it. The best single account of what “vendor-neutral” cost.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/">10 Years of Kubernetes</a></td>
+<td>06-06</td>
+<td>1.30</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Anniversary post: contributor counts and testimonials.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/06/20/sig-node-spotlight-2024/">Spotlight on SIG Node</a></td>
+<td>06-20</td>
+<td>1.30</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>Interview. The SIG that owns the kubelet on why node features take so many releases — useful context for every graduation ladder in this year.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/07/19/kubernetes-1-31-upcoming-changes/">Removals and Major Changes In v1.31</a></td>
+<td>07-19</td>
+<td>1.31</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td>Load-bearing for the whole archive, and not in the way it intends: this is the genre <a href="https://github.com/k3ii/k8s-academy/issues/54">#54</a> proved gets its own removals wrong in both directions. Read it as a claim to check, never as a record.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/07/sig-api-machinery-spotlight-2024/">Spotlight on SIG API Machinery</a></td>
+<td>08-07</td>
+<td>1.30</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>Interview with the people who own the API server. Includes the origin of <code>kubeconfig</code> and of the <code>*Review</code> APIs, both ported from OpenShift.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/12/feature-gates-in-client-go/">Introducing Feature Gates to Client-Go</a></td>
+<td>08-12</td>
+<td>1.31</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>Gates move client-side. Matters if you write controllers; nothing to run.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/13/kubernetes-v1-31-release/">Kubernetes v1.31: Elli</a></td>
+<td>08-13</td>
+<td>1.31</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Release announcement, 45 enhancements.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/14/kubernetes-1-31-moving-cgroup-v1-support-maintenance-mode/">Moving cgroup v1 Support into Maintenance Mode</a></td>
+<td>08-14</td>
+<td>1.31</td>
+<td><code>walk</code></td>
+<td><code>nodes</code></td>
+<td>“Maintenance mode” is not a state the deprecation policy defines, which is exactly why it is worth walking: find out what the phrase turned into by the pin, on a node you can inspect.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/14/last-phase-transition-time-ga/">PersistentVolume Last Phase Transition Time Moves to GA</a></td>
+<td>08-14</td>
+<td>1.31</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>One status field, 2KB of post. Real, trivial, no exercise in it.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/15/consistent-read-from-cache-beta/">Accelerating Cluster Performance with Consistent Reads from Cache</a></td>
+<td>08-15</td>
+<td>1.31</td>
+<td><code>read</code></td>
+<td><code>etcd</code></td>
+<td>Watch-cache reads with an etcd progress-notify fence instead of a quorum read. Visible only under load the lab cannot generate.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/15/kubernetes-1-31-volume-attributes-class/">VolumeAttributesClass for Volume Modification Beta</a></td>
+<td>08-15</td>
+<td>1.31</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>Needs a CSI driver implementing <code>ModifyVolume</code>. The gap it fills — IOPS is neither the storage class nor the capacity — is the interesting part.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/16/kubernetes-1-31-prevent-persistentvolume-leaks-when-deleting-out-of-order/">Prevent PersistentVolume Leaks When Deleting out of Order</a></td>
+<td>08-16</td>
+<td>1.31</td>
+<td><code>walk</code></td>
+<td><code>storage</code></td>
+<td>Delete the PV before the PVC and the backing volume leaks silently. Reproducible with the local-path provisioner, and the failure leaves no event.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/16/kubernetes-1-31-image-volume-source/">Read Only Volumes Based On OCI Artifacts (alpha)</a></td>
+<td>08-16</td>
+<td>1.31</td>
+<td><code>walk</code></td>
+<td><code>storage</code></td>
+<td>Mount an image as a volume. Alpha behind a gate here; at the pin, stable — via a beta that stayed <em>off by default for two releases</em>, which no graduation post mentions.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/16/matchlabelkeys-podaffinity/">MatchLabelKeys in PodAffinity graduates to beta</a></td>
+<td>08-16</td>
+<td>1.31</td>
+<td><code>walk</code></td>
+<td><code>sched</code></td>
+<td>During a rolling update the scheduler cannot tell old pods from new ones, so anti-affinity fights the rollout. <code>pod-template-hash</code> in <code>matchLabelKeys</code> fixes it, and you can watch it deadlock first.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/19/kubernetes-1-31-pod-failure-policy-for-jobs-goes-ga/">Pod Failure Policy for Jobs Goes GA</a></td>
+<td>08-19</td>
+<td>1.31</td>
+<td><code>walk</code></td>
+<td><code>api</code></td>
+<td><code>backoffLimit</code> alone cannot tell a retriable failure from a hopeless one, so it burns money either way. Fail fast on exit code, ignore a preemption — both observable in one Job.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/20/websockets-transition/">Streaming Transitions from SPDY to WebSockets</a></td>
+<td>08-20</td>
+<td>1.31</td>
+<td><code>walk</code></td>
+<td><code>api</code></td>
+<td>The post is still true and that is the trap: swapping POST for GET quietly moved the RBAC surface of <code>pods/exec</code>, and it took until v1.35 to notice. Also where <a href="/k8s-academy/blogwalk/2015/">2015’s <code>nsenter</code> hangout note</a> finally lands.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/21/cri-cgroup-driver-lookup-now-beta/">Autoconfiguration For Node Cgroup Driver (beta)</a></td>
+<td>08-21</td>
+<td>1.31</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>The kubelet asks the runtime instead of being told twice. 1.6KB, and the cgroup exercise carries the observable half.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/22/cpumanager-static-policy-distributed-cpu-across-cores/">New CPUManager Static Policy: Distribute CPUs Across Cores</a></td>
+<td>08-22</td>
+<td>1.31</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>Alpha and hidden, and it needs real SMT topology to mean anything. A 4-vCPU guest cannot show the contention it fixes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/22/kubernetes-1-31-custom-profiling-kubectl-debug/">Custom Profiling in Kubectl Debug Graduates to Beta</a></td>
+<td>08-22</td>
+<td>1.31</td>
+<td><code>walk</code></td>
+<td><code>tooling</code></td>
+<td>Also <code>walk</code> on the observable half rather than a discontinuity: the default debug container gets no env, no resource limits and no volume mounts, so debugging a pod that needed any of them was not possible at all. One command pair shows the before and the after, and it is the cheapest exercise in the year.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/22/fine-grained-supplementalgroups-control/">Fine-grained SupplementalGroups control</a></td>
+<td>08-22</td>
+<td>1.31</td>
+<td><code>walk</code></td>
+<td><code>security</code></td>
+<td>Your pod has a group you never granted, because the kubelet merges <code>/etc/group</code> from the image. One <code>id</code> proves it; <code>supplementalGroupsPolicy: Strict</code> stops it.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/08/23/kubernetes-1-31-kubeadm-v1beta4/">kubeadm v1beta4</a></td>
+<td>08-23</td>
+<td>1.31</td>
+<td><code>walk</code></td>
+<td><code>tooling</code></td>
+<td>The lab is a kubeadm lab, so this one is not hypothetical: v1beta3 is deprecated here, and the exercise is to find out what happened to it by the pin before an upgrade finds out for you.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/09/24/sig-scheduling-spotlight-2024/">Spotlight on SIG Scheduling</a></td>
+<td>09-24</td>
+<td>1.31</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>Interview. The scheduler simulator and the WASM extension subproject both exist and both are worth a look.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/09/30/cncf-deaf-and-hard-of-hearing-working-group-spotlight/">Spotlight on CNCF Deaf and Hard-of-hearing Working Group</a></td>
+<td>09-30</td>
+<td>1.31</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Community interview. No technical content.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/10/02/steering-committee-results-2024/">Announcing the 2024 Steering Committee Election Results</a></td>
+<td>10-02</td>
+<td>1.31</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Election results.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/10/28/k8s-upstream-training-japan-spotlight/">Spotlight on Kubernetes Upstream Training in Japan</a></td>
+<td>10-28</td>
+<td>1.31</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Community interview about a contributor onboarding programme.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/11/08/kubernetes-1-32-upcoming-changes/">Kubernetes v1.32 sneak peek</a></td>
+<td>11-08</td>
+<td>1.32</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Deprecation preview. Superseded by the release it previews.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/11/21/dynamic-kubernetes-api-server-for-cozystack/">How we built a dynamic API Server for the Aggregation Layer in Cozystack</a></td>
+<td>11-21</td>
+<td>1.31</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td>A vendor post that earns its row: it states why CRDs plus a controller were rejected and what the aggregation layer bought instead. Under <a href="/k8s-academy/blogwalk/#four-genres-with-a-rule-because-they-are-most-of-the-corpus">the vendor rule</a> that makes it <code>read</code>, and the same rule keeps it off <code>walk</code>.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/11/21/gateway-api-v1-2/">Gateway API v1.2: WebSockets, Timeouts, Retries, and More</a></td>
+<td>11-21</td>
+<td>1.32</td>
+<td><code>read</code></td>
+<td><code>net</code></td>
+<td>Notable for the breaking change: <code>v1alpha2</code> GRPCRoute and ReferenceGrant removed, and a controller still speaking <code>v1alpha2</code> breaks even if your YAML says <code>v1</code>.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/12/11/kubernetes-v1-32-release/">Kubernetes v1.32: Penelope</a></td>
+<td>12-11</td>
+<td>1.32</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Release announcement, 44 enhancements.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/12/12/scheduler-queueinghint/">QueueingHint Brings a New Possibility to Optimize Pod Scheduling</a></td>
+<td>12-12</td>
+<td>1.32</td>
+<td><code>read</code></td>
+<td><code>sched</code></td>
+<td>ActiveQ, BackoffQ and the unschedulable pool, and why a pod used to wait 5 minutes for an event that had already happened. Best explanation of the scheduling queue anywhere.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/12/13/memory-manager-goes-ga/">Memory Manager Goes GA</a></td>
+<td>12-13</td>
+<td>1.32</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>GA after ten releases in beta. Needs NUMA topology the guests do not have.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/12/16/cpumanager-strict-cpu-reservation/">A New CPU Manager Static Policy Option For Strict CPU Reservation</a></td>
+<td>12-16</td>
+<td>1.32</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>Alpha and hidden. <code>reservedSystemCPUs</code> was never actually exclusive for burstable and best-effort pods — worth reading, not worth a 4-vCPU guest.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/">Enhancing API Server Efficiency with API Streaming</a></td>
+<td>12-17</td>
+<td>1.32</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td>The API server used to assemble every <strong>list</strong> response in memory before sending a byte, so a few concurrent lists could OOM it. Watch-list streaming fixes it; you need a big cluster to see it.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2024/12/18/kubernetes-1-32-volume-group-snapshot-beta/">Moving Volume Group Snapshots to Beta</a></td>
+<td>12-18</td>
+<td>1.32</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>Crash-consistent snapshots across a set of PVCs. Needs a CSI driver that implements group snapshots.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="exercises">Exercises<a class="hl" href="#exercises" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Thirteen <code>walk</code> verdicts, numbered in publication order. All thirteen are written. The rubric they
+are authored against was ratified in <a href="https://github.com/k3ii/k8s-academy/issues/57">#57</a>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>exercise</th>
+<th>state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><a href="/k8s-academy/blogwalk/2024/01-kubernetes-separate-image-filesystem/">The image filesystem that was never ignored, and a split that shipped where this lab cannot reach</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="/k8s-academy/blogwalk/2024/02-userns-beta/">Both runtimes the post rules out are the two this lab runs, and one root writes two files the node gives two owners</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="/k8s-academy/blogwalk/2024/03-recursive-read-only-mounts/">One page tells you to require read-only mounts and, eight hundred lines later, says read-only is not recursive</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="/k8s-academy/blogwalk/2024/04-validating-admission-policy-ga/">The only Go file the blog archive ships dereferences the nil pointer it has just finished proving is nil</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>05</td>
+<td><a href="/k8s-academy/blogwalk/2024/05-cgroup-v1-maintenance-mode/">A state the deprecation policy does not define, a phrase the documentation never took, and one field with no flag</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>06</td>
+<td><a href="/k8s-academy/blogwalk/2024/06-honor-pv-reclaim-policy-beta/">Fifty lines of evidence republished unchanged, and the prediction the rewrite quietly reversed</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>07</td>
+<td><a href="/k8s-academy/blogwalk/2024/07-image-volume-source/">A gate is not a schedule</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>08</td>
+<td><a href="/k8s-academy/blogwalk/2024/08-matchlabelkeys-podaffinity/">A worked example the API would have rejected, and the object the API writes but will not accept</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>09</td>
+<td><a href="/k8s-academy/blogwalk/2024/09-pod-failure-policy-for-jobs-goes-ga/">A reason string nothing else in the tree spells that way, and a rule no component can fire</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="/k8s-academy/blogwalk/2024/10-websocket-transition/">The protocol changed, and so did who is allowed to use it</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="/k8s-academy/blogwalk/2024/11-custom-profiling-kubectl-debug/">A JSON example two-thirds forbidden, and a default profile two pages disagree about</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="/k8s-academy/blogwalk/2024/12-fine-grained-supplementalgroups-control/">A group nobody granted, three files at three stages, and no built-in policy that can require the fix</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="/k8s-academy/blogwalk/2024/13-kubeadm-v1beta4/">A migration the docs absorbed, five fields they never named, and an example that does not parse</a></td>
+<td>written</td>
+</tr>
+</tbody>
+</table></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

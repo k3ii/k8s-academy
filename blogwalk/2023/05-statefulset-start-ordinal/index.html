@@ -1,0 +1,413 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The ranges this post splits across two clusters are arithmetic that nothing in the API ever checks, the field it patches onto a live StatefulSet re-allocates identities rather than renaming them, and the one page that still states the guarantee scopes it to a single cluster · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2023/" style="color:inherit">2023</a><span>13</span></div><ol><li><a href="/k8s-academy/blogwalk/2023/01-retroactive-default-storage-class/" class>The gate was stable for one release and then deleted, the instruction for turning it on was already stale on publication day, and the distinction the post drew most carefully</a></li><li><a href="/k8s-academy/blogwalk/2023/02-kubescape-validating-admission-policy-library/" class>All three manifests are written at an API version that no longer exists, the binding names a policy the post&#39;s own YAML never creates, and the cost the authors predicted for themselves</a></li><li><a href="/k8s-academy/blogwalk/2023/03-node-log-query-alpha/" class>Every command in this post still runs word for word, the release you are on is the last one where you must do what it says to make them run, and the nodes/proxy it tells you to grant is the right subresource for the API server and the wrong one for the kubelet standing behind it</a></li><li><a href="/k8s-academy/blogwalk/2023/04-openapi-v3-field-validation-ga/" class>Every claim this post makes about the wire is still exact and both gates that carried those claims have been deleted, its account of when its own subject reached alpha is two releases out, and the level it never demonstrates is the one that still reproduces the outage it opens with</a></li><li><a href="/k8s-academy/blogwalk/2023/05-statefulset-start-ordinal/" class="on">The ranges this post splits across two clusters are arithmetic that nothing in the API ever checks, the field it patches onto a live StatefulSet re-allocates identities rather than renaming them, and the one page that still states the guarantee scopes it to a single cluster</a></li><li><a href="/k8s-academy/blogwalk/2023/06-introducing-kubectl-applyset-pruning/" class>The alpha this post announces is switched on by an environment variable rather than a feature gate, the flag it documents appears nowhere in the generated reference for the command that takes it, and the mode it was built to replace has now been alpha for thirty-two releases</a></li><li><a href="/k8s-academy/blogwalk/2023/07-in-place-pod-resize-alpha/" class>The one-line instruction at the heart of this post is refused by the API server, the status field whose four values it carefully explains is deprecated in favour of two conditions, and the other field it announces sits behind a gate that was alpha for one release and then deprecated</a></li><li><a href="/k8s-academy/blogwalk/2023/08-swap-linux-beta/" class>The word beta in this post&#39;s title meant a gate that stayed off by default for two more releases, its most technical section is now the concept page with one phrase deleted and one restriction added, and three of its pointers lead to pages where the word swap no longer appears</a></li><li><a href="/k8s-academy/blogwalk/2023/09-native-sidecar-containers/" class>The one sentence this post writes about its new field is wrong in both halves at the pin, three pinned pages give three different answers about whether a sidecar may carry a probe at all, and the post&#39;s only link into the API documentation has had no target since the material moved</a></li><li><a href="/k8s-academy/blogwalk/2023/10-kubeadm-use-etcd-learner-mode/" class>The feature gate this post asks you to switch on graduated and was deleted two releases later, the only sentence in the pinned tree that still uses the word learner sits inside a list of removed gates, and the guide the post sends you to for the procedure never mentions any of it</a></li><li><a href="/k8s-academy/blogwalk/2023/11-cloud-provider-integration-changes/" class>The escape hatch this post offers you now stops the component from starting, the guide it sends you to opens with a prerequisite the pin cannot satisfy, and the post that founded the whole effort is cited twice under a URL that resolves nowhere and zero times under the one that works</a></li><li><a href="/k8s-academy/blogwalk/2023/12-kubernetes-1-29-volume-attributes-class/" class>Every manifest in this post is refused by the API server it names, the second of the two types it announces was never in the group at all, and the page that inherited its examples still promises an option to turn the feature off that the gate file withdrew one release before the pin</a></li><li><a href="/k8s-academy/blogwalk/2023/13-contextual-logging-in-kubernetes-1-29/" class>The gate file declares one live alpha and one live beta at the same time, the binary answers with a single word, both of the post&#39;s sample log lines carry markdown bold markers no logger ever printed, and the page documenting the feature is one of 187 that never asks the file anything</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2023/05-statefulset-start-ordinal.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The ranges this post splits across two clusters are arithmetic that nothing in the API ever checks, the field it patches onto a live StatefulSet re-allocates identities rather than renaming them, and the one page that still states the guarantee scopes it to a single cluster</h1></div><div class="prose"><p><a id="statefulset-start-ordinal"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2023/04/28/statefulset-start-ordinal/">Kubernetes 1.27: StatefulSet Start Ordinal Simplifies Migration</a>,
+2023-04-28.</p>
+<p>Peter Schuurman (Google), 223 lines, 11,508 bytes. The file at the pin is
+<code>blog/_posts/2023/statefulset-migration.md</code>; the slug the URL is built from is
+<code>statefulset-start-ordinal</code>. The two names describe the two halves of the post, and only one of them
+reached the title.</p>
+<p><strong>As written</strong></p>
+<p>Kubernetes v1.26 shipped an alpha field that controls the ordinal numbering of StatefulSet Pod
+replicas, and as of v1.27 it is beta: <em>“Ordinals can start from arbitrary non-negative numbers”</em>
+(<code>:10-15</code>).</p>
+<p>The Background at <code>:19-43</code> builds the case. Under <code>OrderedReady</code> Pod management, Pods are created
+from ordinal <code>0</code> up to <code>N-1</code>. Migrating a StatefulSet across clusters is hard: backup and restore
+solutions <em>“require the application to be scaled down to zero replicas prior to migration”</em>, and
+cascading delete or on-delete migration of individual Pods is <em>“error prone and tedious to manage”</em>
+and costs you the controller’s self-healing. The new field changes the shape of the problem. You can
+<em>“scale down a range {0..k-1} in a source cluster, and scale up the complementary range {k..N-1} in
+a destination cluster, while maintaining application availability”</em>, and that <em>“enables you to
+retain <em>at most one</em> semantics (meaning there is at most one Pod with a given identity running in a
+StatefulSet)”</em> along with rolling-update behaviour.</p>
+<p>Four reasons to want it, at <code>:49-59</code>: scalability, isolation, cluster configuration, control plane
+upgrades. The second is worth holding on to — <em>“You’re running a StatefulSet in a cluster that is
+accessed by multiple users, and namespace isolation isn’t sufficient”</em> (<code>:52-53</code>). The post is
+explicit that a namespace boundary is not the boundary it means.</p>
+<p>How to use it is two sentences: <em>“Enable the <code>StatefulSetStartOrdinal</code> feature gate on a cluster,
+and create a StatefulSet with a customized <code>.spec.ordinals.start</code>”</em> (<code>:63-64</code>). The rest of the post
+is a demonstration.</p>
+<p>That demonstration needs two clusters called <code>source</code> and <code>destination</code>, <code>yq</code>, <code>helm</code>, and the
+Bitnami <code>redis-cluster</code> chart (<code>:66-76</code>). Its prerequisites at <code>:83-91</code> are four: the gate on both
+clusters, admin <code>kubectl</code> configuration for both, the same default StorageClass on both provisioning
+storage <em>“accessible from either or both clusters”</em>, and <em>“a flat network topology”</em>. Then nine
+steps. Deploy six Redis replicas in the source and none in the destination; scale the source down by
+one (<code>:140</code>); export the vacated PVC, its PV and the shared Secret through <code>yq</code>, stripping <code>uid</code>,
+<code>resourceVersion</code>, <code>annotations</code>, <code>finalizers</code>, <code>claimRef</code> and <code>status</code> (<code>:157-160</code>); create those
+three objects in the destination (<code>:172-176</code>); then patch the destination with <code>{"spec": {"ordinals": {"start": 5}, "replicas": 1}}</code> (<code>:182</code>). Step 9 says repeat until the source is at zero
+and the destination is healthy at six.</p>
+<p>What’s Next (<code>:211-223</code>) is careful about what has been delivered. The feature <em>“provides a building
+block for a StatefulSet to be split up across clusters, but does not prescribe the mechanism as to
+how the StatefulSet should be migrated”</em>. Migration needs coordination of replicas with storage and
+network, and most StatefulSets are run by operators, which <em>“adds another layer of complexity”</em>. Go
+help SIG Multicluster.</p>
+<p><strong>As it runs now</strong></p>
+<p>The field is exactly where the post leaves it. <code>statefulset.md:178</code> heads a section <em>Start ordinal</em>,
+<code>:180</code> carries the feature-state shortcode driven by the gate name, and <code>:182-188</code> gives the rule:
+<code>.spec.ordinals</code> is optional and defaults to nil, and if <code>.spec.ordinals.start</code> is set, <em>“Pods will
+be assigned ordinals from <code>.spec.ordinals.start</code> up through <code>.spec.ordinals.start + .spec.replicas - 1</code>”</em>. That is the post’s sentence with the arithmetic spelled out. The gate reached stable at v1.31
+and carries neither <code>removed:</code> nor <code>locked:</code>; the <a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/">StatefulSet family
+ladder</a> already transcribes it and already states
+what not being locked costs you. Nothing here re-ladders it.</p>
+<p>The demonstration does not run at the pin, and not because anything about it broke. It needs two
+clusters sharing a default StorageClass whose backing storage both can reach, a flat Pod network,
+<code>yq</code>, <code>helm</code> and a third-party chart. The repo’s topologies provision none of that:
+<code>strands/lab-topologies.md:121</code> lists <code>nested</code> as the multi-cluster escape hatch, but no procedure
+in this repo installs kind, helm or <code>yq</code>, and no walk has used that topology yet. So this exercise
+puts a namespace boundary where the post puts a cluster boundary, runs the same nine steps against
+it, and stops at the exact point where the substitution stops being faithful — which turns out to be
+the most informative point in the procedure.</p>
+<p>The use case survived in one place, and not the one you would guess. <code>statefulset.md:182-188</code>
+documents the field and names no use for it at all. The API reference does: <code>stateful-set-v1.md:270</code>
+says <code>start</code> <em>“may be used to number replicas from an alternate index (eg: 1-indexed) over the
+default 0-indexed names, or to orchestrate progressive movement of replicas from one StatefulSet to
+another”</em>. One StatefulSet to another — not one cluster to another. The reference kept the motion
+and dropped the boundary.</p>
+<p>Two places where the pinned tree disagrees with itself, both of them on this post’s subject.</p>
+<p>The first is about who guarantees what. <code>force-delete-stateful-set-pod.md:30-32</code> says the controller
+<em>“tries to ensure that the specified number of Pods from ordinal 0 through N-1 are alive and ready”</em>
+and that <em>“StatefulSet ensures that, at any time, there is at most one Pod with a given identity
+running in a cluster”</em>. Both halves of that sentence are contradicted elsewhere in the same tree:
+<code>statefulset.md:186-188</code> says the range is <code>start</code> through <code>start + replicas - 1</code>, and
+<code>stateful-set-v1.md:270</code> names movement between StatefulSets as a purpose of the field. So one page
+scopes the guarantee to a cluster and the range to zero, while two others describe a field whose
+whole point is to move identities between sets that may not share a cluster. No command settles
+which the project means; both statements stand at the pin.</p>
+<p>The second is about a gate, and a command does settle part of it. <code>statefulset.md:259-260</code> says
+<em>“the feature gate <code>PodIndexLabel</code> is enabled and locked by default for this feature, in order to
+disable it, users will have to use server emulated version v1.31”</em>. The gate file writes no
+<code>locked:</code> on either of its stages. <code>labels-annotations-taints/_index.md:276</code> heads the label
+<em>“(beta)”</em> while the gate file has it stable from v1.32. And <code>_index.md:289-290</code>,
+<code>_index.md:1628-1630</code> and <code>job.md:296-297</code> all present the gate as something that <em>“must be
+enabled”</em> — three pages describing a switch, one page describing a switch that is welded shut, and a
+gate file that records neither. Step 9 asks the control plane.</p>
+<p><strong>What this exercise does not cover, and where it lives</strong></p>
+<p>PersistentVolume and claim binding, the difference between <code>Released</code> and <code>Available</code>, and clearing
+a stale <code>claimRef</code> are the subject of <a href="/k8s-academy/labs/08/02-released-not-available/">released, not
+available</a> and <a href="/k8s-academy/labs/08/03-rewrite-a-claimref/">the claimRef
+rewrite</a>; step 6 walks past that door without opening it.
+<code>.spec.ordinals.start</code> read against <code>partition</code>, and the ladders for both StatefulSet gates the post
+touches, belong to <a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/">the StatefulSets and DaemonSets
+walk</a>. What becomes of claims when a set is scaled
+down or deleted is <a href="/k8s-academy/blogwalk/2021/11-statefulset-pvc-auto-deletion/">the PVC auto-deletion walk</a>.
+<code>maxUnavailable</code> is <a href="/k8s-academy/blogwalk/2022/05-maxunavailable-for-statefulset/">the maxUnavailable walk</a>.</p>
+<p><strong>The diff, and why</strong></p>
+<p>Three cases, and the order matters: <em><strong>still right</strong></em>, <em><strong>wrong when it was published</strong></em>, and</p>
+<p><em><strong>never absorbed</strong></em>.</p>
+<p><em><strong>Still right</strong></em> covers everything the post says about the field. The stages it announces are the
+stages the gate file records. The arithmetic it describes is the arithmetic <code>statefulset.md:186-188</code>
+documents. <code>ordinals.start</code> occurs in three files at the pin — the post, <code>statefulset.md</code> and
+<code>stateful-set-v1.md</code> — and the two documentation files restate the post’s formula without amending
+it. Three years on, nothing about the mechanism needs correcting.</p>
+<p><em><strong>Wrong when it was published</strong></em> is step 6, and it was wrong on the day. The source half of the
+hand-off at <code>:157-160</code> is three <code>kubectl get</code> commands piped through <code>yq</code> into <code>/tmp</code>. It reads; it
+deletes nothing. The destination half at <code>:172-176</code> is three <code>kubectl create</code> commands. Yet the note
+sitting above them at <code>:151-155</code> tells you that if your StorageClass has <code>reclaimPolicy: Delete</code> you
+<em>“should patch the PVs in <code>source</code> with <code>reclaimPolicy: Retain</code> prior to deletion”</em> — a deletion no
+step in the post performs. Run the nine steps exactly as printed and the source cluster finishes
+holding a <code>Bound</code> PVC and a <code>Bound</code> PV for every replica it gave away, each naming the same backing
+volume the destination has just claimed through a copy of that PV object. The post opens by
+promising that the split preserves <em>at most one</em> semantics; its own procedure, as printed, leaves
+two live claims per volume behind it. That is not staleness. Nothing changed underneath it.</p>
+<p><em><strong>Never absorbed</strong></em> takes two greps. No file under <code>content/en</code> cites this post: the only
+occurrence of the slug <code>statefulset-start-ordinal</code> anywhere in the tree is in the post’s own front
+matter. And the only token the post names that occurs nowhere else under <code>content/en</code> is <code>kep-3335</code>,
+the namespace it tells you to create at <code>:96</code> — a pointer to the enhancement rather than a name for
+anything the API has. So the post introduced no identifier the docs could have taken, which is
+exactly why what went missing is not a mechanism.</p>
+<p>What went missing is the argument. The docs took the knob: <code>statefulset.md:182-188</code> describes the
+field and stops. The API reference took a narrowed version of the use: <code>stateful-set-v1.md:270</code> says
+<em>“from one StatefulSet to another”</em> and leaves out the cluster boundary that made the field worth
+building. Nobody took the reasoning — that <em>at most one</em> is the property a migration has to
+preserve, that complementary ranges are how you preserve it, and that across a boundary the
+controller cannot see, the ranges are arithmetic somebody does by hand. The single page at the pin
+that names the guarantee, <code>force-delete-stateful-set-pod.md:30-35</code>, states it in the two forms the
+post’s technique invalidates: ordinals 0 through N-1, and one cluster. Reading this post as <em>still
+right</em> alone would record that the field works and lose the only thing the field was for.</p>
+<p>One gate does bear on the split, and it is not the one the post names. When the StatefulSet
+controller creates a Pod it labels that Pod with the Pod’s ordinal, and once <code>start</code> is non-zero
+that label is the only place the ordinal is readable without parsing a name. The label has a gate of
+its own, and no other walk in this corpus ladders it.</p>
+<p><code>PodIndexLabel</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.28 – v1.31</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.32 –</td>
+</tr>
+</tbody>
+</table>
+<p>The file records no alpha stage: the gate enters the ladder already at beta, which is unusual enough
+to notice. It writes no <code>locked:</code> on either row — the half of <code>statefulset.md:259</code> that step 9
+settles — and no <code>removed:</code>, so it is still a gate you can name at the pin.</p>
+<p><strong>Topology</strong></p>
+<p><a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a> — a single fresh node. Two namespaces on one cluster
+stand in for the post’s two clusters, and twelve hand-made <code>hostPath</code> volumes stand in for the
+shared StorageClass the post requires. Provision with
+<a href="/k8s-academy/strands/lab-topologies/#provision"><code>provision</code></a> and the <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">node
+baseline</a>, then <code>ssh zain@10.10.10.180</code>. Steps
+1 to 9 run on the node; step 10 runs offline against a checkout of the pinned website tree. Step 9
+edits the controller manager’s static Pod manifest, and the restore is in Teardown.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Confirm both gates are present before assuming either. The first is the post’s; the second is the
+one the ladder above transcribes.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubernetes_feature_enabled'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -iE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'startordinal|podindexlabel'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "no gate by those names"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gitVersion</span></span></code></pre>
+</li>
+<li>
+<p>Build the substitute for the post’s prerequisites: two namespaces instead of two clusters, and
+twelve retained volumes instead of a shared default StorageClass.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /mnt/kep3335</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">seq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 11</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'apiVersion: v1\nkind: PersistentVolume\nmetadata: { name: pv-%s }\nspec:\n  capacity: { storage: 64Mi }\n  accessModes: ["ReadWriteOnce"]\n  persistentVolumeReclaimPolicy: Retain\n  storageClassName: ""\n  hostPath: { path: /mnt/kep3335/%s, type: DirectoryOrCreate }\n---\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> /tmp/pvs.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/pvs.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span></span></code></pre>
+</li>
+<li>
+<p>Deploy the source set at six replicas, the post’s starting size. <code>Parallel</code> Pod management is
+here so the whole range exists at once rather than one Pod at a time; the post runs
+<code>OrderedReady</code> and says so at <code>:19-21</code>.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/web.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Service</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: web }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  clusterIP: None</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: { app: web }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ports: [{ port: 80 }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StatefulSet</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: web }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  serviceName: web</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  podManagementPolicy: Parallel</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  replicas: 6</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: { matchLabels: { app: web } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: { labels: { app: web } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        image: registry.k8s.io/pause:3.10</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        volumeMounts: [{ name: data, mountPath: /data }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  volumeClaimTemplates:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - metadata: { name: data }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storageClassName: ""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      resources: { requests: { storage: 64Mi } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/web.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 25</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -L</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apps.kubernetes.io/pod-index</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span></span></code></pre>
+</li>
+<li>
+<p>Deploy the destination set at zero replicas, which is what the post’s step 4 does with <code>--set cluster.nodes=0</code>. Note what the destination holds before anything is handed to it.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/replicas: 6/replicas: 0/'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/web.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.replicas}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods,pvc</span></span></code></pre>
+</li>
+<li>
+<p>Perform one iteration of the hand-off — the post’s steps 5 and 7 — and then ask the question the
+census row asks: do the two halves ever claim the same PVC name?</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec": {"replicas": 5}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec": {"ordinals": {"start": 5}, "replicas": 1}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 25</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/src.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dst.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">comm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -12</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/src.txt</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dst.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -L</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apps.kubernetes.io/pod-index</span></span></code></pre>
+</li>
+<li>
+<p>Release the claim the post never releases, and ask the question again.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> data-web-5</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns='NAME:.metadata.name,PHASE:.status.phase,PV:.spec.volumeName'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> data-web-5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/src.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">comm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -12</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/src.txt</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dst.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span></span></code></pre>
+<p>Then read the post’s <code>:151-155</code> and <code>:157-160</code> together and decide, in one sentence, whether the
+missing deletion is an oversight or an assumption that somebody else tidies the source.</p>
+</li>
+<li>
+<p>Move the destination’s range while it has a Pod running. Every patch at the post’s <code>:182</code> lands
+on a set that was scaled up from zero; this one does not. Predict the Pod list before you look.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec": {"ordinals": {"start": 4}, "replicas": 1}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 25</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -L</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apps.kubernetes.io/pod-index</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span></span></code></pre>
+</li>
+<li>
+<p>Give the two halves overlapping ranges, which is the one thing the post’s technique must never
+do, and see what the cluster says about it.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec": {"ordinals": {"start": 2}, "replicas": 3}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 25</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/sp.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dp.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">comm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -12</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/sp.txt</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dp.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> events</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --sort-by=.lastTimestamp</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span></span></code></pre>
+</li>
+<li>
+<p>Read the pod-index label under a non-zero start, then try to switch off the gate that writes it.
+The API server is left alone on purpose; the label is written by the controller manager.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -L</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apps.kubernetes.io/pod-index</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-controller-manager.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /root/kcm.yaml.bak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/- kube-controller-manager/a\    - --feature-gates=PodIndexLabel=false'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  /etc/kubernetes/manifests/kube-controller-manager.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 30</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-controller-manager</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl ps </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-a</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -q</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-controller-manager </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">)"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -6</span></span></code></pre>
+</li>
+<li>
+<p>Offline, against a checkout of the pinned tree: <code>cd /path/to/kubernetes/website/content/en</code>.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '171,188p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/concepts/workloads/controllers/statefulset.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '252,260p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/concepts/workloads/controllers/statefulset.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '262,267p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/concepts/workloads/controllers/statefulset.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '27,35p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/tasks/run-application/force-delete-stateful-set-pod.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '276,290p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/reference/labels-annotations-taints/_index.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/reference/command-line-tools-reference/feature-gates/PodIndexLabel.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ordinals.start'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rln</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'statefulset-start-ordinal'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> .</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 prints two rows, each ending <code>1</code>, one per gate. Record what the <code>stage</code> label says on each:
+the two gates are at different stages at the pin, and the metric is the cheapest place to see that
+without opening a file. The version line reads v1.35, four releases past the one in which
+<code>StatefulSetStartOrdinal</code> went stable.</p>
+<p>Step 2 gives twelve <code>Available</code> volumes with an empty <code>STORAGECLASS</code> column, which is what
+<code>storageClassName: ""</code> looks like from the outside. Nothing is bound: a <code>volumeClaimTemplate</code> does
+not create claims when the StatefulSet is created.</p>
+<p>Step 3 creates six Pods at once — <code>web-0</code> through <code>web-5</code>, not in sequence, because
+<code>podManagementPolicy: Parallel</code> is set — and six claims, <code>data-web-0</code> through <code>data-web-5</code>, each
+<code>Bound</code>. The <code>POD-INDEX</code> column reads 0 through 5. Notice the claim name: it is the
+<code>volumeClaimTemplate</code> name, the StatefulSet name and the ordinal, joined by hyphens. That string is
+the only place an ordinal is written into storage, and it is the whole of what the post’s migration
+has to keep disjoint.</p>
+<p>Step 4 reports <code>0</code> replicas, no Pods and — the part worth pausing on — no claims at all. The
+destination holds nothing that could collide with anything yet, because claims arrive with Pods, not
+with the set.</p>
+<p>Step 5 leaves the source with five Pods and six claims: the controller deleted <code>web-5</code> and left
+<code>data-web-5</code> exactly where it was. The destination gains one Pod, <code>web-5</code>, whose <code>POD-INDEX</code> column
+reads <code>5</code>. So <code>comm -12</code> prints one line, <code>persistentvolumeclaim/data-web-5</code>, and the answer to the
+census row’s question is no: the two halves do claim the same name. Here that is only a name,
+because the two claims are in different namespaces and bind different volumes. In the post’s setting
+the two claims are in different clusters and, because step 6 copied the PV object across without
+deleting anything in the source, they name one backing volume. The shared-storage prerequisite at
+<code>:86-88</code> is what converts a name collision into a data collision, and it is the one prerequisite
+this topology cannot supply.</p>
+<p>Step 6 shows the claim <code>Bound</code> to a named volume; deleting it moves that volume to <code>Released</code> rather
+than back to <code>Available</code>, which is somebody else’s subject and not this one. <code>comm -12</code> now prints
+nothing. The two sentences you are weighing are a warning about reclaim policy <em>“prior to deletion”</em>
+and a procedure with no deletion in it.</p>
+<p>Step 7 is the sharpest result here. The destination’s <code>web-5</code> is deleted and a <code>web-4</code> is created in
+its place, with <code>POD-INDEX</code> reading 4. <code>data-web-5</code> is still there, claimed by nothing, and a new
+<code>data-web-4</code> is bound to a different volume. Changing <code>start</code> on a live set is not a rename. The
+controller computes the desired set of ordinals and reconciles to it; an identity that drops out of
+that set takes its Pod with it and leaves its volume behind. The post never does this,
+<code>statefulset.md:182-188</code> never says what happens if you do, and the failure is silent.</p>
+<p>Step 8 prints three Pod names in common — <code>web-2</code>, <code>web-3</code>, <code>web-4</code> — and the event list holds
+nothing about it. No warning, no rejected field, no admission complaint. Neither namespace can see
+the other, and that is the honest shape of the two-cluster case as well: <code>{0..k-1}</code> and <code>{k..N-1}</code>
+are the operator’s arithmetic, and there is no component anywhere in the system whose job is to
+check that they do not overlap. Read <code>force-delete-stateful-set-pod.md:30-32</code> against what you just
+did.</p>
+<p>Step 9 has two answers. The label reads the global ordinal rather than the position within the set:
+<code>web-4</code> carries <code>4</code> even though it is the only Pod its StatefulSet has. Then the controller manager
+either refuses the flag and restarts, in which case <code>statefulset.md:259</code> is right and the gate file
+is missing a <code>locked:</code> key, or it starts with the gate off, in which case the gate file is right and
+four sentences across three pages are describing a lock that is not there. Write down which happened
+and which of the pinned statements it leaves standing; the restore is in Teardown either way.</p>
+<p>Step 10 should confirm every citation above, and one thing not yet named: <code>statefulset.md:262-267</code>
+lists the deployment and scaling guarantees as <code>{0..N-1}</code> and <code>{N-1..0}</code>, five lines below the
+section that defines ordinals as starting wherever you say. That is a third place on that page
+assuming zero, and the last grep should return exactly one file — the post itself.</p>
+<p><strong>Read on</strong></p>
+<ol>
+<li>
+<p><code>statefulset.md:262-267</code>, the Deployment and Scaling Guarantees. Read each of the four bullets
+and mark which of them is still literally true on a set with <code>ordinals.start: 5</code>.</p>
+</li>
+<li>
+<p><code>stateful-set-v1.md:270</code>, the API’s own description of <code>start</code>. It is one long line; it is also
+the only sentence at the pin that names moving replicas between StatefulSets as a purpose of the
+field.</p>
+</li>
+<li>
+<p><code>force-delete-stateful-set-pod.md:80-89</code>, on what force deletion frees and what the page asks you
+to assert before doing it. The name is the identity; that is why the migration is a naming
+problem.</p>
+</li>
+<li>
+<p><code>job.md:292-298</code>, the other controller that writes an index onto its Pods, under a different
+label and the same gate — with a sentence about that gate that does not match the one on the
+StatefulSet page.</p>
+</li>
+<li>
+<p><em>Unanswerable from the pin.</em> What the post intends to happen to the source cluster’s PVC and PV
+objects once a replica has been handed over. The procedure never deletes them, the note at
+<code>:151-155</code> implies a deletion, and no page in the tree describes an end state for the cluster
+being migrated away from.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /root/kcm.yaml.bak</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-controller-manager.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 30</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-controller-manager</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> src</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dst</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">seq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'pv-%g'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 11</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /mnt/kep3335</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/pvs.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/web.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/src.txt</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dst.txt</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/sp.txt</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dp.txt</span></span></code></pre>
+<p>Then release the node with the <a href="/k8s-academy/strands/lab-topologies/#teardown">topology teardown</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

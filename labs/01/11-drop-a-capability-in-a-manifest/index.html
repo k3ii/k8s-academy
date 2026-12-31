@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>11. The P0 capability drop, as a manifest field · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/01/" style="color:inherit">Phase 1 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/01/01-provision-and-kubeadm-init/" class data-key="lab-done-01-1"><span class="n">1</span><span>A two-node cluster, stood up by hand</span></a></li><li><a href="/k8s-academy/labs/01/02-what-kubeadm-generated/" class data-key="lab-done-01-2"><span class="n">2</span><span>The map of what kubeadm left on disk</span></a></li><li><a href="/k8s-academy/labs/01/03-static-pod-flags-vs-local-up/" class data-key="lab-done-01-3"><span class="n">3</span><span>Two control planes, one flag list</span></a></li><li><a href="/k8s-academy/labs/01/04-static-pod-blip/" class data-key="lab-done-01-4"><span class="n">4</span><span>Chaos drill 1.C4 — move the apiserver&#39;s manifest out of the directory</span></a></li><li><a href="/k8s-academy/labs/01/05-spec-status-ownership/" class data-key="lab-done-01-5"><span class="n">5</span><span>Who writes each half of an object</span></a></li><li><a href="/k8s-academy/labs/01/06-resourceversion-moves/" class data-key="lab-done-01-6"><span class="n">6</span><span>What a changed resourceVersion does and does not promise</span></a></li><li><a href="/k8s-academy/labs/01/07-stomp-the-status/" class data-key="lab-done-01-7"><span class="n">7</span><span>Write a lie into status and time the correction</span></a></li><li><a href="/k8s-academy/labs/01/08-rolling-update-predictions/" class data-key="lab-done-01-8"><span class="n">8</span><span>Predict the ReplicaSet counts at every step of a rollout</span></a></li><li><a href="/k8s-academy/labs/01/09-probes-three-kinds/" class data-key="lab-done-01-9"><span class="n">9</span><span>Three probes, three different consequences</span></a></li><li><a href="/k8s-academy/labs/01/10-config-as-env-and-volume/" class data-key="lab-done-01-10"><span class="n">10</span><span>The same ConfigMap, two ways in — and only one of them updates</span></a></li><li><a href="/k8s-academy/labs/01/11-drop-a-capability-in-a-manifest/" class="on" data-key="lab-done-01-11"><span class="n">11</span><span>The P0 capability drop, as a manifest field</span></a></li><li><a href="/k8s-academy/labs/01/12-choose-the-workload-shape/" class data-key="lab-done-01-12"><span class="n">12</span><span>Five workload kinds, chosen by the property that forces the choice</span></a></li><li><a href="/k8s-academy/labs/01/13-delete-a-managed-pod/" class data-key="lab-done-01-13"><span class="n">13</span><span>Chaos drill 1.C1 — delete a pod that something is watching</span></a></li><li><a href="/k8s-academy/labs/01/14-four-ways-to-expose/" class data-key="lab-done-01-14"><span class="n">14</span><span>One Deployment, four exposures, four different components</span></a></li><li><a href="/k8s-academy/labs/01/15-endpointslice-drains/" class data-key="lab-done-01-15"><span class="n">15</span><span>Watch a readiness probe reach all the way to an endpoint list</span></a></li><li><a href="/k8s-academy/labs/01/16-dns-from-a-pod/" class data-key="lab-done-01-16"><span class="n">16</span><span>Why a short name costs extra DNS queries</span></a></li><li><a href="/k8s-academy/labs/01/17-break-the-endpoints/" class data-key="lab-done-01-17"><span class="n">17</span><span>Chaos drill 1.C2 — an empty endpoint list, diagnosed from describe alone</span></a></li><li><a href="/k8s-academy/labs/01/18-kustomize-base-and-overlays/" class data-key="lab-done-01-18"><span class="n">18</span><span>Two overlays over one base, with no templating language</span></a></li><li><a href="/k8s-academy/labs/01/19-author-a-helm-chart/" class data-key="lab-done-01-19"><span class="n">19</span><span>A chart with a subchart, a helper and a real conditional</span></a></li><li><a href="/k8s-academy/labs/01/20-helm-upgrade-and-release-state/" class data-key="lab-done-01-20"><span class="n">20</span><span>Find the release on the cluster and read it</span></a></li><li><a href="/k8s-academy/labs/01/21-helm-does-not-reconcile/" class data-key="lab-done-01-21"><span class="n">21</span><span>Delete something Helm created and watch nothing happen</span></a></li><li><a href="/k8s-academy/labs/01/22-botch-a-rollout-and-roll-back/" class data-key="lab-done-01-22"><span class="n">22</span><span>Chaos drill 1.C3 — wedge a rollout, then recover it</span></a></li><li><a href="/k8s-academy/labs/01/23-the-multi-service-app/" class data-key="lab-done-01-23"><span class="n">23</span><span>The capstone chart: three services, one helm install, reachable in a browser</span></a></li><li><a href="/k8s-academy/labs/01/24-the-incident-note/" class data-key="lab-done-01-24"><span class="n">24</span><span>The one-page incident note</span></a></li><li><a href="/k8s-academy/labs/01/25-the-go-primer-program/" class data-key="lab-done-01-25"><span class="n">25</span><span>One program that exercises every primer construct</span></a></li><li><a href="/k8s-academy/labs/01/26-ckad-drill-block/" class data-key="lab-done-01-26"><span class="n">26</span><span>The CKAD drill block, as a timed harness</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 1.11</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/01/11-drop-a-capability-in-a-manifest.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>The P0 capability drop, as a manifest field</h1></div><div class="prose"><p><a id="drop-a-capability-in-a-manifest"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> <code>securityContext.capabilities</code> produces exactly the bounding and effective sets you predict, if you know one rule about non-root users. You prove it by reading the sets from inside the container and decoding them with <code>capsh</code> on a node, instead of trusting the field.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> is still up. This lab rests on <a href="/k8s-academy/labs/00/17-drop-a-capability/">P0’s capability work</a>, where you dropped one capability by hand and lost one syscall.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This lab adds no new mechanism. It only changes who makes the call: the kubelet and the runtime, instead of you with <code>capsh</code>. Reading the sets back from <code>/proc</code> shows that a manifest field is just a request for a kernel primitive you already know. <a href="/k8s-academy/labs/01/10-config-as-env-and-volume/">Lab 10</a> did the same for a <code>tmpfs</code> mount.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-take-a-baseline-from-a-plain-pod">1. Take a baseline from a plain pod<a class="hl" href="#1-take-a-baseline-from-a-plain-pod" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Read the real sets, not the documentation. The <code>busybox</code> image has no <code>capsh</code>, so read the hex masks in the pod and decode them on a node, where you used <code>capsh</code> in P0:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> plain</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 3600</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">POD</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">plain</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $POD </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ^Cap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /proc/1/status</span></span></code></pre>
+<p>On a node:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">capsh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --decode=00000000a80425fb</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">    # repeat with each hex value you see</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>CapEff</code> and <code>CapBnd</code> are both <code>00000000a80425fb</code>, which decodes to 14 capabilities. That’s not empty, and it’s not root’s full set either. The runtime already dropped about two thirds of the capabilities before Kubernetes said anything.</p>
+</details>
+<p>Write the default set down.</p>
+<h3 id="2-predict-then-apply-four-variants">2. Predict, then apply, four variants<a class="hl" href="#2-predict-then-apply-four-variants" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>These are the fields you combine:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">securityContext</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  capabilities</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: {</span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">drop</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">ALL</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">], </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">add</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">NET_BIND_SERVICE</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]}</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  runAsNonRoot</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  runAsUser</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">1000</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  allowPrivilegeEscalation</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">false</span></span></code></pre>
+<p>Predict the sets for each variant. Then apply it as a <code>busybox</code> pod running <code>sleep 3600</code>, read <code>/proc/1/status</code> as in step 1, and decode on the node:</p>
+<ul>
+<li><code>drop: [ALL]</code> alone.</li>
+<li><code>drop: [ALL]</code> plus <code>add: [NET_BIND_SERVICE]</code>.</li>
+<li><code>runAsNonRoot: true</code> with <code>runAsUser: 1000</code>, and capabilities left alone.</li>
+<li>All of the above together.</li>
+</ul>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>With <code>drop: [ALL]</code>, every <code>Cap</code> line is <code>0000000000000000</code>, and <code>capsh --decode</code> prints nothing after the <code>=</code>.</li>
+<li>With the <code>add</code>, <code>CapBnd</code> and <code>CapEff</code> are both <code>0000000000000400</code>: exactly one bit.</li>
+<li>As UID 1000 with capabilities left alone, <code>CapBnd</code> is still the default <code>00000000a80425fb</code>, but <code>CapEff</code> and <code>CapPrm</code> are all zeros.</li>
+<li>All together, <code>CapBnd</code> is <code>0000000000000400</code> and <code>CapEff</code> is all zeros. The <code>add</code> reached the ceiling, not the process.</li>
+</ul>
+<p><strong>Why:</strong> the <strong>bounding</strong> set is the ceiling, and the manifest sets it: <code>drop</code> lowers it, <code>add</code> raises it. Nothing inside the container can regain a capability that isn’t in it. You proved this by hand in P0. A non-root process is different: when it execs, the kernel empties its effective set, unless the file has capabilities or the process has <em>ambient</em> ones. Kubernetes sets no ambient capabilities, so for UID 1000 an <code>add</code> only raises the ceiling.</p>
+<h3 id="3-make-the-capability-do-something">3. Make the capability do something<a class="hl" href="#3-make-the-capability-do-something" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>First look at the rule that guards low ports, inside any of your pods:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $POD </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /proc/sys/net/ipv4/ip_unprivileged_port_start</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>0</code>. containerd sets this in every pod’s network namespace by default, so any UID can bind port 80 with no capability at all.</p>
+</details>
+<p>Put the usual floor back with a pod-level sysctl. It’s a safe sysctl, so the kubelet allows it, and containerd leaves it alone once the pod sets it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">securityContext</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:    </span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># the pod's, not the container's</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  sysctls</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [{</span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">net.ipv4.ip_unprivileged_port_start</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">value</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"1024"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}]</span></span></code></pre>
+<p>With that sysctl in place, try the bind in three pods: root with <code>drop: [ALL]</code>, root with <code>drop: [ALL]</code> plus <code>add: [NET_BIND_SERVICE]</code>, and UID 1000 with the same <code>add</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $POD </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> timeout</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 2</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 80</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>Root with only <code>drop: [ALL]</code> fails at once with <code>nc: bind: Permission denied</code>. That’s <code>EACCES</code> from <code>bind(2)</code>: it fails at the syscall, not at admission.</li>
+<li>Root with the <code>add</code> binds. <code>nc</code> waits silently until <code>timeout</code> kills it.</li>
+<li>UID 1000 with the <code>add</code> still fails with <code>Permission denied</code>, because its effective set is empty (step 2).</li>
+</ul>
+<p><strong>Why:</strong> a capability only does something when the floor is there for it to lift, and when the process actually holds it. On this cluster the runtime removed the floor for you, which is why a non-root image can listen on port 80 here.</p>
+<h3 id="4-test-allowprivilegeescalation-false">4. Test <code>allowPrivilegeEscalation: false</code><a class="hl" href="#4-test-allowprivilegeescalation-false" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Run a setuid binary inside the container, and watch it gain nothing. Then check the bit the field set:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $POD </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> NoNewPrivs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /proc/1/status</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the setuid binary gains nothing, and <code>NoNewPrivs</code> is <code>1</code>.</p>
+</details>
+<h3 id="5-ask-for-non-root-on-a-root-image">5. Ask for non-root on a root image<a class="hl" href="#5-ask-for-non-root-on-a-root-image" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Set <code>runAsNonRoot: true</code> on an image whose <code>USER</code> is root, and give no <code>runAsUser</code>.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>the pod doesn’t start, and the message names the check.</p>
+</details>
+<p><strong>Why:</strong> the <em>kubelet</em> enforces <code>runAsNonRoot</code>, against the image’s resolved UID, at container start. So the failure is a pod that never runs, not a rejected manifest. That matters when you diagnose from <code>kubectl get pods</code> alone.</p>
+<h3 id="6-make-the-root-filesystem-read-only">6. Make the root filesystem read-only<a class="hl" href="#6-make-the-root-filesystem-read-only" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Add <code>readOnlyRootFilesystem: true</code>, and find what breaks. Fix it with an <code>emptyDir</code> on the one path that must be writable.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>something that writes to the root filesystem breaks. With the <code>emptyDir</code> on that path, it works again.</p>
+</details>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>The bounding set is the ceiling, and <code>capabilities</code> sets it. A non-root process starts with an empty effective set, so for it <code>add</code> only raises the ceiling.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The four-variant table, with the decoded sets.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The <code>capsh --decode</code> output for the added capability, and the bind results with the floor at 1024.</li>
+</ul>
+<p><a href="/k8s-academy/phases/01-operate-shallow/#checklist">The checklist</a> times you at three minutes on this pod, from memory. This lab is where you get it right, not where you get it fast.</p>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Delete the pods. The topology stays up.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-01-11" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/01/10-config-as-env-and-volume/">← 10. The same ConfigMap, two ways in — and only one of them updates</a><a href="/k8s-academy/labs/01/12-choose-the-workload-shape/">12. Five workload kinds, chosen by the property that forces the choice →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

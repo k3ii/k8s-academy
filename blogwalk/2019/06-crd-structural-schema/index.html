@@ -1,0 +1,630 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Every plan this post makes for apiextensions.k8s.io/v1 was carried out, and the pin now states its three rules as four with one banned keyword traded for another, names the condition reporting violations once in the tree, and misnames the extension that replaces the opt-out · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2019/" style="color:inherit">2019</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2019/01-apiserver-dry-run-and-kubectl-diff/" class>Three of this post&#39;s four commands have to be retyped, the gate it tells you to switch on is absent from the server because the feature can no longer be switched off, and the one thing it offers as optional advice is now a required field with two of its four values withdrawn</a></li><li><a href="/k8s-academy/blogwalk/2019/02-runc-cve-2019-5736/" class>The per-Pod mitigation in this post is still the pinned docs&#39; own first security example and is no longer sufficient, the rule name in its global one survives in one line of the whole tree, and the project&#39;s answer was to make the post&#39;s premise false and then stop checking</a></li><li><a href="/k8s-academy/blogwalk/2019/03-raw-block-volume-support-to-beta/" class>Both of this post&#39;s manifests were wrong on the day it was published and only one of them has since become loud, the capability its single gotcha tells you to grant appears nowhere in the pinned docs, and one page still calls this feature beta seven years after it went stable</a></li><li><a href="/k8s-academy/blogwalk/2019/04-kube-proxy-subtleties-debugging-an-intermittent-connection-resets/" class>Kubernetes shipped one of this post&#39;s two mitigations, later found that it caused other problems, and now offers the other as a flag in the mode that will replace today&#39;s default, while the conntrack state the entire argument turns on is named exactly once in the pinned docs</a></li><li><a href="/k8s-academy/blogwalk/2019/05-pid-limiting/" class>This post became a documentation page that replaced all three of its numbers and links back to it through a path the pinned tree does not serve, both features it announces reached stable and then lost their gates, and the fork bomb it describes still works on a fresh cluster</a></li><li><a href="/k8s-academy/blogwalk/2019/06-crd-structural-schema/" class="on">Every plan this post makes for apiextensions.k8s.io/v1 was carried out, and the pin now states its three rules as four with one banned keyword traded for another, names the condition reporting violations once in the tree, and misnames the extension that replaces the opt-out</a></li><li><a href="/k8s-academy/blogwalk/2019/07-kubeadm-ha-v115/" class>The commands staged under kubeadm alpha moved up so completely that the staging area is now an empty page that five other pages link to, the config format this post releases cannot be read by the migration command it recommends, and the CA rotation it forecasts never landed</a></li><li><a href="/k8s-academy/blogwalk/2019/08-api-deprecations-in-1-16/" class>This post was absorbed into a reference page so completely that its opening two sentences are that page&#39;s overview and its only heading is that page&#39;s only heading, and of the three migration targets it names, one was deleted and one was unserved by the release it forecasts</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2019/06-crd-structural-schema.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Every plan this post makes for apiextensions.k8s.io/v1 was carried out, and the pin now states its three rules as four with one banned keyword traded for another, names the condition reporting violations once in the tree, and misnames the extension that replaces the opt-out</h1></div><div class="prose"><p><a id="crd-structural-schema"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2019/06/20/crd-structural-schema/">Future of CRDs: Structural Schemas</a>,
+20 June 2019, by Stefan Schimanski (Red Hat). 245 lines, 10,704 bytes. Frontmatter carries
+<code>slug: crd-structural-schema</code>, which is why the URL says nothing about the future of anything; 23 of
+this year’s 52 posts set a slug that way. No <code>k8s</code> version, but the post dates itself repeatedly:
+Kubernetes 1.15 at <code>:39</code>, <code>:222</code> and <code>:237</code>, and 1.16 at <code>:43</code>.</p>
+<p>This is the post that decides what a CustomResourceDefinition is allowed to be, and it is the only
+one in the year whose worked example is an attack. It also has the year’s worst code fences: eight
+YAML blocks, of which four cannot be parsed at all and two more parse into values that are not the
+values shown. Both facts matter, because a reader who tries to follow this post by pasting from it
+gets errors before they get to the argument, and the argument is sound.</p>
+<p><strong>As written</strong> — an attack, a gap, a definition, an algorithm, three extensions and a plan.</p>
+<p><code>:10</code> sets up the history: CRDs arrived “roughly two years ago” storing arbitrary JSON, with only
+<code>kind</code>, <code>apiVersion</code> and <code>metadata</code> required to follow the API conventions, and Kubernetes 1.8 gave
+them “an optional OpenAPI v3 based validation schema”. <code>:12</code> names the gap that leaves. Because an
+OpenAPI specification describes “only what must be there, not what shouldn’t”, and may itself be
+incomplete, “the Kubernetes API server never knew the complete structure of CustomResource
+instances”, so kube-apiserver “stores all JSON data received in an API request (if it validates
+against the OpenAPI spec). This especially includes anything that is not specified in the OpenAPI
+schema.”</p>
+<p><code>:14-33</code>, under <em>The story of malicious, unspecified data</em>, turns that into the exercise’s subject.
+A CRD for nightly maintenance jobs run as a service user; a submitted object at <code>:18-27</code> whose
+<code>spec.shell</code> appends a line to <code>/etc/passwd</code> and which also carries <code>privileged: true</code>. <code>:29</code>: the
+field “is not specified by the operations team. Their controller does not know it, and their
+validating admission webhook does not know about it either. Nevertheless, kube-apiserver persists
+this suspicious, but unknown field without ever validating it.” <code>:31</code> says the job is harmless for
+now, because the service user cannot write <code>/etc/passwd</code>. <code>:33</code> is the payload of the whole post:
+the team later adds <code>privileged</code> support, carefully authorised so that only a few people may create
+privileged jobs — “That malicious job though has long been persisted to etcd. The next night
+arrives and the malicious job is executed.” The vulnerability is a field that was stored before it
+meant anything and became meaningful afterwards.</p>
+<p><code>:35-45</code>, under <em>Towards complete knowledge of the data structure</em>, is the fix and the plan. <code>:37</code>:
+“we cannot trust CustomResource data in etcd. Without having complete knowledge about the JSON
+structure, the kube-apsierver cannot do anything to prevent persistence of unknown data” — with
+<code>kube-apsierver</code> misspelled. <code>:39</code> announces that “Kubernetes 1.15 introduces the concept of a
+(complete) structural OpenAPI schema”. <code>:41</code> says non-structural schemas are reported “in a
+<code>NonStructural</code> condition in the CRD”. <code>:43</code> is the plan, and it is exact: “A structural schema for
+CRDs in <code>apiextensions.k8s.io/v1beta1</code> will not be required. But we plan to require structural
+schemas for every CRD created in <code>apiextensions.k8s.io/v1</code>, targeted for 1.16.”</p>
+<p><code>:47-120</code>, under <em>Structural Schema</em>, is the definition. <code>:49-57</code> gives the core as seven constructs
+— <code>properties</code>, <code>items</code>, <code>additionalProperties</code>, <code>type</code>, <code>nullable</code>, <code>title</code>, <code>descriptions</code> — the
+last written in the plural here and in the singular at <code>:116</code>, where the same list is restated.
+<code>:59</code> adds that “all types must be non-empty, and in each sub-schema only one of <code>properties</code>,
+<code>additionalProperties</code> or <code>items</code> may be used.” <code>:63-77</code> is a structural example; <code>:79</code> says why;
+<code>:81</code> notes that “we leave out <code>apiVersion</code>, <code>kind</code> and <code>metadata</code>. These are implicitly defined for
+each object.”</p>
+<p><code>:83</code> then allows the core to be “enhanced for value validation purposes with nearly all other
+OpenAPI constructs”, shows one at <code>:85-106</code>, and constrains it at <code>:110-111</code>: “the last 5 of the
+core constructs are not allowed: <code>additionalProperties</code>, <code>type</code>, <code>nullable</code>, <code>title</code>,
+<code>description</code>”, and “every properties field mentioned, must also show up in the core (without the
+blue value validations)” — a reference to a colour that nothing in the rendered post applies. <code>:113</code>
+allows <code>oneOf</code>, <code>allOf</code>, <code>anyOf</code> and <code>not</code>. <code>:115-120</code> restates the whole definition as three
+numbered rules, the third carrying two sub-clauses, and <code>:122-159</code> makes the same example
+non-structural on purpose and keys its three violations to those rules: “rule 2”, “rule 3-i”, “rule
+3-ii”.</p>
+<p><code>:161</code> is the turn: having shown that a structural schema cannot forbid a field, “the good news is
+that we don’t have to explicitly attempt to forbid unwanted fields in advance.” <code>:163-196</code>, under
+<em>Pruning</em>, says how. <code>:165</code> promises pruning by default in <code>apiextensions.k8s.io/v1</code> “with ways to
+opt-out of it”, and shows the beta opt-in at <code>:167-173</code>. <code>:175</code> requires a structural schema for
+pruning to be enabled at all. <code>:177-183</code> gives the algorithm’s three assumptions and its three
+trigger points: API request data, after conversion and admission, and when reading from etcd.
+<code>:185-196</code> re-shows the malicious object with <code>privileged</code> pruned.</p>
+<p><code>:198-218</code>, under <em>Extensions</em>, adds three vendor extensions for the shapes a structural schema
+cannot otherwise express — <code>intstr.IntOrString</code>, <code>runtime.RawExtension</code> and pure JSON (<code>:200</code>).
+<code>x-kubernetes-embedded-resource: true</code> at <code>:204</code>, <code>x-kubernetes-int-or-string: true</code> at <code>:206-214</code>
+with a permitted <code>oneOf</code> pattern, and <code>x-kubernetes-preserve-unknown-fields: true</code> at <code>:216-218</code>,
+which “can be combined with <code>x-kubernetes-embedded-resource</code>” and which, at the root, restores “the
+traditional CRD behaviour that nothing is pruned”.</p>
+<p><code>:220-244</code> is the conclusion. Three bullets at <code>:224-226</code>: structural schemas optional in v1beta1,
+pruning requires a structural schema, violations signalled by the <code>NonStructural</code> condition. <code>:228</code>
+and <code>:235</code> note that a two-line schema of <code>type: object</code> plus
+<code>x-kubernetes-preserve-unknown-fields: true</code> is itself structural and “will lead to the old
+schema-less behaviour”. <code>:237-242</code> lists four features that from 1.15 onward will require a
+structural schema, each with its state: OpenAPI publishing and <code>kubectl explain</code> (beta), CRD
+conversion (beta), CRD defaulting (alpha), and server-side apply (alpha, “CRD support pending”).
+<code>:244</code> points at the 1.15 documentation.</p>
+<p><strong>As it runs now</strong> — the plan was carried out in full. Every promise at <code>:43</code>, <code>:165</code> and <code>:224-226</code>
+is now the documented behaviour of <code>apiextensions.k8s.io/v1</code>, and the post’s own subject was never
+gated: <strong>zero of the pin’s 488 feature-gate files mention structural schemas or pruning</strong>. What did
+not survive is the naming. Three of the identifiers this post uses are wrong, and the page that
+replaced it has an invented one of its own.</p>
+<p><strong>The post’s YAML mostly does not parse.</strong> There are eight fenced blocks: <code>:18-27</code>, <code>:63-77</code>,
+<code>:85-106</code>, <code>:124-153</code>, <code>:167-173</code>, <code>:187-196</code>, <code>:208-212</code> and <code>:230-233</code>. Fed to a YAML parser, four
+of them fail. <code>:63-77</code>, <code>:85-106</code> and <code>:124-153</code> all fail the same way, on <code>properties</code> written
+without its colon at <code>:68</code>, <code>:90</code> and <code>:128</code> — the parser reports <code>while scanning a simple key</code>.
+<code>:167-173</code> fails on the bare ellipsis at <code>:171</code> with <code>mapping values are not allowed here</code>. The four
+that do parse include both versions of the malicious object, <code>:18-27</code> and <code>:187-196</code> — but twelve
+lines across the post carry typographic quotes instead of ASCII ones (<code>:24</code>, <code>:25</code>, <code>:101</code>,
+<code>:103-105</code>, <code>:139</code>, <code>:144</code>, <code>:148</code>, <code>:152</code>, <code>:193</code>, <code>:194</code>), and inside a plain YAML scalar a curly
+quote is an ordinary character. Those blocks parse into values that are not the values the post is
+showing. The first Do step is to watch this happen rather than take my word for it.</p>
+<p><strong>Three rules became four, and one banned keyword was traded for another.</strong> The post’s definition at
+<code>:115-120</code> is three rules. The pin states it at
+<code>tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md:209-220</code> as four. Rule 1 is
+the post’s non-empty-type requirement, now with two written exceptions — nodes carrying
+<code>x-kubernetes-int-or-string: true</code> or <code>x-kubernetes-preserve-unknown-fields: true</code>. Rule 2 is the
+post’s 3-ii. Rule 3 is the post’s 3-i, and its list has changed: the pin forbids <code>description</code>,
+<code>type</code>, <code>default</code>, <code>additionalProperties</code> and <code>nullable</code> inside the junctors, where the post forbids
+<code>additionalProperties</code>, <code>type</code>, <code>nullable</code>, <code>title</code> and <code>description</code>. <code>title</code> came out and
+<code>default</code> went in — which follows, since <code>default</code> was not yet a thing a CRD schema could contain
+when the post was written. Rule 4 has no counterpart at all: “if <code>metadata</code> is specified, then only
+restrictions on <code>metadata.name</code> and <code>metadata.generateName</code> are allowed”. The post’s advice at <code>:81</code>
+was to leave <code>metadata</code> out; the pin now says what happens if you do not.</p>
+<p><strong><code>spec.preserveUnknownProperties</code> never existed.</strong> The post names the pruning opt-out three times.
+At <code>:172</code>, inside YAML, it is <code>preserveUnknownFields: false</code>, which is right. At <code>:218</code> and <code>:225</code>,
+in prose, it is <code>spec.preserveUnknownProperties: false</code>, which is not a field the API has ever had.
+Searched across the whole pinned checkout, <code>preserveUnknownProperties</code> occurs on exactly those two
+lines of this post and nowhere else — not in the API reference, not in the CRD task page, not in any
+other blog post in eleven years of archive.</p>
+<p><strong>And <code>apiextensions/v1beta1</code> is not an API group.</strong> The opt-in YAML at <code>:168</code> reads <code>apiVersion: apiextensions/v1beta1</code>, missing the <code>.k8s.io</code>. It is one of the four blocks that does not parse
+anyway, so the error a reader hits is the ellipsis on the next line, not this.</p>
+<p><strong>The int-or-string pattern the post permits is not one the pin accepts.</strong> <code>:206-214</code> shows
+<code>x-kubernetes-int-or-string: true</code> beside a <code>oneOf</code> of <code>type: integer</code> and <code>type: string</code>, and calls
+the <code>oneOf</code> “permitted, though optional”. The pin gives two patterns for that extension, at
+<code>custom-resource-definitions.md:483-487</code> and <code>:493-499</code>, and neither is the post’s: one is a bare
+<code>anyOf</code> of <code>type: integer</code> and <code>type: string</code>, the other an <code>allOf</code> wrapping that same <code>anyOf</code>. The
+page says at <code>:479-480</code> that a schema must use “exactly those, without variations in order to
+additional fields” — a sentence with its own missing word. The post’s <code>oneOf</code> is a variation.
+Whether the API server actually refuses it is Do step 9.</p>
+<p><strong>The condition that reports violations is named once in the entire documentation tree.</strong>
+<code>NonStructural</code> appears at <code>custom-resource-definitions.md:325</code> and on no other line of
+<code>content/en/docs</code>. It is not in the API reference’s own list:
+<code>reference/kubernetes-api/apiextensions/custom-resource-definition-v1.md:246</code> says “Types include
+Established, NamesAccepted and Terminating”. There is a reason to suspect that is not an oversight.
+If a structural schema is mandatory at v1, a non-structural v1 CRD should be rejected at admission
+rather than accepted and flagged, which would make the condition unreachable for anything created at
+v1. Do step 5 tests that, and the answer decides whether <code>:41</code> and <code>:226</code> are still true or have
+quietly become v1beta1-only.</p>
+<p><strong>The reference names a replacement extension that does not exist either.</strong>
+<code>custom-resource-definition-v1.md:84-85</code> still carries <code>preserveUnknownFields</code> as a v1 field and
+describes it as “deprecated in favor of setting <code>x-preserve-unknown-fields</code> to true in
+<code>spec.versions[*].schema.openAPIV3Schema</code>”. The extension is <code>x-kubernetes-preserve-unknown-fields</code>.
+<code>x-preserve-unknown-fields</code> occurs exactly once in the pinned tree — on that line. So the post gets
+the opt-out’s name wrong in prose, and the page that outlived it gets the opt-out’s replacement
+wrong in prose, in the same field’s documentation.</p>
+<p><strong>One of the four dependent features is still documented behind a gate that has been removed.</strong>
+<code>:237-242</code> lists OpenAPI publishing, conversion, defaulting and server-side apply as the features
+that will require a structural schema, with defaulting alpha in 1.15.
+<code>custom-resource-definition-v1.md:472-474</code> still says “Defaulting is a beta feature under the
+CustomResourceDefaulting feature gate. Defaulting requires spec.preserveUnknownFields to be false.”
+<code>CustomResourceDefaulting</code> went beta in v1.16, stable in v1.17, and its gate file is marked removed.
+Half that sentence is nine releases stale; the other half is the post’s argument, still correct.</p>
+<p><strong>What is still exactly right is the part that reads like a story.</strong> <code>:29-33</code> — a field nobody
+specified, persisted unvalidated, harmless until the day the team implements it — is the reason the
+whole mechanism exists, and the pin makes the same case in <code>custom-resource-definitions.md:334-348</code>:
+CRDs converted up from v1beta1 may lack a structural schema and carry <code>spec.preserveUnknownFields</code>
+true (<code>:334-335</code>), and for those legacy objects <code>:341-342</code> states two consequences as bullets:
+“Pruning is not enabled.” and “You can store arbitrary data.” The algorithm’s three trigger points
+at <code>:177-183</code> are still the three; the pin states the effect at <code>:396</code> as “By default, all
+unspecified fields for a custom resource, across all versions, are pruned”, and the sub-tree opt-out
+at <code>:397-398</code> is the post’s <code>x-kubernetes-preserve-unknown-fields: true</code>.</p>
+<p><strong>The page’s own pasted output is older than the post.</strong> The worked pruning example at
+<code>custom-resource-definitions.md:350-392</code> shows a created object whose <code>creationTimestamp</code> at <code>:375</code>
+is <code>2017-05-31T12:56:35Z</code> and whose uid at <code>:380</code> is from the same era — output pasted at least two
+years before this post was published and carried unchanged to a 2026 pin. The command above it, at
+<code>:366</code>, is <code>kubectl create --validate=false -f my-crontab.yaml -o yaml</code>;
+<code>reference/kubectl/generated/kubectl_create/_index.md:156-159</code> gives <code>--validate</code> a default of
+<code>strict</code> since well after that output was captured, so a reader who drops the flag gets a
+client-side rejection instead of a pruned object. <code>:509</code> has a doubled slash in a link path. The
+prose on that page has been maintained; the terminal blocks in it have not.</p>
+<p><strong>What this exercise does not cover, and where it lives.</strong> OpenAPI publishing, <code>kubectl explain</code>
+against a custom resource, and the <code>CustomResourcePublishOpenAPI</code> ladder belong to <a href="/k8s-academy/blogwalk/2016/15-kubernetes-supports-openapi/">the OpenAPI
+exercise</a>, which also creates a CRD at
+<code>apiextensions.k8s.io/v1</code> and points forward to this page’s structural-schema section. Server-side
+apply, <code>ServerSideFieldValidation</code>, <code>--dry-run</code> and what <code>--validate</code> does on the client are <a href="/k8s-academy/blogwalk/2019/01-apiserver-dry-run-and-kubectl-diff/">the
+dry-run and diff exercise</a>; this file uses
+<code>--validate</code> only where the post’s own YAML is the thing being validated. The pin’s advice not to
+use admission webhooks to validate CustomResource specs — the advice this post’s attack story is the
+argument for — is <a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/">the extensible admission exercise</a>.
+Conversion webhooks are read here only as a ladder row; nothing in this exercise runs one.</p>
+<p><strong>The diff, and why</strong> — four of the seven cases, and the dominant one is the rare one. What happened
+to this post is that it was <strong>retired by being agreed with</strong>. <code>:43</code> plans mandatory structural
+schemas for <code>apiextensions.k8s.io/v1</code> “targeted for 1.16”; v1 arrived in 1.16 and
+<code>custom-resource-definitions.md:205-207</code> now states the requirement in the past tense. <code>:165</code> plans
+pruning by default at v1 with an opt-out; <code>:396</code> states it as the default and <code>:397-398</code> gives the
+opt-out. <code>:224</code>’s “not required in v1beta1” was made moot from a different direction:
+<code>reference/using-api/deprecation-guide.md:189</code> records that <code>apiextensions.k8s.io/v1beta1</code> has not
+been served since v1.22, and <code>:203</code> adds that <code>spec.preserveUnknownFields: true</code> is disallowed when
+creating a v1 object at all. There is nothing left of the escape route the post was careful to
+leave open, because the version it led out of was withdrawn.</p>
+<p><strong>Still right</strong> is the argument. The attack at <code>:29-33</code> is not a 2019 problem that got fixed; it is
+the reason the fix is shaped the way it is, and the pin makes the identical case for legacy objects
+at <code>:334-348</code>. Everything in <em>Pruning</em> that is not a version number still describes what the API
+server does.</p>
+<p><strong>The post broke</strong> in its code. Four of eight YAML blocks will not parse, two more parse into
+mangled values, and the int-or-string pattern it says is permitted is a variation on the two the pin
+says are the only ones allowed. None of that was true when it was written — the missing colons and
+curly quotes are damage from the rendering pipeline the post passed through, and the <code>oneOf</code> was
+presumably right in 1.15. The reader still hits all of it.</p>
+<p><strong>Wrong when it was published</strong> is the naming. <code>spec.preserveUnknownProperties</code> at <code>:218</code> and <code>:225</code>
+was never a field; the correct <code>preserveUnknownFields</code> appears once, at <code>:172</code>, inside a block that
+does not parse, so the only place the post gets the name right is the one place a reader cannot run.
+<code>apiVersion: apiextensions/v1beta1</code> at <code>:168</code> was never an API group. Both are prose slips rather
+than design errors, which is what makes them worth an exercise: the mechanism this post describes is
+intact seven years on, and the identifiers it hands you are not.</p>
+<p><strong>The ladder</strong> — the post’s own subject has no gate. Searched across all 488 feature-gate files at
+the pin, <strong>none</strong> mentions structural schemas or pruning: the requirement arrived attached to an API
+version, not to a switch, which is why there is no <code>--feature-gates</code> line anywhere in this exercise
+and why the only way to observe the change is to try both API versions. Two of the four dependent
+features at <code>:237-242</code> do have ladders that nothing else in this archive transcribes.</p>
+<p><code>CustomResourceWebhookConversion</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.13 – v1.14</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.15 – v1.15</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.16 – v1.18</td>
+</tr>
+</tbody>
+</table>
+<p>Body: “Enable webhook-based conversion on resources created from CustomResourceDefinition.” Beta in
+v1.15 is exactly what <code>:239</code> claims for it. Note the length of that beta: one release. It went
+stable in v1.16, the same release that made structural schemas mandatory, which is the post’s
+sentence about conversion requiring a structural schema arriving as a single change rather than two.</p>
+<p><code>CustomResourceDefaulting</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.15 – v1.15</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.16 – v1.16</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.17 – v1.18</td>
+</tr>
+</tbody>
+</table>
+<p>Body: “Enable CRD support for default values in OpenAPI v3 validation schemas.” Alpha in v1.15 is
+what <code>:241</code> claims. One release at alpha, one at beta, stable by v1.17 — and this is the gate that
+<code>custom-resource-definition-v1.md:473-474</code> still describes as governing “a beta feature”, nine
+releases after it stopped doing so and several after it was deleted.</p>
+<p>Both files are marked <code>removed: true</code> and carry <code>_build: {list: never, render: false}</code>, so neither
+renders on the website; both were read from the pinned source. Neither sets <code>lockToDefault</code>, and
+neither repeats a stage, so both climb once and stop — and in both cases stopping meant the gate
+file was retained as a tombstone rather than the feature regressing. What the tables cannot show is
+that removal of the gate did not remove the requirement: unlike the pid limits in <a href="/k8s-academy/blogwalk/2019/05-pid-limiting/">the PID-limiting
+exercise</a>, where the gates went and the settings stayed off, here the gate went
+and the behaviour became unconditional.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>: one node at <code>10.10.10.180</code>, 4096MB, 4
+CPUs, 25G. Everything this exercise touches is decided inside kube-apiserver before anything is
+persisted, so a second node would observe nothing a first does not. No workload runs: the custom
+resources created here have no controller, which is the point — the post’s malicious object is
+dangerous precisely because it sits in etcd waiting for one. What the topology cannot show is the
+half of the story that needs time: a field persisted under one schema and executed months later
+under another. The nearest this can get is Do step 3 and step 4, which persist an object and then
+read it back, and the gap between them is a shell prompt rather than a night.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Start by finding out that you cannot follow this post by pasting from it. <code>:63-77</code> is the post’s own
+structural example; it is reproduced here character for character. <code>:85-106</code> and <code>:124-153</code> fail
+the same way, on the same missing colon, and <code>:167-173</code> fails differently:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-63.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">type: object</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">properties:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    type: object</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    properties</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        type: string</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      shell:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        type: string</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      machines:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        type: array</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        items:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          type: string</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=client</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-63.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -4</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-167.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apiextensions/v1beta1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: CustomResourceDefinition</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  …</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  preserveUnknownFields: false</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=client</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-167.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -4</span></span></code></pre>
+</li>
+<li>
+<p>Now build the CRD the post is describing, correctly. This is <code>:63-77</code> with the colon restored and
+nothing else changed, wrapped in the <code>apiextensions.k8s.io/v1</code> envelope the post was planning
+for. Note what is absent from the schema: <code>privileged</code>, exactly as in the post’s story — the
+operations team has not implemented it yet:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># /tmp/mnj-crd.yaml</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiextensions.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">CustomResourceDefinition</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">maintenancenightlyjobs.blogwalk.example</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  group</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">blogwalk.example</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  scope</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Namespaced</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  names</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    plural</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">maintenancenightlyjobs</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    singular</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">maintenancenightlyjob</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">MaintenanceNightlyJob</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    shortNames</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"mnj"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  versions</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    served</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    storage</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    schema</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      openAPIV3Schema</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        type</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">object</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        properties</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">          spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">            type</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">object</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">            properties</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              command</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                type</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">string</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              shell</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                type</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">string</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              machines</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                type</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">array</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                items</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                  type</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">string</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-crd.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> maintenancenightlyjobs.blogwalk.example</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.preserveUnknownFields}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> maintenancenightlyjobs.blogwalk.example</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print([c["type"] for c in json.load(sys.stdin)["status"]["conditions"]])'</span></span></code></pre>
+</li>
+<li>
+<p>Submit the post’s malicious object, copied from <code>:18-27</code> with the <code>apiVersion</code> changed to name the
+group you just created and nothing else touched. Use the pin’s own <code>--validate=false</code> from
+<code>custom-resource-definitions.md:366</code> so that the client gets out of the way and the API server’s
+behaviour is what you see:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-object.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: blogwalk.example/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: MaintenanceNightlyJob</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: nightly</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  shell: ></span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    grep backdoor /etc/passwd ||</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    echo “backdoor:76asdfh76:/bin/bash” >> /etc/passwd || true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  machines: [“az1-master1”,”az1-master2”,”az2-master3”]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  privileged: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --validate=false</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-object.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mnj</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nightly</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print(json.dumps(json.load(sys.stdin)["spec"], indent=2, ensure_ascii=False))'</span></span></code></pre>
+</li>
+<li>
+<p>Read the same object again through the two things the post’s story turns on: whether the field
+survived, and what the post’s own typography did to the fields that did. The payload is a shell
+command; look at the characters in it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mnj</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nightly</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; s=json.load(sys.stdin)["spec"]; print("privileged present:", "privileged" in s); print("machines:", s.get("machines")); print("curly quotes in shell:", sum(s["shell"].count(c) for c in "\u201c\u201d"))'</span></span></code></pre>
+</li>
+<li>
+<p>Delete that object and submit it again without the flag, so the client behaves the way a reader in
+2026 will find it behaving by default. <code>kubectl</code>’s own default for <code>--validate</code> is <code>strict</code>
+(<code>reference/kubectl/generated/kubectl_create/_index.md:156-159</code>), which is a different mechanism
+from pruning and produces a different result:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mnj</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nightly</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-object.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -4</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --validate=warn</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-object.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -4</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mnj</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nightly</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print("privileged present:", "privileged" in json.load(sys.stdin)["spec"])'</span></span></code></pre>
+</li>
+<li>
+<p>Now the question the post’s <code>:41</code> and <code>:226</code> leave open. Submit the post’s deliberately
+non-structural schema from <code>:124-153</code>, keeping one instance of each of the three violations it
+names at <code>:157-159</code> and nothing else wrong with it, as a v1 CRD — and find out whether v1
+reports it or refuses it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-nonstructural.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apiextensions.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: CustomResourceDefinition</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: badjobs.blogwalk.example</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  group: blogwalk.example</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  scope: Namespaced</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  names: {plural: badjobs, singular: badjob, kind: BadJob}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  versions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    served: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    storage: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    schema:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      openAPIV3Schema:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        properties:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            type: object</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            properties:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              command:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                type: string</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                minLength: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            oneOf:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            - properties:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                command:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                  type: string</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              required: ["command"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            not:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              properties:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                privileged: {}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        required: ["spec"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-nonstructural.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -20</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> badjobs.blogwalk.example</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print([(c["type"], c["status"]) for c in json.load(sys.stdin)["status"]["conditions"]])'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "not created"</span></span></code></pre>
+</li>
+<li>
+<p>Try the API version the post is writing about. <code>:43</code> and <code>:224</code> are careful to say that structural
+schemas are not required in <code>apiextensions.k8s.io/v1beta1</code>, which was true and is now unreachable
+(<code>reference/using-api/deprecation-guide.md:189</code>):</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's|apiextensions.k8s.io/v1$|apiextensions.k8s.io/v1beta1|'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-nonstructural.yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -4</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-versions</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apiextensions</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --api-group=apiextensions.k8s.io</span></span></code></pre>
+</li>
+<li>
+<p>Test both names the post gives the opt-out. <code>spec.preserveUnknownFields: true</code> is the field that
+exists and that <code>deprecation-guide.md:203</code> says is disallowed at v1;
+<code>spec.preserveUnknownProperties: false</code> is the name at <code>:218</code> and <code>:225</code>, which exists nowhere.
+Send each and compare the two failures:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> FIELD </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'preserveUnknownFields: true'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'preserveUnknownProperties: false'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "== </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$FIELD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: probes.blogwalk.example\nspec:\n  group: blogwalk.example\n  scope: Namespaced\n  names: {plural: probes, singular: probe, kind: Probe}\n  %s\n  versions:\n  - name: v1\n    served: true\n    storage: true\n    schema:\n      openAPIV3Schema:\n        type: object\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$FIELD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">    |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -4</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>Test both names for the pruning escape hatch: the extension the post names correctly at <code>:216-218</code>,
+and the one <code>custom-resource-definition-v1.md:85</code> says has replaced it. Only one of the two
+occurs anywhere in the pin outside that line:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> EXT </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> x-kubernetes-preserve-unknown-fields</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> x-preserve-unknown-fields</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "== </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$EXT</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: exts.blogwalk.example\nspec:\n  group: blogwalk.example\n  scope: Namespaced\n  names: {plural: exts, singular: ext, kind: Ext}\n  versions:\n  - name: v1\n    served: true\n    storage: true\n    schema:\n      openAPIV3Schema:\n        type: object\n        %s: true\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$EXT</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">    |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -4</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>Last, the two patterns. <code>:206-214</code> says a <code>oneOf</code> of <code>type: integer</code> and <code>type: string</code> beside
+<code>x-kubernetes-int-or-string: true</code> is “permitted, though optional”;
+<code>custom-resource-definitions.md:479-480</code> says only the two forms at <code>:483-487</code> and <code>:493-499</code>
+are allowed, “exactly those, without variations”. Send both. Then add a <code>default:</code>, which needed
+a gate when the post was written, and ask the API server whether it still knows that gate’s
+name:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> FORM </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> oneOf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> anyOf</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "== </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$FORM</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: intstrs.blogwalk.example\nspec:\n  group: blogwalk.example\n  scope: Namespaced\n  names: {plural: intstrs, singular: intstr, kind: IntStr}\n  versions:\n  - name: v1\n    served: true\n    storage: true\n    schema:\n      openAPIV3Schema:\n        type: object\n        properties:\n          port:\n            x-kubernetes-int-or-string: true\n            %s:\n            - type: integer\n            - type: string\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$FORM</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">    |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -4</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> maintenancenightlyjobs.blogwalk.example</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '[{"op":"add","path":"/spec/versions/0/schema/openAPIV3Schema/properties/spec/properties/command/default","value":"/bin/true"}]'</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'apiVersion: blogwalk.example/v1\nkind: MaintenanceNightlyJob\nmetadata:\n  name: defaulted\nspec:\n  shell: /bin/date\n'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mnj</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> defaulted</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.command}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubernetes_feature_enabled</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> customresource</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<ol>
+<li>
+<p>Both files fail before <code>kubectl</code> looks at <code>kind</code> at all: the error is YAML syntax, not a schema
+complaint. <code>/tmp/post-63.yaml</code> fails on the line after <code>properties</code>, because without its colon
+<code>properties</code> and the key below it read as one scalar; <code>/tmp/post-167.yaml</code> fails on the ellipsis.
+Record the exact wording of each — the two errors are different, and neither points at the line a
+reader would suspect.</p>
+</li>
+<li>
+<p>The CRD is created. <code>spec.preserveUnknownFields</code> prints empty or <code>false</code>: at v1 there is nothing to
+set, because <code>:165</code>’s forecast is now the default. The condition list should be <code>NamesAccepted</code>
+and <code>Established</code>, which is what <code>custom-resource-definition-v1.md:246</code> names. <code>NonStructural</code> is
+not there, and this schema is structural, so that proves nothing yet — step 6 is the test.</p>
+</li>
+<li>
+<p>The object is created, and the <code>spec</code> you read back has <code>shell</code> and <code>machines</code> and no <code>privileged</code>.
+You did not ask for that. This is <code>:187-196</code>, and the post’s whole argument, working by default
+seven years later on a schema that never mentioned the field.</p>
+</li>
+<li>
+<p><code>privileged present: False</code>. <code>machines</code> comes back as three strings, each still carrying a
+typographic quote inside the value, and <code>curly quotes in shell:</code> reports 2. Worth sitting with:
+the post’s payload, exactly as printed, would append a line containing curly quotes to
+<code>/etc/passwd</code>, which is not a line that does what the post says it does. Pruning removes unknown
+fields; it has no opinion about bad values in known ones.</p>
+</li>
+<li>
+<p>Without the flag, <code>kubectl</code> refuses the file client-side and names <code>privileged</code> as unknown; the
+object is not created. With <code>--validate=warn</code> you get the same information as a warning and the
+object is created anyway, pruned. So a reader in 2026 meets two mechanisms where the post
+describes one, and the difference matters: strict validation tells you the field was dropped,
+pruning does not. Record both messages.</p>
+</li>
+<li>
+<p>Genuinely open, and the most interesting step here. Three outcomes are possible. Rejected at
+admission with the violations named: then a non-structural schema cannot exist at v1,
+<code>NonStructural</code> is unreachable for anything created at v1, and the fact that the pin names it
+once in the whole tree is explained. Created with a <code>NonStructural</code> condition: then <code>:41</code> and
+<code>:226</code> are still literally true and the condition is simply undocumented. Created silently: then
+the requirement at <code>custom-resource-definitions.md:205-207</code> is not enforced where the page says
+it is. Record which, and if the error names rule numbers, record whether they are the post’s
+three or the pin’s four.</p>
+</li>
+<li>
+<p><code>no matches for kind "CustomResourceDefinition" in version "apiextensions.k8s.io/v1beta1"</code>, and
+<code>apiextensions.k8s.io/v1</code> as the only line from <code>api-versions</code>. The version this post spends four
+paragraphs being careful about cannot be reached from this cluster.</p>
+</li>
+<li>
+<p>Two different failures, from two different places. <code>preserveUnknownFields: true</code> is a real field
+carrying a value <code>deprecation-guide.md:203</code> says is disallowed at v1, so expect the rejection to
+come from the server and to say so. <code>preserveUnknownProperties: false</code> is not a field at all, so
+expect strict client-side validation to stop it before the server is involved. The post gives the
+second name twice, in prose, in its conclusion.</p>
+</li>
+<li>
+<p><code>x-kubernetes-preserve-unknown-fields: true</code> beside <code>type: object</code> should be accepted: that is
+exactly the two-line schema <code>:230-233</code> calls valid and structural. <code>x-preserve-unknown-fields: true</code> should be rejected as unknown. If it is instead accepted, record that, because it would
+mean the name <code>custom-resource-definition-v1.md:85</code> tells you to use is accepted and ignored,
+which is worse than being rejected.</p>
+</li>
+<li>
+<p><code>anyOf</code> should be accepted. Whether <code>oneOf</code> is rejected is open: the pin says only those two forms
+are allowed and the post says <code>oneOf</code> is permitted, and one of them is describing something the
+implementation does not do. Record which. The <code>default</code> should come back as <code>/bin/true</code> on an
+object that never set <code>command</code>, with no feature gate involved anywhere — which is the answer to
+<code>:241</code>. The metric grep may print nothing; a removed gate has no reason to appear, and finding a
+<code>kubernetes_feature_enabled</code> series for <code>CustomResourceDefaulting</code> would be the surprise, not
+the absence.</p>
+</li>
+</ol>
+<p><strong>Read on</strong> — four of these the pin will answer, and one it will not.</p>
+<ol>
+<li>
+<p>Put post <code>:115-120</code> beside <code>custom-resource-definitions.md:209-220</code> and account for every
+difference: the two exceptions added to rule 1, <code>title</code> leaving rule 3’s list, <code>default</code> joining
+it, and rule 4 appearing from nowhere. Then read post <code>:81</code> again and decide whether it is advice
+or a warning.</p>
+</li>
+<li>
+<p><code>custom-resource-definitions.md:394-465</code> works pruning through four examples. Find the one where
+pruning restarts inside a preserved sub-tree for each property that is specified, and work out
+what it means for a schema that specifies <code>spec</code> but says nothing about what is inside it.</p>
+</li>
+<li>
+<p><code>custom-resource-definitions.md:507-536</code> on <code>RawExtension</code>. <code>:533-534</code> says pairing
+<code>x-kubernetes-embedded-resource</code> with the preserve extension is optional; <code>:536</code> says
+<code>apiVersion</code>, <code>kind</code> and <code>metadata</code> are implicitly specified and validated. Post <code>:204</code> says
+those three “are not pruned and are automatically validated”. Are those the same claim?</p>
+</li>
+<li>
+<p>Search <code>reference/kubernetes-api/apiextensions/custom-resource-definition-v1.md</code> for <code>NonStructural</code>
+and note what you find. Then read <code>:246</code> and decide whether step 6’s outcome explains the absence
+or contradicts it.</p>
+</li>
+<li>
+<p>Unanswerable from the pin: why <code>preserveUnknownFields</code> remains a field on the v1 type at
+<code>custom-resource-definition-v1.md:84-85</code> at all, when <code>deprecation-guide.md:203</code> disallows the
+only value that ever made it do anything. The reference says the field is deprecated and names
+its replacement wrongly; it does not say why the field is still there.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong> — two CRDs at most were created; the <code>--dry-run=server</code> probes in steps 8, 9 and 10
+persisted nothing, so nothing needs undoing for those. Deleting a CRD deletes its objects with it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> maintenancenightlyjobs.blogwalk.example</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> badjobs.blogwalk.example</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> blogwalk.example</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "no blogwalk.example CRDs remain"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-63.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/post-167.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-crd.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-object.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/mnj-nonstructural.yaml</span></span></code></pre>
+<p>Nothing was changed on the node, no kubelet was restarted and no feature gate was set, which is the
+shape of an exercise about a requirement that arrived attached to an API version. The one thing
+worth keeping is your record of step 6.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

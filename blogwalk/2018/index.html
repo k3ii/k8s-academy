@@ -1,0 +1,708 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2018 — the census · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2018/" style="color:inherit">2018</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/" class>The manifest at the centre of this post cannot be pasted at all</a></li><li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/" class>Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed</a></li><li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/" class>Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm</a></li><li><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/" class>The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it</a></li><li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/" class>The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago</a></li><li><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/" class>The advice in this post is still the project&#39;s advice and the post can no longer be followed: four of its nine links into kubernetes.io are broken, nothing in the pinned tree redirects any of them, two of the dead paths survive nowhere in the whole checkout except inside this post, and the pin&#39;s own removal reference still says in the future tense that the object at the centre of it will be removed</a></li><li><a href="/k8s-academy/blogwalk/2018/07-health-checking-grpc/" class>The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost</a></li><li><a href="/k8s-academy/blogwalk/2018/08-volume-snapshot-alpha/" class>The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create</a></li><li><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/" class>The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#census">Census</a></li><li class="d2"><a href="#exercises">Exercises</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2018/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">2018 — the census</h1></div><div class="prose"><p>70 posts, 2018-01-08 to 2018-12-12. Nine percent of the corpus and <strong>32% more posts than
+2017</strong>, reversing the drop that year recorded. Kubernetes 1.9 through 1.13 shipped inside it.
+This is <strong>the year the storage stack was rebuilt in public</strong> — CSI runs alpha, beta and GA
+across twelve months — and the year the blog’s centre of gravity moved from <em>what a company
+built on Kubernetes</em> to <em>what shipped in the release</em> — see <a href="/k8s-academy/blogwalk/">the method</a>.</p>
+<p><strong>Yield: 9 <code>walk</code></strong>, inside the <a href="/k8s-academy/blogwalk/#the-budget">8–15 band</a>. 32 <code>read</code>, <strong>1 <code>dated</code></strong>, 28
+<code>skip</code>.</p>
+<p><strong>The band’s real test still has not arrived.</strong> 2017 landed on the floor, 2016 and 2024 on or
+near the ceiling, and in none of those did the band cut a post; 2018 lands at 9 and does not
+either. What kept the number down here was not space but <strong>redundancy against years already
+censused</strong>: containerd’s GA, <code>apps/v1</code>’s GA, CoreDNS’s GA and kubeadm’s GA are four of the
+year’s biggest events and all four are <code>read</code>, because the 2017 census already walks the diff
+each one announces. That is the first time the sweep’s own back-catalogue, rather than a genre
+rule, has been the thing deciding a verdict — and it will only get commoner as the archive
+fills in.</p>
+<p><strong>The single best find in the year is a GA that is being deleted.</strong> IPVS became kube-proxy’s
+third backend and reached general availability in 1.11, with a deep-dive post arguing it out
+against iptables. At the pin it is <strong>deprecated as of v1.35, off by default from v1.40 and
+removed in v1.43</strong>, and the pinned docs are unusually blunt about why: the kernel IPVS API “turned
+out to be a bad match for the Kubernetes Services API”, and the backend “was never able to
+implement all of the edge cases of Kubernetes Service functionality correctly”. Every
+beta-graduation rule in <a href="/k8s-academy/blogwalk/">the method</a> is built on the assumption that the ladder
+runs one way. This year contains two counter-examples — IPVS, and Dynamic Kubelet Configuration,
+which was beta and <strong>on by default</strong> in 1.11 and had its gate removed from the kubelet in v1.24.
+Neither is a case of a feature that never landed. Both landed, and were then taken out.</p>
+<p><strong><code>dated</code> returns, once.</strong> <a href="https://kubernetes.io/blog/2018/10/02/network-bootable-farm-with-ltsp/">Building a Network Bootable Server Farm with LTSP</a>
+is the year’s only post that passes both of the verdict’s tests: a genuine end-to-end
+walkthrough, and one that needs bare-metal machines that can boot over the network. After
+2017’s empty column, the verdict is at 9 rows in 311.</p>
+<p>The 28 rejects are five release and pre-release announcements, one index post, twelve
+community-and-contributor posts, two conference-speaking guides, one website-infrastructure
+post, and seven vendor or ecosystem posts that record no decision. At <strong>40% the reject rate
+rises</strong> for the first time in the sweep — 48% in 2015, 42% in 2016, 38% in 2017, 40% here — and
+the rise is not the return of an old genre but the arrival of a new one: 2018 is the year the
+project started writing about <em>itself as an organisation</em>. Steering elections, contributor
+summits, office hours, a forum launch, a non-code contributor guide, localisation, a KubeCon
+speaking guide in two parts. Twelve rows, none of them about Kubernetes.</p>
+<p>That is also why <strong><code>meta</code> leads again at 24 rows and 34%</strong>, its highest share since 2015, and
+why 2017’s <code>ecosystem</code> lead turns out to have been a single year: vendor writing halves from 28%
+to 14%. <strong><code>storage</code> reaches 7 rows</strong> — as many as 2016 and 2017 put together — which is CSI arriving.
+<code>sched</code> earned none. <code>etcd</code> earned one, its second in five years censused and the first outside
+2024, which retires the streak the 2017 pass flagged.</p>
+<h2 id="census">Census<a class="hl" href="#census" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Verdicts and topics are defined in <a href="/k8s-academy/blogwalk/#the-census"><code>../README.md</code></a>. Every post has a
+row, and a row’s title always links the post — never the exercise file, so the row never
+changes once written. The <strong>Exercises</strong> table below is the progress record.</p>
+<table>
+<thead>
+<tr>
+<th>post</th>
+<th>date</th>
+<th>k8s</th>
+<th>verdict</th>
+<th>topic</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/01/five-days-of-kubernetes-19/">Five Days of Kubernetes 1.9</a></td>
+<td>01-08</td>
+<td>1.9</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Index post linking the 1.9 feature series.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/01/kubernetes-v19-beta-windows-support/">Kubernetes v1.9 releases beta support for Windows Server Containers</a></td>
+<td>01-09</td>
+<td>1.9</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>Windows Server containers to beta: what SIG-Windows had working and what it still did not. Windows nodes are outside the lab, and the post is a status report rather than a walkthrough.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/01/introducing-container-storage-interface/">Introducing Container Storage Interface (CSI) Alpha for Kubernetes</a></td>
+<td>01-10</td>
+<td>1.9</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>CSI’s alpha, superseded by its own sequel three months later; the beta post carries the deployment model and the API objects that survived.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/01/extensible-admission-is-beta/">Extensible Admission is Beta</a></td>
+<td>01-11</td>
+<td>1.9</td>
+<td><code>walk</code></td>
+<td><code>api</code></td>
+<td>Admission webhooks reached beta here as <code>admissionregistration.k8s.io/v1beta1</code>. At the pin the group is <code>v1</code> and it will not accept the post’s registration: <code>admissionReviewVersions</code> is a required field when creating a webhook configuration, and the pin’s own example carries a <code>sideEffects</code> declaration the post has no reason to include. The failure lands at registration, before the webhook is ever called.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/01/introducing-client-go-version-6/">Introducing client-go version 6</a></td>
+<td>01-12</td>
+<td>1.9</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>The client-go release that tracked Kubernetes 1.9, and the compatibility matrix between the two — a table the post has to print because the two version numbers did not line up.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/01/core-workloads-api-ga/">Core Workloads API GA</a></td>
+<td>01-15</td>
+<td>1.9</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td><code>apps/v1</code> at GA for Deployment, ReplicaSet, DaemonSet and StatefulSet, told as the road from ReplicationController. The defaults that moved in the same release are carried by the 2017 census’s <code>apps/v1</code> exercise.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/01/reporting-errors-using-kubernetes-events/">Reporting Errors from Control Plane to Applications Using Kubernetes Events</a></td>
+<td>01-25</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>obs</code></td>
+<td>Emitting Kubernetes Events from a control-plane service so that application owners can see why their request failed — Events used as an interface between operators, not as a debugging aid.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/03/first-beta-version-of-kubernetes-1-10/">Kubernetes: First Beta Version of Kubernetes 1.10 is Here</a></td>
+<td>03-02</td>
+<td>1.10</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Pre-release announcement for the 1.10 beta.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/03/apache-spark-23-with-native-kubernetes/">Apache Spark 2.3 with Native Kubernetes Support</a></td>
+<td>03-06</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>ecosystem</code></td>
+<td>Spark’s native Kubernetes scheduler backend, and the decision it records: one control plane for batch and services instead of a dedicated YARN stack beside it.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/03/how-to-integrate-rollingupdate-strategy/">How to Integrate RollingUpdate Strategy for TPR in Kubernetes</a></td>
+<td>03-13</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td>A rolling-update controller for ThirdPartyResources, written when TPR was already gone — the post says “TPR (currently CRD)” once and then uses the dead name throughout. <code>ThirdPartyResource</code> appears nowhere in the pinned docs.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/03/expanding-user-support-with-office-hours/">Expanding User Support with Office Hours</a></td>
+<td>03-14</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Kubernetes office hours: a support-format announcement.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/03/principles-of-container-app-design/">Principles of Container-based Application Design</a></td>
+<td>03-15</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td>Seven contracts a container has to satisfy to be managed by a platform — health, lifecycle, disposability. The contracts outlived every tool named around them.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/03/26/kubernetes-1.10-stabilizing-storage-security-networking/">Kubernetes 1.10: Stabilizing Storage, Security, and Networking</a></td>
+<td>03-26</td>
+<td>1.10</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Release announcement.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/04/04/fixing-subpath-volume-vulnerability/">Fixing the Subpath Volume Vulnerability in Kubernetes</a></td>
+<td>04-04</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>security</code></td>
+<td>CVE-2017-1002101: how a <code>subPath</code> mount could reach outside its volume, and why the fix had to be a kernel-level open rather than a path check. An explanation of a race, not something to reproduce.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/04/10/container-storage-interface-beta/">Container Storage Interface (CSI) for Kubernetes Goes Beta</a></td>
+<td>04-10</td>
+<td>1.10</td>
+<td><code>walk</code></td>
+<td><code>storage</code></td>
+<td>CSI at beta, with the deployment walkthrough. At the pin the objects have moved on — <code>VolumeAttachment</code> went from the <code>storage/v1beta1</code> group this post announces to <code>storage.k8s.io/v1</code> — and the sidecar it names, <code>driver-registrar</code>, is gone along with the limitation the post itself records against it: it needed write access to every Node object, which is the reason <code>CSINode</code> exists.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/04/11/migrating-the-kubernetes-blog/">Migrating the Kubernetes Blog</a></td>
+<td>04-11</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>Blogger to GitHub, and the redirect scheme that kept eleven years of permalinks alive. This is why the archive copies each post’s URL from the manifest rather than assembling it from the date and the slug: 205 posts override the site-wide permalink.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/04/13/local-persistent-volumes-beta/">Local Persistent Volumes for Kubernetes Goes Beta</a></td>
+<td>04-13</td>
+<td>1.10</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>Local PVs to beta: pre-created PersistentVolumes pinned to a node by <code>nodeAffinity</code>. Still how local volumes work at the pin, and the annotation this release replaced — <code>volume.alpha.kubernetes.io/node-affinity</code> — was deprecated in the same 1.10, so a reader of this post was never on the old path.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/04/24/kubernetes-application-survey-results-2018/">Kubernetes Application Survey 2018 Results</a></td>
+<td>04-24</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Survey results from the Application Definition Working Group.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/04/25/open-source-charts-2017/">Kubernetes Community - Top of the Open Source Charts in 2017</a></td>
+<td>04-25</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>GitHub Octoverse statistics for the project.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/04/30/zero-downtime-deployment-kubernetes-jenkins/">Zero-downtime Deployment in Kubernetes with Jenkins</a></td>
+<td>04-30</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td>Why <code>RollingUpdate</code> is not zero-downtime on its own without a readiness probe and a <code>preStop</code> grace, and where blue/green is the better trade. The Jenkins and cloud plugins around the argument are incidental to it.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/05/01/developing-on-kubernetes/">Developing on Kubernetes</a></td>
+<td>05-01</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>A survey of Kubernetes development workflows and the tools built for them. Most of the tools are gone; the taxonomy of the problem — build loop, remote debug, put-your-laptop-in-the-cluster — is what survived.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/05/02/policy-in-kubernetes/">Current State of Policy in Kubernetes</a></td>
+<td>05-02</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>security</code></td>
+<td>The state of policy across Kubernetes before there was a policy story: identity, networking, storage and RBAC each expressing intent in their own language. The consolidation the post argues for arrived through the admission layer.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/05/04/announcing-kubeflow-0.1/">Announcing Kubeflow 0.1</a></td>
+<td>05-04</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>Progress report on a project’s 0.1 release.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/05/05/hugo-migration/">Docs are Migrating from Jekyll to Hugo</a></td>
+<td>05-05</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Website build system migration, Jekyll to Hugo.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/05/17/gardener/">Gardener - The Kubernetes Botanist</a></td>
+<td>05-17</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>ecosystem</code></td>
+<td>Managing Kubernetes clusters as objects on a host cluster — the seed/shoot model, and the single-cluster provisioning tools the post names as what it is rejecting.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/05/22/getting-to-know-kubevirt/">Getting to Know Kubevirt</a></td>
+<td>05-22</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>Introductory tour of an add-on project; no decision recorded.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/05/24/kubernetes-containerd-integration-goes-ga/">Kubernetes Containerd Integration Goes GA</a></td>
+<td>05-24</td>
+<td>1.10</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>containerd’s CRI integration at GA. The 2017 census’s containerd exercise carries the diff this post announces.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/05/29/announcing-kustomize/">Introducing kustomize; Template-free Configuration Customization for Kubernetes</a></td>
+<td>05-29</td>
+<td>—</td>
+<td><code>walk</code></td>
+<td><code>tooling</code></td>
+<td>kustomize as a standalone binary you piped into <code>kubectl apply -f -</code>. At the pin it is a kubectl verb — <code>kubectl apply -k</code>, <code>kubectl kustomize</code>, <code>kubectl diff -k</code> — which means the kustomize doing the work is the one compiled into your kubectl rather than the one you installed. The post’s own workflow still runs, and runs a different version of the tool.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/05/30/say-hello-to-discuss-kubernetes/">Say Hello to Discuss Kubernetes</a></td>
+<td>05-30</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Announcement of a Discourse forum.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/06/06/4-years-of-k8s/">4 Years of K8s</a></td>
+<td>06-06</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>history</code></td>
+<td>The first commit, and the Borg and Omega work it came out of, told by the person who pushed it.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/06/07/dynamic-ingress-kubernetes/">Dynamic Ingress in Kubernetes</a></td>
+<td>06-07</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>Vendor API gateway configured through Service annotations; no alternative examined.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/06/27/kubernetes-1.11-release-announcement/">Kubernetes 1.11: In-Cluster Load Balancing and CoreDNS Plugin Graduate to General Availability</a></td>
+<td>06-27</td>
+<td>1.11</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Release announcement.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/06/28/airflow-kubernetes-operator/">Airflow on Kubernetes (Part 1): A Different Kind of Operator</a></td>
+<td>06-28</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>Workflow orchestrator’s Kubernetes executor; the first screen introduces the tool and names no rejected alternative.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/09/ipvs-in-cluster-load-balancing/">IPVS-Based In-Cluster Load Balancing Deep Dive</a></td>
+<td>07-09</td>
+<td>1.11</td>
+<td><code>walk</code></td>
+<td><code>net</code></td>
+<td>IPVS reached GA here as kube-proxy’s third backend. At the pin it is <strong>deprecated as of v1.35</strong>, off by default from v1.40 and removed in v1.43 — and the pinned docs give the reason plainly: the kernel IPVS API turned out to be a bad match for the Service API, and the backend never implemented all of the Service edge cases correctly. <code>nftables</code> is the replacement. The baseline the post argues against is gone too: <code>userspace</code> is not among the pin’s four modes. A feature can reach GA and still be deleted.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/10/coredns-ga/">CoreDNS GA for Kubernetes Cluster DNS</a></td>
+<td>07-10</td>
+<td>1.11</td>
+<td><code>read</code></td>
+<td><code>net</code></td>
+<td>CoreDNS at GA, and the Corefile that replaced the kube-dns ConfigMap. The 2017 census’s DNS exercise walks that same translation, and this post’s remaining surprise — the Service is still named <code>kube-dns</code> at the pin, deliberately — is that exercise’s payload.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/10/meet-our-contributors-youtube-mentoring-series/">Meet Our Contributors - Monthly Streaming YouTube Mentoring Series</a></td>
+<td>07-10</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Monthly contributor mentoring stream.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/11/dynamic-kubelet-configuration/">Dynamic Kubelet Configuration</a></td>
+<td>07-11</td>
+<td>1.11</td>
+<td><code>walk</code></td>
+<td><code>nodes</code></td>
+<td>Dynamic Kubelet Configuration, beta and on by default in this release. It is the year’s one ladder that ran backwards: deprecated at v1.22, and the gate <strong>removed from the kubelet in v1.24</strong>. What survives is the trap — <code>node.spec.configSource</code> is still a field on the Node API at the pin, documented only as belonging to a feature that “is removed”. The post’s central step still applies cleanly and does nothing at all.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/12/resizing-persistent-volumes-using-kubernetes/">Resizing Persistent Volumes using Kubernetes</a></td>
+<td>07-12</td>
+<td>1.11</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>PVC expansion to beta: edit the claim, get a bigger volume. The step the post spends its length on — recreate the pod so the filesystem resize can finish — is the part that stopped being necessary; at the pin an in-use claim expands online and becomes available to its Pod without a restart.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/16/kubernetes-1-11-release-interview/">How the sausage is made: the Kubernetes 1.11 release interview, from the Kubernetes Podcast</a></td>
+<td>07-16</td>
+<td>1.11</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>The release managers for 1.11 and 1.12 on how a release is actually run. The maintainer-interview rule asks whether the interviewee owns code; these two own the process, which is the thing being explained.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/18/11-ways-not-to-get-hacked/">11 Ways (Not) to Get Hacked</a></td>
+<td>07-18</td>
+<td>—</td>
+<td><code>walk</code></td>
+<td><code>security</code></td>
+<td>A hardening checklist, and the half of it that expired. PodSecurityPolicy — the post’s answer for restricting what a workload may do — was deprecated at v1.21 and <strong>removed at v1.25</strong>, and Pod Security Admission replaced it with a different enforcement model rather than a renamed object. The control-plane half, TLS everywhere and RBAC over ABAC, is still the advice.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/19/kubernetes-wins-2018-oscon-most-impact-award/">Kubernetes Wins the 2018 OSCON Most Impact Award</a></td>
+<td>07-19</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Award announcement.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/20/history-kubernetes-community/">The History of Kubernetes &#x26; the Community Behind It</a></td>
+<td>07-20</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>history</code></td>
+<td>The keynote version of the project’s history, 1.0 through CNCF, from the stage where the award was given.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/24/cpu-manager/">Feature Highlight: CPU Manager</a></td>
+<td>07-24</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>The CPU Manager’s static policy and the exclusive-CPU allocation it buys. The post names no Kubernetes version; what it describes climbed the ladder without a surprise in it, and the contention it fixes needs more load than a 4-vCPU lab can generate.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/07/27/kubevirt-crds-for-virtualization/">KubeVirt: Extending Kubernetes with CRDs for Virtualized Workloads</a></td>
+<td>07-27</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>ecosystem</code></td>
+<td>CRDs versus an aggregated API server for a virtualization API, and why the project chose CRDs in 2017 despite what they could not yet do — the decision and the rejected alternative, both on the record.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/08/02/dynamically-expand-volume-csi/">Dynamically Expand Volume with CSI and Kubernetes</a></td>
+<td>08-02</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>Extending CSI 0.2 to add volume expansion, written from the driver’s side. A specification walkthrough rather than a cluster one.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/08/03/make-kubernetes-production-grade-anywhere/">Out of the Clouds onto the Ground: How to Make Kubernetes Production Grade Anywhere</a></td>
+<td>08-03</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>What “production grade” means off a cloud: the failure modes of an on-premise control plane, and what has to exist before you call one finished.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/08/10/introducing-kubebuilder/">Introducing Kubebuilder: an SDK for building Kubernetes APIs using CRDs</a></td>
+<td>08-10</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>The SDK announcement for building CRD-backed APIs. Writing a controller is beyond a blog walk; the argument for why a CRD plus a controller-runtime became the default shape is the part to read.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/08/29/kubernetes-testing-ci-automating-contributor-experience/">The Machines Can Do the Work, a Story of Kubernetes Testing, CI, and Automating the Contributor Experience</a></td>
+<td>08-29</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>meta</code></td>
+<td>How the project automated its own contributor workflow, and why it treated heroism as a bug rather than a virtue.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/09/06/2018-steering-committee-election-cycle-kicks-off/">2018 Steering Committee Election Cycle Kicks Off</a></td>
+<td>09-06</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Election process announcement.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/09/18/2018-linkerd-2-0/">Hands On With Linkerd 2.0</a></td>
+<td>09-18</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>Vendor service-mesh tutorial.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/09/27/kubernetes-1-12-release-announcement/">Kubernetes 1.12: Kubelet TLS Bootstrap and Azure Virtual Machine Scale Sets (VMSS) Move to General Availability</a></td>
+<td>09-27</td>
+<td>1.12</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Release announcement.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/01/health-checking-grpc/">Health checking gRPC servers on Kubernetes</a></td>
+<td>10-01</td>
+<td>—</td>
+<td><code>walk</code></td>
+<td><code>api</code></td>
+<td>Health-checking a gRPC server in 2018 meant adding a binary to your image. The post now carries the site’s own note pointing at the built-in probe, <strong>stable since v1.27</strong>: the tool became a <code>grpc:</code> field. The pin still names <code>grpc-health-probe</code> in exactly one place, because it and the built-in probe disagree about <code>timeoutSeconds</code> when the <code>ExecProbeTimeout</code> gate is off — the external tool did not simply disappear, it left a behavioural difference behind.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/02/network-bootable-farm-with-ltsp/">Building a Network Bootable Server Farm for Kubernetes with LTSP</a></td>
+<td>10-02</td>
+<td>—</td>
+<td><code>dated</code></td>
+<td><code>nodes</code></td>
+<td>A network-boot pipeline: PXE, DHCP and a node OS image built by CI, so a rack of new machines joins the cluster with no installer run on any of them. Genuinely a walkthrough and still a sound one, but it needs bare-metal nodes that can boot over the network and a second machine to serve them — beyond the lab’s single-host 9.5GB ceiling, which has nothing to PXE-boot.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/03/kubedirector/">KubeDirector: The easy way to run complex stateful applications on Kubernetes</a></td>
+<td>10-03</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>Vendor operator for stateful applications; a capabilities list, no decision.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/04/non-code-contributors-guide/">Introducing the Non-Code Contributor’s Guide</a></td>
+<td>10-04</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Contributor guide for non-code roles.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/08/support-for-azure-vmss/">Support for Azure VMSS, Cluster-Autoscaler and User Assigned Identity</a></td>
+<td>10-08</td>
+<td>1.12</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>Cloud-provider-specific configuration guide.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/09/volume-snapshot-alpha/">Introducing Volume Snapshot Alpha for Kubernetes</a></td>
+<td>10-09</td>
+<td>1.12</td>
+<td><code>walk</code></td>
+<td><code>storage</code></td>
+<td>Volume snapshots at alpha, <code>snapshot.storage.k8s.io/v1alpha1</code>, with the types shipped in the cluster. At the pin the API is <code>v1</code> and it is <strong>not part of the core Kubernetes API at all</strong>: the pinned docs say the snapshot types are CRDs, that a snapshot controller has to be deployed into the control plane, and that installing both is the distribution’s responsibility. So a cluster can have a CSI driver that supports snapshots and still have no <code>VolumeSnapshot</code> kind to create.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/10/runtimeclass/">Kubernetes v1.12: Introducing RuntimeClass</a></td>
+<td>10-10</td>
+<td>1.12</td>
+<td><code>walk</code></td>
+<td><code>nodes</code></td>
+<td>RuntimeClass at alpha. The post describes “a RuntimeClassSpec [that] holds a single field, the RuntimeHandler”. At the pin RuntimeClass is <code>node.k8s.io/v1</code>, stable since v1.20, and the pinned docs say it “currently only has 2 significant fields: the RuntimeClass name (<code>metadata.name</code>) and the handler (<code>handler</code>)” — no spec at all. The shape the post describes cannot be written down any more, and the field that replaced it is a sibling of <code>metadata</code> rather than a child of <code>spec</code>.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/11/topology-aware-volume-provisioning/">Topology-Aware Volume Provisioning in Kubernetes</a></td>
+<td>10-11</td>
+<td>1.12</td>
+<td><code>read</code></td>
+<td><code>storage</code></td>
+<td>Topology-aware provisioning: <code>WaitForFirstConsumer</code>, so the volume is created where the pod can actually run. The 2017 census’s dynamic-provisioning exercise carries the binding mode.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/15/steering-election-results/">2018 Steering Committee Election Results</a></td>
+<td>10-15</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Election results.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/16/kubernetes-2018-north-american-contributor-summit/">Kubernetes 2018 North American Contributor Summit</a></td>
+<td>10-16</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Contributor summit logistics.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/18/tips-for-first-kubecon-presentation-part-1/">Tips for Your First Kubecon Presentation - Part 1</a></td>
+<td>10-18</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Conference speaking advice.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/10/26/tips-for-first-kubecon-presentation-part-2/">Tips for Your First Kubecon Presentation - Part 2</a></td>
+<td>10-26</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Conference speaking advice, part two.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/11/07/grpc-load-balancing-with-linkerd/">gRPC Load Balancing on Kubernetes without Tears</a></td>
+<td>11-07</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>net</code></td>
+<td>Why L4 load balancing does not balance gRPC, and the three answers available: client-side balancing, a headless Service, or a proxy that speaks HTTP/2. The vendor’s mesh is the third; the diagnosis is general.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/11/08/kubernetes-docs-update-i18n/">Kubernetes Docs Updates, International Edition</a></td>
+<td>11-08</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Localization workflow for the documentation.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/12/03/kubernetes-1-13-release-announcement/">Kubernetes 1.13: Simplified Cluster Management with Kubeadm, Container Storage Interface (CSI), and CoreDNS as Default DNS are Now Generally Available</a></td>
+<td>12-03</td>
+<td>1.13</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Release announcement.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/12/04/kubeadm-ga-release/">Production-Ready Kubernetes Cluster Creation with kubeadm</a></td>
+<td>12-04</td>
+<td>1.13</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>kubeadm at GA, headlining a <code>v1beta1</code> configuration schema you could finally tune declaratively. The pin ships kubeadm config docs for <code>v1beta3</code> and <code>v1beta4</code> only, so the schema the GA post advertises is two removals behind. The 2017 census’s kubeadm exercise carries the phase and self-hosting diff.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/12/05/new-contributor-shanghai/">New Contributor Workshop Shanghai</a></td>
+<td>12-05</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Contributor workshop report.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/12/11/current-status-and-future-roadmap/">etcd: Current status and future roadmap</a></td>
+<td>12-11</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>etcd</code></td>
+<td>etcd from its own maintainers: what the 3.x line fixed, the storage and Raft work behind it, and where the project was headed. The archive’s second <code>etcd</code> row in four years censused, and the first outside 2024.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2018/12/12/kubernetes-federation-evolution/">Kubernetes Federation Evolution</a></td>
+<td>12-12</td>
+<td>—</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td>KubeFed’s model for propagating objects across clusters, and the federation v1 design it was built to replace. The pinned docs carry no KubeFed page at all, so both ends of that succession are now history.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="exercises">Exercises<a class="hl" href="#exercises" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Nine <code>walk</code> verdicts, numbered in publication order. All nine are written. The rubric they are
+authored against was ratified in
+<a href="https://github.com/k3ii/k8s-academy/issues/57">#57</a>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>exercise</th>
+<th>state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/">The webhook that fails before it runs</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/">One sidecar that could write to every Node</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/">Two kustomizes, one of them inside kubectl</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/">GA is not the end of the ladder</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>05</td>
+<td><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/">A field that still applies and does nothing</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>06</td>
+<td><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/">Eleven ways, and the one that was deleted</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>07</td>
+<td><a href="/k8s-academy/blogwalk/2018/07-health-checking-grpc/">The binary that became a field</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>08</td>
+<td><a href="/k8s-academy/blogwalk/2018/08-volume-snapshot-alpha/">The kind that is not in the cluster</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>09</td>
+<td><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/">A spec with nothing in it</a></td>
+<td>written</td>
+</tr>
+</tbody>
+</table></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

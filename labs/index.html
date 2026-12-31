@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Labs · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/labs/" style="color:inherit">Labs</a><span>14</span></div><ol><li><a href="/k8s-academy/labs/00/" class>Phase 0 · Linux and container primitives</a></li><li><a href="/k8s-academy/labs/01/" class>Phase 1 · Operate a cluster (deliberately shallow)</a></li><li><a href="/k8s-academy/labs/02/" class>Phase 2 · etcd internals</a></li><li><a href="/k8s-academy/labs/03/" class>Phase 3 · API machinery</a></li><li><a href="/k8s-academy/labs/04/" class>Phase 4 · Controllers &amp; reconciliation</a></li><li><a href="/k8s-academy/labs/05/" class>Phase 5 · Scheduler</a></li><li><a href="/k8s-academy/labs/06/" class>Phase 6 · kubelet, the node and observability</a></li><li><a href="/k8s-academy/labs/07/" class>Phase 7 · Networking, the L3/L4 datapath</a></li><li><a href="/k8s-academy/labs/08/" class>Phase 8 · Storage</a></li><li><a href="/k8s-academy/labs/09/" class>Phase 9 · Service mesh &amp; L7</a></li><li><a href="/k8s-academy/labs/10/" class>Phase 10 · Security &amp; supply chain + CKS</a></li><li><a href="/k8s-academy/labs/11/" class>Phase 11 · Synthesis</a></li><li><a href="/k8s-academy/labs/12/" class>Phase 12 · GitOps &amp; platform engineering</a></li><li><a href="/k8s-academy/labs/FORMAT/" class>Lab format</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#how-a-lab-works">How a lab works</a></li><li class="d2"><a href="#the-phases">The phases</a></li><li class="d2"><a href="#the-lab-environment">The lab environment</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Labs</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Labs</h1></div><div class="prose"><p>357 hands-on labs in 13 phases. You start with Linux primitives and work down to the control plane, then back up to a platform. Each lab is one page that you can finish in a single sitting.</p>
+<h2 id="how-a-lab-works">How a lab works<a class="hl" href="#how-a-lab-works" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every lab page has the same shape, so after the first one you know where to look:</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>At a glance</strong></td>
+<td>What you’ll learn or build, and what must already be running</td>
+</tr>
+<tr>
+<td><strong>Why this matters</strong></td>
+<td>A short paragraph on why this lab exists and where it leads</td>
+</tr>
+<tr>
+<td><strong>Steps</strong></td>
+<td>Numbered commands. Each step ends with ✅ <strong>Expect</strong>, so you can check your result before moving on</td>
+</tr>
+<tr>
+<td><strong>Takeaway</strong></td>
+<td>The one sentence to remember</td>
+</tr>
+<tr>
+<td><strong>Write down</strong></td>
+<td>A short checklist for your notes</td>
+</tr>
+<tr>
+<td><strong>Clean up</strong></td>
+<td>What to delete, and whether the environment stays up for the next lab</td>
+</tr>
+</tbody>
+</table>
+<p>Optional detail (resource notes, background reading, self-checks) is in collapsed boxes. Open them when you want more.</p>
+<div class="admonition tip">
+<p class="admonition-title">Do the labs in order</p>
+<p>Labs within a phase build on each other, and most leave something running for the next one. Phases can be started on their own, but each one assumes the skills from the phases before it.</p>
+</div>
+<h2 id="the-phases">The phases<a class="hl" href="#the-phases" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<div class="grid cards">
+<ul>
+<li>
+<p><strong><a href="/k8s-academy/labs/00/">Phase 0 · Linux and container primitives</a></strong></p>
+<hr>
+<p>Build a container by hand from namespaces, cgroups, veth, overlayfs and seccomp. <strong>22 labs</strong></p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/01/">Phase 1 · Operate a cluster</a></strong></p>
+<hr>
+<p>Stand up a cluster with kubeadm, then run workloads, Services, Ingress, Helm and kustomize. Kept deliberately shallow. <strong>26 labs</strong> · CKAD</p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/02/">Phase 2 · etcd internals</a></strong></p>
+<hr>
+<p>MVCC and revisions, Raft, watch, compaction and defrag, then failure and recovery. <strong>29 labs</strong></p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/03/">Phase 3 · API machinery</a></strong></p>
+<hr>
+<p>Hand-start an apiserver, follow the write path, build webhooks and CRDs, and starve APF. <strong>45 labs</strong></p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/04/">Phase 4 · Controllers &#x26; reconciliation</a></strong></p>
+<hr>
+<p>The reconcile loop: build an operator by hand, then with kubebuilder. Finalizers, GC and leader election. <strong>34 labs</strong></p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/05/">Phase 5 · Scheduler</a></strong></p>
+<hr>
+<p>Write a scheduler from scratch, then read the real cycle, the queue and preemption. <strong>37 labs</strong></p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/06/">Phase 6 · kubelet, the node and observability</a></strong></p>
+<hr>
+<p>PLEG, QoS and the OOM killer, eviction, node-allocatable and observability. <strong>29 labs</strong></p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/07/">Phase 7 · Networking, the L3/L4 datapath</a></strong></p>
+<hr>
+<p>Write a CNI plugin, then kube-proxy, NetworkPolicy, DNS, eBPF and Cilium. <strong>34 labs</strong></p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/08/">Phase 8 · Storage</a></strong></p>
+<hr>
+<p>The CSI contract, PV/PVC binding by hand, delayed binding, and expansion and snapshots. <strong>20 labs</strong> · CKA</p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/09/">Phase 9 · Service mesh &#x26; L7</a></strong></p>
+<hr>
+<p>Envoy first, then sidecar interception, xDS, mTLS and workload identity, and ambient mode. <strong>25 labs</strong></p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/10/">Phase 10 · Security &#x26; supply chain</a></strong></p>
+<hr>
+<p>Authorization as attack surface, pod and node hardening, supply chain, and runtime detection with Falco. <strong>26 labs</strong> · CKS</p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/11/">Phase 11 · Synthesis</a></strong></p>
+<hr>
+<p>Trace one <code>kubectl run</code> through every layer you have taken apart, then re-read real postmortems. <strong>12 labs</strong></p>
+</li>
+<li>
+<p><strong><a href="/k8s-academy/labs/12/">Phase 12 · GitOps &#x26; platform engineering</a></strong></p>
+<hr>
+<p>GitOps, progressive delivery, golden paths, multi-tenancy and platform APIs. <strong>18 labs</strong></p>
+</li>
+</ul>
+</div>
+<h2 id="the-lab-environment">The lab environment<a class="hl" href="#the-lab-environment" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>All labs run on one small homelab: a single Proxmox node with about 9.5GB of RAM to spend. Only one cluster runs at a time. Each lab links to the <a href="/k8s-academy/strands/lab-topologies/#topologies">topology</a> it needs, instead of repeating the setup.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

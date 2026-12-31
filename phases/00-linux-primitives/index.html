@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 0 — Linux &amp; container primitives · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class="on">Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-01-namespaces-one-at-a-time-4-days">Module 0.1 — Namespaces, one at a time (~4 days)</a></li><li class="d3"><a href="#module-02-cgroups-v2-the-resource-walls-4-days">Module 0.2 — Cgroups v2: the resource walls (~4 days)</a></li><li class="d3"><a href="#module-03-network-namespaces-and-veth-5-days">Module 0.3 — Network namespaces and veth (~5 days)</a></li><li class="d3"><a href="#module-04-root-filesystems-layers-and-mount-propagation-4-days">Module 0.4 — Root filesystems, layers, and mount propagation (~4 days)</a></li><li class="d3"><a href="#module-05-capabilities-seccomp-and-what-privileged-means-3-days">Module 0.5 — Capabilities, seccomp, and what “privileged” means (~3 days)</a></li><li class="d3"><a href="#module-06-foundational-reading-why-kubernetes-is-shaped-this-way-runs-alongside-ongoing">Module 0.6 — Foundational reading: why Kubernetes is shaped this way (runs alongside, ~ongoing)</a></li><li class="d2"><a href="#3-capstone">3. Capstone</a></li><li class="d2"><a href="#4-chaos-drills">4. Chaos drills</a></li><li class="d2"><a href="#5-talks">5. Talks</a></li><li class="d2"><a href="#6-ecosystem">6. Ecosystem</a></li><li class="d2"><a href="#7-checklist">7. Checklist</a></li><li class="d2"><a href="#8-gate">8. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/00-linux-primitives.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 0 — Linux &amp; container primitives</h1></div><div class="prose"><blockquote>
+<p><strong>3–4 weeks.</strong> No cert, no build-track artifact, no cluster.
+The range is planning information. <strong>The gate at the bottom of this file decides when the phase is finished</strong> — not the calendar. A phase that runs long and passes its gate has succeeded.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td>None. This is week one. A solid programmer who can read Go and has barely written it, and a complete Kubernetes beginner — that is exactly who this phase is written for.</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td>Everything. Concretely: <a href="/k8s-academy/phases/06-kubelet-node/">P6</a>’s eviction and OOM forensics, <a href="/k8s-academy/phases/07-networking/">P7</a>’s CNI and datapath work, and <a href="/k8s-academy/phases/08-storage/">P8</a>’s <code>mountPropagation: Bidirectional</code> are all unreadable without the primitives here — and every <a href="/k8s-academy/strands/chaos/#catalogue">Chaos Mesh</a> fault class from P6 onward is a wrapper over a Linux mechanism you injure by hand in this phase.</td>
+</tr>
+<tr>
+<td><strong>Source area</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-0-foundational">Area 0 — Foundational</a>, the prose half. <strong>Plus the one source no other phase reads: the kernel’s own interfaces</strong> — <code>man 7 namespaces</code>, <code>man 7 cgroups</code>, and the <code>/proc</code> and <code>/sys/fs/cgroup</code> pseudo-filesystems. This is the only phase whose primary source is not Go.</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Go (<a href="https://github.com/k3ii/k8s-academy/issues/9">#9</a>) — but only a <strong>trivial static binary</strong> for the capstone. The Go primer proper is days of work at the tail of <a href="/k8s-academy/phases/01-operate-shallow/">P1</a>, because <a href="/k8s-academy/phases/02-etcd/">P2</a> is the first phase that opens Go source in anger. Here you need <code>package main</code>, a <code>println</code>, and <code>CGO_ENABLED=0 go build</code>.</td>
+</tr>
+<tr>
+<td><strong>Labs</strong></td>
+<td><a href="/k8s-academy/labs/00/"><code>labs/00/</code></a> — twenty-two exercises, in order, all on one guest</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-0-foundational">source reading</a> · <a href="/k8s-academy/strands/talks/#networking">talks</a> · <a href="/k8s-academy/strands/chaos/#principle">chaos</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Mechanism-level. Each is phrased so that failing it is detectable — “understand containers” is not on this list, and the word <em>understand</em> appears nowhere in it.</p>
+<p>By the end of this phase you can:</p>
+<ol>
+<li><strong>Name all seven namespace types</strong>, and for a given <code>unshare</code> flag state which namespace it creates and one concrete thing the process can no longer see or affect because of it.</li>
+<li><strong>Create a cgroup v2, set <code>memory.max</code>, and drive a workload inside it to an OOMKill</strong> — then point at the exact counter in <code>memory.events</code> that proves it happened, and explain why the process died while the VM’s own <code>free -m</code> barely moved.</li>
+<li><strong>Wire two network namespaces into a ping</strong> with a veth pair and a bridge, and name the three independent things — link, address, route — that each had to be true, having watched each one fail when omitted.</li>
+<li><strong>Explain what <code>pivot_root</code> does that <code>chroot</code> does not</strong>, in terms of the mount namespace, and state why a classic <code>chroot</code> escape does not survive a correct <code>pivot_root</code>.</li>
+<li><strong>Assemble an overlayfs by hand</strong> from lower/upper/work dirs, and predict which layer a given write lands in — the mechanism under every container image layer.</li>
+<li><strong>Drop a capability from a process and show the syscall it can no longer make</strong>, and say concretely what <code>privileged: true</code> grants that a default container does not have.</li>
+<li><strong>Predict whether a mount made inside a namespace appears on the host</strong> from its propagation mode (<code>private</code>/<code>rshared</code>/<code>rslave</code>) — the exact mechanism <a href="/k8s-academy/phases/08-storage/">P8</a>’s CSI node DaemonSet depends on.</li>
+<li><strong>State the difference between level-triggered and edge-driven reconciliation</strong>, and why a controller re-reads from its cache instead of trusting the event that woke it — from the Area 0 reading, <em>before</em> you ever write a controller in <a href="/k8s-academy/phases/04-controllers/">P4</a>.</li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The Linux modules are hands-on against the kernel; the reading module runs alongside them, not after. There is <strong>no k/k Go source in this phase</strong> — the “read the source” habit is trained here against <code>man</code> pages and pseudo-filesystems, which is the right first target for someone who can read Go but has never read a kernel interface.</p>
+<p><a id="m0-1"></a></p>
+<h3 id="module-01-namespaces-one-at-a-time-4-days">Module 0.1 — Namespaces, one at a time (~4 days)<a class="hl" href="#module-01-namespaces-one-at-a-time-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The whole of “a container” is namespaces + cgroups + a root filesystem. Take the namespaces first and <em>singly</em> — the mistake is to reach for a tool that creates all seven at once and learn none of them.</p>
+<p><strong>Read</strong> — <code>man 7 namespaces</code>, then <code>man 2 unshare</code> and <code>man 2 setns</code>. The question to answer from the source, not a blog:</p>
+<table>
+<thead>
+<tr>
+<th>Read</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>man 7 namespaces</code></td>
+<td>Seven namespace types are listed. Which one is <strong>not</strong> disabled by dropping a capability but by a separate <code>sysctl</code>/build option, and which one did <strong>not</strong> exist before user namespaces made it safe? Which namespace does a process join by writing to <code>/proc/&#x3C;pid>/ns/*</code>?</td>
+</tr>
+<tr>
+<td><code>man 7 user_namespaces</code></td>
+<td>Why is the <strong>user</strong> namespace the one that makes all the others available to non-root? Find the sentence about UID/GID mapping that explains it.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/00/01-uts-namespace/">One flag, one thing hidden</a> · <a href="/k8s-academy/labs/00/02-pid-namespace-and-proc/"><code>ps</code> lies until you remount <code>/proc</code></a> · <a href="/k8s-academy/labs/00/03-namespaces-are-inodes/">A namespace is a file you can point at</a> · <a href="/k8s-academy/labs/00/04-kill-pid-1/">Kill PID 1 and take the namespace with it</a></p>
+<hr>
+<p><a id="m0-2"></a></p>
+<h3 id="module-02-cgroups-v2-the-resource-walls-4-days">Module 0.2 — Cgroups v2: the resource walls (~4 days)<a class="hl" href="#module-02-cgroups-v2-the-resource-walls-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Namespaces control what a process can <em>see</em>; cgroups control what it can <em>consume</em>. This module is the foundation of <a href="/k8s-academy/phases/06-kubelet-node/">P6</a>’s entire eviction story.</p>
+<p><strong>Read</strong> — <code>man 7 cgroups</code> (the v2 section), then the kernel’s own <code>Documentation/admin-guide/cgroup-v2.rst</code> for the controller you are about to use.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> in cgroup v2, what is the “no internal processes” rule, and what does it force about where you may place a process in the tree? Find where <code>cgroup.controllers</code> differs from <code>cgroup.subtree_control</code>.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/00/05-move-a-process-into-a-cgroup/">Membership is a write to a file</a> · <a href="/k8s-academy/labs/00/06-oom-inside-a-wall/">0.C1 — OOMKilled while the host barely notices</a> · <a href="/k8s-academy/labs/00/07-cpu-max-throttles/">CPU limits throttle; they never kill</a> · <a href="/k8s-academy/labs/00/08-exhaust-the-pid-limit/">0.C3 — fork-bomb a wall you built</a></p>
+<hr>
+<p><a id="m0-3"></a></p>
+<h3 id="module-03-network-namespaces-and-veth-5-days">Module 0.3 — Network namespaces and veth (~5 days)<a class="hl" href="#module-03-network-namespaces-and-veth-5-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The densest module, and the one the <a href="/k8s-academy/strands/talks/#networking">Container Networking From Scratch</a> talk was made for. Watch it first, then reproduce it — the talk builds exactly this on one machine with no Kubernetes.</p>
+<p><strong>Watch</strong> — <em>Container Networking From Scratch</em> (Jacobs), full entry under <a href="/k8s-academy/strands/talks/#networking">networking</a> in the talk index. It ages perfectly; Linux primitives do not move.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/00/09-link-address-route/">Three things must be true before a ping crosses</a> · <a href="/k8s-academy/labs/00/10-a-bridge-for-three/">A bridge is what replaces N² cables</a> · <a href="/k8s-academy/labs/00/11-masquerade-out/">The namespace reaches the internet through one NAT rule</a> · <a href="/k8s-academy/labs/00/12-cut-a-link-then-slow-it/">0.C2 — sever a link, then merely delay it</a></p>
+<hr>
+<p><a id="m0-4"></a></p>
+<h3 id="module-04-root-filesystems-layers-and-mount-propagation-4-days">Module 0.4 — Root filesystems, layers, and mount propagation (~4 days)<a class="hl" href="#module-04-root-filesystems-layers-and-mount-propagation-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>A container’s third pillar. This module ends on mount propagation, which is subtle, load-bearing, and the direct link to <a href="/k8s-academy/phases/08-storage/">P8</a>.</p>
+<p><strong>Read</strong> — <code>man 2 pivot_root</code>, <code>man 7 mount_namespaces</code> (the propagation-type section), and the kernel’s <code>Documentation/filesystems/overlayfs.rst</code> (the “lower”, “upper”, “work” description).</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> <code>pivot_root</code> and <code>chroot</code> both change what <code>/</code> means. Which one changes it for the whole <em>mount namespace</em> and leaves no reachable path to the old root, and why does that difference matter for escape resistance?</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/00/13-overlayfs-by-hand/">Predict which layer a write lands in</a> · <a href="/k8s-academy/labs/00/14-pivot-root-vs-chroot/">The old root has to become unreachable</a> · <a href="/k8s-academy/labs/00/15-mount-propagation/">Predict whether a mount crosses the boundary</a> · <a href="/k8s-academy/labs/00/16-fill-the-upper-layer/">0.C4 — the writable layer fills</a></p>
+<hr>
+<p><a id="m0-5"></a></p>
+<h3 id="module-05-capabilities-seccomp-and-what-privileged-means-3-days">Module 0.5 — Capabilities, seccomp, and what “privileged” means (~3 days)<a class="hl" href="#module-05-capabilities-seccomp-and-what-privileged-means-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The security primitives. Short, but it defuses the single most dangerous phrase in a manifest.</p>
+<p><strong>Read</strong> — <code>man 7 capabilities</code> (skim the capability list, read the model), and <code>man 2 seccomp</code> (the <code>SECCOMP_SET_MODE_FILTER</code> section, concept only).</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> what is the difference between the permitted, effective and bounding capability sets? When a container drops <code>ALL</code> and adds back <code>NET_BIND_SERVICE</code>, which set is being manipulated?</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/00/17-drop-a-capability/">Drop one capability, lose one syscall</a> · <a href="/k8s-academy/labs/00/18-seccomp-one-syscall/">A filter that kills on a syscall</a> · <a href="/k8s-academy/labs/00/19-the-privileged-delta/">Find one operation only the privileged version can do</a></p>
+<hr>
+<p><a id="m0-6"></a></p>
+<h3 id="module-06-foundational-reading-why-kubernetes-is-shaped-this-way-runs-alongside-ongoing">Module 0.6 — Foundational reading: why Kubernetes is shaped this way (runs alongside, ~ongoing)<a class="hl" href="#module-06-foundational-reading-why-kubernetes-is-shaped-this-way-runs-alongside-ongoing" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The conceptual grounding, interleaved with the hands-on work above rather than saved for the end. The <a href="/k8s-academy/strands/source-reading/#area-0-foundational">Area 0</a> prose is the cheapest leverage in the whole corpus and needs no cluster. <strong>This phase reads the approachable, conceptual half (items 1–6); the operational half — API conventions, <code>local-up-cluster.sh</code> — is <a href="/k8s-academy/phases/01-operate-shallow/">P1</a>’s, read once there is a cluster to point them at.</strong></p>
+<p>Read in this order, each with a question to hold:</p>
+<table>
+<thead>
+<tr>
+<th>Read</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Borg paper — §2, §5, §8 (<a href="/k8s-academy/strands/source-reading/#area-0-foundational">Area 0</a> item 1)</td>
+<td>What did bin-packing many workloads onto shared machines <em>buy</em>, such that a scheduler is worth having at all? This is the economic argument the rest of the curriculum assumes.</td>
+</tr>
+<tr>
+<td><code>architecture.md</code> + <code>principles.md</code> (items 2–3)</td>
+<td>Find the phrase “level-triggered, edge-driven.” State what a controller does after a missed event, and why that makes the system self-healing rather than fragile.</td>
+</tr>
+<tr>
+<td><code>object-lifecycle.md</code> (item 5)</td>
+<td>Creation → deletion → <strong>finalizers</strong> → GC in five pages. What is a finalizer, mechanically? You will meet the consequence in P4 and P8.</td>
+</tr>
+<tr>
+<td><code>controllers.md</code> (item 6) — <strong>the highest value-per-byte doc in the corpus</strong></td>
+<td>Why do you re-read from the cache instead of trusting the object in the event payload? Answering this is objective 8.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>No lab.</strong> This module is reading, and it is what turns every later “the controller reconciles” from an incantation into a mechanism.</p>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="3-capstone">3. Capstone<a class="hl" href="#3-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Build and run a container with no container runtime.</strong></p>
+<p>No Docker, no <code>runc</code>, no <code>podman</code>, no <code>nerdctl</code> — six primitives from modules 0.1–0.5,
+composed by hand into one process isolated on every axis. A static Go binary as the
+workload; its own mount, PID, network, UTS and IPC namespaces; a veth into a bridge with a
+real, <code>ping</code>-able address; a <code>pivot_root</code> into an overlayfs root with the old root
+unmounted; a cgroup with a <code>memory.max</code>; capabilities dropped to a hand-picked set. Every
+one of those you have already run in isolation. The capstone is composing them with
+nothing that hides any of it.</p>
+<p><strong>The assessed part is the verification, not the script.</strong> It is checked from <em>outside</em>:
+<code>nsenter</code> on each axis, a ping across the bridge, an OOMKill driven from the host through
+the cgroup, and then the flag mapping that makes every later <code>docker</code>/<code>kubectl</code> flag
+legible rather than magic.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/00/20-container-from-scratch/">A container with no container runtime</a> · <a href="/k8s-academy/labs/00/21-docker-flags-to-primitives/">Every container flag, mapped to its primitive</a></p>
+<p><strong>This is the target named from week one.</strong> <a href="/k8s-academy/phases/11-synthesis/">P11’s synthesis capstone</a> — <code>kubectl run nginx</code> traced all the way down to a running container — ends <em>here</em>, at the syscalls you made by hand. Closing that loop is the point of the whole curriculum; opening it is the point of this phase.</p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="4-chaos-drills">4. Chaos drills<a class="hl" href="#4-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Hand-driven, every one.</strong> No chaos tool is installed until <a href="/k8s-academy/phases/06-kubelet-node/">P6</a>; <a href="/k8s-academy/strands/chaos/#principle">the standing principle</a> is that the mechanism is only the lesson when you inflict it yourself. Each mechanism below reappears later as a <a href="/k8s-academy/strands/chaos/#catalogue">Chaos Mesh CRD</a> — the point of doing it by hand now is that the CR will then read as a wrapper, not as magic.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>What you must be able to say afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.C1</td>
+<td><a href="/k8s-academy/labs/00/06-oom-inside-a-wall/"><strong>OOM inside a wall</strong></a></td>
+<td>Which <code>memory.events</code> counter moved, and why the host barely noticed — the request-vs-limit sentence</td>
+</tr>
+<tr>
+<td>0.C2</td>
+<td><a href="/k8s-academy/labs/00/12-cut-a-link-then-slow-it/"><strong>Cut a link; then slow it</strong></a></td>
+<td>The exact failure a severed link produces versus a delayed one, and where <code>netem</code> lives (a qdisc in the netns)</td>
+</tr>
+<tr>
+<td>0.C3</td>
+<td><a href="/k8s-academy/labs/00/08-exhaust-the-pid-limit/"><strong>Exhaust the PID namespace</strong></a></td>
+<td>What fails, with which errno, and why the blast radius stops at the namespace boundary</td>
+</tr>
+<tr>
+<td>0.C4</td>
+<td><a href="/k8s-academy/labs/00/16-fill-the-upper-layer/"><strong>Fill the root overlay</strong></a></td>
+<td>What a process sees when its writable layer is full — the primitive under disk-pressure eviction in P6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Every drill here is also a module exercise</strong>, which is not true of any later phase: P0’s
+faults <em>are</em> its primitives, so the drill and the lesson are the same file rather than a
+separate injection into a running cluster.</p>
+<p><strong>0.C1 is the one to spend real time on.</strong> It is the mechanism behind every eviction, OOMKill and “why is my pod <code>Running</code> but dead” conversation for the next ten months.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="5-talks">5. Talks<a class="hl" href="#5-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Slotted where they reinforce the hands-on work. Full entry, with exact runtime, under <a href="/k8s-academy/strands/talks/#networking">networking</a> in the talk index.</p>
+<ul>
+<li><strong>Container Networking From Scratch</strong> (Jacobs) — watch at the <em>start</em> of module 0.3, then reproduce it. It is a build-it-yourself lab in talk form and the single most on-target talk for this phase.</li>
+</ul>
+<p>That is deliberately the only assigned talk. P0 is a hands-and-<code>man</code>-pages phase; the conference corpus earns its place from P2 onward.</p>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="6-ecosystem">6. Ecosystem<a class="hl" href="#6-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>One item, and it is the productised form of your own capstone.</p>
+<p><strong><code>runc</code> and the OCI Runtime Specification</strong> — <strong>read, do not run.</strong></p>
+<ul>
+<li><strong>Hands-on:</strong> none new. You already built what <code>runc</code> is.</li>
+<li><strong>Internals:</strong> the spec’s <code>config.json</code> is your capstone, written down as a schema, and
+<code>runc</code> is a program that reads it and makes the syscalls you made by hand. Finding each
+of your six steps in it — and then finding four or five things <code>runc</code> does that your
+script does not — is <a href="/k8s-academy/labs/00/22-find-your-container-in-config-json/">the exercise</a>.</li>
+<li><strong>Maturity:</strong> the OCI runtime and image specs are the industry standard; <code>runc</code> is their reference implementation and what containerd (hence Kubernetes’ default path) ultimately calls. This is not a maturity-tier judgement call — it is the floor everything else stands on.</li>
+</ul>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="7-checklist">7. Checklist<a class="hl" href="#7-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete demonstrable outputs. No item says <em>understand</em> or <em>know</em>; each is an artifact, a timed production, or a falsifiable claim.</p>
+<p><strong>Produce from a clean VM, under time:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Two network namespaces pinging across a veth + bridge — <strong>under 5 minutes</strong>, from memory, no notes.</li>
+<li class="task-list-item"><input type="checkbox" disabled> A cgroup that OOMKills a process at a set <code>memory.max</code>, with the proving <code>memory.events</code> line read aloud — <strong>under 3 minutes</strong>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Enter a running container’s five namespaces with <code>nsenter</code> and name what each isolates — <strong>under 2 minutes</strong>.</li>
+</ul>
+<p><strong>Produce as a written artifact:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The completed capstone: the from-scratch container, plus the <code>docker run</code>-flag → primitive mapping table.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The overlay → <code>pivot_root</code> → <code>/</code> arrow diagram from module 0.4, drawn from memory in under 5 minutes.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The seven-namespaces table from module 0.1, each with one thing the namespace hides.</li>
+</ul>
+<p><strong>Falsifiable claims — write the answer, then verify against <code>man</code>/source:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Which <code>memory.events</code> counter proves an OOMKill, and why the host’s <code>free -m</code> did not move.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why a correct <code>pivot_root</code> resists an escape that <code>chroot</code> does not.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Which mount propagation mode makes an in-namespace mount visible on the host, and why <a href="/k8s-academy/phases/08-storage/">P8’s CSI DaemonSet</a> needs it.</li>
+<li class="task-list-item"><input type="checkbox" disabled> What <code>privileged: true</code> grants, in terms of capabilities, device access, and namespaces retained.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why a controller re-reads from cache instead of trusting the event payload (<a href="/k8s-academy/strands/source-reading/#area-0-foundational">controllers.md</a>).</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="8-gate">8. Gate<a class="hl" href="#8-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/01-operate-shallow/">P1</a> when:</p>
+<ol>
+<li><strong>The from-scratch container runs and survives outside verification.</strong> <code>nsenter</code> confirms isolation on every axis, it has a <code>ping</code>-able address, and it can be OOMKilled from the host via its cgroup. This is objective, and it is the phase.</li>
+<li><strong>The <code>docker run</code>-flag mapping is complete and correct.</strong> The standard is that for any container flag a reader names, you can point at the primitive it sets. “I understand containers” is unfalsifiable; “<code>--memory</code> sets <code>memory.max</code> on the process’s cgroup” is either true or it is not.</li>
+<li><strong>No chaos drill remains mysterious.</strong> Specifically 0.C1: if you cannot say which <code>memory.events</code> counter moved and why the host did not notice, <strong>stay in this phase</strong> — a red drill is the one condition permitted to extend a phase without renegotiating the schedule. Every P6 eviction conversation depends on this being reflexive.</li>
+</ol>
+<p>There is no cert and no build-track gate here — this phase has neither. What it has instead is the foundation that makes the next ten months legible: when P2 says “the kubelet undoes a <code>PodKill</code> on a static pod,” or P7 says “the CNI just wired a veth into a bridge,” or P8 says “the mount has to propagate back to the host,” none of it will be new mechanism. It will be this phase, named.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

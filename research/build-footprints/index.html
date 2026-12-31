@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Build footprints — how much RAM does compiling an artifact actually need? · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#results">Results</a></li><li class="d2"><a href="#three-things-an-estimate-would-have-got-wrong">Three things an estimate would have got wrong</a></li><li class="d2"><a href="#consequences">Consequences</a></li><li class="d2"><a href="#caveats">Caveats</a></li><li class="d2"><a href="#reproducing">Reproducing</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Research</b><a href="https://github.com/k3ii/k8s-academy/blob/main/research/build-footprints/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Build footprints — how much RAM does compiling an artifact actually need?</h1></div><div class="prose"><p>Measured for <a href="https://github.com/k3ii/k8s-academy/issues/12">#12</a>, because <code>forge</code>’s sizing
+depends on it and an estimate would have been wrong in three separate ways.</p>
+<h2 id="results">Results<a class="hl" href="#results" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><code>CGO_ENABLED=0 GOOS=linux GOARCH=amd64</code>, <code>-p 2</code> (matching <code>forge</code>’s two cores), Go 1.26.5,
+darwin/arm64 host cross-compiling.</p>
+<table>
+<thead>
+<tr>
+<th>Build</th>
+<th>Cache</th>
+<th>Peak aggregate RSS</th>
+<th>Wall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>controller-runtime manager + webhook</td>
+<td>cold</td>
+<td><strong>564 MiB</strong></td>
+<td>43s</td>
+</tr>
+<tr>
+<td><code>k8s.io/kubernetes/cmd/kube-scheduler</code></td>
+<td>cold</td>
+<td>1076 MiB — <em>undercounted, see below</em></td>
+<td>64s</td>
+</tr>
+<tr>
+<td><code>kube-scheduler</code>, link step only, DWARF kept</td>
+<td>warm</td>
+<td><strong>1535 MiB</strong></td>
+<td>5s</td>
+</tr>
+<tr>
+<td><code>kube-scheduler</code>, link only, <code>-ldflags="-s -w"</code></td>
+<td>warm</td>
+<td>1177 MiB</td>
+<td>3s</td>
+</tr>
+</tbody>
+</table>
+<p><code>GOGC</code> sweep, link step, DWARF kept:</p>
+<table>
+<thead>
+<tr>
+<th><code>GOGC</code></th>
+<th>Peak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 (default)</td>
+<td>1510 / 1535 MiB across two runs</td>
+</tr>
+<tr>
+<td>50</td>
+<td><strong>1352 MiB</strong></td>
+</tr>
+<tr>
+<td>25</td>
+<td>1426 MiB — worse than 50</td>
+</tr>
+</tbody>
+</table>
+<h2 id="three-things-an-estimate-would-have-got-wrong">Three things an estimate would have got wrong<a class="hl" href="#three-things-an-estimate-would-have-got-wrong" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>The link is the peak, not the compile fan-out.</strong> The cold 1076 MiB figure is simply wrong:
+sampling at 1Hz across a 64-second build missed a spike lasting a few seconds. Re-sampled at
+5Hz against a warm cache, where nothing but the link runs, it is 1535 MiB.</p>
+<p><strong><code>/usr/bin/time -l</code> is the wrong instrument.</strong> It reports the largest single child’s RSS. A Go
+build forks dozens of <code>compile</code> processes and what OOMs a small guest is the <em>sum</em>, so the
+scripts here sample aggregate RSS across the whole toolchain process tree.</p>
+<p><strong>Neither <code>-p</code> nor <code>GOGC</code> is a lever.</strong> The link is one process, so build parallelism cannot
+reduce it, and the linker’s <em>live</em> set is the constraint rather than uncollected garbage —
+<code>GOGC=50</code> buys ~10% and <code>GOGC=25</code> gives some of it back. Run-to-run spread at identical
+settings is ~25 MiB, so none of this is a number to cut fine.</p>
+<h2 id="consequences">Consequences<a class="hl" href="#consequences" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Only P5’s two artifacts link against <code>k8s.io/kubernetes</code>; the other nine are the 564 MiB shape
+or smaller. So <code>forge</code> runs at 1536MB and is resized to 2560MB for P5’s build modules only.</p>
+<h2 id="caveats">Caveats<a class="hl" href="#caveats" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Measured cross-compiling from darwin/arm64. A native linux/amd64 link could differ, though not
+by the ~400 MiB that would change any conclusion. The P5 plugin builds against
+<code>kubernetes-sigs/scheduler-plugins</code>, whose output <em>is</em> a <code>kube-scheduler</code> with extra plugins
+over the same staging-repo module graph — so <code>cmd/kube-scheduler</code> is the right proxy, and if
+anything a slight underestimate.</p>
+<p><strong>Still to measure:</strong> the native link peak on <code>forge</code> itself, before P5 begins. If it exceeds
+~2.2GB the 2560MB resize is not enough and <code>-ldflags="-s -w"</code> becomes mandatory.</p>
+<h2 id="reproducing">Reproducing<a class="hl" href="#reproducing" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>./build-rss.sh &#x3C;label> &#x3C;dir> &#x3C;target> [parallelism]   # whole build, aggregate RSS</span></span>
+<span class="line"><span>./link-peak.sh &#x3C;dir> &#x3C;target> &#x3C;ldflags> &#x3C;label>       # link step only</span></span>
+<span class="line"><span>./gogc-peak.sh &#x3C;dir> &#x3C;target> &#x3C;GOGC> &#x3C;probe>          # GOGC sweep</span></span></code></pre>
+<p><code>ctrlrt-proxy.go.txt</code> is the controller-runtime shape-proxy: a manager with a reconciler and a
+webhook server, i.e. the import graph a <code>kubebuilder</code> scaffold produces. Drop it into a module
+as <code>main.go</code> and <code>go mod tidy</code>.</p>
+<p>The <code>-ldflags "-X=main.probe=..."</code> argument in the link scripts exists to defeat the build
+cache, so each run actually links instead of returning a cached binary.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

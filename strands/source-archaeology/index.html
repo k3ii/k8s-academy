@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Source archaeology · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/strands/" style="color:inherit">Strands</a><span>7</span></div><ol><li><a href="/k8s-academy/strands/build-mechanics/" class>Build mechanics</a></li><li><a href="/k8s-academy/strands/certs/" class>Certification</a></li><li><a href="/k8s-academy/strands/chaos/" class>Chaos</a></li><li><a href="/k8s-academy/strands/lab-topologies/" class>Lab topologies</a></li><li><a href="/k8s-academy/strands/source-archaeology/" class="on">Source archaeology</a></li><li><a href="/k8s-academy/strands/source-reading/" class>Source reading</a></li><li><a href="/k8s-academy/strands/talks/" class>Talks</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#which-phase-uses-this">Which phase uses this</a></li><li class="d2"><a href="#the-method">The method</a></li><li class="d3"><a href="#1-search-for-the-symbol-not-the-path">1. Search for the symbol, not the path</a></li><li class="d3"><a href="#2-git-log-follow-where-did-this-file-go">2. git log --follow — where did this file go</a></li><li class="d3"><a href="#3-diff-filterd-when-was-this-deleted-and-by-whom">3. --diff-filter=D — when was this deleted, and by whom</a></li><li class="d3"><a href="#4-the-pickaxe-where-did-this-code-go">4. The pickaxe — where did this code go</a></li><li class="d3"><a href="#5-github-blame-walked-backwards">5. GitHub blame, walked backwards</a></li><li class="d3"><a href="#a-note-on-cloning-kk-for-this">A note on cloning k/k for this</a></li><li class="d2"><a href="#dating-a-feature-not-just-a-path">Dating a feature, not just a path</a></li><li class="d2"><a href="#the-seven-known-moves">The seven known moves</a></li><li class="d2"><a href="#drills">Drills</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Strand</b><a href="https://github.com/k3ii/k8s-academy/blob/main/strands/source-archaeology.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Source archaeology</h1></div><div class="prose"><p>Every file path in this repository is a claim, and every claim has an expiry date. This
+document teaches you the skill for checking one. It also lists the paths that are already
+known to have moved.</p>
+<p><strong>The problem is not that paths move. The problem is that stale paths fail silently.</strong> Take a
+blog post from 2021 that says “the scheduling queue lives in
+<code>pkg/scheduler/internal/queue/</code>”. That sentence does not error. It sends the reader to a
+directory that no longer exists. The most common response is to conclude that the subsystem
+was removed. The worse response is to find a <em>similar</em> file and read the wrong thing. Most of
+the Kubernetes-internals writing on the internet was accurate when it was published, and that
+is exactly why it is so convincing now.</p>
+<p>So here is the rule. <strong>Never trust a path without being able to date it.</strong> That rule includes
+the roughly 180 paths in <a href="/k8s-academy/strands/source-reading/"><code>source-reading.md</code></a>. That document was verified
+against <code>kubernetes/kubernetes@master</code> on 2026-08-17, and it began to rot immediately after.</p>
+<h2 id="which-phase-uses-this">Which phase uses this<a class="hl" href="#which-phase-uses-this" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Occasion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P2 — etcd</td>
+<td>The <code>mvcc/</code> move in etcd, and the extraction of the Raft library into a separate repo. That pair confuses anyone who reads older etcd material.</td>
+</tr>
+<tr>
+<td>P3 — API machinery</td>
+<td><code>cacher.go</code> became a package. Also, <code>contributors/devel</code> lives in a <em>different repo</em> than everyone cites.</td>
+</tr>
+<tr>
+<td>P5 — Scheduler</td>
+<td>Two moves inside the scheduler in living memory. One of them removed a version segment that older code samples still import.</td>
+</tr>
+<tr>
+<td>P7 — Networking</td>
+<td>kube-proxy grew a third backend, and it lost its first one.</td>
+</tr>
+<tr>
+<td>P8 — Storage</td>
+<td><code>pkg/controller/volume/scheduling/</code> no longer exists, and the reason that it moved <em>is</em> the delayed-binding lesson.</td>
+</tr>
+</tbody>
+</table>
+<p>The shape recurs: <strong>a path move is usually a design decision that leaves a trace.</strong> Delayed
+volume binding was not relocated for tidiness. It moved out of the controller manager and
+into the scheduler, because the decision has to be made where the node is chosen. Reading the
+commit that moved it is reading the argument.</p>
+<p><a id="method"></a></p>
+<h2 id="the-method">The method<a class="hl" href="#the-method" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Five techniques, in the order that you usually reach for them.</p>
+<h3 id="1-search-for-the-symbol-not-the-path">1. Search for the symbol, not the path<a class="hl" href="#1-search-for-the-symbol-not-the-path" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>This is the highest-yield move, and it is the one that people skip. Function names and type
+names survive refactors far more often than directory layouts do. Here is why. Renaming a
+symbol breaks compilation across the tree, and moving a package breaks nothing that a
+reviewer will notice.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'func (sched \*Scheduler) scheduleOne'</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">      # in a clone</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'type PriorityQueue struct'</span></span></code></pre>
+<p>If GitHub code search is quicker for you, then use it. It is the same idea. Fall back to
+history only when the symbol has genuinely gone.</p>
+<h3 id="2-git-log-follow-where-did-this-file-go">2. <code>git log --follow</code> — where did this file go<a class="hl" href="#2-git-log-follow-where-did-this-file-go" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> log</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --follow</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --oneline</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pkg/scheduler/internal/queue/scheduling_queue.go</span></span></code></pre>
+<p><code>--follow</code> tracks the file across renames, so the log continues past the move. Learn its
+limitation now, rather than discovering it later. It follows <strong>one</strong> path. So if a directory
+was split across several new packages, then it shows you one of the pieces only.</p>
+<h3 id="3-diff-filterd-when-was-this-deleted-and-by-whom">3. <code>--diff-filter=D</code> — when was this deleted, and by whom<a class="hl" href="#3-diff-filterd-when-was-this-deleted-and-by-whom" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> log</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --diff-filter=D</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --oneline</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pkg/controller/volume/scheduling/</span></span></code></pre>
+<p>The commit that deleted a path is the best single document about where its responsibility
+went. The reason is that the PR that it belongs to had to justify the move. <strong>Read the commit
+message, and then read the PR.</strong> Use <code>gh pr list --search &#x3C;sha></code>, or use the commit page in
+the GitHub UI, which links the PR.</p>
+<h3 id="4-the-pickaxe-where-did-this-code-go">4. The pickaxe — where did this code go<a class="hl" href="#4-the-pickaxe-where-did-this-code-go" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> log</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -S</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'FindPodVolumes'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --oneline</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">            # commits changing the count of a string</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> log</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -G</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'volumeBinding.*Filter'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --oneline</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">     # same, but a regex on the diff</span></span></code></pre>
+<p><code>-S</code> is the tool for one job: this function existed, it does not exist now, and you want the
+commit that moved it. This is how you rescue a symbol search that came back empty. <code>-S</code> looks
+inside historical diffs, rather than inside the current tree.</p>
+<h3 id="5-github-blame-walked-backwards">5. GitHub blame, walked backwards<a class="hl" href="#5-github-blame-walked-backwards" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Open any file view, and select <strong>Blame</strong>. Then use the “View blame prior to this change”
+arrow beside a hunk. This is the interactive form of techniques 3 and 4, and it is often
+faster for a single line than composing the right <code>git log</code> is. It is also the only one of
+the five techniques that works without a clone.</p>
+<p><a id="clone"></a></p>
+<h3 id="a-note-on-cloning-kk-for-this">A note on cloning k/k for this<a class="hl" href="#a-note-on-cloning-kk-for-this" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Archaeology needs <strong>history</strong>. So <code>--depth 1</code> is exactly the wrong shortcut, because it makes
+techniques 2, 3 and 4 impossible. But a full k/k clone is large enough to matter on a 25G
+build guest. The right compromise is a <strong>blobless</strong> clone:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clone</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --filter=blob:none</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> https://github.com/kubernetes/kubernetes.git</span></span></code></pre>
+<p>You get the full commit history and the full tree history. File contents are fetched lazily,
+on checkout or on demand. <code>git log</code>, <code>--follow</code>, <code>--diff-filter</code> and blame all work. <code>-S</code> and
+<code>-G</code> fetch blobs as they scan, so they are slower the first time. Keep the clone on
+<a href="/k8s-academy/strands/build-mechanics/#forge"><code>forge</code></a>, so that it survives lab teardowns. Remember also that it
+counts against that guest’s 25G, alongside <code>GOMODCACHE</code>.</p>
+<p><a id="kep-status"></a></p>
+<h2 id="dating-a-feature-not-just-a-path">Dating a feature, not just a path<a class="hl" href="#dating-a-feature-not-just-a-path" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The same skepticism applies to maturity claims, and there is one specific trap.</p>
+<p><strong>A KEP’s <code>status:</code> field lags reality, and sometimes it just stays wrong.</strong> KEP-268, which
+covers priority and preemption, has been GA for years. Its <code>kep.yaml</code> still reads
+<code>implementable</code>. Nothing forces an author to return and update that field after graduation.
+So <code>status:</code> records what the <em>proposal</em> was, and not what shipped.</p>
+<p>Here are better signals, in descending order of reliability.</p>
+<ol>
+<li><strong>The served API version.</strong> If the type is in <code>v1</code>, then that is not an opinion. A feature
+that is still behind <code>v1beta1</code> has not graduated, whatever any document claims.</li>
+<li><strong>The feature gate’s own entry</strong> in <code>pkg/features/kube_features.go</code>. It records the stage,
+and the version in which the gate reached that stage. It also tells you whether the gate
+still exists at all. A gate that has been <em>removed</em> is the strongest possible GA signal,
+because the code path is now unconditional.</li>
+<li><strong>The KEP’s <code>milestone:</code> and <code>latest-milestone:</code> fields.</strong> They are maintained more often
+than <code>status:</code> is.</li>
+<li><strong>The release CHANGELOG</strong> for the version in question. Search it for the KEP number.</li>
+</ol>
+<p>Only after those four signals does the prose of the KEP matter. And when the prose and the
+status field disagree, <strong>trust the content over the status field</strong>, per
+<a href="/k8s-academy/strands/source-reading/#soft-spots"><code>source-reading.md</code></a>.</p>
+<p><a id="stale-paths"></a></p>
+<h2 id="the-seven-known-moves">The seven known moves<a class="hl" href="#the-seven-known-moves" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>These were verified on <strong>2026-08-17</strong>, against the trees named in the header of
+<a href="/k8s-academy/strands/source-reading/"><code>source-reading.md</code></a>. Each move invalidates a large body of third-party
+material, so each one is worth recognising on sight.</p>
+<table>
+<thead>
+<tr>
+<th>Was</th>
+<th>Is</th>
+<th>What it breaks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pkg/scheduler/internal/queue/</code></td>
+<td><strong><code>pkg/scheduler/backend/queue/</code></strong></td>
+<td>Nearly every scheduler-internals article written before the move.</td>
+</tr>
+<tr>
+<td><code>pkg/scheduler/framework/v1alpha1/</code></td>
+<td><strong><code>pkg/scheduler/framework/</code></strong> — no version segment</td>
+<td>Framework-plugin tutorials. It breaks their <em>import paths</em>, so the sample code does not compile.</td>
+</tr>
+<tr>
+<td><code>pkg/controller/volume/scheduling/</code></td>
+<td><strong><code>pkg/scheduler/framework/plugins/volumebinding/</code></strong> — the old path is gone entirely</td>
+<td>Delayed-binding explanations that place the logic in the controller manager. The move is the lesson: the decision belongs where the node is picked.</td>
+</tr>
+<tr>
+<td><code>staging/src/k8s.io/apiserver/pkg/storage/cacher.go</code></td>
+<td><strong><code>.../storage/cacher/</code></strong> — a package, split across <code>cacher.go</code>, <code>watch_cache.go</code> and <code>delegator.go</code></td>
+<td>Watch-cache walkthroughs that cite line numbers in a single file.</td>
+</tr>
+<tr>
+<td>etcd <code>mvcc/</code></td>
+<td><strong><code>server/storage/mvcc/</code></strong></td>
+<td>Most etcd storage-layer writing.</td>
+</tr>
+<tr>
+<td>The Raft library inside <code>etcd-io/etcd</code></td>
+<td><strong>its own repo, <code>etcd-io/raft</code></strong></td>
+<td>Anything that expects to read Raft and etcd’s storage in one clone. It is two clones now.</td>
+</tr>
+<tr>
+<td><code>pkg/proxy/userspace</code></td>
+<td><strong>gone</strong> — there are three backends now: <code>iptables</code>, <code>ipvs</code> and <code>nftables</code></td>
+<td>Comparisons framed as “userspace vs iptables”, which is most of the historical kube-proxy corpus.</td>
+</tr>
+</tbody>
+</table>
+<p>There is one more case. It is not a move, but a repo confusion, and it produces the same dead
+end:</p>
+<blockquote>
+<p><strong><code>contributors/devel/</code> and the API conventions doc live in
+<a href="https://github.com/kubernetes/community"><code>kubernetes/community</code></a>, and not in
+<code>kubernetes/kubernetes</code>.</strong> This is the most common miscitation in the ecosystem. There is
+more. <code>contributors/design-proposals/</code> in that repo is now a stub README. The real corpus
+is a separate repo,
+<a href="https://github.com/kubernetes/design-proposals-archive"><code>kubernetes/design-proposals-archive</code></a>.</p>
+</blockquote>
+<p><strong>This table is expected to grow.</strong> When a path in
+<a href="/k8s-academy/strands/source-reading/"><code>source-reading.md</code></a> turns out to be stale, the fix is two edits in one
+commit: correct the path there, and add a row here. That practice is what keeps the strand
+docs living, instead of turning them into a second frozen record. See
+<a href="/k8s-academy/strands/#provenance"><code>README.md</code></a>.</p>
+<p><a id="drills"></a></p>
+<h2 id="drills">Drills<a class="hl" href="#drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Each drill is short and self-contained. Each one produces an answer that you can check
+against the table above, so a wrong method is visible immediately.</p>
+<ol>
+<li><strong>Find the commit that deleted <code>pkg/controller/volume/scheduling/</code></strong>, and read its PR
+description. Then state, in one sentence, why the code moved into the scheduler. Use
+technique 3, and then read the PR. This drill belongs to P8, and it is the cheapest
+possible introduction to delayed binding.</li>
+<li><strong>Date the scheduler-queue move.</strong> Which release first shipped
+<code>pkg/scheduler/backend/queue/</code>? Answer the question two ways, with <code>--follow</code> and with the
+CHANGELOG. Then note which way was faster.</li>
+<li><strong>Pickaxe a symbol that you cannot find.</strong> Pick any function that a pre-2023 scheduler or
+storage article names, and that is not in the tree today. Then use <code>git log -S</code> to find
+where it went. If it was renamed rather than moved, then technique 1 on the <em>new</em> name
+should confirm that.</li>
+<li><strong>Catch a KEP status field lying.</strong> Verify for yourself that KEP-268 reads <code>implementable</code>.
+Then establish its real maturity from the served API version and from the feature gate.
+This drill exists to teach distrust of the one field that is most convenient to quote.</li>
+<li><strong>Walk one line of <code>cacher.go</code> backwards</strong> with GitHub blame, until the line is in the
+pre-split single file. The point of the drill is the arrow, and not the line.</li>
+</ol>
+<p>A drill is passed when the answer is a <strong><code>file:line</code> or a commit sha</strong>. A hostile reader must
+be able to check that answer and find it wrong. This is the same standard that the tier-2
+gates of the build track use. See <a href="/k8s-academy/strands/build-mechanics/#gates"><code>build-mechanics.md</code></a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

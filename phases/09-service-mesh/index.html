@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 9 — Service mesh &amp; L7 · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class="on">Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-91-envoys-object-model-before-any-mesh-3-days">Module 9.1 — Envoy’s object model, before any mesh (~3 days)</a></li><li class="d3"><a href="#module-92-sidecar-interception-the-iptables-rules-4-days">Module 9.2 — Sidecar interception: the iptables rules (~4 days)</a></li><li class="d3"><a href="#module-93-xds-and-the-config-dump-4-days">Module 9.3 — xDS and the config dump (~4 days)</a></li><li class="d3"><a href="#module-94-mtls-and-workload-identity-3-days">Module 9.4 — mTLS and workload identity (~3 days)</a></li><li class="d3"><a href="#module-95-ambient-mode-and-linkerd-by-contrast-3-days">Module 9.5 — Ambient mode, and Linkerd by contrast (~3 days)</a></li><li class="d2"><a href="#3-chaos-drills">3. Chaos drills</a></li><li class="d2"><a href="#4-talks">4. Talks</a></li><li class="d2"><a href="#5-ecosystem">5. Ecosystem</a></li><li class="d2"><a href="#6-capstone">6. Capstone</a></li><li class="d2"><a href="#7-checklist">7. Checklist</a></li><li class="d2"><a href="#8-gate">8. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/09-service-mesh.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 9 — Service mesh &amp; L7</h1></div><div class="prose"><blockquote>
+<p><strong>2–3 weeks.</strong> The honest note first: this is the <strong>least load-bearing phase for control-plane mastery</strong> and the second-cheapest to cut (<a href="https://github.com/k3ii/k8s-academy/issues/10">#10</a>). Istio teaches <strong>Envoy and xDS</strong>, not Kubernetes internals — the apiserver, scheduler, kubelet and CNI you spent eight phases inside are all <em>below</em> the mesh, untouched by it. Walk it for the one thing it teaches that nothing else does: how an L7 proxy is spliced transparently into a running pod, and what that costs. If time is short, this is where it comes from.
+The range is planning information. <strong>The gate at the bottom decides when the phase is finished.</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><a href="/k8s-academy/phases/07-networking/">P7 Networking</a> — the mesh is <code>iptables</code>/<code>netfilter</code> redirection into a userspace proxy; without P7’s <code>syncProxyRules</code> and <code>netns</code> fluency the interception rules are unreadable. <a href="/k8s-academy/phases/04-controllers/">P4 Controllers</a> — <code>istiod</code> is a controller that watches the API and pushes config, and xDS is its reconcile loop over gRPC.</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td><a href="/k8s-academy/phases/12-gitops-platform/">P12</a>’s progressive-delivery module — Flagger drives metric-based canaries <strong>through this mesh</strong>; without a mesh it degrades to blunt <code>maxSurge</code> rollouts. Cutting P9 partially guts that module (<a href="https://github.com/k3ii/k8s-academy/issues/10">#10</a>).</td>
+</tr>
+<tr>
+<td><strong>Source</strong></td>
+<td><strong>No k/k area</strong> — like <a href="/k8s-academy/phases/00-linux-primitives/">P0</a>, the source is not the Kubernetes tree. Here it is a <strong>live sidecar</strong>: the <code>iptables-save</code> output inside a real pod and the Envoy <code>/config_dump</code>, read against Envoy’s own architecture docs. The “file:line” the capstone demands is a line of a config dump you can re-pull, not a path in <code>k/k</code>.</td>
+</tr>
+<tr>
+<td><strong>Build track</strong></td>
+<td><strong>None</strong> (<a href="/k8s-academy/strands/build-mechanics/#artifact-table">build mechanics</a> lists no P9 artifact). The <em>Build Your Own Envoy Control Plane</em> talk is an optional stretch, not a required artifact — this phase reads a config plane, it does not ship one.</td>
+</tr>
+<tr>
+<td><strong>Lab</strong></td>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, <strong>everything else torn down — a big rock.</strong> <code>istiod</code>’s chart default is <strong>un-installable as shipped here</strong>; it needs an explicit request override, which is itself the phase’s first lesson about what a mesh costs.</td>
+</tr>
+<tr>
+<td><strong>Labs</strong></td>
+<td><a href="/k8s-academy/labs/09/"><code>labs/09/</code></a> — 25 exercises, in order. Three of them need no cluster at all, and the index gives the point the topology arrives and the point it goes.</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/talks/#mesh">talks</a> · <a href="/k8s-academy/strands/chaos/#principle">chaos</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every one is falsifiable — an artifact, a timed production, or a claim a hostile reader could check against a live cluster or a config dump. <em>understand</em> and <em>know</em> appear nowhere.</p>
+<p>By the end you can:</p>
+<ol>
+<li><strong>Read a live sidecar’s <code>iptables-save</code></strong> and name which rules redirect inbound (→ 15006) and outbound (→ 15001) traffic into Envoy, mapping each rule to the <code>istio-init</code> container’s args.</li>
+<li><strong>Walk one request through a config dump</strong> — listener → filter chain → route → cluster → endpoint — pointing at each object in the JSON.</li>
+<li><strong>Explain the four xDS resource types</strong> (LDS/RDS/CDS/EDS) and the version/ACK semantics, tracing one Service from its listener to its EDS endpoints in <em>your own</em> dump.</li>
+<li><strong>Kill <code>istiod</code></strong> and state, from observation, exactly what breaks and what keeps serving — the control-plane/data-plane separation the mesh exists to demonstrate.</li>
+<li><strong>Decode the SPIFFE identity</strong> in a sidecar’s certificate SAN, flip <code>PeerAuthentication</code> to <code>STRICT</code>, and observe plaintext rejected at the mesh boundary.</li>
+<li><strong>Contrast sidecar and ambient interception</strong> — where redirection happens (per-pod <code>iptables</code> vs node <code>ztunnel</code>) and where L7 lives (in-pod Envoy vs a waypoint proxy).</li>
+<li><strong>State plainly what this phase did not teach</strong> — Envoy and xDS, not Kubernetes internals — and why the mesh is the second-cheapest phase to cut.</li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>There is no reading list from the corpus here — the “source” is a running sidecar and Envoy’s own docs. The rule is still archaeology-grade: <strong>every claim resolves to a line of a config dump or an <code>iptables</code> rule a hostile reader could re-derive</strong>, never “the mesh handles it.”</p>
+<p><a id="m9-1"></a></p>
+<h3 id="module-91-envoys-object-model-before-any-mesh-3-days">Module 9.1 — Envoy’s object model, before any mesh (~3 days)<a class="hl" href="#module-91-envoys-object-model-before-any-mesh-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>You cannot read a config dump without the object model, so it comes first, from Envoy’s docs and the Klein talk — no Istio yet, and for these three days no cluster either.</p>
+<p><strong>Read</strong> — Envoy’s architecture docs (listeners, filter chains, clusters, endpoints, and the threading model) alongside the <em>Envoy Internals Deep Dive</em> talk.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> trace a single connection through the four objects — <strong>listener → filter chain → cluster → endpoint</strong>. Which object picks the upstream, and which one terminates the downstream connection? Name the doc section.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/09/01-four-objects-in-a-file-you-typed/">The four objects, in a file you typed</a> · <a href="/k8s-academy/labs/09/02-a-dump-with-nothing-pushed-into-it/">A dump with nothing pushed into it</a> · <a href="/k8s-academy/labs/09/03-which-object-owns-the-failure/">Which object owns the failure</a></p>
+<hr>
+<p><a id="m9-2"></a></p>
+<h3 id="module-92-sidecar-interception-the-iptables-rules-4-days">Module 9.2 — Sidecar interception: the <code>iptables</code> rules (~4 days)<a class="hl" href="#module-92-sidecar-interception-the-iptables-rules-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>The entire internals payload.</strong> Istio goes on in <strong>sidecar mode</strong> — the only mode with a pod whose interception you can read directly. The install is where the phase’s footprint problem becomes concrete rather than predicted, and the exercises resolve it before they inject anything.</p>
+<blockquote>
+<p><strong>Question to answer from the source (the live pod):</strong> which chain redirects <strong>inbound</strong> vs <strong>outbound</strong>, and which ports/UIDs are <em>excluded</em> from redirection so that Envoy’s own traffic doesn’t loop? Cite the rule.</p>
+</blockquote>
+<blockquote>
+<p><strong>Question to answer from the cluster:</strong> the pod has two containers and the Deployment’s template has one. Which object rewrote it, and what happens to a pod created while that object’s backend is gone? The second half is <a href="#m9-3">module 9.3</a>’s drill, predicted here.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/09/04-the-request-that-does-not-fit/">The request that does not fit</a> · <a href="/k8s-academy/labs/09/05-a-pod-the-webhook-rewrote/">A pod the webhook rewrote</a> · <a href="/k8s-academy/labs/09/06-interception-reduced-to-netfilter/">Interception reduced to netfilter</a> · <a href="/k8s-academy/labs/09/07-the-uid-that-breaks-the-loop/">The UID that breaks the loop</a> · <a href="/k8s-academy/labs/09/08-9c1-a-port-outside-the-mesh/">9.C1 — a port outside the mesh</a></p>
+<hr>
+<p><a id="m9-3"></a></p>
+<h3 id="module-93-xds-and-the-config-dump-4-days">Module 9.3 — xDS and the config dump (~4 days)<a class="hl" href="#module-93-xds-and-the-config-dump-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>istiod</code> is a controller; xDS is how it pushes state to the data plane. Read the result, not the magic. The endpoints at the far end are <a href="/k8s-academy/phases/07-networking/">P7</a>’s <code>EndpointSlice</code> data, now consumed by a second reader.</p>
+<blockquote>
+<p><strong>Question to answer from the source (the dump):</strong> find the <code>version_info</code>/<code>nonce</code> on one resource type. What does Envoy send back to <code>istiod</code> to <strong>ACK</strong> a push, and what happens to the version on a NACK? Cite the field in the dump.</p>
+</blockquote>
+<blockquote>
+<p><strong>Question to answer by counting:</strong> one Service produces objects of how many resource types, and which of those types moves when you only change the <em>number</em> of pods behind it? The answer is what makes EDS a separate stream rather than a field.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/09/09-the-same-dump-now-dynamic/">The same dump, now dynamic</a> · <a href="/k8s-academy/labs/09/10-one-service-four-resource-types/">One Service, four resource types</a> · <a href="/k8s-academy/labs/09/11-an-ack-and-a-nack/">An ACK and a NACK</a> · <a href="/k8s-academy/labs/09/12-a-scale-event-is-one-resource-type/">A scale event is one resource type</a> · <a href="/k8s-academy/labs/09/13-9c4-a-delay-you-declared/">9.C4 — a delay you declared</a> · <a href="/k8s-academy/labs/09/14-9c3-istiod-killed-and-the-planes-come-apart/">9.C3 — <code>istiod</code> killed, and the planes come apart</a></p>
+<hr>
+<p><a id="m9-4"></a></p>
+<h3 id="module-94-mtls-and-workload-identity-3-days">Module 9.4 — mTLS and workload identity (~3 days)<a class="hl" href="#module-94-mtls-and-workload-identity-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The security payload — the part <a href="/k8s-academy/phases/10-security/">P10</a> builds on.</p>
+<blockquote>
+<p><strong>Question to answer from the source (the cert):</strong> what is the exact SPIFFE URI, and which Kubernetes object (not the IP) does each path segment name? Where did the cert come from, and what rotates it?</p>
+</blockquote>
+<blockquote>
+<p><strong>Question to answer from the listener:</strong> <code>STRICT</code> is enforced by <em>removing</em> something from the inbound listener rather than by adding a check. What is removed, and what does the client see because of it? Then: which addresses is <code>STRICT</code> actually a statement about? One of the four probes in <a href="/k8s-academy/labs/09/17-the-boundary-is-the-netns/">the boundary exercise</a> succeeds in plaintext under <code>STRICT</code>, and the reason it does is <a href="/k8s-academy/phases/10-security/">P10</a>’s opening, not this phase’s.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/09/15-a-certificate-that-names-a-serviceaccount/">A certificate that names a ServiceAccount</a> · <a href="/k8s-academy/labs/09/16-strict-and-the-plaintext-refused/"><code>STRICT</code>, and the plaintext refused</a> · <a href="/k8s-academy/labs/09/17-the-boundary-is-the-netns/">The boundary is the netns</a> · <a href="/k8s-academy/labs/09/18-9c2-a-root-that-no-longer-signs/">9.C2 — a root that no longer signs</a></p>
+<hr>
+<p><a id="m9-5"></a></p>
+<h3 id="module-95-ambient-mode-and-linkerd-by-contrast-3-days">Module 9.5 — Ambient mode, and Linkerd by contrast (~3 days)<a class="hl" href="#module-95-ambient-mode-and-linkerd-by-contrast-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Ambient second — the sidecar-free architecture, <strong>and the OOM escape hatch</strong> when per-pod Envoys won’t fit. The module opens by measuring the thing ambient is an escape from, on a node small enough that the measurement has an end.</p>
+<p><strong>Watch</strong> — <em>Life of a Packet: Ambient Edition</em>, against what you observe on your own node rather than against its slides.</p>
+<p><strong>Read-and-contrast (never install)</strong> — Linkerd’s micro-proxy (<code>linkerd2-proxy</code>, Rust, not Envoy). It <strong>cannot coexist with Istio on this node</strong> (<a href="https://github.com/k3ii/k8s-academy/issues/6">#6</a>), so it is read, not run: what does a purpose-built L7 proxy give up versus Envoy’s generality, and what does it win (footprint)?</p>
+<blockquote>
+<p><strong>Question to answer from observation:</strong> in ambient, where is the packet redirected and by what — contrasted with module 9.2’s per-pod rules? What did moving interception to the node <em>remove</em> from every pod, and what is now holding the pod’s sockets?</p>
+</blockquote>
+<blockquote>
+<p><strong>Question to answer from the policy:</strong> an L7 rule in a namespace with no L7 proxy in the path — does it fail open or closed? Record what your version did rather than what the docs say it should, then remove the proxy again and find the object that reports the loss. Nothing does.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/09/19-what-a-sidecar-costs/">What a sidecar costs</a> · <a href="/k8s-academy/labs/09/20-a-namespace-with-no-sidecars/">A namespace with no sidecars</a> · <a href="/k8s-academy/labs/09/21-the-same-curve-flat/">The same curve, flat</a> · <a href="/k8s-academy/labs/09/22-the-waypoint-l7-policy-needs/">The waypoint an L7 policy needs</a> · <a href="/k8s-academy/labs/09/23-the-waypoint-removed-and-the-silence/">The waypoint removed, and the silence</a> · <a href="/k8s-academy/labs/09/24-linkerd-read-and-never-installed/">Linkerd read and never installed</a></p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="3-chaos-drills">3. Chaos drills<a class="hl" href="#3-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Anchored in <a href="/k8s-academy/strands/chaos/#principle"><code>chaos.md#principle</code></a>. The twist this phase: <strong>the data plane is itself a fault injector</strong> — Envoy’s fault filter means the mesh injects its own L7 faults (delay, abort) declaratively, so drill 9.C4 needs no external tool. The other three attack the mesh’s own guarantees.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>What you must produce afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9.C1</td>
+<td><a href="/k8s-academy/labs/09/08-9c1-a-port-outside-the-mesh/"><strong>Bypass interception</strong></a></td>
+<td>The app traffic flowing outside the mesh, the missing <code>REDIRECT</code> rule that let it, and the header that stopped arriving because of it</td>
+</tr>
+<tr>
+<td>9.C2</td>
+<td><a href="/k8s-academy/labs/09/18-9c2-a-root-that-no-longer-signs/"><strong>Break mTLS trust</strong></a></td>
+<td>Two workloads holding certificates from two different roots, and which half of the pair stopped working — recorded as observed, because the direction is version-dependent</td>
+</tr>
+<tr>
+<td>9.C3</td>
+<td><a href="/k8s-academy/labs/09/14-9c3-istiod-killed-and-the-planes-come-apart/"><strong>Kill <code>istiod</code></strong></a></td>
+<td>Existing traffic still flowing, a new Service that never reaches the dump, and a pod that cannot be created at all — the two planes, separated, plus the seam that is neither</td>
+</tr>
+<tr>
+<td>9.C4</td>
+<td><a href="/k8s-academy/labs/09/13-9c4-a-delay-you-declared/"><strong>Inject an L7 fault</strong></a></td>
+<td>A declarative delay applied by Envoy’s fault filter, found in the config dump — and the filter shown to have been in the chain before you declared anything</td>
+</tr>
+</tbody>
+</table>
+<p>All four are by-hand or mesh-native, so <strong>no chaos tooling is installed this phase</strong> — which is also the only reason the mesh fits. 9.C1 and 9.C2 stay by-hand because reading the broken rule <em>is</em> the lesson; 9.C4 is mesh-native because the point is that the proxy you’re studying is also a chaos engine.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="4-talks">4. Talks<a class="hl" href="#4-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Full entries under <a href="/k8s-academy/strands/talks/#mesh">Service mesh internals</a>.</p>
+<ul>
+<li><strong>★ Envoy Internals Deep Dive</strong> (Klein, EU 2018) — explicitly advanced, from Envoy’s creator: the threading model and the <strong>listener → filter chain → cluster → endpoint</strong> object model. <strong>The prerequisite for reading any config dump</strong> — watch it before module 9.1, not after.</li>
+<li><strong>★ Life of a Packet: Ambient Edition</strong> (Howard &#x26; Mattix, NA 2024) — a packet traced through ambient’s <code>ztunnel</code> and waypoints with the explicit contrast against sidecar interception. Mechanism the whole way down; the module 9.5 talk.</li>
+<li><strong>Build Your Own Envoy Control Plane</strong> (Sloka, NA 2020) — xDS from the <strong>server</strong> side (the gRPC discovery streams, LDS/RDS/CDS/EDS, ACK/version semantics). Optional — the cheapest way to stop treating xDS as magic if module 9.3’s dump-reading leaves it opaque.</li>
+<li><strong>Envoy’s Using 10GB of Memory and It’s All My Fault!</strong> (Sloka, NA 2019, 9:40) — a short, honest memory-blowup postmortem. The concrete face of the header’s “<code>istiod</code> won’t fit as shipped” — a mesh’s footprint is a first-class operational fact, not a footnote.</li>
+</ul>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="5-ecosystem">5. Ecosystem<a class="hl" href="#5-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Istio</strong> is the one big rock — everything else is torn down for it (<a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a>).</p>
+<ul>
+<li><strong>Hands-on:</strong> <strong>sidecar first</strong> (<a href="#m9-2">module 9.2</a>) because it is the only mode whose interception you can read in one pod; <strong>ambient second</strong> (<a href="#m9-5">9.5</a>), which is also the escape hatch when per-pod Envoys exhaust the host.</li>
+<li><strong>Internals note (required):</strong> the mesh adds <strong>nothing</strong> to the Kubernetes control plane — <code>istiod</code> is an ordinary controller watching the API, and the data plane is Envoy processes reached by <code>iptables</code> rules. Every capability (mTLS, retries, canaries, telemetry) is an Envoy <strong>filter</strong> configured over xDS. This is why the phase is cuttable: it is a self-contained L7 layer, not a piece of Kubernetes.</li>
+<li><strong>Maturity:</strong> Istio is <strong>CNCF graduated</strong> (2023); ambient mode reached GA in 2024. <strong>Linkerd</strong> (also graduated) is read-and-contrast only — a Rust micro-proxy that trades Envoy’s generality for footprint, and it <strong>cannot coexist</strong> with Istio on <code>pair</code> (<a href="https://github.com/k3ii/k8s-academy/issues/6">#6</a>), so it is never installed.</li>
+</ul>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="6-capstone">6. Capstone<a class="hl" href="#6-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Pull a config dump from a live sidecar and walk one request through listener → filter chain → cluster → endpoint, then show the <code>iptables</code> rules that got the packet into Envoy in the first place.</strong></p>
+<p>One request, end to end, both halves:</p>
+<ol>
+<li><strong>Into Envoy</strong> (module 9.2): the <code>iptables</code> <code>REDIRECT</code> rule — inbound or outbound — that captured the packet, cited by chain and port, mapped to the <code>istio-init</code> arg that installed it.</li>
+<li><strong>Through Envoy</strong> (module 9.3): the <strong>listener</strong> that accepted it → the <strong>filter chain</strong>/route that matched → the <strong>cluster</strong> it selected → the <strong>endpoint</strong> IP it reached, each pointed at in the <code>/config_dump</code>, with the endpoint confirmed against the <code>EndpointSlice</code>.</li>
+</ol>
+<p><strong>Cite “file:line” a hostile reader could check</strong> — but here the “file” is a <strong>re-pullable runtime artifact</strong>, not a source path: the config-dump resource name and JSON path at each hop, and the <code>iptables-save</code> rule line. A reader re-pulls the dump and the rules and checks every claim. This is the <a href="/k8s-academy/strands/source-archaeology/#drills">P2 archaeology standard</a> applied to a live proxy instead of a source tree — the one phase where the corpus offers no <code>k/k</code> line to cite, so the running system <em>is</em> the citation.</p>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/09/25-one-request-both-halves/">One request, both halves</a>, which is also where the topology goes.</p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="7-checklist">7. Checklist<a class="hl" href="#7-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete, demonstrable, grouped by evidence type. No item says <em>understand</em> or <em>know</em>.</p>
+<p><strong>Live against a running cluster:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> A sidecar’s inbound/outbound <code>REDIRECT</code> rules read from <code>iptables-save</code>, mapped to <code>istio-init</code> args (9.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> One Service walked LDS→RDS→CDS→EDS in a real <code>/config_dump</code>, endpoints confirmed against the <code>EndpointSlice</code> (9.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> <code>istiod</code> killed; existing traffic still flowing and a new Service absent from the dump (9.3 / 9.C3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> A sidecar cert decoded to its SPIFFE ServiceAccount identity; plaintext rejected under <code>STRICT</code> (9.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Ambient enabled; sidecar-free pods and <code>ztunnel</code>/waypoint redirection observed (9.5).</li>
+</ul>
+<p><strong>Written artifacts — each is an exercise’s write-down step:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The four-object Envoy path, annotated by thread (9.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The inbound/outbound <code>REDIRECT</code> rules mapped to <code>istio-init</code> args (9.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The LDS→RDS→CDS→EDS chain with concrete resource names + the ACK <code>version_info</code> field (9.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The SPIFFE identity decoded to a ServiceAccount + the observed <code>STRICT</code> rejection (9.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The ambient vs sidecar redirection point + what a waypoint is for (9.5).</li>
+</ul>
+<p><strong>Falsifiable claims — write, then verify:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Why killing <code>istiod</code> does not stop existing traffic (control/data-plane separation).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why the mesh adds nothing to the Kubernetes control plane — and is therefore cuttable.</li>
+<li class="task-list-item"><input type="checkbox" disabled> What a purpose-built proxy (Linkerd) gives up vs Envoy, and what it wins.</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="8-gate">8. Gate<a class="hl" href="#8-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/10-security/">P10</a> when:</p>
+<ol>
+<li><strong>The capstone request is walked end to end</strong> — the <code>iptables</code> rule that captured the packet <em>and</em> the listener→filter→cluster→endpoint path in your own dump, each cited to a re-pullable line. If you can name the four Envoy objects but cannot find them in your dump, module 9.1 didn’t land — <strong>stay here</strong>.</li>
+<li><strong><code>istiod</code> was killed and the data plane kept serving</strong> — you can state from observation exactly what stopped (config convergence) and what did not (existing connections). If you cannot separate the two planes, the phase’s one irreplaceable lesson is missing.</li>
+<li><strong>mTLS is proven at the identity layer</strong> — the SPIFFE SAN decoded to a ServiceAccount and a plaintext connection rejected under <code>STRICT</code>, read at the Envoy filter, not as a bare “connection refused.”</li>
+</ol>
+<p>You can also state, honestly, what this phase did <strong>not</strong> teach: Kubernetes internals. The mesh sat entirely above the control plane you spent eight phases inside. <a href="/k8s-academy/phases/10-security/">P10</a> drops back down — the CVE-driven security incident runs against a component you already installed and disabled, and mTLS identity here becomes the workload-identity groundwork the CKS phase hardens.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

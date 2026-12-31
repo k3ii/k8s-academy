@@ -1,0 +1,416 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Every command in this post still runs word for word, the release you are on is the last one where you must do what it says to make them run, and the nodes/proxy it tells you to grant is the right subresource for the API server and the wrong one for the kubelet standing behind it · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2023/" style="color:inherit">2023</a><span>13</span></div><ol><li><a href="/k8s-academy/blogwalk/2023/01-retroactive-default-storage-class/" class>The gate was stable for one release and then deleted, the instruction for turning it on was already stale on publication day, and the distinction the post drew most carefully</a></li><li><a href="/k8s-academy/blogwalk/2023/02-kubescape-validating-admission-policy-library/" class>All three manifests are written at an API version that no longer exists, the binding names a policy the post&#39;s own YAML never creates, and the cost the authors predicted for themselves</a></li><li><a href="/k8s-academy/blogwalk/2023/03-node-log-query-alpha/" class="on">Every command in this post still runs word for word, the release you are on is the last one where you must do what it says to make them run, and the nodes/proxy it tells you to grant is the right subresource for the API server and the wrong one for the kubelet standing behind it</a></li><li><a href="/k8s-academy/blogwalk/2023/04-openapi-v3-field-validation-ga/" class>Every claim this post makes about the wire is still exact and both gates that carried those claims have been deleted, its account of when its own subject reached alpha is two releases out, and the level it never demonstrates is the one that still reproduces the outage it opens with</a></li><li><a href="/k8s-academy/blogwalk/2023/05-statefulset-start-ordinal/" class>The ranges this post splits across two clusters are arithmetic that nothing in the API ever checks, the field it patches onto a live StatefulSet re-allocates identities rather than renaming them, and the one page that still states the guarantee scopes it to a single cluster</a></li><li><a href="/k8s-academy/blogwalk/2023/06-introducing-kubectl-applyset-pruning/" class>The alpha this post announces is switched on by an environment variable rather than a feature gate, the flag it documents appears nowhere in the generated reference for the command that takes it, and the mode it was built to replace has now been alpha for thirty-two releases</a></li><li><a href="/k8s-academy/blogwalk/2023/07-in-place-pod-resize-alpha/" class>The one-line instruction at the heart of this post is refused by the API server, the status field whose four values it carefully explains is deprecated in favour of two conditions, and the other field it announces sits behind a gate that was alpha for one release and then deprecated</a></li><li><a href="/k8s-academy/blogwalk/2023/08-swap-linux-beta/" class>The word beta in this post&#39;s title meant a gate that stayed off by default for two more releases, its most technical section is now the concept page with one phrase deleted and one restriction added, and three of its pointers lead to pages where the word swap no longer appears</a></li><li><a href="/k8s-academy/blogwalk/2023/09-native-sidecar-containers/" class>The one sentence this post writes about its new field is wrong in both halves at the pin, three pinned pages give three different answers about whether a sidecar may carry a probe at all, and the post&#39;s only link into the API documentation has had no target since the material moved</a></li><li><a href="/k8s-academy/blogwalk/2023/10-kubeadm-use-etcd-learner-mode/" class>The feature gate this post asks you to switch on graduated and was deleted two releases later, the only sentence in the pinned tree that still uses the word learner sits inside a list of removed gates, and the guide the post sends you to for the procedure never mentions any of it</a></li><li><a href="/k8s-academy/blogwalk/2023/11-cloud-provider-integration-changes/" class>The escape hatch this post offers you now stops the component from starting, the guide it sends you to opens with a prerequisite the pin cannot satisfy, and the post that founded the whole effort is cited twice under a URL that resolves nowhere and zero times under the one that works</a></li><li><a href="/k8s-academy/blogwalk/2023/12-kubernetes-1-29-volume-attributes-class/" class>Every manifest in this post is refused by the API server it names, the second of the two types it announces was never in the group at all, and the page that inherited its examples still promises an option to turn the feature off that the gate file withdrew one release before the pin</a></li><li><a href="/k8s-academy/blogwalk/2023/13-contextual-logging-in-kubernetes-1-29/" class>The gate file declares one live alpha and one live beta at the same time, the binary answers with a single word, both of the post&#39;s sample log lines carry markdown bold markers no logger ever printed, and the page documenting the feature is one of 187 that never asks the file anything</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2023/03-node-log-query-alpha.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Every command in this post still runs word for word, the release you are on is the last one where you must do what it says to make them run, and the nodes/proxy it tells you to grant is the right subresource for the API server and the wrong one for the kubelet standing behind it</h1></div><div class="prose"><p><a id="node-log-query-alpha"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2023/04/21/node-log-query-alpha/">Kubernetes 1.27: Query Node Logs Using The Kubelet API</a>,
+2023-04-21.</p>
+<p>3,881 bytes over 85 lines, by Aravindh Puthiyaparambil (Red Hat), seventy-second of the year’s
+seventy-eight posts by size and so the seventh smallest of them. It is a SIG Windows feature
+announcement written for an alpha. It is also the only post in the archive that dates its own
+amendment: grepping <code>blog/_posts</code> for the phrase <em>added to the article</em> returns exactly one line,
+<code>:49</code>, recording that the warning above it arrived in early 2026 — three years after publication,
+and one release before the feature went stable.</p>
+<p><strong>As written</strong></p>
+<p>The problem is stated in eight lines at <code>:13-21</code>. A cluster administrator debugging a service on a
+node has to get onto the node, by SSH on Linux or RDP on Windows, to read that service’s logs. The
+post names Windows as the case that hurts most: a node reaches <code>Ready</code> and containers still do not
+start, because of a CNI misconfiguration that nothing in the Pod status will tell you about.</p>
+<p>The mechanism is four sentences at <code>:25-34</code>. The kubelet already serves a <code>/var/log/</code> viewer through
+the node proxy endpoint, and <em>Node log query</em> supplements that endpoint with a shim: on Linux it
+shells out to <code>journalctl</code>, on Windows to the <code>Get-WinEvent</code> cmdlet, and it reuses the filters those
+two commands already have. It then describes a heuristic for callers who do not know whether a
+service logs to the system logger or to a file — check the native logger first, and if that is not
+available try <code>/var/log/&#x3C;servicename></code>, then <code>/var/log/&#x3C;servicename>.log</code>, then
+<code>/var/log/&#x3C;servicename>/&#x3C;servicename>.log</code>.</p>
+<p>The assumptions and the permission are <code>:36-40</code>: journald and an installed <code>journalctl</code> on Linux,
+the application log provider on Windows, and <em>fetching node logs is only available if you are
+authorized to do so (in RBAC, that’s <strong>get</strong> and <strong>create</strong> access to <code>nodes/proxy</code>)</em>. A warning
+block follows at <code>:42-47</code> saying that granting <code>nodes/proxy</code> — even just <strong>get</strong> — also authorizes
+executing commands in any container on the node, and linking the kubelet authentication and
+authorization reference at its <code>#get-nodes-proxy-warning</code> anchor. Then <code>:49</code>, in italics and
+parentheses: <em>this warning message was added to the article in early 2026</em>.</p>
+<p>The recipe is <code>:53-58</code>. Enable the <code>NodeLogQuery</code> feature gate for that node, and set both kubelet
+configuration options <code>enableSystemLogHandler</code> and <code>enableSystemLogQuery</code> to true. Three commands
+follow. <code>:61</code> fetches a named service’s logs, <code>:67</code> adds <code>&#x26;pattern=error</code> to filter them, and <code>:72</code>
+fetches a file from <code>/var/log/</code> by putting a leading slash on the query value. All three are
+<code>kubectl get --raw</code> against <code>/api/v1/nodes/&#x3C;node>/proxy/logs/</code>. The post lists no other query
+options; <code>:75-77</code> points at the documentation for those. <code>:79-85</code> asks for feedback on the
+<code>#sig-windows</code> Slack channel and the SIG Windows mailing list.</p>
+<p><strong>As it runs now</strong></p>
+<p>Everything the post tells you to type still works, unchanged. That is the first thing, and it is
+rarer in this archive than it sounds: the three commands at <code>:61</code>, <code>:67</code> and <code>:72</code> are byte-for-byte
+the three commands the pinned concept page prints at <code>system-logs.md:276</code>, <code>:306</code> and <code>:283</code>, node
+name and all. The post and the documentation for the feature have not diverged in three years and
+five months, because the documentation was written from the post.</p>
+<p>The second thing is that the opt-in the post describes is still required on the cluster this
+exercise runs on, and will not be one release later. <code>NodeLogQuery</code> is beta and off by default
+through v1.35, and stable and on from v1.36. The lab runs v1.35. That makes this the last release in
+which a reader has to do what <code>:53-58</code> says in order for <code>:61</code> to work — which is a strange and
+useful place to stand, because the same reader can watch the instruction be necessary and read the
+page that says it has stopped being necessary, in the same session.</p>
+<p>The third thing is the six query options. The post names one, <code>pattern</code>, and defers the rest to the
+documentation. <code>system-logs.md:293-300</code> is that documentation: a six-row table giving <code>boot</code>,
+<code>pattern</code>, <code>query</code>, <code>sinceTime</code>, <code>untilTime</code> and <code>tailLines</code>, one line of description each. <code>query</code>
+is marked <em>(required)</em> there and nowhere in the post. The table is the complete reference for every
+one of them — there is no expanded prose anywhere under <code>content/en</code> — so, for instance, nothing in
+the pinned tree says whether <code>pattern</code> matches case sensitively. The only way to find out is to run
+it.</p>
+<p>The fourth thing is not a behaviour. Three times over, the pinned tree disagrees with itself about
+this feature, and two of the three can be settled with a command.</p>
+<p>The first disagreement is the default of <code>enableSystemLogHandler</code>.
+<code>docs/concepts/cluster-administration/system-logs.md:255-256</code> says it <em>defaults to false and is
+recommended to be left disabled unless actively debugging</em>. The generated API reference,
+<code>docs/reference/config-api/kubelet-config.v1beta1.md:1587-1588</code>, says <code>Default: true</code>. They cannot
+both be right, and the sample kubelet configuration at
+<code>docs/tasks/administer-cluster/kubelet-config-file.md:279-280</code> writes the key explicitly as <code>true</code>
+without settling which value it would have had if omitted. A node’s own running configuration
+settles it, and that is step 1.</p>
+<p>The second disagreement is what the recipe becomes at v1.36. <code>system-logs.md:246-248</code> says the two
+kubelet options must <em>both</em> be set to true. Two lines later, <code>:250-253</code> says the gate is now locked
+to true, <em>leaving <code>enableSystemLogHandler</code> as the only option required to enable or disable the Log
+Query feature</em> — which reads as <code>enableSystemLogQuery</code> no longer being needed. The v1.36 release
+announcement, <code>blog/_posts/2026/kubernetes-v1-36-release/index.md:227</code>, says the opposite: <em>In
+addition, the <code>enableSystemLogQuery</code> kubelet configuration option must also be enabled.</em> Three
+statements, two of them four lines apart on one page. A v1.35 cluster cannot settle this one, and
+this exercise does not pretend to; what it can do is show that at v1.35 the gate alone is not
+enough, which is the only half of the question the lab ceiling reaches.</p>
+<p>The third disagreement is about which subresource guards the log endpoint, and it is the one the
+post is entangled in. <code>kubelet-authn-authz.md:66-75</code> maps kubelet API paths to resources and
+subresources, and the row at <code>:72</code> reads <code>/logs/\*</code> → <code>nodes</code> → <code>log</code>. The fine-grained table added
+under the <code>KubeletFineGrainedAuthz</code> gate repeats it at <code>:112</code>, and unlike <code>/pods</code>, <code>/healthz</code> and
+<code>/configz</code> — which list <code>pods, proxy</code>, <code>healthz, proxy</code> and <code>configz, proxy</code> and so fall back — the
+<code>/logs/\*</code> row names <code>log</code> alone. The post says <code>nodes/proxy</code>, and links that very page. Both are
+true, of different hops: your request goes to the API server as <code>/api/v1/nodes/&#x3C;node>/proxy/logs/</code>,
+where the subresource is <code>proxy</code>, and the API server then makes a second request to the kubelet as
+<code>/logs/?query=...</code>, where the subresource is <code>log</code> and the identity is not yours. The post collapses
+two authorizations into one sentence. Steps 8 and 9 take them apart.</p>
+<p>One more, and it is the reason the second hop is invisible on a kubeadm cluster.
+<code>docs/setup/best-practices/certificates.md:119</code> puts <code>kube-apiserver-kubelet-client</code> in the group
+<code>system:masters</code>. The note immediately below it, <code>:122-125</code>, says a less privileged group can be
+used instead and that <em>kubeadm uses the <code>kubeadm:cluster-admins</code> group for that purpose</em> — present
+tense, about the same certificate the table above just described differently. A command settles this
+one too: read the certificate on the node.</p>
+<p><strong>The diff, and why</strong></p>
+<p><strong>Nothing broke, and saying only that would waste the post.</strong> The three commands run. The recipe
+works. The heuristic described at <code>:29-34</code> is in the concept page at <code>system-logs.md:286-289</code>, close
+enough to the post’s wording that the lineage is obvious. On the axis this archive usually measures
+— does the reader’s cluster still answer to what the post typed — this is as clean a <em>still right</em>
+as 2023 has.</p>
+<p><strong>The gate half of the recipe was retired by being agreed with, one release after this cluster’s.</strong>
+<code>:53-58</code> tells you to enable a feature gate. From v1.36 there is no gate to enable:
+<code>system-logs.md:250-253</code> records that it is locked to true, which is the same sentence pattern the
+project uses for every graduation, and the instruction stops being something you do and becomes
+something that already happened. The reader’s problem in that world is not an error message —
+correct instructions that became unnecessary produce no error at all. They produce a reader who
+edits a kubelet config file, restarts a kubelet, and cannot tell whether the edit did anything. This
+exercise is the last chance to watch the edit matter.</p>
+<p><strong>The Windows half of the mechanism was never absorbed.</strong> <code>Get-WinEvent</code> occurs in exactly one file
+under <code>content/en</code>, and that file is this post. The asymmetry within the post’s own sentence is the
+evidence. Its Linux half names <code>journalctl</code>, and <code>journalctl</code> occurs in six files under <code>docs</code>, one
+of which — <code>logging.md:183-184</code> — tells you outright to read the systemd journal with <code>journalctl -u kubelet</code>. Its Windows half names <code>Get-WinEvent</code>, and <code>Get-WinEvent</code> occurs in no file under <code>docs</code>
+at all. The nearest the concept page comes is <em>the application log provider</em> at
+<code>system-logs.md:267-268</code>, which is the category and not the command. So for the question <em>what does
+the kubelet actually invoke on a Windows node</em>, the pinned tree’s only answer is a blog post from
+2023 that no page under <code>content/en</code> links to. Grepping the whole checkout for
+<code>node-log-query-alpha</code> returns the post and nothing else. Naming <em>still right</em> alone here would tell
+a reader the post holds; it would not tell them that for one of the two operating systems the post
+is the only thing that holds.</p>
+<p>The gate itself is short and its stages are unremarkable, which is the point of transcribing it: the
+release the beta stage closes on is what makes v1.35 the interesting seat.</p>
+<p><code>NodeLogQuery</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.27 – v1.29</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.30 – v1.35</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.36 –</td>
+</tr>
+</tbody>
+</table>
+<p>The file writes no <code>locked</code> key on any stage, and no <code>removed</code> key at all — it is one of the 257 of
+487 gate files at the pin that are still listed. That absence is worth holding next to
+<code>system-logs.md:251</code>, which says in prose that the gate <em>is now locked to true</em>: the gate file,
+which is where this repository reads locking from, does not say so. Nine releases separate the alpha
+from the stable, the beta stage runs six of them, and the stable stage is unbounded — open at v1.36
+and still open at v1.37, the newest release the pin knows.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, fresh. One node is enough and one
+node is required: every step edits that node’s kubelet configuration and restarts its kubelet, and
+the thing under test is what a single kubelet will and will not serve. Bring the guest up with <a href="/k8s-academy/strands/lab-topologies/#provision">the
+five provision steps</a>, install Kubernetes with <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node
+baseline procedure</a>, then <code>ssh zain@10.10.10.180</code>. Steps 1 to 9 need the cluster; step 10 needs only the pinned tree.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Read the node’s running configuration before changing anything. The two options at the post’s
+<code>:53-58</code> are the subject; the third print is the gate. Note which of the two disagreeing pages
+the first value agrees with.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">NODE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].metadata.name}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print("server:", json.load(sys.stdin)["serverVersion"]["gitVersion"])'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; c=json.load(sys.stdin)["kubeletconfig"]; print("enableSystemLogHandler:", c.get("enableSystemLogHandler")); print("enableSystemLogQuery:", c.get("enableSystemLogQuery")); print("featureGates:", c.get("featureGates", {}))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'enableSystemLog\|featureGates'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "neither key is in the file"</span></span></code></pre>
+</li>
+<li>
+<p>Run the post’s first command unchanged, and then the endpoint the post says this feature
+<em>supplements</em>. One of the two works on a cluster that has done nothing.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "refused"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -20</span></span></code></pre>
+<p>Record the exact refusal text from the first command. It is the message a reader who skipped
+<code>:53-58</code> will see, and it is not printed anywhere in the post or in the concept page.</p>
+</li>
+<li>
+<p>Enable the gate and nothing else. This is the half of the recipe that <code>system-logs.md:250-253</code>
+says is the only half that matters from v1.36.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml.bak</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'featureGates:\n  NodeLogQuery: true\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -a</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 10</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> is-active</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print(json.load(sys.stdin)["kubeletconfig"].get("featureGates", {}))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "still refused"</span></span></code></pre>
+</li>
+<li>
+<p>Add the second option. The recipe from the post’s <code>:53-58</code> is now complete, and this is the line
+where the post starts working.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'enableSystemLogQuery: true\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -a</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 10</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> is-active</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span></code></pre>
+</li>
+<li>
+<p>Filter on the node, then run the same filter yourself, and find out what the one-line description
+of <code>pattern</code> at <code>system-logs.md:296</code> does not say.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kubelet-all.log</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kubelet-all.log</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'error'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kubelet-all.log</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'error'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/kubelet-all.log</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet&#x26;pattern=error"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet&#x26;pattern=Error"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span></code></pre>
+</li>
+<li>
+<p>Use the four options the post never mentions. They are the rest of the table at
+<code>system-logs.md:293-300</code>, and the post’s <code>:75-77</code> is the sentence that sends you there.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet&#x26;tailLines=5"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet&#x26;boot=0"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet&#x26;boot=-1"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "no previous boot"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">SINCE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">date</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '-10 min'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> +%Y-%m-%dT%H:%M:%SZ</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet&#x26;sinceTime=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SINCE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span></code></pre>
+</li>
+<li>
+<p>Walk the heuristic at <code>:29-34</code> with a service that is not a service. Nothing on this node logs to
+a file under a directory named after itself, so make one, and then ask for it both ways — by
+name, which is the heuristic, and by path, which is <code>:72</code>.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/log/madeup</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'line one\nline two error\nline three\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/log/madeup/madeup.log</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=madeup"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=/madeup/madeup.log"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=containerd"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=nosuchservice"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "nothing by that name"</span></span></code></pre>
+</li>
+<li>
+<p>Ask which subresource the API server checks for this path. The post names one at <code>:39-40</code>; the
+page it links names another. Grant each in turn to an identity that has nothing else. The
+exercise on <a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/">the dashboard the project marked
+dead</a> already establishes that
+<code>get</code> on <code>nodes/proxy</code> is not read-only and quotes the warning that says so; what is open here is
+which of the two subresources this path consults, and whether the <code>create</code> half of the post’s
+sentence is ever used.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sa</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logreader</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clusterrole</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node-proxy-get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --verb=get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --resource=nodes/proxy</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clusterrole</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node-log-get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">   --verb=get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --resource=nodes/log</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clusterrolebinding</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logreader-bind</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --clusterrole=node-proxy-get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --serviceaccount=default:logreader</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">SA</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">system:serviceaccount:default:logreader</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes/proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SA</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes/log</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SA</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet"</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SA</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clusterrolebinding</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logreader-bind</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clusterrolebinding</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logreader-bind</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --clusterrole=node-log-get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --serviceaccount=default:logreader</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes/proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SA</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes/log</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SA</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/logs/?query=kubelet"</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SA</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "forbidden"</span></span></code></pre>
+</li>
+<li>
+<p>Ask which identity crosses the second hop, and read the certificate that makes the answer
+uninteresting on a kubeadm cluster. The last two prints settle <code>certificates.md:119</code> against the
+note at <code>:122-125</code>.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A3</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'authorization:'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/config.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubelet-client-certificate\|kubelet-client-key'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clusterrole</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> system:kubelet-api-admin</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{range .rules[*]}{.resources}{"\n"}{end}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clusterrolebinding</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; [print(b["metadata"]["name"], "->", [s.get("name") for s in b.get("subjects") or []]) for b in json.load(sys.stdin)["items"] if b["roleRef"]["name"]=="system:kubelet-api-admin"]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> openssl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> x509</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/pki/apiserver-kubelet-client.crt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -noout</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -subject</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -issuer</span></span></code></pre>
+</li>
+<li>
+<p>Offline, in the pinned tree. Eight reads, in the order the argument was built.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/kubernetes/website/content/en</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '244,256p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/concepts/cluster-administration/system-logs.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '1583,1599p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/reference/config-api/kubelet-config.v1beta1.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '68,75p;108,117p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/reference/access-authn-authz/kubelet-authn-authz.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '113,126p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/setup/best-practices/certificates.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '227p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> blog/_posts/2026/kubernetes-v1-36-release/index.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'Get-WinEvent'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> .</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'node-log-query-alpha'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> .</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/reference/command-line-tools-reference/feature-gates/NodeLogQuery.md</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 prints a v1.35 server. <code>featureGates</code> is empty — kubeadm sets none — and
+<code>/var/lib/kubelet/config.yaml</code> has neither of the two keys the post names, so both values you read
+come from the API type’s defaults rather than from anything on this node. Expect
+<code>enableSystemLogHandler: true</code> and <code>enableSystemLogQuery: false</code>, which makes
+<code>kubelet-config.v1beta1.md:1587-1588</code> right and <code>system-logs.md:255-256</code> wrong about that default.
+If your node prints <code>false</code> instead, that is the publishable result and the disagreement resolves
+the other way; either way the running configuration is the tiebreak, because it is the only one of
+the three sources that is not prose.</p>
+<p>Step 2 is the split the post’s <code>:25-26</code> describes and then never demonstrates. The bare
+<code>/proxy/logs/</code> request succeeds and returns an HTML directory index of <code>/var/log</code> on the node — that
+is the pre-existing viewer, enabled by <code>enableSystemLogHandler</code>, and it has nothing to do with this
+feature. The <code>?query=kubelet</code> request fails. Record its wording; the useful part is that it comes
+from the kubelet, not from the API server, so it arrives as a server error with a kubelet’s message
+inside it rather than as a <code>Forbidden</code>.</p>
+<p>Step 3 is the measurement the second disagreement asks for, taken in the only direction a v1.35
+cluster can take it. The gate is now in <code>featureGates</code> and the kubelet restarted cleanly, and
+<code>?query=kubelet</code> still fails. On this release the gate is necessary and not sufficient, exactly as
+<code>system-logs.md:246-248</code> says. What that does not tell you is whether <code>:250-253</code> is right about
+v1.36, where the gate is no longer a variable; the release announcement at
+<code>kubernetes-v1-36-release/index.md:227</code> says <code>enableSystemLogQuery</code> is still required there, the
+concept page’s second paragraph reads as though it is not, and nothing on this node can arbitrate
+between them.</p>
+<p>Step 4 is the post working. <code>?query=kubelet</code> returns journald lines for the kubelet unit — several
+hundred to a few thousand, depending on how long the guest has been up — and the count from <code>wc -l</code>
+is the whole unit log, because <code>system-logs.md:300</code> says <code>tailLines</code> defaults to fetching the whole
+log. This is the post’s <code>:61</code> with a real node name, and it has not changed in three years and five
+months.</p>
+<p>Step 5 produces three counts that should not all match. The case-sensitive <code>grep -c 'error'</code> count
+is the smallest. The <code>pattern=error</code> count should equal or exceed the case-insensitive <code>grep -c -i</code>
+count rather than the case-sensitive one, because <code>journalctl</code> treats an all-lowercase pattern as
+case-insensitive — behaviour that <code>system-logs.md:296</code> does not mention, since its entire
+documentation of <code>pattern</code> is the eleven words <em>pattern filters log entries by the provided
+PERL-compatible regular expression</em>. <code>pattern=Error</code> carries an uppercase letter and should drop
+back to case-sensitive matching. The finding is not the numbers; it is that a one-line table cell is
+the complete reference for a filter whose semantics you can only discover by measuring them.</p>
+<p>Step 6 walks the four options the post never names. <code>tailLines=5</code> returns five lines. <code>boot=0</code> is
+the current boot and matches the unfiltered count. <code>boot=-1</code> asks for the previous boot and will
+usually return nothing on a guest that has been rebooted once or not at all — journald on a fresh
+Debian guest keeps a volatile journal unless <code>/var/log/journal</code> exists, so previous boots may not be
+retained at all, which is a property of the node and not of this feature. <code>sinceTime</code> with an
+RFC3339 timestamp ten minutes back returns a strict subset of the unfiltered count, and on a node
+where you have just restarted the kubelet twice it will not be a small subset.</p>
+<p>Step 7 walks the heuristic in all three of its branches. <code>?query=madeup</code> finds no journald unit by
+that name, falls through to the file checks, and returns the three lines you wrote — that is
+<code>/var/log/&#x3C;servicename>/&#x3C;servicename>.log</code>, the third and last branch of the post’s heuristic at
+<code>:33-34</code>. <code>?query=/madeup/madeup.log</code> returns the same three lines by the explicit path form the
+post prints at <code>:72</code>, and the leading slash is what distinguishes the two. <code>?query=containerd</code>
+returns journald lines, because containerd is a real unit on this node and the native logger is
+checked first. <code>?query=nosuchservice</code> matches no unit and no file under any of the three names, and
+fails.</p>
+<p>Step 8 settles the post’s <code>:39-40</code> in the post’s favour, for the hop the reader can see. With only
+<code>get</code> on <code>nodes/proxy</code>, <code>auth can-i</code> says yes for <code>nodes/proxy</code> and no for <code>nodes/log</code>, and the
+impersonated request succeeds — so the API server authorizes this path on <code>proxy</code>, and <code>get</code> alone
+is enough. Nothing in any of the post’s three commands is an HTTP POST, so the <code>create</code> half of
+<code>:39-40</code> is never exercised by anything the post asks you to do; <code>kubelet-authn-authz.md:56-64</code> maps
+<code>create</code> to POST and the post issues none. With the binding swapped to <code>nodes/log</code>, the same request
+is refused, which proves the API server never consults the subresource that the page the post links
+assigns to <code>/logs/\*</code>.</p>
+<p>Step 9 shows the hop the reader cannot see. The kubelet’s own configuration has <code>authorization.mode: Webhook</code>, so it does re-authorize, and the API server reaches it holding
+<code>apiserver-kubelet-client.crt</code>. <code>system:kubelet-api-admin</code> lists <code>nodes/log</code> among its resources —
+that ClusterRole exists for the second hop, and nothing on this cluster is bound to it. The
+certificate subject prints <code>O = system:masters</code>, which means the identity crossing the second hop
+bypasses RBAC entirely, which is why the <code>/logs/\*</code> → <code>nodes/log</code> row at <code>kubelet-authn-authz.md:72</code>
+never bites here and why the post could collapse two authorizations into one clause without anybody
+noticing. That also settles <code>certificates.md:119</code> against the note at <code>:122-125</code>: on a kubeadm
+cluster at this version the table row is describing what actually happens and the note is describing
+a different certificate.</p>
+<p>Step 10, in order: the concept page’s two adjacent paragraphs that disagree about whether
+<code>enableSystemLogQuery</code> survives v1.36; the generated reference that disagrees with it about
+<code>enableSystemLogHandler</code>, together with the security note the concept page compresses into one
+clause; both authorization tables, printed back to back though forty lines separate them in the
+file, agreeing with each other and with neither the post’s sentence nor your step 8; the certificate
+table and the note under it; the one line of the v1.36 announcement that is the third statement
+about the recipe; and then the two greps that carry the <em>never absorbed</em> finding — <code>Get-WinEvent</code> in
+one file, and <code>node-log-query-alpha</code> in one file, both of them this post. The gate file is
+twenty-one lines with no <code>removed</code> key and no <code>locked</code> key.</p>
+<p><strong>Read on</strong></p>
+<ol>
+<li>
+<p><code>system-logs.md:286-300</code> — the heuristic and all six query options in one screen. Read the
+table’s descriptions against what step 6 measured; <code>query</code> is the only one marked <em>(required)</em>,
+and it is the only one the post uses.</p>
+</li>
+<li>
+<p><code>kubelet-authn-authz.md:99-134</code> — fine-grained authorization in full. <code>KubeletFineGrainedAuthz</code>
+is beta and on by default at v1.35 and stable at v1.36, and it is what splits <code>/pods</code>, <code>/healthz</code>
+and <code>/configz</code> out of the <code>proxy</code> catch-all. <code>/logs/\*</code> was never in that catch-all, which is why
+this section changes nothing for this feature and everything for the rest of the kubelet API.</p>
+</li>
+<li>
+<p><code>certificates.md:113-126</code> — the whole certificate table and the note beneath it. It is worth
+reading for the general shape as much as for the disagreement: one row of that table is the
+reason the second authorization hop in step 9 has no visible effect.</p>
+</li>
+<li>
+<p><code>kubelet-config.v1beta1.md:1583-1599</code> — the generated reference for both options. It carries the
+sentence the concept page does not: enabling the query feature <em>has security implications</em> and
+the recommendation is to enable it on a need basis for debugging and disable it otherwise. That
+is the same advice <code>system-logs.md:255-256</code> attaches to the other option.</p>
+</li>
+<li>
+<p><em>Unanswerable from the pin:</em> whether <code>/logs/\*</code> ever mapped to <code>nodes/proxy</code>. The post says
+<code>nodes/proxy</code> at <code>:39-40</code> and the pin’s tables say <code>nodes/log</code>, and both of the pin’s tables are
+current-state documents with no history in them. The post’s own <code>:49</code> records that the warning
+block was added in early 2026 without the sentence above it being touched, so an editor read that
+paragraph three years after publication and changed something else — but the pin cannot say
+whether the sentence was right when written, only that the page it now links disagrees with it.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong> — <code>sudo mv /var/lib/kubelet/config.yaml.bak /var/lib/kubelet/config.yaml; sudo systemctl restart kubelet; sleep 10; systemctl is-active kubelet; kubectl delete clusterrolebinding logreader-bind; kubectl delete clusterrole node-proxy-get node-log-get; kubectl delete sa logreader; sudo rm -rf /var/log/madeup; rm -f /tmp/kubelet-all.log</code>. Restore the kubelet
+configuration before anything else: a node left with <code>enableSystemLogQuery: true</code> serves every
+service log on it to anyone who can reach the node proxy endpoint, which is the posture
+<code>kubelet-config.v1beta1.md:1597-1598</code> tells you not to leave behind. Then
+<a href="/k8s-academy/strands/lab-topologies/#teardown">tear the guest down</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

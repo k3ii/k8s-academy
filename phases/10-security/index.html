@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 10 — Security &amp; supply chain + CKS · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class="on">Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-101-identity-and-authorization-as-attack-surface-1-week">Module 10.1 — Identity and authorization, as attack surface (~1 week)</a></li><li class="d3"><a href="#module-102-pod-hardening-and-policy-admission-1-week">Module 10.2 — Pod hardening and policy admission (~1 week)</a></li><li class="d3"><a href="#module-103-cluster-and-node-hardening-1-week">Module 10.3 — Cluster and node hardening (~1 week)</a></li><li class="d3"><a href="#module-104-supply-chain-zero-cluster-cost-1-week">Module 10.4 — Supply chain, zero-cluster-cost (~1 week)</a></li><li class="d3"><a href="#module-105-runtime-detection-with-falco-4-days">Module 10.5 — Runtime detection with Falco (~4 days)</a></li><li class="d2"><a href="#3-chaos-drills">3. Chaos drills</a></li><li class="d2"><a href="#4-talks">4. Talks</a></li><li class="d2"><a href="#5-ecosystem">5. Ecosystem</a></li><li class="d2"><a href="#6-cks-drill-block-12-weeks">6. ⏱ CKS drill block — 1–2 weeks</a></li><li class="d2"><a href="#7-capstone-the-cve-incident">7. Capstone — the CVE incident</a></li><li class="d3"><a href="#containment-read-before-you-enable-anything">Containment — read before you enable anything</a></li><li class="d3"><a href="#what-is-committed-and-what-is-never-committed">What is committed — and what is never committed</a></li><li class="d3"><a href="#the-detection-gate-and-the-sealed-variant">The detection gate — and the sealed variant</a></li><li class="d3"><a href="#fileline-a-hostile-reader-could-check">file:line a hostile reader could check</a></li><li class="d2"><a href="#8-checklist">8. Checklist</a></li><li class="d2"><a href="#9-gate">9. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/10-security.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 10 — Security &amp; supply chain + CKS</h1></div><div class="prose"><blockquote>
+<p><strong>4–5 weeks</strong>, plus a <strong>1–2 week CKS drill block</strong> at the end.
+The range is planning information. <strong>The gate at the bottom decides when the phase is finished</strong> — not the calendar. This is the phase where eight phases of <em>how it works</em> become <em>how it breaks and how you stop it</em>: nearly nothing here is new machinery, it is the machinery you already read, now viewed as attack surface and hardened.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><a href="/k8s-academy/phases/03-api-machinery/">P3 API machinery</a> — the admission <strong>chain</strong> was taught there with <em>no policy engine at all</em>, so Kyverno arrives as a policy layer on machinery you already read, not a black box. <a href="/k8s-academy/phases/07-networking/">P7 Networking</a> — NetworkPolicy is CKS <em>Cluster Setup</em>, and Cilium’s pod-to-pod encryption is CKS <em>Minimize Microservice Vulnerabilities</em>. <a href="/k8s-academy/phases/09-service-mesh/">P9 mesh</a> — the SPIFFE workload identity is the other half of that CKS line (Cilium <strong>and</strong> Istio), and mTLS from P9 is now a hardening control. <a href="/k8s-academy/phases/02-etcd/">P2 etcd</a> — secrets-encryption-at-rest is checked by reading the on-disk bytes.</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td><a href="/k8s-academy/phases/11-synthesis/">P11 Synthesis</a> and <a href="/k8s-academy/phases/12-gitops-platform/">P12</a>. This is the last cert, and the last descent into a Kubernetes subsystem — everything after climbs back up.</td>
+</tr>
+<tr>
+<td><strong>Source</strong></td>
+<td>RBAC / authn / authz — <a href="/k8s-academy/strands/source-reading/#area-2-api-machinery">Area 2 items 36–38</a>, <strong>re-read as CKS material</strong>. The admission-chain items (4–12) return from P3 as the substrate Kyverno sits on.</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Go for reading (<a href="https://github.com/k3ii/k8s-academy/issues/9">#9</a>); the artifacts here are <strong>policies, rules and signatures</strong>, not a build-track binary — <a href="/k8s-academy/strands/build-mechanics/#artifact-table">build mechanics</a> lists no P10 Go artifact.</td>
+</tr>
+<tr>
+<td><strong>Lab</strong></td>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, on the <strong>isolated <code>10.10.10.0/24</code> bridge</strong> — which is not a convenience here but the <em>containment boundary</em> for the capstone (see <a href="#capstone">§7</a>).</td>
+</tr>
+<tr>
+<td><strong>Labs</strong></td>
+<td><a href="/k8s-academy/labs/10/"><code>labs/10/</code></a> — 26 exercises, in order. Six need no cluster (the supply-chain tools run entirely on <code>hopper</code>), and the index gives the point each resident tool arrives and the capstone that destroys the topology.</td>
+</tr>
+<tr>
+<td><strong>Cert</strong></td>
+<td><a href="/k8s-academy/strands/certs/#cks"><strong>CKS</strong></a>, sat at the end of the <a href="#cks-block">drill block</a>. CKS-last is optimal — the CARE programme reinstates an expired CKA.</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/certs/#cks">certs (CKS)</a> · <a href="/k8s-academy/strands/chaos/#install">chaos (CVE loop)</a> · <a href="/k8s-academy/strands/talks/#security">talks</a> · <a href="/k8s-academy/strands/source-archaeology/#drills">source archaeology</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every one is falsifiable — an artifact, a timed production, or a claim a hostile reader could check against source or a running cluster. <em>understand</em> and <em>know</em> appear nowhere.</p>
+<p>By the end you can:</p>
+<ol>
+<li><strong>Trace in <code>node_authorizer</code>’s <code>graph.go</code></strong> why one node’s kubelet cannot read another node’s Secret, citing the graph edge — the lateral-movement boundary that decides how far a compromised node reaches.</li>
+<li><strong>Read <code>rbac.go</code>’s rule-matcher</strong> and write a Role granting exactly one verb on one resource — proving a wildcard is a <em>choice</em>, not a default.</li>
+<li><strong>Enforce a Pod Security Standard baseline</strong> with Pod Security Admission <em>and</em> a Kyverno policy, showing the P3 admission chain reject a violating pod — the mutating-then-validating split named, not hand-waved.</li>
+<li><strong>Harden the cluster against the CIS benchmark</strong> (kube-bench): encrypt Secrets at rest and prove the etcd on-disk bytes changed, and enable an audit policy that logs the exec you will later detect.</li>
+<li><strong>Generate an SBOM, scan an image, and sign it keyless with <code>cosign</code></strong>, then reject an unsigned image at admission — the whole supply chain CLI-side on <code>hopper</code>, <strong>no private key persisted</strong>.</li>
+<li><strong>Write a behavioral Falco rule</strong> that fires on exec in the <code>chaos-daemon</code> context, and prove it survives an <strong>unseen variant</strong> (technique, not string).</li>
+<li><strong>Run the full CVE incident</strong> — exploit <code>CVE-2025-59359</code> on the isolated bridge, detect, remediate to the standing config, postmortem — defanged, working payload destroyed with the cluster.</li>
+<li><strong>Sit CKS</strong> and pass.</li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Reading is <a href="/k8s-academy/strands/source-reading/#area-2-api-machinery">Area 2 items 36–38</a> plus the P3 admission items returning as attack surface. Every cited item carries a question to answer — no bare links.</p>
+<p><a id="m10-1"></a></p>
+<h3 id="module-101-identity-and-authorization-as-attack-surface-1-week">Module 10.1 — Identity and authorization, as attack surface (~1 week)<a class="hl" href="#module-101-identity-and-authorization-as-attack-surface-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The two smallest interfaces in the apiserver decide who you are and what you may touch. Re-read them asking <em>how does an attacker escalate</em>, not <em>how does a request flow</em>.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Item 36 — <code>authentication/authenticator/interfaces.go</code> + <code>authorization/authorizer/interfaces.go</code>, then <code>plugin/pkg/auth/authorizer/rbac/rbac.go</code></td>
+<td>The two interfaces are tiny. <code>rbac.go</code> is a readable rule-matcher: <strong>how is a request matched against a rule, and what does a <code>*</code> verb or resource actually widen?</strong> Cite the match function.</td>
+</tr>
+<tr>
+<td>Item 36 (cont.) — <code>plugin/pkg/auth/authorizer/node/{node_authorizer.go, graph.go}</code></td>
+<td>The Node authorizer’s graph. <strong>Trace why a kubelet may read only <em>its own</em> node’s Secrets</strong> — which graph edge encodes that, and what a node compromise therefore does <em>not</em> automatically grant. This is the lateral-movement boundary.</td>
+</tr>
+<tr>
+<td>Item 38 — KEP-1205 Bound Service Account Tokens</td>
+<td>Audience-and-time-bound projected tokens vs the old forever-Secret. <strong>Why is a bound token a smaller blast radius when a pod is compromised?</strong></td>
+</tr>
+<tr>
+<td>Item 37 — KEP-3331 / KEP-3221 (structured authn/authz config)</td>
+<td>The current file-based config (multiple JWT issuers; ordered authorizer chains with CEL) that supersedes the flag-soup most material still teaches. What can an ordered authorizer chain express that a flag list cannot?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/10/01-one-verb-one-resource/">A Role that grants one verb on one resource</a> · <a href="/k8s-academy/labs/10/02-the-node-that-cannot-read-its-neighbour/">The node that cannot read its neighbour</a> · <a href="/k8s-academy/labs/10/03-a-token-that-expires/">A token that expires</a> · <a href="/k8s-academy/labs/10/04-an-authorizer-chain-a-flag-list-cannot-express/">An authorizer chain a flag list cannot express</a> · <a href="/k8s-academy/labs/10/05-10c1-a-wildcard-and-the-path-it-opens/">10.C1 — a wildcard and the path it opens</a></p>
+<p><a id="m10-2"></a></p>
+<h3 id="module-102-pod-hardening-and-policy-admission-1-week">Module 10.2 — Pod hardening and policy admission (~1 week)<a class="hl" href="#module-102-pod-hardening-and-policy-admission-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The P0 capabilities/seccomp module, now enforced cluster-wide by a policy engine sitting on the P3 admission chain.</p>
+<p><strong>Read</strong> — Pod Security Admission (the three standards: privileged/baseline/restricted) as the examinable PSP-successor (<a href="/k8s-academy/strands/certs/#cks-changes">CKS v1.31 change</a> made this <em>the</em> mechanism). Then re-read admission items 4–8 from P3 — <strong><code>chain.go</code>’s all-mutating-then-all-validating ordering</strong> is what a Kyverno policy plugs into.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> in <code>admission/chain.go</code>, at what point does a Kyverno validating webhook run relative to a mutating one that adds a <code>securityContext</code> default? Cite the ordering guarantee.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/10/07-kyverno-on-the-chain-you-already-read/">Kyverno on the chain you already read</a> · <a href="/k8s-academy/labs/10/06-restricted-rejects-a-pod-you-can-name/"><code>restricted</code> rejects a pod you can name</a> · <a href="/k8s-academy/labs/10/08-seccomp-and-apparmor-a-blocked-syscall/">seccomp and AppArmor, two blocked operations</a> · <a href="/k8s-academy/labs/10/09-rego-that-decides-off-cluster/">Rego that decides off-cluster</a> · <a href="/k8s-academy/labs/10/10-10c2-a-policy-that-matches-the-wrong-kind/">10.C2 — a policy that matches the wrong kind</a></p>
+<p><a id="m10-3"></a></p>
+<h3 id="module-103-cluster-and-node-hardening-1-week">Module 10.3 — Cluster and node hardening (~1 week)<a class="hl" href="#module-103-cluster-and-node-hardening-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Turn the cluster you built in P1–P3 into one that passes an auditor.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/10/11-kube-bench-a-finding-you-can-fix/">kube-bench, a finding you can fix</a> · <a href="/k8s-academy/labs/10/12-a-secret-that-is-no-longer-plaintext-on-disk/">A Secret no longer plaintext on disk</a> · <a href="/k8s-academy/labs/10/13-an-exec-that-writes-a-line-to-the-audit-log/">An exec that writes an audit line</a> · <a href="/k8s-academy/labs/10/14-a-netpol-that-blocks-the-metadata-ip/">A NetworkPolicy that blocks the metadata IP</a> · <a href="/k8s-academy/labs/10/15-10c3-encryption-that-lies/">10.C3 — encryption that lies</a></p>
+<p><a id="m10-4"></a></p>
+<h3 id="module-104-supply-chain-zero-cluster-cost-1-week">Module 10.4 — Supply chain, zero-cluster-cost (~1 week)<a class="hl" href="#module-104-supply-chain-zero-cluster-cost-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The whole module runs <strong>CLI-side on <code>hopper</code></strong> — it costs the cluster nothing, which is what makes this phase affordable next to Falco (<a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a>). CKS <em>Supply Chain Security</em>, 20% of the exam.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/10/16-an-sbom-that-shrinks/">An SBOM that shrinks</a> · <a href="/k8s-academy/labs/10/17-a-scan-that-names-a-cve/">A scan that names a CVE</a> · <a href="/k8s-academy/labs/10/18-a-manifest-a-linter-refuses/">A manifest a linter refuses</a> · <a href="/k8s-academy/labs/10/19-a-signature-with-no-private-key/">A signature with no private key</a> · <a href="/k8s-academy/labs/10/20-verifyimages-rejects-the-unsigned/">verifyImages rejects the unsigned</a> · <a href="/k8s-academy/labs/10/21-10c4-a-digest-that-no-longer-matches/">10.C4 — a digest that no longer matches</a></p>
+<p><a id="m10-5"></a></p>
+<h3 id="module-105-runtime-detection-with-falco-4-days">Module 10.5 — Runtime detection with Falco (~4 days)<a class="hl" href="#module-105-runtime-detection-with-falco-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The behavioral half — the detection the capstone’s gate demands. Falco reads syscalls (its eBPF driver is <a href="/k8s-academy/phases/07-networking/">P7</a>’s eBPF, now in a security tool) and matches them against rules.</p>
+<p><strong>Read</strong> — Falco’s rule model: <code>condition</code>, the syscall fields, and why a <strong>behavioral</strong> rule (exec <em>in this context</em>) beats a <strong>string</strong> rule (this exact command). The <em>Container Forensics</em> talk frames what you are collecting and why ephemeral workloads make it hard.</p>
+<blockquote>
+<p><strong>Question to answer from the source (a rule):</strong> in a Falco rule, which field identifies <em>the process’s container/context</em> rather than its argv? That field is the difference between a rule a variant evades and one it does not.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/10/22-falco-reads-the-syscall/">Falco reads the syscall</a> · <a href="/k8s-academy/labs/10/23-10c5-a-string-rule-a-variant-evades/">10.C5 — a string rule a variant evades</a> · <a href="/k8s-academy/labs/10/24-a-falco-rule-that-names-the-container/">A Falco rule that names the container</a></p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="3-chaos-drills">3. Chaos drills<a class="hl" href="#3-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The phase’s chaos <strong>is</strong> its capstone — the CVE incident (<a href="#capstone">§7</a>). The drills below are its rehearsals: each builds one skill the live incident needs, so that when the incident runs, no single mechanism is new. Anchored in the <a href="/k8s-academy/strands/chaos/#install">CVE loop</a>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>What you must produce afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10.C1</td>
+<td><a href="/k8s-academy/labs/10/05-10c1-a-wildcard-and-the-path-it-opens/"><strong>RBAC escalation</strong></a></td>
+<td>The escalation path a wildcard opened, and proof it’s closed after</td>
+</tr>
+<tr>
+<td>10.C2</td>
+<td><a href="/k8s-academy/labs/10/10-10c2-a-policy-that-matches-the-wrong-kind/"><strong>Policy scope gap</strong></a></td>
+<td>The violating pod that slipped through, mapped to the missing match</td>
+</tr>
+<tr>
+<td>10.C3</td>
+<td><a href="/k8s-academy/labs/10/15-10c3-encryption-that-lies/"><strong>Encryption that lies</strong></a></td>
+<td>Plaintext Secret bytes in etcd despite “encryption on”</td>
+</tr>
+<tr>
+<td>10.C4</td>
+<td><a href="/k8s-academy/labs/10/21-10c4-a-digest-that-no-longer-matches/"><strong>Unsigned image admitted</strong></a></td>
+<td>The admission rejection, and the digest-tamper verify failure</td>
+</tr>
+<tr>
+<td>10.C5</td>
+<td><a href="/k8s-academy/labs/10/23-10c5-a-string-rule-a-variant-evades/"><strong>Detection a variant evades</strong></a></td>
+<td>The missed detection that forces a behavioral rule</td>
+</tr>
+</tbody>
+</table>
+<p>Every drill is by-hand: reading the exact rule, edge, or byte that failed is the lesson, and each one is a component of the incident in <a href="#capstone">§7</a>.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="4-talks">4. Talks<a class="hl" href="#4-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Full entries under <a href="/k8s-academy/strands/talks/#security">Security</a>.</p>
+<ul>
+<li><strong>★ Crafty Requests: Deep Dive into CVE-2018-1002105</strong> (Coldwater, EU 2019) — <strong>returns from <a href="/k8s-academy/phases/03-api-machinery/">P3</a>, now read as an attack.</strong> The aggregation-layer proxy-upgrade bug that skipped authorization, explained protocol-up. In P3 it was apiserver mechanism; here it is the model CVE walkthrough — <em>a proxy path that bypasses authz</em> is the evergreen class, and reading it primes the capstone’s own “unauthenticated request → privileged execution” shape.</li>
+<li><strong>Container Forensics: What to Do When Your Cluster is a Cluster</strong> (Kaczorowski &#x26; Wallace, EU 2019) — incident response on ephemeral workloads: what evidence to collect before a pod vanishes, which is exactly the problem the capstone’s audit log + Falco rule solve. Watch before <a href="#m10-5">module 10.5</a>.</li>
+<li><strong>The Path Less Traveled: Abusing Kubernetes Defaults</strong> (Cooley &#x26; Coldwater) and <strong>Attack and Defense: Inception-Style</strong> (Beale) — paired attack/defence demos; use them to pressure-test your hardening, not just to admire the escapes.</li>
+</ul>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="5-ecosystem">5. Ecosystem<a class="hl" href="#5-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Multiple tools this phase, because security <em>is</em> the integration of them — but each earns its footprint.</p>
+<ul>
+<li><strong>Kyverno</strong> (~320Mi) — the policy engine, chosen because <strong>Gatekeeper’s ~2Gi is un-runnable here</strong> (<a href="https://github.com/k3ii/k8s-academy/issues/6">#6</a>). <strong>Internals note (required):</strong> Kyverno is a pair of admission webhooks on the P3 chain — it adds <em>no</em> new apiserver machinery; every policy is a <code>ValidatingWebhookConfiguration</code> or <code>MutatingWebhookConfiguration</code> you already read the dispatch code for. That is why it slots in without new theory.</li>
+<li><strong>Falco</strong> — runtime detection, syscall-level, its driver the same eBPF you loaded in <a href="/k8s-academy/phases/07-networking/">P7</a>. Maturity: CNCF <strong>graduated</strong>.</li>
+<li><strong>cert-manager</strong> — issues and rotates the TLS the CIS benchmark and Ingress-with-TLS demand; the P4 webhook-cert work, now automated.</li>
+<li><strong>Sigstore / <code>cosign</code> + <code>syft</code></strong> — supply chain, <strong>zero cluster cost</strong> (<a href="#m10-4">module 10.4</a>): CLI on <code>hopper</code>, keyless signing so nothing secret is stored. Sigstore is CNCF <strong>graduated</strong>; Kyverno graduated 2025.</li>
+<li>One thing this phase does <strong>not</strong> install: <strong>Gatekeeper</strong> (won’t fit) — Rego is learned off-cluster with <code>opa eval</code> instead, so the concept survives without the 2Gi.</li>
+</ul>
+<hr>
+<p><a id="cks-block"></a></p>
+<h2 id="6-cks-drill-block-12-weeks">6. ⏱ CKS drill block — 1–2 weeks<a class="hl" href="#6-cks-drill-block-12-weeks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p><strong>This section is a different activity from everything above.</strong> Everything above optimises for depth — reading the rule, citing the byte. This optimises for <strong>speed and correctness under a clock</strong>. Do not blend them. Do not read source during this block. It runs <strong>last</strong> — after the capstone incident in <a href="#capstone">§7</a> — and when it ends, it ends.</p>
+</blockquote>
+<p>Domains, weights and the recent-changes list live in <a href="/k8s-academy/strands/certs/#cks"><code>certs.md#cks</code></a> — not restated here. Three drill-block rules specific to CKS:</p>
+<ol>
+<li><strong>CKS is <code>kubectl</code>-plus-the-node.</strong> Half the tasks are edits to files on the control-plane node (apiserver flags, audit policy, <code>EncryptionConfiguration</code>, kubelet config) — <code>ssh</code> + <code>vim</code> speed matters as much as <code>kubectl</code>. Drill the node edits, not just the API objects.</li>
+<li><strong>The allowed docs are the map.</strong> Falco, Cilium, Istio, Kyverno/OPA and the Trivy docs are on the allowed list (<a href="/k8s-academy/strands/certs/#cks-changes"><code>certs.md#cks-changes</code></a>) — practice navigating <em>those specific pages</em> fast, because they are what you get in the exam.</li>
+<li><strong>Pod-to-Pod encryption is Cilium <em>and</em> Istio</strong> (v1.33 change) — both already installed in <a href="/k8s-academy/phases/07-networking/">P7</a>/<a href="/k8s-academy/phases/09-service-mesh/">P9</a>; the drill is doing it under time, not learning it.</li>
+</ol>
+<p>Drill on killer.sh (two included sessions) and Killercoda. Sit the exam at the end of this block, not before.</p>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="7-capstone-the-cve-incident">7. Capstone — the CVE incident<a class="hl" href="#7-capstone-the-cve-incident" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Enable the pinned-vulnerable <code>chaos-dashboard</code> on the isolated cluster → exploit <code>CVE-2025-59359</code> with a self-contained PoC, egress dropped → detect with a Falco rule you wrote that must survive an unseen variant → remediate to v2.7.3 / dashboard-off (the standing <a href="/k8s-academy/strands/chaos/#install"><code>chaos.md#install</code></a> config) → postmortem, defanged, committed alongside the rule; working payload destroyed with the cluster.</strong></p>
+<p>This is the loop <a href="/k8s-academy/strands/chaos/#install"><code>chaos.md#install</code></a> named four phases ago: the dashboard the <a href="/k8s-academy/phases/06-kubelet-node/">P6</a> reader turned off is the surface you now exploit, and remediation <em>returns to that same config</em>. Incident response arrives at the hardening the curriculum prescribed in P6.</p>
+<h3 id="containment-read-before-you-enable-anything">Containment — read before you enable anything<a class="hl" href="#containment-read-before-you-enable-anything" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The CVE numbers, the standing config, and the <code>chaos-daemon</code>’s <code>privileged</code>/<code>hostPID</code>/host-mount facts are in <a href="/k8s-academy/strands/chaos/#install"><code>chaos.md#install</code></a>. What follows is the containment story that the strand does not carry — and it is mandatory:</p>
+<ul>
+<li><strong>Substrate.</strong> The isolated NAT’d <code>10.10.10.0/24</code> bridge — no physical port, reachable only through the <code>factory</code> bastion, masqueraded egress. <strong>This is the containment boundary</strong>, and it has to be, because of the next point.</li>
+<li><strong>Blast radius is the whole lab cluster, by design.</strong> The injection runs in the <code>chaos-daemon</code>’s context — <code>privileged: true</code>, <code>hostPID: true</code>, host mounts. There is <strong>no in-cluster boundary</strong> to contain it: not a namespace, not RBAC, not a NetworkPolicy. A 9.8 in a privileged DaemonSet is a full-cluster compromise, and the lab teaches this directly — <em>once the daemon is the executor, no in-cluster policy narrows it.</em> Containment is the bridge, full stop.</li>
+<li><strong>Egress discipline.</strong> Because the bridge masquerades egress, the PoC <strong>must be self-contained — no second-stage fetch from the internet — and egress from the cluster is dropped for the exploit window.</strong> The postmortem records which mechanism enforced it. This is the one containment rule isolation does not give you for free.</li>
+<li><strong>Teardown is mandatory and immediate</strong> after the postmortem. Restoring the standing config <em>is</em> the remediation, so containment and pedagogy coincide.</li>
+</ul>
+<h3 id="what-is-committed-and-what-is-never-committed">What is committed — and what is never committed<a class="hl" href="#what-is-committed-and-what-is-never-committed" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Committed:</strong> the learner-authored Falco rule, and a postmortem whose exploit description is <strong>defanged</strong> — the technique (unauthenticated request → command injection → privileged daemon context), never a runnable payload.</li>
+<li><strong>Never committed:</strong> the working exploit payload. It exists only on the isolated cluster and <strong>dies with teardown.</strong> The repo is a curriculum, not an exploit kit — and its privacy is explicitly <strong>not</strong> load-bearing: nothing runnable is committed regardless of whether the repo is private.</li>
+</ul>
+<h3 id="the-detection-gate-and-the-sealed-variant">The detection gate — and the sealed variant<a class="hl" href="#the-detection-gate-and-the-sealed-variant" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The rule must fire not only on the payload you exploited with but on an <strong>unseen variant — same technique, different payload</strong> — which forces a <em>behavioral</em> rule (exec in the <code>chaos-daemon</code> context, module 10.5’s context field) over a string match. <strong>Stock Falco rules are not sufficient on their own.</strong></p>
+<blockquote>
+<p><strong>SEALED — do not read until your Falco rule is written and passing on your own exploit.</strong>
+The variant is specified below at the <strong>technique level only</strong> — a behavioral difference, not a runnable payload (the never-commit rule binds the variant exactly as it binds the primary exploit). When your rule passes on your own attempt, construct the variant from this description at gate time, run it on the isolated cluster, and confirm your rule still fires; the runnable form is destroyed with teardown like everything else.
+<strong>Variant spec:</strong> <em>the same unauthenticated-injection entry point, but the injected action changes shape — a different child process name, invoked via an indirection (a shell built-in or an interpreter) rather than the original binary directly, writing to a different host path. A rule keyed on the original command string, argv, or process name will miss it; a rule keyed on “an unexpected exec within the <code>chaos-daemon</code> container context” will not.</em></p>
+</blockquote>
+<h3 id="fileline-a-hostile-reader-could-check"><code>file:line</code> a hostile reader could check<a class="hl" href="#fileline-a-hostile-reader-could-check" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The incident’s claims must cite checkable evidence, per the <a href="/k8s-academy/strands/source-archaeology/#drills">P2 archaeology standard</a>:</p>
+<ol>
+<li><strong>Why it is a full-cluster compromise:</strong> the <code>chaos-daemon</code> DaemonSet manifest fields (<code>securityContext.privileged</code>, <code>hostPID</code>, the host mounts) — cite the manifest line.</li>
+<li><strong>Why a compromised node does not automatically own its neighbours:</strong> the <code>graph.go</code> edge from <a href="#m10-1">module 10.1</a> — the boundary that <em>did</em> hold, cited <code>file:line</code>.</li>
+<li><strong>The detection:</strong> the line of your Falco rule that keys on context, and the audit-log entry for the exec.</li>
+</ol>
+<p>A reader checks the manifest field, the source edge, and the rule line — all re-derivable.</p>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/10/26-the-cve-incident/">The CVE incident</a>, which runs the whole loop end to end and is where the phase’s topology is destroyed. <a href="/k8s-academy/labs/10/25-cks-drill-block/">The CKS drill block</a> provisions its own fresh <code>pair</code> afterward.</p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="8-checklist">8. Checklist<a class="hl" href="#8-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete, demonstrable, grouped by evidence type. No item says <em>understand</em> or <em>know</em>.</p>
+<p><strong>Live against a running cluster:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> A least-privilege Role that denies the action just outside it; <code>default</code> SA automount disabled (10.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> <code>restricted</code> Pod Security Admission + a Kyverno policy rejecting a violating pod (10.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> kube-bench findings fixed and re-run; Secret bytes encrypted at rest in etcd; an exec in the audit log (10.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> An unsigned image rejected at admission; a signed one from a permitted registry admitted (10.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> A behavioral Falco rule firing on <code>chaos-daemon</code> exec and not on a benign one (10.5).</li>
+</ul>
+<p><strong>Written / produced artifacts (each is a module’s Write-down):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The <code>graph.go</code> edge confining a kubelet to its own node’s Secrets, cited <code>file:line</code> (10.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The Kyverno policy + the admission-ordering point it fires at; the seccomp/AppArmor profiles (10.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Before/after etcd bytes for one Secret; the audit line for one exec (10.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> <code>cosign verify</code> output with the Rekor entry; the unsigned-image rejection (10.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The behavioral Falco rule with its context field; the string-rule miss (10.5).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The <strong>defanged postmortem</strong> with a timeline, committed alongside the Falco rule (10.C / §7).</li>
+</ul>
+<p><strong>Falsifiable claims — write, then verify:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Why a bound SA token is a smaller blast radius than a forever-Secret (KEP-1205).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why containment for the capstone is the bridge, not any in-cluster policy.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why a behavioral Falco rule survives the variant and a string rule doesn’t.</li>
+</ul>
+<p><strong>Certification:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> <strong>CKS passed</strong> (after the <a href="#cks-block">drill block</a>, not before).</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="9-gate">9. Gate<a class="hl" href="#9-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/11-synthesis/">P11</a> when:</p>
+<ol>
+<li><strong>The CVE incident ran end to end</strong> — exploited on the isolated bridge with egress dropped, detected by <em>your</em> rule which <strong>also fired on the unseen variant</strong>, remediated back to the standing config, and postmortemed (defanged, committed; payload destroyed). If your rule caught your own payload but missed the variant, the detection is a string match — <strong>stay here and make it behavioral.</strong></li>
+<li><strong>The blast-radius reasoning is cited, not asserted</strong> — you point at the <code>chaos-daemon</code> manifest fields that make it a full-cluster compromise <em>and</em> the <code>graph.go</code> edge that kept a node from owning its neighbours. “It was contained” without the boundary named does not pass.</li>
+<li><strong>The cluster is hardened and the hardening is demonstrated</strong> — Secrets encrypted at rest proven in etcd bytes, an unsigned image rejected at admission, a least-privilege Role that denies. Claims, each checkable.</li>
+<li><strong>CKS is passed.</strong></li>
+</ol>
+<p>This is the last descent. <a href="/k8s-academy/phases/11-synthesis/">P11</a> climbs back up: <strong>corpus trace #1</strong> — <code>kubectl run nginx</code> all the way to a running container, through every area you have now entered — attempted only now that all of them are behind you, and named in <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> as the target from week one.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

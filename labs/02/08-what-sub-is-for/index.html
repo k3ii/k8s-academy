@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>8. The transaction that puts two revisions inside one · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/02/" style="color:inherit">Phase 2 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/02/01-two-blobless-clones/" class data-key="lab-done-02-1"><span class="n">1</span><span>Two clones, and an entry point that resolves</span></a></li><li><a href="/k8s-academy/labs/02/02-date-the-mvcc-move/" class data-key="lab-done-02-2"><span class="n">2</span><span>The release that moved mvcc/ under server/</span></a></li><li><a href="/k8s-academy/labs/02/03-prove-the-raft-extraction/" class data-key="lab-done-02-3"><span class="n">3</span><span>Raft is a second repository, and here is when it became one</span></a></li><li><a href="/k8s-academy/labs/02/04-refute-a-published-path/" class data-key="lab-done-02-4"><span class="n">4</span><span>Break one published citation, on purpose</span></a></li><li><a href="/k8s-academy/labs/02/05-three-members-by-hand/" class data-key="lab-done-02-5"><span class="n">5</span><span>Three members, wired together by hand</span></a></li><li><a href="/k8s-academy/labs/02/06-ten-writes-and-a-compaction/" class data-key="lab-done-02-6"><span class="n">6</span><span>Predict which historical reads survive a compaction</span></a></li><li><a href="/k8s-academy/labs/02/07-decode-a-bbolt-key/" class data-key="lab-done-02-7"><span class="n">7</span><span>One raw bbolt key, decoded back to revision{main, sub}</span></a></li><li><a href="/k8s-academy/labs/02/08-what-sub-is-for/" class="on" data-key="lab-done-02-8"><span class="n">8</span><span>The transaction that puts two revisions inside one</span></a></li><li><a href="/k8s-academy/labs/02/09-what-a-read-consults-first/" class data-key="lab-done-02-9"><span class="n">9</span><span>The index is in memory, and it is not free</span></a></li><li><a href="/k8s-academy/labs/02/10-linearizable-versus-serializable/" class data-key="lab-done-02-10"><span class="n">10</span><span>A stale read you caused on purpose</span></a></li><li><a href="/k8s-academy/labs/02/11-find-the-leader-and-move-it/" class data-key="lab-done-02-11"><span class="n">11</span><span>One leader, three logs, and a handover you asked for</span></a></li><li><a href="/k8s-academy/labs/02/12-kill-the-leader-read-the-term/" class data-key="lab-done-02-12"><span class="n">12</span><span>An election you did not ask for</span></a></li><li><a href="/k8s-academy/labs/02/13-the-ready-advance-contract/" class data-key="lab-done-02-13"><span class="n">13</span><span>What the library obliges its caller to do, in order</span></a></li><li><a href="/k8s-academy/labs/02/14-where-the-fsync-sits/" class data-key="lab-done-02-14"><span class="n">14</span><span>The leader write path, with the fsync in the right place</span></a></li><li><a href="/k8s-academy/labs/02/15-partition-one-member/" class data-key="lab-done-02-15"><span class="n">15</span><span>2.C5 — cut one member off the peer port</span></a></li><li><a href="/k8s-academy/labs/02/16-resume-a-watch-from-a-revision/" class data-key="lab-done-02-16"><span class="n">16</span><span>A watch that starts in the past</span></a></li><li><a href="/k8s-academy/labs/02/17-synced-unsynced-victim/" class data-key="lab-done-02-17"><span class="n">17</span><span>Three sets a watcher can be in, and how it moves between them</span></a></li><li><a href="/k8s-academy/labs/02/18-compact-under-a-live-watcher/" class data-key="lab-done-02-18"><span class="n">18</span><span>Delete the history a watcher is still standing in</span></a></li><li><a href="/k8s-academy/labs/02/19-the-chain-four-layers-up/" class data-key="lab-done-02-19"><span class="n">19</span><span>One compaction, four layers, and the relist at the top</span></a></li><li><a href="/k8s-academy/labs/02/20-compaction-frees-no-disk/" class data-key="lab-done-02-20"><span class="n">20</span><span>Compaction moves one number and not the other</span></a></li><li><a href="/k8s-academy/labs/02/21-defrag-frees-disk-and-blocks/" class data-key="lab-done-02-21"><span class="n">21</span><span>Defrag returns the disk and stops the member while it does</span></a></li><li><a href="/k8s-academy/labs/02/22-auto-compaction-runs-without-you/" class data-key="lab-done-02-22"><span class="n">22</span><span>History that disappears while you are not looking</span></a></li><li><a href="/k8s-academy/labs/02/23-fill-the-quota/" class data-key="lab-done-02-23"><span class="n">23</span><span>2.C4 — drive it into NOSPACE and get it back</span></a></li><li><a href="/k8s-academy/labs/02/24-the-on-disk-trio/" class data-key="lab-done-02-24"><span class="n">24</span><span>Three kinds of file, and which one you cannot lose</span></a></li><li><a href="/k8s-academy/labs/02/25-what-this-disk-violates/" class data-key="lab-done-02-25"><span class="n">25</span><span>Predict which timing this hardware breaks, then break it</span></a></li><li><a href="/k8s-academy/labs/02/26-corrupt-a-member/" class data-key="lab-done-02-26"><span class="n">26</span><span>2.C1 — write garbage into one page and find out who notices</span></a></li><li><a href="/k8s-academy/labs/02/27-lose-quorum/" class data-key="lab-done-02-27"><span class="n">27</span><span>2.C2 — stop two of three and meet a cluster that cannot decide anything</span></a></li><li><a href="/k8s-academy/labs/02/28-restore-from-snapshot/" class data-key="lab-done-02-28"><span class="n">28</span><span>2.C3 — put the cluster back, and count what you lost</span></a></li><li><a href="/k8s-academy/labs/02/29-the-capstone-writeup/" class data-key="lab-done-02-29"><span class="n">29</span><span>The capstone — one sitting, two artifacts, four citations</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 2.8</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/02/08-what-sub-is-for.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>The transaction that puts two revisions inside one</h1></div><div class="prose"><p><a id="what-sub-is-for"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> one etcd transaction that writes two keys produces two bbolt entries with the <strong>same <code>main</code> and different <code>sub</code></strong>. The client API never shows you <code>sub</code>, which is why <a href="/k8s-academy/labs/02/07-decode-a-bbolt-key/">lab 7</a> had to read raw bytes.</p>
+<p><strong>Before you start:</strong> the cluster on <a href="/k8s-academy/strands/lab-topologies/#etcd-only"><code>etcd-only</code></a>, with <code>~/etcd-dump-db</code> on <code>.160</code>. Work on <code>.160</code>. You need <a href="/k8s-academy/labs/02/07-decode-a-bbolt-key/">lab 7’s</a> decoding. Write your answer to the second half of <a href="/k8s-academy/phases/02-etcd/#m2-1">module 2.1’s</a> <code>revision.go</code> question first: <em>why does <code>sub</code> exist at all? What has more than one revision inside a single transaction?</em> This lab demonstrates the answer.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>A transaction gets one revision, but it can change many keys, and bbolt needs a distinct key for each change. <code>sub</code> is how etcd squares that. This lab also shows what does and doesn’t move the revision counter, which <a href="/k8s-academy/labs/02/10-linearizable-versus-serializable/">lab 10</a> turns into rules about what a revision number can tell you.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-write-two-keys-in-one-transaction">1. Write two keys in one transaction<a class="hl" href="#1-write-two-keys-in-one-transaction" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> txn</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'TXN'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">put /sub/a one</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">put /sub/b two</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">TXN</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>SUCCESS</code>, then <code>OK</code> twice.</p>
+</details>
+<p><strong>Why:</strong> <code>etcdctl txn</code> reads three blocks, each ended by a blank line: the compares, the operations to run on success, and the operations to run on failure. The first blank line is the empty compare block. The two at the end close the success block and the empty failure block.</p>
+<p>⚠️ <strong>If you see</strong> <code>Error: EOF</code>, the input is missing the last blank line.</p>
+<h3 id="2-ask-the-api-what-revision-each-got">2. Ask the API what revision each got<a class="hl" href="#2-ask-the-api-what-revision-each-got" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --prefix</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sub/</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -m</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json.tool</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'key|mod_revision|create_revision'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>both keys report the <em>same</em> <code>mod_revision</code>. No field in the JSON tells them apart by write order inside the transaction. (The keys are base64 in this output.)</p>
+</details>
+<h3 id="3-look-underneath">3. Look underneath<a class="hl" href="#3-look-underneath" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">ETCDCTL_ENDPOINTS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">http://127.0.0.1:2379</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshot</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> save</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/sub.db</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">~</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">/etcd-dump-db iterate-bucket /tmp/sub.db key --decode </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/sub/'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>two rows with the same <code>Main</code>, one with <code>Sub:0</code> (<code>/sub/a</code>) and one with <code>Sub:1</code> (<code>/sub/b</code>).</p>
+</details>
+<h3 id="4-find-out-what-breaks-without-sub">4. Find out what breaks without <code>sub</code><a class="hl" href="#4-find-out-what-breaks-without-sub" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>On <code>forge</code>, read what the encoding does with <code>sub</code>, and ask what would happen if both writes shared one bbolt key:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/src/etcd</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sub'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> server/storage/mvcc/revision.go</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>your answer is a property of the B+tree, not of etcd: two entries with the same key in a B+tree are not two entries. The second write would overwrite the first.</p>
+</details>
+<h3 id="5-push-it">5. Push it<a class="hl" href="#5-push-it" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>First, a five-key transaction. Check that <code>sub</code> counts <code>0..4</code> in the order you wrote the keys:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> txn</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'TXN'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">put /sub/k0 v</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">put /sub/k1 v</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">put /sub/k2 v</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">put /sub/k3 v</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">put /sub/k4 v</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">TXN</span></span></code></pre>
+<p>Repeat step 3 with a new snapshot to read the <code>sub</code> values.</p>
+<p>Then check whether a <em>failed</em> compare uses up a revision. Note the revision and the Raft index, run a transaction whose compare is false and whose failure block is empty, and look again:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sub/a</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '"revision":[0-9]*'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> endpoint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> table</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> txn</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'TXN'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">value("/sub/a") = "wrong"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">put /sub/never here</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">TXN</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sub/never</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sub/a</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '"revision":[0-9]*'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> endpoint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> table</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li><code>sub</code> runs <code>0, 1, 2, 3, 4</code> in write order, all under one <code>main</code>.</li>
+<li>The failed transaction prints <code>FAILURE</code>, and <code>/sub/never</code> doesn’t exist.</li>
+<li>The <code>revision</code> does <strong>not</strong> move. The <code>RAFT INDEX</code> does.</li>
+</ul>
+<p><strong>Why:</strong> the transaction went through Raft as a log entry, so the Raft index moved. But it changed no key, so the store’s revision counter didn’t. The revision counts changes to the key space, across <em>all</em> keys. The Raft index counts log entries. Neither tells you anything about one key by itself.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p><code>sub</code> exists because bbolt keys must be unique, and one transaction can make several changes under one <code>main</code> revision.</p>
+</blockquote>
+<p>That ties into the rule <a href="/k8s-academy/labs/02/10-linearizable-versus-serializable/">lab 10</a> states properly, which <a href="/k8s-academy/labs/01/06-resourceversion-moves/">Phase 1 told you to defer</a>: a revision is a position in one shared sequence. The distance between two of them, for one key, means nothing.</p>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> One sentence on what <code>sub</code> is for, phrased as a claim about the storage engine, not about etcd. If it doesn’t mention that bbolt keys must be unique, it isn’t the answer yet.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Whether the failed transaction moved the revision, the Raft index, both or neither.</li>
+</ul>
+<details class="admonition question">
+<summary>Check yourself</summary>
+<p>A transaction deletes one key and puts another. How many bbolt entries does it add, and what do their <code>main</code> and <code>sub</code> look like?</p>
+<details class="admonition success">
+<summary>Answer</summary>
+<p>Two: a tombstone for the deleted key and a value for the new one. Both share one <code>main</code>. The <code>sub</code> values are <code>0</code> and <code>1</code>, in the order the operations ran.</p>
+</details>
+</details>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/sub.db</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> del</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --prefix</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sub/</span></span></code></pre>
+<p><strong>The topology stays.</strong></p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-02-8" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/02/07-decode-a-bbolt-key/">← 7. One raw bbolt key, decoded back to revision{main, sub}</a><a href="/k8s-academy/labs/02/09-what-a-read-consults-first/">9. The index is in memory, and it is not free →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

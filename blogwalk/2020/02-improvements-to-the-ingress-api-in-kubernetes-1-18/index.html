@@ -1,0 +1,651 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>All three of the post&#39;s additions survive at v1, and the one it published as optional with a default is now required with none — the pin never calls that default a default, and the only one left is what kubectl create ingress reads off an asterisk it puts at both ends of a path · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2020/" style="color:inherit">2020</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2020/01-kubernetes-1-18-feature-server-side-apply-beta-2/" class>Of this post&#39;s two important limitations one is still conceded in the last note on the feature&#39;s own reference page, which two hundred lines earlier builds its longest worked example on that limitation being false, and the other was answered by a flag that page never mentions</a></li><li><a href="/k8s-academy/blogwalk/2020/02-improvements-to-the-ingress-api-in-kubernetes-1-18/" class="on">All three of the post&#39;s additions survive at v1, and the one it published as optional with a default is now required with none</a></li><li><a href="/k8s-academy/blogwalk/2020/03-kubernetes-1-18-feature-api-priority-and-fairness-alpha/" class>The post announces as new to 1.18 a feature already three releases into alpha under a name the pin keeps only to record the rename, both flags it tells you to set are gone in opposite directions, and its flattest sentence</a></li><li><a href="/k8s-academy/blogwalk/2020/04-introducing-podtopologyspread/" class>The four fields the post prints are still exactly right and are now four of eight, its closing config sample names a group-version the pin never mentions and a plugin that never existed under that name, and the pin still recommends the post as further reading on a field it has outgrown</a></li><li><a href="/k8s-academy/blogwalk/2020/05-ephemeral-volumes-with-storage-capacity-tracking/" class>Three of this post&#39;s paragraphs are now the documentation and its author is a listed reviewer of the page that carries them, the 188 lines that demonstrate anything cannot run at all, and the API reference documents a way out of the one failure the concept page says has none</a></li><li><a href="/k8s-academy/blogwalk/2020/06-scaling-kubernetes-networking-with-endpointslices/" class>The pin&#39;s own deprecation policy makes one of this post&#39;s two closing promises unbreakable and the other one broken, the third promise has no gate file and no page six years later, and the number the whole scalability argument rests on appears nowhere at all in the pinned tree</a></li><li><a href="/k8s-academy/blogwalk/2020/07-warnings/" class>Four pages of the pinned documentation cite this post as their own reference for what a warning is, three of them reviewed by its author, and the half of it no page absorbed</a></li><li><a href="/k8s-academy/blogwalk/2020/08-kubernetes-1-19-introducing-structured-logs/" class>All eleven klog flags the pinned page says were removed at v1.26 are still documented on one component&#39;s reference page, all five generated flag tables permit only text, and the page that lists four components as supporting JSON still stamps it alpha at the release the post carries</a></li><li><a href="/k8s-academy/blogwalk/2020/09-kubernetes-release-1-20-fsgroupchangepolicy-fsgrouppolicy/" class>The one page in the pin that documents fsGroupPolicy says to refer to the specific values for details and no page in the pin lists them, this post&#39;s five-line fence is now the task page&#39;s own sample byte for byte, and a gate that arrived two releases later turns the first half off</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2020/02-improvements-to-the-ingress-api-in-kubernetes-1-18.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">All three of the post&#39;s additions survive at v1, and the one it published as optional with a default is now required with none — the pin never calls that default a default, and the only one left is what kubectl create ingress reads off an asterisk it puts at both ends of a path</h1></div><div class="prose"><p><a id="Improvements-to-the-Ingress-API-in-Kubernetes-1.18"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2020/04/02/Improvements-to-the-Ingress-API-in-Kubernetes-1.18/">Improvements to the Ingress API in Kubernetes
+1.18</a>, 2
+April 2020, by Rob Scott (Google) and Christopher M Luciano (IBM). 88 lines and 5,571 bytes. Three
+additions, announced in a bulleted list at the top and then taken one at a time: a <code>pathType</code> field,
+an <code>IngressClass</code> resource, and wildcards in hostnames. Two manifests, one match table, and a
+closing section on where the API is going.</p>
+<p>All three additions are still there. That is the unusual thing about this post: nothing it announces
+was reverted, renamed or gated away. What happened instead is that one of the three was described in
+a way the pin will not repeat, and the API it was added to stopped being developed at all. Work the
+<code>pathType</code> thread first — it is the one where the post and the pin make incompatible statements
+about the same field — and the manifests second.</p>
+<p><strong>As written</strong></p>
+<p>The lead-in (<code>:11</code>) names three <em>“significant additions”</em> to the Ingress API in Kubernetes 1.18: <em>“a
+new <code>pathType</code> field that can specify how Ingress paths should be matched”</em>, <em>“a new <code>IngressClass</code>
+resource that can specify how Ingresses should be implemented by controllers”</em>, and <em>“support for
+wildcards in hostnames”</em>.</p>
+<p>Path types come first (<code>:17-22</code>), as three bullets. The first carries a parenthesis in its label,
+set in bold in the post’s own markup — <code>ImplementationSpecific (default)</code> — and then <em>“with this
+path type, matching is up to the controller implementing the <code>IngressClass</code>. Implementations can
+treat this as a separate <code>pathType</code> or treat it identically to the <code>Prefix</code> or <code>Exact</code> path types.”</em>
+Then <em>“<strong>Exact:</strong> Matches the URL path exactly and with case sensitivity”</em> and <em>“<strong>Prefix:</strong> Matches
+based on a URL path prefix split by <code>/</code>. Matching is case sensitive and done on a path element by
+element basis.”</em> Three sentences for three types, and one parenthesis naming a default.</p>
+<p>Ingress classes come second (<code>:24-50</code>), with a reason. The Ingress resource <em>“was designed with
+simplicity in mind, providing a simple set of fields that would be applicable in all use cases. Over
+time, as use cases evolved, implementations began to rely on a long list of custom annotations for
+further configuration. The new <code>IngressClass</code> resource provides a way to replace some of those
+annotations.”</em> An <code>IngressClass</code> names the controller that should implement its Ingresses and may
+point at a custom resource for extra parameters; the post prints one (<code>:28-39</code>). A new
+<code>ingressClassName</code> field on the Ingress spec references it (<code>:42</code>). The
+<code>kubernetes.io/ingress.class</code> annotation that did the same job before <em>“never formally defined”</em> but
+<em>“widely supported by Ingress controllers”</em>, and <em>“should now be considered formally deprecated”</em>
+(<code>:45</code>). And an <code>IngressClass</code> annotated <code>ingressclass.kubernetes.io/is-default-class: true</code> becomes
+the class assigned to <em>“new Ingresses without an <code>ingressClassName</code> specified”</em> (<code>:48-50</code>).</p>
+<p>Wildcards come third (<code>:52-59</code>). <em>“Many Ingress providers have supported wildcard hostname matching
+like <code>*.foo.com</code> matching <code>app1.foo.com</code>, but until now the spec assumed an exact FQDN match of the
+host.”</em> Precise matches require the host header to match the host setting; wildcard matches require
+the host header to equal the suffix of the wildcard rule. A three-row table follows: <code>bar.foo.com</code>
+matches <code>*.foo.com</code>, <code>baz.bar.foo.com</code> does not, <code>foo.com</code> does not, both because <em>“wildcard only
+covers a single DNS label”</em>.</p>
+<p><em>Putting it All Together</em> (<code>:61-80</code>) prints one Ingress using all three: <code>ingressClassName: "external-lb"</code>, <code>host: "*.example.com"</code>, <code>path: "/example"</code>, <code>pathType: "Prefix"</code>, and a backend of
+<code>serviceName: "example-service"</code> and <code>servicePort: 80</code>. Both of the post’s manifests declare
+<code>apiVersion: "networking.k8s.io/v1beta1"</code>. Controller support is a caveat rather than a step
+(<code>:83</code>): the features are new, <em>“each Ingress controller implementation will need some time to
+develop support”</em>, check your controller’s documentation.</p>
+<p><em>The Future of Ingress</em> (<code>:85-88</code>) makes two forecasts. The API <em>“is on pace to graduate from beta
+to a stable API in Kubernetes 1.19”</em>, and it <em>“will continue to provide a simple way to manage
+inbound network traffic”</em>. Separately, <em>“work is currently underway on a new highly configurable set
+of APIs that will provide an alternative to Ingress in the future. These APIs are being referred to
+as the new “Service APIs”. They are not intended to replace any existing APIs, but instead provide a
+more configurable alternative for complex use cases.”</em> The post’s only link is to that work’s
+repository, <code>http://github.com/kubernetes-sigs/service-apis</code>.</p>
+<p><strong>As it runs now</strong> — the pin is <code>kubernetes/website</code> at <code>7c76070faf9b19e6a417c446043dbafd10a7aa1d</code>,
+newest release v1.37. The Ingress concept page is 649 lines; <code>pathType</code> appears on eight pages in
+the tree and <code>ImplementationSpecific</code> on three.</p>
+<p><strong>All three additions are at <code>networking.k8s.io/v1</code>, and the API they were added to is frozen.</strong>
+<code>ingress.md:21</code> stamps the page <code>stable</code> at v1.19, which is the release the post forecast. Above the
+body, <code>:24-34</code> and <code>ingress-controllers.md:12-22</code> carry the same note twice: the project recommends
+Gateway instead of Ingress, the API <em>“has been frozen”</em>, and <em>“is no longer being developed”</em>. What
+that state is, and why an API can be generally available and finished at the same time, is <a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/">already
+read against a 2016
+post</a>; this exercise
+takes the three additions themselves.</p>
+<p><strong>The field the post publishes as optional with a default is required, and has no default.</strong>
+<code>ingress-v1.md:155</code> lists <code>pathType</code> in the <code>HTTPIngressPath</code> table with the required marker beside
+it, and the description at <code>:156</code> runs to nine lines without the word <em>default</em> in it.
+<code>ingress.md:185-186</code> puts it as a rule: <em>“Each path in an Ingress is required to have a
+corresponding path type. Paths that do not include an explicit <code>pathType</code> will fail validation.”</em> A
+field can be optional-with-a-default or required-with-none; the post announces the first and the pin
+serves the second.</p>
+<p><strong>And the pin does not agree that there was ever a default.</strong> <code>ImplementationSpecific</code> occurs three
+times in the whole tree: <code>ingress.md:189-191</code>, the generated description at <code>ingress-v1.md:156</code>, and
+one bullet in the migration guide. That bullet, <code>deprecation-guide.md:268-269</code>, is the only one that
+looks back: <em>“<code>pathType</code> is now required for each specified path. Options are <code>Prefix</code>, <code>Exact</code>, and
+<code>ImplementationSpecific</code>. To match the undefined <code>v1beta1</code> behavior, use <code>ImplementationSpecific</code>.”</em>
+The post says <code>ImplementationSpecific</code> was the default. The guide says the behaviour was <em>undefined</em>
+and that <code>ImplementationSpecific</code> is what you write to reproduce it. Those are two different claims
+about the same six months of the same API, and the pin holds no record of the version that would
+settle it.</p>
+<p><strong>The default came back, in <code>kubectl create ingress</code>, and the flag help puts the asterisk at the
+other end from every one of its own examples.</strong> <code>kubectl_create_ingress.md:141</code> documents <code>--rule</code>:
+<em>“Rule in format host/path=service:port[,tls=secretname]. Paths containing the leading character '</em>'
+are considered pathType=Prefix.”* Leading. The page’s own examples put it last — <code>:52-55</code> is headed
+<em>“Create an ingress with multiple hosts and the pathType as Prefix”</em> and its rules are
+<code>foo.com/path*</code> and <code>bar.com/admin*</code>; <code>:64</code> and <code>:69</code> use <code>foo.com/*</code>; <code>:60</code> uses
+<code>foo.com/path/subpath*</code>. Eleven rules appear across the examples, five carry an asterisk, and all
+five put it last. Whatever the tool actually does, a path type is being chosen for you off a
+character, on the one field the API refuses to choose for you.</p>
+<p><strong>The concept page’s expansion of <code>Prefix</code> does not parse, and the same broken sentence is on two
+pages.</strong> <code>ingress.md:195-199</code> reads: <em>“<code>Prefix</code>: Matches based on a URL path prefix split by <code>/</code>.
+Matching is case sensitive and done on a path element by element basis. A path element refers to the
+list of labels in the path split by the <code>/</code> separator. A request is a match for path p if every p is
+an element-wise prefix of p of the request path.”</em> The last sentence names <code>p</code> three times for what
+must be two different things. It is in <code>ingress-v1.md:156</code> in the same words, which places it in the
+Go field comment both pages are drawn from rather than in either page’s prose. The post’s one-line
+version of the same rule — <em>“matching is case sensitive and done on a path element by element
+basis”</em> — is the half that survived intact, and it is the half that is readable. The section drifted
+in one other way: the post says <code>ImplementationSpecific</code> matching is <em>“up to the controller
+implementing the <code>IngressClass</code>”</em> (<code>:20</code>), and <code>ingress.md:189-190</code> says it is <em>“up to the
+IngressClass”</em> — a resource that holds a controller’s name and some parameters, and does no matching
+itself.</p>
+<p><strong>One sentence about path types is only in the generated reference.</strong> <code>ingress-v1.md:156</code> ends its
+<code>ImplementationSpecific</code> clause with <em>“Implementations are required to support all path types.”</em>
+That requirement is on controllers, it is the strongest sentence about path types anywhere at the
+pin, and <code>ingress.md</code>’s <em>Path types</em> section (<code>:183-205</code>) does not contain it. The post does not
+contain it either; the post’s version is a caveat pointing outward — <em>“each Ingress controller
+implementation will need some time to develop support for these new features”</em> (<code>:83</code>).</p>
+<p><strong>The post’s match table survived word for word; the paragraph above it lost its first clause.</strong>
+<code>ingress.md:244-248</code> is the post’s three-row wildcard table with not one byte changed, typographic
+quotes and column padding included. The paragraph at <code>:239-242</code> is the post’s sentence at <code>:53</code> with
+the announcement removed: <em>“Many Ingress providers have supported wildcard hostname matching like
+<code>*.foo.com</code> matching <code>app1.foo.com</code>, but until now the spec assumed an exact FQDN match of the
+host”</em> is gone, and <em>“http host header”</em> and <em>“the Host setting”</em> have become <em>“HTTP <code>host</code> header”</em>
+and <em>“the <code>host</code> field”</em>. Six years of edits took the news out of the paragraph and left the table
+alone.</p>
+<p><strong>The pin carries the post’s <code>IngressClass</code> manifest with exactly two edits, and does not carry the
+other one at all.</strong> <code>examples/service/networking/external-lb.yaml</code>, the file <code>ingress.md:259</code>
+renders under <em>Ingress class</em>, is the post’s manifest from <code>:28-39</code> name for name and field for
+field: an <code>IngressClass</code> called <code>external-lb</code>, controller <code>example.com/ingress-controller</code>,
+parameters of kind <code>IngressParameters</code> named <code>external-lb</code>. Two things differ. <code>apiVersion</code> reads
+<code>networking.k8s.io/v1</code>, and <code>apiGroup</code> reads <code>k8s.example.com</code> where the post writes
+<code>k8s.example.com/v1alpha</code>. The post’s other manifest, the one at <code>:64-80</code> that uses all three
+additions, has no counterpart in the examples tree; the pin’s equivalents are <code>minimal-ingress.yaml</code>
+and <code>ingress-wildcard-host.yaml</code>, and neither of them sets <code>ingressClassName</code> and a wildcard host
+and a <code>pathType</code> in the same file.</p>
+<p><strong>The second of those two edits corrects a field the post filled in with the wrong kind of value.</strong>
+<code>ingress-class-v1.md:118-119</code> defines it: <em>“<code>apiGroup</code> is the group for the resource being
+referenced. If APIGroup is not specified, the specified Kind must be in the core API group.”</em> A
+group, not a group and a version. <code>k8s.example.com/v1alpha</code> is a group with a version stapled to it,
+in a field whose sibling <code>kind</code> (<code>:122-123</code>) carries no version either. This was not a change in the
+API; <code>apiGroup</code> has meant the group since the field existed, so the post’s example was describing
+something that does not exist on the day it was published. Whether the API server refuses it is a
+separate question from whether it means anything, and step 1 asks the first one.</p>
+<p><strong>The default-class annotation acquired an admission controller, and the two pages that describe its
+refusal do not describe the same refusal.</strong> <code>DefaultIngressClass</code> is in the default-enabled plugin
+list at <code>admission-controllers.md:130</code>, and its own entry at <code>:194-210</code> says it is <em>Mutating</em>, that
+it <em>“observes creation of <code>Ingress</code> objects that do not request any specific ingress class and
+automatically adds a default ingress class to them”</em>, that it <em>“does not do anything when no default
+ingress class is configured”</em>, and that it <em>“ignores any <code>Ingress</code> updates; it acts only on
+creation”</em>. On the two-default case it says: <em>“when more than one ingress class is marked as
+default, it rejects any creation of <code>Ingress</code> with an error”</em>. Any creation. <code>ingress.md:377-382</code>
+says something narrower: <em>“the admission controller prevents creating new Ingress objects that don’t
+have an <code>ingressClassName</code> specified”</em>. One of those pages says an Ingress that names its class
+explicitly is refused along with everything else, and the other says it is not. Step 6 asks the
+cluster.</p>
+<p><strong>The annotation the post formally deprecates has three different statuses at the pin.</strong>
+<code>ingress.md:357-368</code> is headed <em>Deprecated annotation</em> and its body never says the annotation is
+deprecated: it says it <em>“was never formally defined, but was widely supported by Ingress
+controllers”</em> and that <code>ingressClassName</code> <em>“is a replacement for that annotation, but is not a
+direct equivalent”</em>. <code>labels-annotations-taints/_index.md:1568-1576</code> says it flatly — <em>“starting in
+v1.18, this annotation is deprecated in favor of <code>spec.ingressClassName</code>”</em>. And <code>ingress-v1.md:77</code>,
+describing <code>ingressClassName</code>, says both halves at once: <em>“even though the annotation is officially
+deprecated, for backwards compatibility reasons, ingress controllers should still honor that
+annotation if present.”</em> So the deprecation names a replacement that the page defining the
+replacement says is not equivalent, and the reference tells implementations to keep honouring the
+deprecated thing. The annotation string itself appears exactly three times in the tree, once in each
+of those places.</p>
+<p><strong>The successor the post names does not exist under that name, and the pin calls it the successor.</strong>
+<em>Service APIs</em> appears nowhere in the documentation tree, and neither does <code>service-apis</code>; the
+repository the post links has a different name now. What does exist is <code>gateway.md</code>, 283 lines, a
+concept page for Gateway API — <em>“an add-on containing API kinds”</em> (<code>:13</code>), defined as custom
+resources (<code>:32</code>), with four stable kinds (<code>:42</code>). Its last section is headed <em>Migrating from
+Ingress</em>, and reads: <em>“Gateway API is the successor to the Ingress API. However, it does not include
+the Ingress kind. As a result, a one-time conversion from your existing Ingress resources to Gateway
+API resources is necessary.”</em> (<code>:259-263</code>) The tree even registers an annotation for the tooling
+that does it — <code>gateway.networking.k8s.io/generator</code>, example value <code>ingress2gateway</code>
+(<code>labels-annotations-taints/_index.md:1543-1554</code>). Against that, the post: <em>“They are not intended
+to replace any existing APIs, but instead provide a more configurable alternative for complex use
+cases.”</em></p>
+<p><strong>And one of the post’s own reasons was answered by the successor rather than by the addition.</strong> The
+post gives <code>IngressClass</code> a motive: implementations <em>“began to rely on a long list of custom
+annotations for further configuration”</em>, and the new resource <em>“provides a way to replace some of
+those annotations”</em> (<code>:25</code>). Some. <code>gateway.md:34-36</code> names what the rest were for: Gateway API
+<em>“support[s] functionality for common traffic routing use cases such as header-based matching,
+traffic weighting, and others that were only possible in Ingress by using custom annotations.”</em> The
+class annotations were replaced by a field in 1.18. The routing annotations were replaced by a
+different API, and the post’s hedge on the word <em>some</em> turns out to be the whole of the story.</p>
+<p><strong>What this exercise does not cover, and where it lives.</strong> The <code>networking.k8s.io/v1beta1</code>
+group-version that both of the post’s manifests declare, the four field renames between <code>v1beta1</code>
+and <code>v1</code>, the refusal you get for a path with no <code>pathType</code>, and the <code>IngressClass</code> gate ladder are
+all <a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/">walked on the 2016 Ingress
+post</a>. <code>kubectl convert</code>, which would do the version half of the porting and does not ship inside <code>kubectl</code> any
+more, belongs to <a href="/k8s-academy/blogwalk/2019/08-api-deprecations-in-1-16/">the 1.16 deprecations exercise</a>. Nothing
+here runs an Ingress controller, so no step in <em>Do</em> observes a path being matched or a host header
+being compared; every claim the post makes about matching is a claim about controller behaviour, and
+this exercise stops at what the API server will accept and what it writes back.</p>
+<p><strong>The diff, and why</strong> — six years is long enough for a three-item announcement to end up in five
+different states.</p>
+<p><strong>Still right, and one of them word for word.</strong> The wildcard table came through unedited, and the
+forecast in the last section — <em>“the Ingress API is on pace to graduate from beta to a stable API in
+Kubernetes 1.19”</em> — is stamped on the concept page as <code>v1.19</code> <code>stable</code>. A post that predicts the
+next release correctly and then has its own table copied into the reference documentation unchanged
+for six years has done the job. The pressure that usually rewrites a table is a disagreement about
+behaviour; hostname wildcards had none, because there was one rule and it was short.</p>
+<p><strong>The post broke, on one word in a parenthesis.</strong> <code>ImplementationSpecific (default)</code> was true of
+<code>networking.k8s.io/v1beta1</code> and is not true of anything served now. The mechanism was graduation:
+the field went from optional to required across a group-version boundary, which is a thing the
+deprecation policy permits and a thing no amount of care in the post could have anticipated, because
+at the time of writing the field had shipped in exactly one version and that version was beta. What
+makes this the interesting kind of breakage is that the pin does not simply say <em>the default was
+removed</em>; it declines to record that there was one, and calls the old behaviour <em>undefined</em> instead.
+The reader who arrives with the post in hand is not looking at a changed fact. They are looking at a
+fact the documentation now denies.</p>
+<p><strong>Retired by being agreed with.</strong> <code>IngressClass</code> and <code>ingressClassName</code> are not just still there;
+they picked up an admission controller that is on by default, a <code>spec.parameters</code> extension, a
+namespaced-scope field with a gate ladder of its own, and an entry in the annotations reference that
+names the field as the annotation’s replacement. Everything the post asks for happened. The post’s
+own paragraph on the subject is now the shortest description of it in existence, which is the usual
+fate of a good announcement: it gets replaced by reference documentation that is longer and harder
+to read.</p>
+<p><strong>Wrong when it was published.</strong> <code>apiGroup: "k8s.example.com/v1alpha"</code> is a group with a version
+attached, in a field defined to hold a group. Nothing changed underneath it; the field’s meaning is
+the same today as it was on the day the post went up. This is the case where the diff is not a diff
+at all — the pin’s copy of the same manifest has the version stripped, and the reason the example
+survived in the documentation is that somebody fixed it there and not here.</p>
+<p><strong>A plan the project abandoned, and it is the plan about the plan.</strong> The post’s forecast for the
+Ingress API was right. Its forecast for the <em>thing next to</em> the Ingress API was not: the <em>Service
+APIs</em> were renamed, the alternative became the successor, and <em>“not intended to replace any existing
+APIs”</em> is now contradicted by a page that says a conversion away from Ingress is necessary. The
+pressure is visible in the post’s own text — the motive it gives <code>IngressClass</code> is that
+implementations <em>“began to rely on a long list of custom annotations”</em>, and it can only claim to
+replace <em>some</em> of them. The rest needed a different API, and once a different API exists that can
+express what the annotations expressed, the API that could not is finished whether anyone intended
+that or not.</p>
+<p><strong>Overtaken by stasis, in the negative.</strong> The three additions of 1.18 are the last three additions.
+One field graduated in v1.19, one gate ran from v1.21 to v1.24, and after that the Ingress page
+acquired a note saying the API is frozen. So the post is not a snapshot of an API in motion; without
+knowing it, it is the last release note the Ingress API ever got. Every subsequent piece of Ingress
+documentation is either a rewording, a migration instruction, or a pointer somewhere else.</p>
+<p><strong>The ladder</strong> — the Ingress family has exactly one feature gate at the pin,
+<code>IngressClassNamespacedParams</code>, and its four-row ladder is <a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/">transcribed on the 2016 Ingress
+post</a> at lines 88–99,
+where it belongs, because it is the last thing that happened to the family rather than anything this
+post announces. What the table cannot say is the thing that matters here: <strong>none of the three
+additions was ever behind a gate.</strong> All three shipped as schema on a beta group-version, and the
+group-version <em>was</em> the gate — you opted in by writing <code>networking.k8s.io/v1beta1</code> at the top of the
+file, and you opted out by not having upgraded. A gate ladder records a decision the cluster
+operator could make; the 1.18 Ingress additions arrived without one, so on the day of the post there
+was nothing to enable and nothing to turn off, and the only lever was which apiVersion you typed.
+That lever is also what took the default away.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>. One node, no Ingress controller, and
+none installed by any step below. That bounds the exercise hard, and the bound is worth stating
+before you start: <strong>nothing here observes a path being matched or a host header being compared.</strong>
+Path types and hostname wildcards are two thirds of what the post announces, and both are, in the
+end, instructions to a controller. What a controller-less cluster can answer is the other question —
+what the API server accepts, what it refuses, and what it writes into an object you did not write
+yourself — and every one of the disagreements found above turns out to live on that side of the
+line. If you provision from scratch, the <a href="/k8s-academy/strands/lab-topologies/#provision">node baseline and
+install</a> is the same one every exercise uses.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>The <code>apiGroup</code> value, three ways. Start with the post’s <code>IngressClass</code> from <code>:28-39</code>, changed in
+one place only — <code>apiVersion</code> to <code>networking.k8s.io/v1</code>, because <code>networking.k8s.io/v1beta1</code> is
+<a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/">not served</a> and
+that refusal is not this exercise’s subject. Everything else, quoting included, is the post’s.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> post-class.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: "networking.k8s.io/v1"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: "IngressClass"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: "external-lb"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  controller: "example.com/ingress-controller"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  parameters:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    apiGroup: "k8s.example.com/v1alpha"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: "IngressParameters"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    name: "external-lb"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> post-class.yaml</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">PARAMS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'import json,sys; print(json.dumps(json.load(sys.stdin)["spec"]["parameters"], indent=2))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> external-lb</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$PARAMS</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>Now the pin’s copy of the same manifest, renamed so both can exist at once, and then a value that
+is definitely not a DNS subdomain. Three data points on one field.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pin-class.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: IngressClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: pin-lb</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  controller: example.com/ingress-controller</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  parameters:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    apiGroup: k8s.example.com</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: IngressParameters</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    name: external-lb</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pin-class.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pin-lb</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$PARAMS</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: IngressClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: bad-group</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  controller: example.com/ingress-controller</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  parameters:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    apiGroup: "not a group name"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: IngressParameters</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    name: external-lb</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+</li>
+<li>
+<p>The post’s final manifest, the one at <code>:64-80</code> that uses all three additions at once, ported to
+<code>networking.k8s.io/v1</code>. The four field renames the port needs are <a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/">walked
+elsewhere</a>; what
+matters here is that the object goes in and comes back out.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Ingress</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: example-ingress</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ingressClassName: external-lb</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - host: "*.example.com"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    http:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      paths:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - path: /example</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        pathType: Prefix</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        backend:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          service:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            name: example-service</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            port:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              number: 80</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingress</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">SPEC</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'import json,sys; d=json.load(sys.stdin); print(json.dumps(d["spec"], indent=2))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingress</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> example-ingress</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SPEC</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>What <code>pathType</code> says about itself, and what an empty one does. <code>explain</code> reads the same schema
+the API server validates against, so it is the closest thing to an authority on whether the field
+is optional. Then two ways of not choosing a path type that are not the same as omitting the
+field.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingress.spec.rules.http.paths.pathType</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingress.spec.rules.http.paths</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --recursive</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pathType</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> PT </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '""'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '"ImplementationSpecific"'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '"Nonsense"'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "--- pathType: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$PT</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Ingress</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: pt-probe</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ingressClassName: external-lb</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - host: probe.example.com</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    http:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      paths:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - path: /p</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        pathType: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$PT</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        backend:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          service:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            name: example-service</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            port:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              number: 80</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>The default that came back. <code>kubectl create ingress</code> infers a path type from an asterisk; the
+flag help says the asterisk is the <em>leading</em> character and all five of the page’s own
+asterisk-bearing examples put it last. Ask the client, which needs no cluster to answer, and
+while you are there ask what a path with no asterisk at all becomes — the case the page does not
+document.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">PT</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'import json,sys; d=json.load(sys.stdin)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">for r in d["spec"]["rules"]:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    for p in r["http"]["paths"]:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        print(repr(p["path"]), "->", p["pathType"])'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">RULES</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'foo.com/path=svc:8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">foo.com/path*=svc:8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">foo.com/*path=svc:8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">foo.com/*=svc:8080</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">foo.com/=svc:8080'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$RULES</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> while</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> read</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> RULE</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "--- </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$RULE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingress</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --class=external-lb</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --rule=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$RULE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">    --dry-run=client</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$PT</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>Hostname wildcards, on the only side of them a cluster with no controller can see. The pin’s
+table (<code>ingress.md:244-248</code>) is about matching, which needs a controller; validation is about
+what shape of host string the API server will store, which does not. Six hosts, one of them the
+post’s own.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> H </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '*.example.com'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '*.*.example.com'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'foo.*.com'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '*'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'a.*'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '*.example.com.'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '%-20s '</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$H</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">host.err</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Ingress</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: host-probe</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ingressClassName: external-lb</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - host: "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$H</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    http:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      paths:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - path: /p</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        pathType: Prefix</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        backend:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          service:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            name: example-service</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            port:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              number: 80</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  if</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> [ </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> -eq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ]; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">then</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> accepted</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">else</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "refused: $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n' ' ' </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> host.err)"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">fi</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>One default class. Mark the post’s class default with the annotation the post introduces, create
+an <code>Ingress</code> that names no class, and read back a field you did not write. This is the
+<code>DefaultIngressClass</code> admission plugin, which the post does not mention because it did not exist
+when the post was written.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> annotate</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> external-lb</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass.kubernetes.io/is-default-class=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">NOCLASS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'apiVersion: networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Ingress</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: NAME</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - host: noclass.example.com</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    http:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      paths:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - path: /p</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        pathType: Prefix</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        backend:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          service:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            name: example-service</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            port:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              number: 80'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NOCLASS</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/name: NAME/name: noclass-one/'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">CN</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'import json,sys; d=json.load(sys.stdin)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("field:", repr(d["spec"].get("ingressClassName")))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingress</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> noclass-one</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CN</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>Two default classes, which is the case two pages of the pin describe differently. One says the
+plugin <em>“rejects any creation of <code>Ingress</code> with an error”</em>; the other says it prevents creating
+Ingresses <em>“that don’t have an <code>ingressClassName</code> specified”</em>. So try both: one Ingress with no
+class, one with a class named explicitly. Then, because the plugin’s own entry says it <em>“ignores
+any <code>Ingress</code> updates”</em>, edit the object that already exists.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> annotate</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pin-lb</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass.kubernetes.io/is-default-class=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns=NAME:.metadata.name,</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">DEFAULT:</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'.metadata.annotations.ingressclass\.kubernetes\.io/is-default-class'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NOCLASS</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/name: NAME/name: noclass-two/'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NOCLASS</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/name: NAME/name: withclass/'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/^spec:/spec:\n  ingressClassName: external-lb/'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingress</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> example-ingress</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'[{"op":"replace","path":"/spec/rules/0/http/paths/0/path","value":"/example2"}]'</span></span></code></pre>
+</li>
+<li>
+<p>Back to one default class, and then the deprecated annotation against the plugin that fills in
+the field. An <code>Ingress</code> that carries <code>kubernetes.io/ingress.class</code> and no <code>ingressClassName</code> is
+exactly the object the post’s deprecation is about, and the pin does not say anywhere what the
+mutating plugin does with it. Two more probes for the neighbouring cases: an <code>Ingress</code> that names
+a class which does not exist, and one created while no class is marked default at all.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> annotate</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pin-lb</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass.kubernetes.io/is-default-class-</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Ingress</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: annotated</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  annotations:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kubernetes.io/ingress.class: nginx</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - host: annotated.example.com</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    http:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      paths:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - path: /p</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        pathType: Prefix</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        backend:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          service:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            name: example-service</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            port:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              number: 80</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">ANN</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'import json,sys; d=json.load(sys.stdin)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("field:", repr(d["spec"].get("ingressClassName")))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("annotations:", d["metadata"].get("annotations"))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingress</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> annotated</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$ANN</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NOCLASS</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/name: NAME/name: ghostclass/'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/^spec:/spec:\n  ingressClassName: no-such-class/'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> annotate</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> external-lb</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass.kubernetes.io/is-default-class-</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NOCLASS</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/name: NAME/name: nodefault/'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingress</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodefault</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CN</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>The successor, counted. The post names one future API; the pin recommends a different one by
+name and calls it the successor. Ask the cluster the pin’s own install procedure builds how much
+of it is there.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ingress\|gateway'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -ci</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gateway</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-versions</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'networking\|gateway'</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 applies. What to look at is the read-back: the <code>apiGroup</code> field is a string, and the question
+is whether the API server stores <code>k8s.example.com/v1alpha</code> as written or objects to it. Record
+which. The field is a reference to a resource that does not exist in the cluster either — no
+<code>IngressParameters</code> kind is registered — so if the object is accepted, note that nothing about
+<code>spec.parameters</code> has been checked against reality at all.</p>
+<p>Step 2 gives the comparison. The pin’s version, with the group alone, should behave exactly as the
+post’s did or not; a difference between the two is the finding, and no difference is also the
+finding. Then <code>"not a group name"</code> — a string with spaces in it, which no group has ever been. If
+that is accepted too, <code>apiGroup</code> carries no validation, the post’s value was never going to be
+caught, and the fix in <code>external-lb.yaml</code> was a documentation fix rather than a bug report.</p>
+<p>Step 3 should apply cleanly and give you the post’s example running at <code>v1</code>. In the wide listing,
+the <code>CLASS</code> column carries <code>external-lb</code> and <code>HOSTS</code> carries <code>*.example.com</code>; the <code>ADDRESS</code> column
+stays empty forever, because that is a controller’s job and there is no controller. The spec
+read-back is worth reading in full — it is the post’s manifest with four field names changed and
+nothing else, which is a fair summary of what the <code>v1beta1</code>-to-<code>v1</code> port costs.</p>
+<p>Step 4 is where the post’s parenthesis is settled. Read the <code>explain</code> output for two things: whether
+it marks the field required, and whether the word <em>default</em> appears anywhere in it. Then the three
+probes. <code>"ImplementationSpecific"</code> is accepted; that much the post and the pin agree on. For <code>""</code>
+and <code>"Nonsense"</code>, record the message each produces, and compare them with each other — an empty
+string is not a missing field, and whether the API server treats them as the same mistake is not
+documented anywhere at the pin.</p>
+<p>Step 5 needs no cluster and takes a second. Five rules go in and five path types come out. Write
+them down as a table before reading any further, because the interesting result is not any one row:
+it is whether the row with a <em>leading</em> asterisk and the row with a <em>trailing</em> asterisk get different
+answers, since the flag description at <code>kubectl_create_ingress.md:141</code> and the five examples above
+it cannot both be right. The row with no asterisk at all is the one the page never mentions, and
+whatever it produces is the default that the API removed, reinstated by the client.</p>
+<p>Step 6 prints one line per host. <code>*.example.com</code> is accepted — the post’s own manifest already
+proved that in step 3. The other five are the edges: two wildcard labels, a wildcard in the middle,
+a bare asterisk, a wildcard as the last label, and a trailing dot. Record each verdict. None of them
+tells you what a controller would <em>match</em>; all of them tell you what the API server considers a
+legal <code>host</code>, and the gap between those two sets is a thing the pin never puts on one page.</p>
+<p>Step 7 is the first mutation. The manifest names no class; the object that comes back should, and
+reading <code>.spec.ingressClassName</code> tells you whether the plugin ran. If the value is <code>None</code>, check
+that the annotation actually landed on the class before concluding anything — the plugin <em>“does not
+do anything when no default ingress class is configured”</em>, and a mistyped annotation key is
+indistinguishable from a plugin that did not fire.</p>
+<p>Step 8 is the disagreement. Two classes are now marked default. <code>noclass-two</code> names no class, and
+both pages of the pin agree it is refused. <code>withclass</code> names <code>external-lb</code> explicitly, and the two
+pages do not agree: <code>admission-controllers.md:203-204</code> says any creation is rejected,
+<code>ingress.md:378-380</code> says only the ones without a class name. Record which happened, and quote the
+error if there is one — that error message is the only authority on the point that exists. The
+<code>patch</code> on <code>example-ingress</code> should then succeed, because the plugin acts only on creation; an
+object created before the second default class existed keeps working, which means a cluster can sit
+in this state indefinitely and only notice when somebody creates something.</p>
+<p>Step 9 has three probes and one of them is unanswerable from the documentation. With one default
+class again, <code>annotated</code> carries <code>kubernetes.io/ingress.class: nginx</code> and no <code>ingressClassName</code> —
+the exact object the post deprecates. Record whether the plugin overwrites the absent field anyway,
+giving you an Ingress that claims one class in an annotation and a different one in a field, or
+whether it stands off. Nothing at the pin says which. Then <code>ghostclass</code> names a class that does not
+exist, and <code>nodefault</code> is created with no default class configured; expect the field to survive as
+written in the first case and to stay absent in the second, and note that an <code>Ingress</code> with a class
+name pointing at nothing is as inert as one with no class name at all, for the same reason — nobody
+is listening.</p>
+<p>Step 10 is a count and an absence. The Ingress resources are all there: <code>ingresses</code> and
+<code>ingressclasses</code> in <code>networking.k8s.io/v1</code>, exactly as the post left them. The <code>grep -ci gateway</code>
+prints <code>0</code>; there are no Gateway API custom resource definitions, because Gateway API is an add-on
+and nothing in the install procedure this cluster was built with installs add-ons. So the API the
+post said would not replace anything is absent from the cluster, and the API the pin calls its
+successor is absent too — the recommendation on the front of the Ingress page cannot be followed
+here without installing something first, which is worth holding onto when you read the word
+<em>frozen</em>.</p>
+<p><strong>Read on</strong> — four of these are answerable from the pin, and the fifth is the one the post is about.</p>
+<ol>
+<li>
+<p><code>ingress.md:183-205</code> and <code>ingress-v1.md:155-156</code> are the same three path types described twice.
+The reference carries one sentence the concept page does not: <em>“implementations are required to
+support all path types.”</em> Decide which page you would put it on, given that the concept page is
+the one a person reads and the reference is the one generated from the code.</p>
+</li>
+<li>
+<p><code>admission-controllers.md:194-210</code> in full, against <code>ingress.md:370-382</code>. Your step 8 result
+settles which is right about the two-default case. Work out what the wrong one would have to say
+instead, and whether the fix is a sentence or a paragraph.</p>
+</li>
+<li>
+<p><code>gateway.md:259-266</code>, <em>Migrating from Ingress</em>, and then <code>gateway.md:34-36</code>. Read the second one
+as the answer to the post’s <code>:25</code> — the paragraph that gives <code>IngressClass</code> its motive and
+concedes it replaces only <em>some</em> of the annotations.</p>
+</li>
+<li>
+<p><code>kubectl_create_ingress.md</code>, the examples at <code>:37-69</code> against the <code>--rule</code> description at <code>:141</code>.
+Step 5 tells you what the tool does. Decide which of the two is the defect, and note that a path
+type is being inferred here for a field the API server refuses to infer.</p>
+</li>
+<li>
+<p>Unanswerable from the pin: whether <code>pathType</code> genuinely defaulted to <code>ImplementationSpecific</code> in
+<code>networking.k8s.io/v1beta1</code>. The post says it did, in a bold label. The migration guide at
+<code>deprecation-guide.md:268-269</code> calls the <code>v1beta1</code> behaviour <em>undefined</em> and gives
+<code>ImplementationSpecific</code> as the value you write to reproduce it, which is a different claim. The
+<code>v1beta1</code> group-version has been unserved since v1.22 and its reference page is not in the pinned
+tree, so the schema that would settle it — whether the field was optional-with-a-default or
+optional-with-no-default-and-undefined-behaviour — is not here. This is the one case in the file
+where the post is the better witness, and there is nothing at the pin to check it against.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong> — one namespace, two cluster-scoped classes and three files.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ing18</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingressclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> external-lb</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pin-lb</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> post-class.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pin-class.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> host.err</span></span></code></pre>
+<p><code>IngressClass</code> is cluster-scoped, so deleting the namespace does not take the classes with it; that
+is worth noticing on its way out, because it is the shape of the whole addition — a per-cluster
+object that per-namespace Ingresses point at. Nothing on the node was reconfigured and no controller
+was installed, so the cluster is back where it started.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

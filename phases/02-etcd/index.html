@@ -1,0 +1,364 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 2 — etcd internals · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class="on">Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-20-source-archaeology-the-method-first-week-runs-alongside-21">Module 2.0 — Source archaeology, the method (~first week, runs alongside 2.1)</a></li><li class="d3"><a href="#module-21-mvcc-and-revisions-1-week">Module 2.1 — MVCC and revisions (~1 week)</a></li><li class="d3"><a href="#module-22-raft-the-library-versus-the-server-1-week">Module 2.2 — Raft, the library versus the server (~1 week)</a></li><li class="d3"><a href="#module-23-watch-45-days">Module 2.3 — Watch (~4–5 days)</a></li><li class="d3"><a href="#module-24-compaction-defrag-and-bbolt-45-days">Module 2.4 — Compaction, defrag, and bbolt (~4–5 days)</a></li><li class="d3"><a href="#module-25-failure-corruption-and-recovery-1-week">Module 2.5 — Failure, corruption, and recovery (~1 week)</a></li><li class="d2"><a href="#3-chaos-drills">3. Chaos drills</a></li><li class="d2"><a href="#4-talks">4. Talks</a></li><li class="d2"><a href="#5-ecosystem">5. Ecosystem</a></li><li class="d2"><a href="#6-capstone">6. Capstone</a></li><li class="d2"><a href="#7-checklist">7. Checklist</a></li><li class="d2"><a href="#8-gate">8. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/02-etcd.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 2 — etcd internals</h1></div><div class="prose"><blockquote>
+<p><strong>4–5 weeks.</strong> The brief singled this phase out as worth a month, and <a href="https://github.com/k3ii/k8s-academy/issues/8">the capacity plan</a> calls it the best depth-per-MB in the curriculum — it needs <strong>no Kubernetes at all</strong>, so a 35 W homelab can run the real thing and watch it degrade honestly.
+The range is planning information. <strong>The gate at the bottom decides when the phase is finished.</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><a href="/k8s-academy/phases/01-operate-shallow/">P1</a> — you watched <code>resourceVersion</code> move on an object and were told <em>why</em> was deferred to here. This is here. The <a href="/k8s-academy/phases/01-operate-shallow/">Go primer</a> shipped in P1’s last module because <strong>this is the first phase that opens Go source in anger.</strong></td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td><a href="/k8s-academy/phases/03-api-machinery/">P3</a> reads the apiserver’s storage layer <em>down onto</em> this — the encode/decode, the <code>cacher</code>, the storage <code>Interface</code>. <a href="/k8s-academy/phases/04-controllers/">P4</a>’s informer is the other end of the watch you trace here. And the <code>"too old resource version"</code> every operator eventually hits gets its true name — <code>ErrCompacted</code> — in module 2.3.</td>
+</tr>
+<tr>
+<td><strong>Source area</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-1-etcd">Area 1 — etcd</a>, entry point <code>server/storage/mvcc/key_index.go</code>. Two repos now, not one — the Raft library was <a href="/k8s-academy/strands/source-archaeology/#stale-paths">extracted to <code>etcd-io/raft</code></a>.</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Go, read not written. <strong>The source-archaeology method lands here</strong> (<a href="#m2-0">module 2.0</a>) because this is the first real source phase — verifying a cited path against the live tree becomes a taught, graded skill from now on.</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-1-etcd">source reading</a> · <a href="/k8s-academy/strands/source-archaeology/#method">source archaeology</a> · <a href="/k8s-academy/strands/talks/#etcd">talks</a> · <a href="/k8s-academy/strands/chaos/#cannot-express">chaos</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every one is falsifiable — an artifact, a timed production, or a claim a hostile reader could check against source or a running cluster. <em>understand</em> and <em>know</em> appear nowhere.</p>
+<p>By the end you can:</p>
+<ol>
+<li><strong>Predict compaction’s effect from <code>key_index.go</code>.</strong> Given a key written <em>N</em> times then compacted at revision <em>r</em>, say from the generations structure which <code>Range --rev=k</code> calls still return and which now give <code>ErrCompacted</code> — then show it against a live member.</li>
+<li><strong>Decode a raw bbolt key</strong> back to its <code>revision{main, sub}</code> using the byte layout in <code>revision.go</code>, from a <code>tools/etcd-dump-db</code> dump.</li>
+<li><strong>Close the P1 question.</strong> State what <code>resourceVersion</code> upstream <em>is</em> (an etcd revision), and from <code>api_guarantees.md</code> exactly what linearizable-vs-serializable reads do and do not promise a client — the thing <a href="/k8s-academy/phases/01-operate-shallow/">P1</a> told you to defer.</li>
+<li><strong>Draw the leader write path</strong> and name where the <strong>WAL <code>fsync</code> sits relative to apply</strong>, from <code>raft/doc.go</code>’s ordering rules and <code>etcdserver/raft.go</code>’s <code>Ready()</code>/<code>Advance()</code> loop — not from the paper alone, which has no disk.</li>
+<li><strong>Trace a slow watcher</strong> from the synced set → unsynced → the victim list → <code>ErrCompacted</code> in <code>watchable_store.go</code>, and name it as the direct upstream cause of the apiserver’s <code>"too old resource version"</code>.</li>
+<li><strong>Separate the two space problems:</strong> show that compaction frees <em>revisions but not disk</em>, and defrag frees <em>disk but blocks writes</em> — each with a before/after measurement whose <strong>curve shape you can defend</strong> (magnitude on this disk is meaningless).</li>
+<li><strong>Recover from quorum loss and from a corrupted member</strong>, naming every step’s <em>ordering</em> and why it is ordered so — the procedure is the skill, not the commands.</li>
+<li><strong>Verify or refute any etcd path</strong> cited in a pre-2023 article against the current tree, answering with a <code>file:line</code> or a commit sha a hostile reader could check.</li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Reading is <a href="/k8s-academy/strands/source-reading/#area-1-etcd">Area 1</a>, sequenced approachable → hard and interleaved with labs that give each file something to point at. <strong>No fact from the strand is restated here</strong> — each item below carries only a <em>question to answer from the source</em>, which is the phase-specific part.</p>
+<p><a id="m2-0"></a></p>
+<h3 id="module-20-source-archaeology-the-method-first-week-runs-alongside-21">Module 2.0 — Source archaeology, the method (~first week, runs alongside 2.1)<a class="hl" href="#module-20-source-archaeology-the-method-first-week-runs-alongside-21" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>This is where the curriculum stops trusting citations. Every later phase inherits the standard set here: a path is not real until you have seen it in the tree you are actually reading.</p>
+<p><strong>Read</strong> — <a href="/k8s-academy/strands/source-archaeology/#method">the method</a> (five techniques) and <a href="/k8s-academy/strands/source-archaeology/#stale-paths">the seven known moves</a>. <strong>Two of those seven are yours this phase:</strong> etcd <code>mvcc/</code> → <code>server/storage/mvcc/</code>, and the Raft library extracted out of <code>etcd-io/etcd</code> into its own <code>etcd-io/raft</code> repo.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/02/01-two-blobless-clones/">Two clones, and an entry point that resolves</a> · <a href="/k8s-academy/labs/02/02-date-the-mvcc-move/">The release that moved <code>mvcc/</code> under <code>server/</code></a> · <a href="/k8s-academy/labs/02/03-prove-the-raft-extraction/">Raft is a second repository</a> · <a href="/k8s-academy/labs/02/04-refute-a-published-path/">Break one published citation, on purpose</a></p>
+<p><strong>No cluster of its own.</strong> All four run on <a href="/k8s-academy/strands/lab-topologies/#build-guest"><code>forge</code></a> against two blobless clones, which is why this module can occupy the first week while <a href="#m2-1">2.1</a> is bringing a cluster up.</p>
+<blockquote>
+<p><strong>Standard, inherited by every later phase:</strong> a drill is passed when its answer is a <code>file:line</code> or a commit sha a hostile reader could check and find wrong — <a href="/k8s-academy/strands/source-archaeology/#drills">the build track’s tier-2 bar</a>.</p>
+</blockquote>
+<p><a id="m2-1"></a></p>
+<h3 id="module-21-mvcc-and-revisions-1-week">Module 2.1 — MVCC and revisions (~1 week)<a class="hl" href="#module-21-mvcc-and-revisions-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The entry point, and the module that makes <code>resourceVersion</code> stop being magic.</p>
+<p><strong>Read</strong> — <a href="/k8s-academy/strands/source-reading/#area-1-etcd">Area 1</a>, with a question to answer from each:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key_index.go</code> (item 4, ⭐)</td>
+<td>What does a <em>generation</em> contain, and what exactly does <code>compact(rev)</code> remove from a keyIndex versus leave behind?</td>
+</tr>
+<tr>
+<td><code>revision.go</code> (item 5)</td>
+<td>How are <code>main</code> and <code>sub</code> packed into the bbolt key bytes — and why does <code>sub</code> exist at all (what has more than one revision inside a single transaction)?</td>
+</tr>
+<tr>
+<td><code>data_model</code> + <code>api_guarantees</code> docs (items 1, 3)</td>
+<td>From <code>api_guarantees</code>: what is a client <strong>forbidden</strong> from inferring from a revision number? This is the upstream root of the <code>resourceVersion</code> opacity rule you met in <a href="/k8s-academy/phases/01-operate-shallow/">P1</a>.</td>
+</tr>
+<tr>
+<td><code>index.go</code> (item 9)</td>
+<td>The in-memory B-tree over keyIndexes — what does a read consult <em>before</em> it ever touches bbolt?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/02/05-three-members-by-hand/">Three members, wired together by hand</a> · <a href="/k8s-academy/labs/02/06-ten-writes-and-a-compaction/">Predict which historical reads survive a compaction</a> · <a href="/k8s-academy/labs/02/07-decode-a-bbolt-key/">One raw bbolt key, decoded</a> · <a href="/k8s-academy/labs/02/08-what-sub-is-for/">The transaction that puts two revisions inside one</a> · <a href="/k8s-academy/labs/02/09-what-a-read-consults-first/">The index is in memory, and it is not free</a> · <a href="/k8s-academy/labs/02/10-linearizable-versus-serializable/">A stale read you caused on purpose</a></p>
+<p><code>ErrCompacted</code> is met here for the first time, as a failed historical read. Its name reappears in <a href="#m2-3">module 2.3</a> as the <em>watcher</em> failure and in <a href="/k8s-academy/phases/03-api-machinery/">P3</a> as the apiserver relist trigger — three surfaces, one error value.</p>
+<p><a id="m2-2"></a></p>
+<h3 id="module-22-raft-the-library-versus-the-server-1-week">Module 2.2 — Raft, the library versus the server (~1 week)<a class="hl" href="#module-22-raft-the-library-versus-the-server-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Consensus, read as the two-layer thing it actually is: an algorithm (the paper) and a <em>state machine with no disk, network, or clock</em> (the library).</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raft paper, Figure 2 (item 6)</td>
+<td>Non-negotiable first. What are the three sub-problems, and which single rule makes a committed entry safe forever?</td>
+</tr>
+<tr>
+<td><code>raft/design.md</code> + <code>raft/doc.go</code> (items 7, 8)</td>
+<td>The library is a state machine, not a server. What are you — the caller — obligated to do with a <code>Ready</code>, and in what <strong>strict order</strong> must you persist entries, hard state, and snapshot before you <code>Advance()</code>?</td>
+</tr>
+<tr>
+<td><code>etcdserver/raft.go</code> (item 18)</td>
+<td>The server side of that contract: where in <code>raftNode.start()</code> does the <strong>WAL <code>fsync</code></strong> happen relative to sending messages and applying committed entries?</td>
+</tr>
+<tr>
+<td><code>write_workflow_leader.png</code> (item 24)</td>
+<td>The one-picture check on your mental model of the above.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/02/11-find-the-leader-and-move-it/">One leader, three logs, and a handover you asked for</a> · <a href="/k8s-academy/labs/02/12-kill-the-leader-read-the-term/">An election you did not ask for</a> · <a href="/k8s-academy/labs/02/13-the-ready-advance-contract/">What the library obliges its caller to do, in order</a> · <a href="/k8s-academy/labs/02/14-where-the-fsync-sits/">The leader write path, with the <code>fsync</code> in the right place</a> · <a href="/k8s-academy/labs/02/15-partition-one-member/">2.C5 — cut one member off the peer port</a></p>
+<p><a id="m2-3"></a></p>
+<h3 id="module-23-watch-45-days">Module 2.3 — Watch (~4–5 days)<a class="hl" href="#module-23-watch-45-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The mechanism the entire Kubernetes control plane is a client of. This is the module <a href="/k8s-academy/phases/04-controllers/">P4</a> picks up from the other side.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>watcher_group.go</code> + <code>watcher.go</code> (item 10)</td>
+<td>What distinguishes the <strong>synced</strong> from the <strong>unsynced</strong> watcher set, and what is the interval tree indexing?</td>
+</tr>
+<tr>
+<td><code>watchable_store.go</code> (item 11, ⭐ of this module)</td>
+<td>Follow <code>syncWatchers</code> and the <strong>victim list</strong>: what happens to a watcher too slow to keep up, and what error does it ultimately receive?</td>
+</tr>
+<tr>
+<td><code>api</code> doc (item 2)</td>
+<td>The <code>Watch</code> gRPC surface with <code>WithRev</code> — how does a client <em>resume</em> a watch, and what does it pass?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/02/16-resume-a-watch-from-a-revision/">A watch that starts in the past</a> · <a href="/k8s-academy/labs/02/17-synced-unsynced-victim/">Three sets a watcher can be in</a> · <a href="/k8s-academy/labs/02/18-compact-under-a-live-watcher/">Delete the history a watcher is still standing in</a> · <a href="/k8s-academy/labs/02/19-the-chain-four-layers-up/">One compaction, four layers, and the relist at the top</a></p>
+<p>The single causal chain — etcd compaction → watcher eviction → apiserver 410 → client-go relist — is the spine of this module, a load-bearing fact for <a href="/k8s-academy/phases/04-controllers/">P4</a>, and <a href="#gate">gate condition 1</a>. The last of the four labs is the only exercise in the curriculum graded on recall.</p>
+<p><a id="m2-4"></a></p>
+<h3 id="module-24-compaction-defrag-and-bbolt-45-days">Module 2.4 — Compaction, defrag, and bbolt (~4–5 days)<a class="hl" href="#module-24-compaction-defrag-and-bbolt-45-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The two space problems operators conflate, separated for good.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kvstore_compaction.go</code> + <code>kvstore.go</code> (item 12)</td>
+<td>Compaction is a <strong>batched bbolt delete loop</strong>. Why does deleting revisions free <em>logical</em> space but return <strong>no disk to the filesystem</strong>?</td>
+</tr>
+<tr>
+<td><code>backend.go</code> + <code>batch_tx.go</code> (item 16)</td>
+<td>The bbolt layer — batch transactions and commit intervals. Where does <code>Defrag()</code> actually run, and why must it <strong>block</strong>?</td>
+</tr>
+<tr>
+<td><code>maintenance</code> doc (item 13)</td>
+<td>Auto-compaction modes, the space quota, and the <code>NOSPACE</code> alarm. What state is the cluster in once the alarm fires?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/02/20-compaction-frees-no-disk/">Compaction moves one number and not the other</a> · <a href="/k8s-academy/labs/02/21-defrag-frees-disk-and-blocks/">Defrag returns the disk and stops the member</a> · <a href="/k8s-academy/labs/02/22-auto-compaction-runs-without-you/">History that disappears while you are not looking</a> · <a href="/k8s-academy/labs/02/23-fill-the-quota/">2.C4 — drive it into <code>NOSPACE</code> and get it back</a></p>
+<p>The before/after pair from the first two is <a href="#capstone">the capstone’s</a> core measurement. <strong>Read the shape, not the magnitude</strong> — absolute bytes on this disk mean nothing, and claiming them is the stated failure.</p>
+<p><a id="m2-5"></a></p>
+<h3 id="module-25-failure-corruption-and-recovery-1-week">Module 2.5 — Failure, corruption, and recovery (~1 week)<a class="hl" href="#module-25-failure-corruption-and-recovery-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Where the phase’s chaos lives. On-disk reality first, then break it and put it back.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>persistent-storage-files</code> doc (item 17)</td>
+<td>The on-disk trio — WAL segments, snapshot files, <code>db</code>. What is each <em>for</em>, and which one can be rebuilt from the others?</td>
+</tr>
+<tr>
+<td><code>performance</code> + <code>hardware</code> docs (item 15)</td>
+<td><code>fsync</code> latency and the <code>--heartbeat-interval</code>/<code>--election-timeout</code> derivation from RTT. <strong><code>factory</code> is a 35 W i5 with contended disk</strong> — predict which of these etcd will violate, and be able to explain the resulting log lines.</td>
+</tr>
+<tr>
+<td>v3.5 data-inconsistency postmortem (item 19) + <code>corrupt.go</code> (item 20)</td>
+<td>A real correctness bug root-caused in public, and the corruption detector it produced. What signal does <code>corrupt.go</code> compare across members, and what would a <code>dd</code> to one member’s <code>db</code> do to it?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/02/24-the-on-disk-trio/">Three kinds of file, and which one you cannot lose</a> · <a href="/k8s-academy/labs/02/25-what-this-disk-violates/">Predict which timing this hardware breaks</a> · <a href="/k8s-academy/labs/02/26-corrupt-a-member/">2.C1 — write garbage into one page</a> · <a href="/k8s-academy/labs/02/27-lose-quorum/">2.C2 — stop two of three</a> · <a href="/k8s-academy/labs/02/28-restore-from-snapshot/">2.C3 — put the cluster back, and count what you lost</a></p>
+<p>Every drill in this module <em>is</em> a Break-it; that is the shape of the phase’s chaos, which is why it stays <a href="/k8s-academy/strands/chaos/#manual-drills">manual</a>. <strong>The snapshot procedure is not CKA preparation</strong> — <em>Implement etcd backup and restore</em> was <a href="/k8s-academy/strands/certs/#cka-changes">removed from the CKA curriculum in v1.32</a>, which the strand calls the single biggest trap in that revision. It is here at full length as operational skill and as <a href="#capstone">the capstone’s</a> first artifact, billed as internals rather than as exam prep.</p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="3-chaos-drills">3. Chaos drills<a class="hl" href="#3-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Every one manual, and not because tooling is missing but because it would hide the mechanism</strong> — <a href="/k8s-academy/strands/chaos/#cannot-express">neither chaos tool has an etcd-aware fault</a>, and control-plane quorum loss <a href="/k8s-academy/strands/chaos/#cannot-express">cannot be scripted honestly</a> (a <code>PodKill</code> on a static etcd pod is undone by the kubelet — a lesson about static pods, not quorum). These are <a href="/k8s-academy/strands/chaos/#manual-drills">the manual etcd drills</a>, 1–3, plus the defrag measurement.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>By hand</th>
+<th>What you must produce afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.C1</td>
+<td><strong><a href="/k8s-academy/labs/02/26-corrupt-a-member/">Corrupt a member and recover</a></strong></td>
+<td><code>dd</code> a page of <code>member/snap/db</code>, meet the cross-member hash mismatch, recover</td>
+<td>The bbolt-page-level account of what “corrupt” means to a Raft log, and the signal <code>corrupt.go</code> caught it with</td>
+</tr>
+<tr>
+<td>2.C2</td>
+<td><strong><a href="/k8s-academy/labs/02/27-lose-quorum/">Lose quorum (2 of 3) → read-only</a></strong></td>
+<td>stop two members (VM stop, not <code>PodKill</code>); observe writes blocked, reads served-or-not; recover with <code>--force-new-cluster</code></td>
+<td>Why the minority cannot serve writes — Figure 2’s safety rule, operational</td>
+</tr>
+<tr>
+<td>2.C3</td>
+<td><strong><a href="/k8s-academy/labs/02/28-restore-from-snapshot/">Restore from snapshot</a></strong></td>
+<td><code>etcdctl snapshot save</code>; restore to a fresh <code>--data-dir</code>; fix the manifest; watch it return</td>
+<td>The ordered procedure — <strong>and the sinking realisation of what a stale snapshot means for everything created since</strong></td>
+</tr>
+<tr>
+<td>2.C4</td>
+<td><strong><a href="/k8s-academy/labs/02/23-fill-the-quota/">Fill the quota, then defrag</a></strong></td>
+<td>churn past <code>--quota-backend-bytes</code>; <code>NOSPACE</code>; compact + defrag + disarm</td>
+<td>The before/after size curve with its <strong>shape</strong> defended, not its magnitude</td>
+</tr>
+<tr>
+<td>2.C5</td>
+<td><strong><a href="/k8s-academy/labs/02/15-partition-one-member/">Partition one member off the peer port</a></strong></td>
+<td><code>iptables -j DROP</code> on 2380 both directions; the isolated member serves stale serializable reads and nothing else</td>
+<td>The same safety rule one member short of 2.C2 — and a failure whose only broken segment is the one nobody suspects</td>
+</tr>
+</tbody>
+</table>
+<p>2.C3 is the capstone’s restore step; 2.C4 is its defrag measurement.</p>
+<p><strong>2.C5 is new, and it is a correction.</strong> <a href="#m2-2">Module 2.2</a> originally cited the single-member partition as <em>2.C2</em>, which is a different drill from the two-member quorum loss this table has always numbered 2.C2 — one leaves the cluster fully available, the other leaves it unable to decide anything. Both are wanted, so the partition was given its own number rather than renumbering a drill the <a href="#capstone">capstone</a> refers to by name.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="4-talks">4. Talks<a class="hl" href="#4-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Full entries with runtimes under <a href="/k8s-academy/strands/talks/#etcd">etcd</a> — the densest area in the talk index. Watch in this order:</p>
+<ul>
+<li><strong>Understanding Distributed Consensus in etcd and Kubernetes</strong> (Frank) — Raft from the problem statement, <em>before</em> any maintainer deep dive. Pairs with module 2.2’s paper reading.</li>
+<li><strong>Deep Dive: etcd</strong> (Li &#x26; Zhang) — the storage engine, MVCC, watch and compaction from a co-creator. Module 2.1 / 2.3 companion.</li>
+<li><strong>Debugging etcd</strong> (Betz &#x26; Hu) — reading the metrics and logs to tell a disk-<code>fsync</code> stall from network latency from election churn. This is the talk that makes <em>“etcd is slow”</em> a falsifiable claim — exactly module 2.5’s goal on <code>factory</code>.</li>
+<li><strong>Secrets of Running Etcd</strong> (Siarkowicz) — the modern operational counterpart: why etcd is disk-latency-sensitive and what breaks at scale. Watch it while your homelab member is misbehaving.</li>
+<li><strong>Lessons Learned From Etcd the Data Inconsistency Issues</strong> (Siarkowicz &#x26; Wang) — the maintainer postmortem of the v3.5 correctness bug. Pair it directly with module 2.5’s <code>corrupt.go</code> reading; it teaches distrust of your own storage layer.</li>
+</ul>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="5-ecosystem">5. Ecosystem<a class="hl" href="#5-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>etcd itself</strong>, treated for its internals rather than re-installed.</p>
+<ul>
+<li><strong>Hands-on:</strong> the whole phase — you run the real thing, standalone, and break it.</li>
+<li><strong>Internals note:</strong> the storage engine underneath is <strong>bbolt</strong> (a fork of <code>boltdb</code>), a single-file B+tree with <strong>one writer at a time</strong>. That single-writer constraint is <em>why</em> defrag must block and <em>why</em> <code>fsync</code> latency dominates etcd’s performance — the object of module 2.4 is really bbolt wearing etcd’s clothes. What the buckets actually contain is <a href="/k8s-academy/labs/02/07-decode-a-bbolt-key/">the labs’</a> to answer.</li>
+<li><strong>Maturity:</strong> CNCF <strong>graduated</strong>, and the <strong>only</strong> supported Kubernetes datastore — there is no second implementation to hedge against, which is exactly why a month spent here pays off across every phase below.</li>
+</ul>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="6-capstone">6. Capstone<a class="hl" href="#6-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Induce quorum loss on a three-member cluster, restore to a known revision, and produce a before/after defrag measurement — with the shape of the curve read correctly rather than the magnitude.</strong> Reading the shape <em>is</em> the assessed skill; absolute numbers on a 35 W i5 with contended disk are meaningless and claiming them would be the failure.</p>
+<p>Three artifacts, one write-up:</p>
+<ol>
+<li><strong>The quorum-loss recovery</strong> (drill 2.C2 + 2.C3): stop two of three members, demonstrate the cluster is read-only/unavailable for writes, restore from a snapshot to a fresh data dir, and bring it back — with the <strong>ordered</strong> procedure written so another person could follow it.</li>
+<li><strong>The defrag curve</strong> (drill 2.C4): the churn → compact (no disk freed) → defrag (disk freed) sequence, plotted or tabulated, with the shape explained from mechanism.</li>
+</ol>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/02/29-the-capstone-writeup/">the capstone, in one sitting</a>, with the rule that makes it a capstone rather than a repetition: notes are allowed, the exercise files are not.
+3. <strong>The write-up must cite <code>file:line</code></strong> a hostile reader could check — at minimum:</p>
+<ul>
+<li>the batched-delete loop in <code>server/storage/mvcc/kvstore_compaction.go</code> that frees revisions without freeing disk;</li>
+<li>where <code>Defrag()</code> runs in the <code>server/storage/backend/</code> bbolt layer and why it blocks;</li>
+<li>where a compacted watcher is evicted in <code>server/storage/mvcc/watchable_store.go</code> (<code>syncWatchers</code> → <code>chooseAll</code>), and where the client turns its <code>CompactRevision</code> into <code>ErrCompacted</code>;</li>
+<li>the <code>Revision{Main, Sub}</code> encoding in <code>server/storage/mvcc/revision.go</code>.
+Every path stated here is one you must first have verified live in <a href="#m2-0">module 2.0</a> — a citation you have not confirmed against the tree does not count.</li>
+</ul>
+<p>This is the phase where the citation standard becomes real: the write-up is graded as much on whether its <code>file:line</code> references survive checking as on whether the cluster came back.</p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="7-checklist">7. Checklist<a class="hl" href="#7-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete, demonstrable, and grouped by evidence type. No item says <em>understand</em> or <em>know</em>.</p>
+<p><strong>Timed / live against a running member:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Reproduce <code>ErrCompacted</code> on a historical <code>--rev</code> read within 2 minutes of a cold start.</li>
+<li class="task-list-item"><input type="checkbox" disabled> From a <code>tools/etcd-dump-db</code> dump, point at one key’s revisions as raw bytes and decode one to <code>revision{main, sub}</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Drive a member to <code>NOSPACE</code> and recover it (compact → defrag → disarm) from memory.</li>
+</ul>
+<p><strong>Written artifacts (each is a module’s Write-down):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The ten-write key’s generations before and after compaction (2.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The leader write path with the WAL <code>fsync</code> placed correctly, citing <code>etcdserver/raft.go</code> (2.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The slow-watcher path (synced → unsynced → victim → <code>ErrCompacted</code>) and its <code>"too old resource version"</code> translation (2.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The two space measurements with the why-each sentence, shape not magnitude (2.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The ordered restore procedure and the <code>corrupt.go</code> signal (2.5).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The capstone: quorum-loss recovery + defrag curve + the <code>file:line</code> citations.</li>
+</ul>
+<p><strong>Archaeology (<code>file:line</code> or sha a hostile reader could check):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The two <code>Was → Is</code> rows (mvcc move, Raft extraction) with the sha/release for each (2.0).</li>
+<li class="task-list-item"><input type="checkbox" disabled> One broken pre-2023 citation refuted, with where the symbol actually lives now.</li>
+</ul>
+<p><strong>Falsifiable claims — write, then verify against source or a member:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> What <code>resourceVersion</code> upstream <em>is</em>, and the one thing <code>api_guarantees</code> forbids inferring from it.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why compaction frees revisions but not disk, and defrag frees disk but blocks.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why a minority member cannot serve writes.</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="8-gate">8. Gate<a class="hl" href="#8-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/03-api-machinery/">P3</a> when:</p>
+<ol>
+<li><strong>The single causal chain is reflexive:</strong> etcd compaction → watcher eviction (<code>ErrCompacted</code>) → apiserver <code>410 Gone</code> → client-go relist. If you cannot state this without notes, <strong>stay here</strong> — <a href="/k8s-academy/phases/03-api-machinery/">P3</a> and <a href="/k8s-academy/phases/04-controllers/">P4</a> both assume it as a primitive, and it is the one fact this whole month exists to install.</li>
+<li><strong>The capstone’s <code>file:line</code> citations survive checking.</strong> A cluster that came back but a write-up whose paths do not resolve in the live tree is a <em>fail</em> — the archaeology standard is not optional from this phase onward.</li>
+<li><strong>You can predict compaction’s effect before running it</strong> — given a write history and a compaction revision, which reads survive and which get <code>ErrCompacted</code>, derived from <code>key_index.go</code>’s generations rather than by trying it.</li>
+</ol>
+<p>The month is justified by what sits on it: every phase below reads or writes <em>through</em> etcd, and none of them re-teach it. When <a href="/k8s-academy/phases/03-api-machinery/">P3</a> opens the apiserver’s storage layer, the store it encodes into is one you have already broken and repaired by hand.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

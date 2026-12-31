@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Every version in this post is dead, and every rename in it is still law · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2015/" style="color:inherit">2015</a><span>10</span></div><ol><li><a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/" class="on">Every version in this post is dead, and every rename in it is still law</a></li><li><a href="/k8s-academy/blogwalk/2015/02-resource-usage-monitoring-kubernetes/" class>The pipeline in this post is gone; the sentence describing the kubelet&#39;s role is still exact</a></li><li><a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/" class>Both runtimes this post promises to support are gone, and the promise underneath them was kept</a></li><li><a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/" class>The manifest in this post never parsed, and the stack it describes is no longer shipped at all</a></li><li><a href="/k8s-academy/blogwalk/2015/05-the-distributed-system-toolkit-patterns/" class>Two of the three patterns are still patterns; one became a field</a></li><li><a href="/k8s-academy/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work/" class>Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process</a></li><li><a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/" class>Every line of this post still runs, and the sentence it quotes to justify itself is gone</a></li><li><a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/" class>The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters</a></li><li><a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/" class>Nine features, six fates, and the one command in the post that never ran at all</a></li><li><a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/" class>The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2015/01-introducing-kubernetes-v1beta3.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Every version in this post is dead, and every rename in it is still law</h1></div><div class="prose"><p><a id="introducing-kubernetes-v1beta3"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2015/04/introducing-kubernetes-v1beta3/">Introducing Kubernetes API Version v1beta3</a>,
+2015-04-16, Kubernetes v0.15 — three months before 1.0.</p>
+<p><strong>As written</strong> — move to <code>v1beta3</code> now. It is “the release candidate for the v1 API”; <code>v1beta1</code>
+and <code>v1beta2</code> are deprecated and “will be removed by the end of June”. As of v0.15.0 it is the
+primary and default API for the server, for <code>kubectl</code> and for the client, and it is also the
+<strong>etcd storage version</strong> — so “objects persisted in etcd will be converted from v1beta1 to
+v1beta3 as they are rewritten.”</p>
+<p>Then a migration list. Thirteen renames, of which these are the ones you will meet:</p>
+<ul>
+<li><code>id</code> is now called <code>name</code>, and <code>name</code>, <code>labels</code> and <code>annotations</code> are nested in a map called
+<code>metadata</code></li>
+<li><code>desiredState</code> is now <code>spec</code>, <code>currentState</code> is now <code>status</code></li>
+<li><code>/minions</code> has moved to <code>/nodes</code>, and the resource has kind <code>Node</code></li>
+<li>the namespace is required and has moved from a URL parameter into the path:
+<code>/api/v1beta3/namespaces/{namespace}/{resource_collection}/{resource_name}</code></li>
+<li>collection names are lower-cased — <code>replicationcontrollers</code>, not <code>replicationControllers</code></li>
+<li>the container’s <code>entrypoint</code> is now <code>command</code>, and <code>command</code> is now <code>args</code></li>
+<li>resources are nested maps with scaling suffixes (<code>resources{cpu:1}</code>), not fields in fixed
+scales</li>
+<li>restart policy is a string (<code>"Always"</code>), not a nested map (<code>always{}</code>)</li>
+<li>a volume’s <code>source</code> is inlined into the volume, and <code>hostDir</code> becomes <code>hostPath</code></li>
+<li>to watch, open an HTTP or WebSocket connection to the collection URL with <code>?watch=true</code> and a
+<code>resourceVersion</code></li>
+</ul>
+<p>It closes with two pieces of tooling advice: use the conversion tool, and because the default
+version changed under <code>kubectl</code>, “always explicitly specify the API version rather than relying
+upon the default” when using <code>-o template</code>.</p>
+<p><strong>As it runs now</strong> — three different fates, and telling them apart is the exercise:</p>
+<ol>
+<li><strong>It hard-errors.</strong> <code>v1beta1</code>, <code>v1beta2</code> and <code>v1beta3</code> are all gone from the API server.
+<code>v1beta3</code> did not survive its own release-candidate status by four weeks: v0.16.0, three and
+a half weeks after this post, carries the changelog line <em>“Cloning v1beta3 as v1 and exposing
+it in the apiserver”</em>.</li>
+<li><strong>The tooling is gone.</strong> <code>kubectl convert</code>, the conversion tool this post points at, was
+deprecated in v1.13 and removed in <strong>v1.20</strong>.</li>
+<li><strong>Every rename in the list is still exactly the API you wrote a manifest against this
+morning.</strong> <code>metadata</code>, <code>spec</code>, <code>status</code>, <code>nodes</code>, <code>command</code>/<code>args</code>, <code>hostPath</code>, restart policy
+as a string, resources as a nested map with suffixes, the namespace in the path. Not one of
+the thirteen was revisited in eleven years.</li>
+</ol>
+<p><strong>The diff, and why</strong> — v1beta3 did not lose. It won so completely that it changed its name.</p>
+<p>That is the whole lesson about API versioning, and it is the opposite of what the post’s
+framing leads you to expect. A beta version is not a worse edition of a product; it is <strong>a
+shape still under negotiation</strong>. The negotiation ended in April 2015, <code>v1</code> is the settled
+shape, and the version string is a <em>compatibility promise</em> rather than a design — which is why
+the promise could be renamed while every field it described stayed put.</p>
+<p>The conversion machinery the post describes in one sentence is also unchanged. One object,
+many representations, converted on read, stored in whichever version the server calls its
+storage version. Only the version names in that sentence are different, and step 6 below is
+that sentence running on v1.37.</p>
+<p>Release facts and the pressure behind each one are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>; the removal
+releases there come from the source tree at the release tag, not from the note that announced
+the removal.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, fresh. Bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, then <code>ssh zain@10.10.10.180</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Write the post’s era into a file exactly as it would have been written, <code>v1beta3.yaml</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">v1beta3</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Pod</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">hello</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  containers</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">hello</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    image</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">busybox</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    command</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"sh"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"-c"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"echo hi &#x26;&#x26; sleep 3600"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span></code></pre>
+<p><code>kubectl apply -f v1beta3.yaml</code>. Record the error verbatim.</p>
+</li>
+<li>
+<p>Ask the server what it does serve: <code>kubectl api-versions | sort</code>. Count the lines. Find the
+groups that serve <strong>more than one</strong> version of the same thing — there are only a few, and
+one of them is step 6’s.</p>
+</li>
+<li>
+<p>Check three of the thirteen renames against the live API rather than taking the post’s word
+for it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod.spec.containers.command</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">      # entrypoint -> command</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod.spec.volumes.hostPath</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">        # hostDir -> hostPath</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -iE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^nodes|minion'</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"> # /minions -> /nodes</span></span></code></pre>
+</li>
+<li>
+<p>Confirm the namespace really is in the path, not a parameter:
+<code>kubectl get --raw /api/v1/namespaces/kube-system/pods | head -c 200</code>.</p>
+</li>
+<li>
+<p>Test the post’s closing advice. <code>kubectl get pods -o template --api-version=v1</code> — whatever
+the outcome, write down why the advice is now unnecessary rather than merely unavailable.
+Step 2 answered it.</p>
+</li>
+<li>
+<p><strong>Conversion on read, in 2026.</strong> <code>autoscaling</code> is one of the groups from step 2.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=nginx</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: autoscaling/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: HorizontalPodAutoscaler</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: web</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: web}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  minReplicas: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  maxReplicas: 3</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  targetCPUUtilizationPercentage: 50</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hpa.v1.autoscaling</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A3</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'spec:'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hpa.v2.autoscaling</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A8</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'metrics:'</span></span></code></pre>
+<p>Then write a field that only the newer version has, and read the object back through the
+older one — the whole object this time, not a grep:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hpa.v2.autoscaling</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec":{"behavior":{"scaleDown":{"stabilizationWindowSeconds":600}}}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hpa.v2.autoscaling</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A4</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'behavior:'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hpa.v1.autoscaling</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span></span></code></pre>
+</li>
+<li>
+<p>Before concluding anything from step 6, read <code>pkg/apis/autoscaling/v1/conversion.go</code> in
+<code>kubernetes/kubernetes</code>: what does the conversion do with the fields <code>v1</code> has no schema for,
+and why can it not simply drop them?</p>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 1 fails with <code>no matches for kind "Pod" in version "v1beta3"</code>, and it fails in
+the <em>client</em>: <code>kubectl</code> asked the server for its versions and v1beta3 was not among them.</p>
+<p>Step 3 finds all three renames intact. Step 4 shows the namespace as a path segment, as the post
+said it would.</p>
+<p>Step 6 is the point. Both reads in the first block describe the same object — one as
+<code>targetCPUUtilizationPercentage: 50</code>, the other as a <code>metrics</code> list with
+<code>resource.target.averageUtilization: 50</code>. Neither is a copy and neither is a conversion you
+asked for; there is one stored object and two representations of it, exactly as the post
+describes for <code>v1beta1</code> and <code>v1beta3</code>, with the version names swapped.</p>
+<p>Then the second block. Through <code>v2</code>, <code>spec.behavior.scaleDown.stabilizationWindowSeconds: 600</code>.
+Through <code>v1</code>, <strong><code>spec</code> has no <code>behavior</code> field at all</strong> — <code>autoscaling/v1</code>’s schema has no word
+for it. Do not stop there: read the rest of the <code>v1</code> object before deciding the value was lost.
+A version that silently dropped what it could not express would make every read-modify-write
+through it destructive, and Kubernetes cannot afford that, so the value has to be somewhere.
+Find where, name it, and write down what would happen to it if you edited the object through
+<code>v1</code> in a tool that did not preserve that place. Step 7 is where the answer is written down in
+Go.</p>
+<p><strong>Read on</strong> — the <a href="https://kubernetes.io/docs/reference/using-api/deprecation-policy/">API deprecation policy</a>:
+find the rule that made it legal to delete <code>v1beta3</code> weeks after telling everyone to adopt it,
+and the rule that would forbid doing the same to <code>v1</code>. Write down the difference between them in
+one sentence.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete deploy web &#x26;&#x26; kubectl delete hpa web</code>. Leave the guest up; the
+next exercise in this year reuses it.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

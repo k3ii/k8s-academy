@@ -1,0 +1,748 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Two of this post&#39;s four affinity examples cannot be applied, the word &quot;slightly&quot; hides the whole difference between a filter and a score, and the page that replaced it still tells you to switch off a field through a gate that is locked on · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2017/" style="color:inherit">2017</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2017/01-dynamic-provisioning-and-storage-classes-kubernetes/" class>The four cases in this post are now five, the fifth is described by two reference pages that contradict each other about whether it can happen, and the whole table of cloud defaults died on one schedule</a></li><li><a href="/k8s-academy/blogwalk/2017/02-advanced-scheduling-in-kubernetes/" class="on">Two of this post&#39;s four affinity examples cannot be applied, the word &quot;slightly&quot; hides the whole difference between a filter and a score, and the page that replaced it still tells you to switch off a field through a gate that is locked on</a></li><li><a href="/k8s-academy/blogwalk/2017/03-configuring-private-dns-zones-upstream-nameservers-kubernetes/" class>Every JSON value in this post carries typographic quotation marks, so none of the four configurations could ever have been parsed, the last code fence is never closed so the post ends inside it, and the only name that survived the rewrite is the one that stopped describing what answers</a></li><li><a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/" class>The two sentences this post is most emphatic about are still printed almost word for word on the task pages that replaced it, both were made false by the concept pages next door, and the symmetry it claims between the two controllers is now an asymmetry documented in two places that never mention each other</a></li><li><a href="/k8s-academy/blogwalk/2017/05-kubeadm-v18-released/" class>Every forecast in this post has been answered and none of them in its own terms: the feature it wanted to make the default is gone so completely that its name now belongs to the mechanism it was built to replace, the command it promised for v1.9 arrived four times under four other verbs, and the one-command upgrade is one command inside sixteen spread across two pages</a></li><li><a href="/k8s-academy/blogwalk/2017/06-using-rbac-generally-available-18/" class>The rule at the centre of this post names an API group that now serves nothing and the API server accepts it without a warning, two of the post&#39;s other manifests never worked and kubectl rather than the API server is what catches them, and the one property the post praises</a></li><li><a href="/k8s-academy/blogwalk/2017/07-enforcing-network-policies-in-kubernetes/" class>The first of this post&#39;s two manifests is still exactly right, the second stopped being right in the release the post was written to announce, and on the cluster this curriculum builds neither of them does anything at all</a></li><li><a href="/k8s-academy/blogwalk/2017/08-containerd-container-runtime-options-kubernetes/" class>The project this post announces survives in the pinned documentation as a tab id, a PNG filename and an AppArmor profile; the runtime it was written to displace has six migration pages, a glossary entry and a note saying it does not implement CRI at all; and of this curriculum&#39;s two hand-edits to config.toml one is gone because two defaults agreed, and the other is the answer the kubelet now asks for instead of reading its own setting</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#affinityinannotations">AffinityInAnnotations</a></li><li class="d2"><a href="#taintbasedevictions">TaintBasedEvictions</a></li><li class="d2"><a href="#taintnodesbycondition">TaintNodesByCondition</a></li><li class="d2"><a href="#podaffinitynamespaceselector">PodAffinityNamespaceSelector</a></li><li class="d2"><a href="#matchlabelkeysinpodaffinity">MatchLabelKeysInPodAffinity</a></li><li class="d2"><a href="#tainttolerationcomparisonoperators">TaintTolerationComparisonOperators</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2017/02-advanced-scheduling-in-kubernetes.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Two of this post&#39;s four affinity examples cannot be applied, the word &quot;slightly&quot; hides the whole difference between a filter and a score, and the page that replaced it still tells you to switch off a field through a gate that is locked on</h1></div><div class="prose"><p><a id="advanced-scheduling-in-kubernetes"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2017/03/advanced-scheduling-in-kubernetes/">Advanced Scheduling in Kubernetes</a>,
+2017-03-31, Kubernetes v1.6 — Ian Lewis and David Oppenheimer of Google, part of <em>Five Days of
+Kubernetes 1.6</em>. Four features, all moving to beta in the same release: node affinity/anti-affinity,
+taints and tolerations, pod affinity/anti-affinity, and custom schedulers.</p>
+<p><strong>As written</strong> — the post opens by conceding the default scheduler is usually right, then states the
+premise for everything that follows:</p>
+<blockquote>
+<p>Ultimately, you know much more about how your applications should be scheduled and deployed than
+Kubernetes ever will.</p>
+</blockquote>
+<p>Node affinity is introduced as <em>“a generalization of the nodeSelector feature which has been in
+Kubernetes since version 1.0”</em>, split into required and preferred. The required example is a pod
+that must land in one GCE zone:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  affinity</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    nodeAffinity</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      requiredDuringSchedulingIgnoredDuringExecution</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        nodeSelectorTerms</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">          - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">matchExpressions</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">            - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">key</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"failure-domain.beta.kubernetes.io/zone"</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              operator</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">In</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              values</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"us-central1-a"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span></code></pre>
+<p>Then the sentence this exercise is built on:</p>
+<blockquote>
+<p>You can prefer instead of require that pods are deployed to us-central1-a by slightly changing the
+pod spec to use preferredDuringSchedulingIgnoredDuringExecution:</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  affinity</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    nodeAffinity</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      preferredDuringSchedulingIgnoredDuringExecution</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        nodeSelectorTerms</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">          - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">matchExpressions</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">            - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">key</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"failure-domain.beta.kubernetes.io/zone"</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              operator</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">In</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              values</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"us-central1-a"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span></code></pre>
+<p>A third block does anti-affinity by swapping <code>In</code> for <code>NotIn</code>, and the operator list follows:
+<em>“Valid operators you can use are In, NotIn, Exists, DoesNotExist. Gt, and Lt.”</em> The post also names
+a field that does not exist yet: <em>“There are future plans to offer
+requiredDuringSchedulingRequiredDuringExecution which will evict pods from nodes as soon as they
+don’t satisfy the node affinity rule(s).”</em></p>
+<p>Taints and tolerations come next, with the example the reader’s own cluster already runs — <em>“you
+might want to mark your master node as schedulable only by Kubernetes system components”</em> — and one
+command:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl taint nodes node1 key=value:NoSchedule</span></span></code></pre>
+<p>The three effects are given in a parenthesis: <em>“The other taint effects are PreferNoSchedule, which
+is the preferred version of NoSchedule, and NoExecute, which means any pods that are running on the
+node when the taint is applied will be evicted unless they tolerate the taint.”</em> Then an alpha
+feature:</p>
+<blockquote>
+<p>In addition to moving taints and tolerations to <em>beta</em> in Kubernetes 1.6, we have introduced an
+<em>alpha</em> feature that uses taints and tolerations to allow you to customize how long a pod stays
+bound to a node when the node experiences a problem like a network partition instead of using the
+default five minutes.</p>
+</blockquote>
+<p>Pod affinity gets a worked scenario — front-ends in service S1 talking to back-ends in S2, wanted in
+one zone but not a zone chosen by hand — with the labels stated in prose as <em>“service=S2”</em> and
+<em>“service=S1”</em>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">affinity</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    podAffinity</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      requiredDuringSchedulingIgnoredDuringExecution</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">      - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">labelSelector</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">          matchExpressions</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">          - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">key</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">service</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">            operator</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">In</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">            values</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">“S1”</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">]</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        topologyKey</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">failure-domain.beta.kubernetes.io/zone</span></span></code></pre>
+<p>Anti-affinity is <em>“just make two changes to the snippet above — change podAffinity to
+podAntiAffinity and change topologyKey to kubernetes.io/hostname.”</em></p>
+<p>Custom schedulers close the post. A pod carrying <code>schedulerName: my-scheduler</code> is ignored by the
+default scheduler and <em>“will remain in a Pending state”</em> until something else claims it, and the
+post supplies that something: a scheduler in Bash, which lists unscheduled pods with that
+<code>schedulerName</code>, picks a node with <code>$RANDOM</code>, and POSTs a <code>Binding</code>.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>curl --header "Content-Type:application/json" --request POST --data '{"apiVersion":"v1", "kind": "Binding", "metadata": {"name": "'$PODNAME'"}, "target": {"apiVersion": "v1", "kind": "Node", "name": "'$CHOSEN'"}}' http://$SERVER/api/v1/namespaces/default/pods/$PODNAME/binding/</span></span></code></pre>
+<p>The last paragraph is a warning worth keeping: the release notes have <em>“details about how to change
+your configurations if you are already using the alpha version of one or more of these features
+(this is required, as the move from alpha to beta is a breaking change for these features)”</em>.</p>
+<p><strong>As it runs now</strong> — start with the two YAML blocks the post presents as variants of each other,
+because they are not variants. The pin’s Pod API reference gives the required side a node selector
+and the preferred side something else entirely:</p>
+<blockquote>
+<p><code>preferredDuringSchedulingIgnoredDuringExecution</code> — <em>PreferredSchedulingTerm array</em> — The
+scheduler will prefer to schedule pods to nodes that satisfy the affinity expressions specified by
+this field, but it may choose a node that violates one or more of the expressions. […] compute a
+sum by iterating through the elements of this field and adding “weight” to the sum if the node
+matches the corresponding matchExpressions; the node(s) with the highest sum are the most
+preferred.</p>
+<p>— <code>docs/reference/kubernetes-api/core/pod-v1.md:1814-1815</code></p>
+</blockquote>
+<p>A <code>PreferredSchedulingTerm</code> has exactly two fields and <strong>both are required</strong>: <code>preference</code>, which is
+a <code>NodeSelectorTerm</code>, and <code>weight</code>, an integer (<code>pod-v1.md:2330-2334</code>). So the post’s second block is
+wrong three times over. It supplies a mapping where an array is required. It has no <code>preference</code>
+wrapper. And it has no <code>weight</code> at all — which is not a cosmetic omission, because <code>weight</code> is the
+entire output of the preferred form: the required form answers yes or no, and the preferred form
+answers with a number that is summed across terms. The two forms do not differ by one field name.
+One is a filter and the other is a scoring function, and the post’s word for the distance between
+them is <em>slightly</em>.</p>
+<p>The fourth block, the pod affinity one, fails for a different reason. Its selector value is
+<code>[“S1”]</code> — typographic quotation marks, not the straight ones used in all three node affinity
+blocks. YAML has no special meaning for <code>“</code>, so the value is the four-character string <code>“S1”</code>, and
+the pin’s label rules leave no room for it:</p>
+<blockquote>
+<ul>
+<li>must be 63 characters or less (can be empty),</li>
+<li>unless empty, must begin and end with an alphanumeric character (<code>[a-z0-9A-Z]</code>),</li>
+<li>could contain dashes (<code>-</code>), underscores (<code>_</code>), dots (<code>.</code>), and alphanumerics between.</li>
+</ul>
+<p>— <code>docs/concepts/overview/working-with-objects/labels.md:79-81</code></p>
+</blockquote>
+<p>A value that begins with <code>“</code> cannot be a label value, so the selector cannot be a label selector.
+The post’s prose says the label is <code>service=S1</code>; its manifest asks for something no object can
+carry. Step 7 finds out which of the two problems the API server reports.</p>
+<p>Three of the post’s five documentation links are dead paths at the pin:
+<code>/docs/user-guide/node-selection/</code> (the target of three separate links, each with its own anchor),
+<code>/docs/user-guide/replicasets/</code>, and <code>/docs/admin/multiple-schedulers/</code> all have zero occurrences.
+One of the three anchors is misspelled in the source as well —
+<code>#taints-and-toleations-beta-feature</code> — so it was broken before the page moved. What replaced the
+node-selection page is <code>docs/concepts/scheduling-eviction/assign-pod-node.md</code>, and it is where the
+rest of this exercise goes.</p>
+<p>The operator list has been split into two tables. Four operators work everywhere; the two the post
+appends after a stray full stop do not:</p>
+<blockquote>
+<p>The following operators can only be used with <code>nodeAffinity</code>.
+[…]
+<code>Gt</code> and <code>Lt</code> operators will not work with non-integer values. If the given value doesn’t parse as
+an integer, the Pod will fail to get scheduled. Also, <code>Gt</code> and <code>Lt</code> are not available for
+<code>podAffinity</code>.</p>
+<p>— <code>docs/concepts/scheduling-eviction/assign-pod-node.md:718-730</code></p>
+</blockquote>
+<p>Hold that sentence — <em>“can only be used with nodeAffinity”</em> — against the last row of the ladder
+below, which is an alpha gate at v1.37 whose whole purpose is to add <code>Lt</code> and <code>Gt</code> to tolerations.
+The page’s restriction is true today and is scheduled to stop being true, and nothing on the page
+says so.</p>
+<p><code>requiredDuringSchedulingRequiredDuringExecution</code>, the post’s future plan, has zero occurrences at
+the pin: nine years, no field.
+<a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/">2016’s StatefulSet exercise</a>
+found the same string typed into a live manifest and traces what happened to it there; what is new
+here is only that the post promised it in the same release the annotation-based form was already on
+its way out.</p>
+<p>The taints half has aged better than the affinity half. The command is unchanged, the three effects
+are unchanged, and the post’s own master-node example is what <code>kubeadm</code> still does to your control
+plane (<code>node-role.kubernetes.io/control-plane:NoSchedule</code>, at
+<code>reference/setup-tools/kubeadm/implementation-details.md:438</code>). One phrase did not survive. The post
+calls <code>PreferNoSchedule</code> <em>“the preferred version of NoSchedule”</em>, which reads as a recommendation;
+the pin calls it <em>“a ‘preference’ or ‘soft’ version of <code>NoSchedule</code>”</em> (<code>taint-and-toleration.md:115</code>).
+Same word, opposite senses, and only the second one is about the scheduler.</p>
+<p>The post’s alpha feature had the strangest fate of the four. It offered to let you customise the
+five-minute eviction delay <em>“instead of using the default five minutes”</em> — and what shipped was the
+mechanism that produces the default:</p>
+<blockquote>
+<p>This admission controller sets the default forgiveness toleration for pods to tolerate the taints
+<code>notready:NoExecute</code> and <code>unreachable:NoExecute</code> based on the k8s-apiserver input parameters
+<code>default-not-ready-toleration-seconds</code> and <code>default-unreachable-toleration-seconds</code> if the pods
+don’t already have toleration for taints <code>node.kubernetes.io/not-ready:NoExecute</code> or
+<code>node.kubernetes.io/unreachable:NoExecute</code>. The default value […] is 5 minutes.</p>
+<p>— <code>docs/reference/access-authn-authz/admission-controllers.md:234-241</code></p>
+</blockquote>
+<p>Both flags default to 300 (<code>kube-apiserver.md:465</code>, <code>:472</code>). So the five minutes the post describes
+as <em>the default</em>, in contrast to the thing you could now configure, is now written into the spec of
+every pod you create as two tolerations you did not ask for. Step 6 reads them back.</p>
+<p><strong>The page that replaced the post now contradicts the feature-gate record about its own field.</strong>
+Pod affinity grew a <code>matchLabelKeys</code> field, and the page announcing it says this:</p>
+<blockquote>
+<p>The <code>matchLabelKeys</code> field is a beta-level field and is enabled by default in Kubernetes
+[current version]. When you want to disable it, you have to disable it explicitly via the
+<code>MatchLabelKeysInPodAffinity</code> feature gate.</p>
+<p>— <code>docs/concepts/scheduling-eviction/assign-pod-node.md:387-390</code></p>
+</blockquote>
+<p>The version is a shortcode that renders as whatever release the site is built for, so the note reads
+as current no matter how old it is. Three things in it are wrong. The field is not beta-level:
+<code>MatchLabelKeysInPodAffinity</code> went stable at v1.33, five releases before the pin. The instruction
+cannot be followed: that stage carries <code>locked: true</code>, so the gate cannot be set to false. And the
+line immediately above the note, at <code>:386</code>, is a source comment reading
+<code>UPDATE THIS WHEN PROMOTING TO STABLE</code> — a reminder the author left in the published file, still
+asking for the update that the gate record shows already happened. Two lines above that, the page’s
+own <code>feature-state</code> shortcode reads the same gate file and prints <em>stable</em>. The page states both
+things at once, four lines apart, and the note that says <em>beta</em> is the one written in prose.</p>
+<p>Custom schedulers changed most of all, and the change is in what <code>schedulerName</code> means. The post’s
+model is exclusion: the field’s value is a name no built-in component answers to, so the pod stays
+<code>Pending</code> until an outside process binds it. The pin’s model is selection:</p>
+<blockquote>
+<p>To determine if a scheduler is responsible for scheduling a specific Pod, the <code>spec.schedulerName</code>
+field in a PodTemplate or Pod manifest must match the <code>schedulerName</code> field of the
+<code>KubeSchedulerProfile</code>.</p>
+<p>— <code>docs/tasks/extend-kubernetes/configure-multiple-schedulers.md:83-84</code></p>
+</blockquote>
+<p>The replacement page also declines the post’s actual subject — <em>“A detailed description of how to
+implement a scheduler is outside the scope of this document”</em> — and its worked example runs
+<code>kube-scheduler</code> itself as the second scheduler, built from a <code>git clone</code> of <code>kubernetes/kubernetes</code>.
+So the post ships a scheduler and no configuration story; the page ships a configuration story and
+no scheduler.</p>
+<p>And the API call the post’s scheduler is built on is documented nowhere. <code>pod-v1.md</code> lists around
+forty operations on Pod, including one other write-only subresource, <code>Create Eviction</code>
+(<code>pod-v1.md:3389</code>), with full request and response schemas. There is no <code>Binding</code> entry, and
+<code>kind: Binding</code> has zero occurrences anywhere under <code>docs/</code>. The endpoint still works — step 9 uses
+it — but the pin’s documentation set contains no description of the resource, no schema for it, and
+no mention that it exists.</p>
+<p>Two smaller notes on the zone label, whose deprecation
+<a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/">2016’s multi-zone exercise</a>
+already covers in full. It survives in three files at the pin, and two of them are permission lists
+rather than documentation: <code>NodeRestriction</code>’s allowed set for kubelet self-labelling
+(<code>admission-controllers.md:617-618</code>, both entries carrying the parenthesis <code>(deprecated)</code>) and the
+kubelet’s <code>--node-labels</code> allowlist (<code>kubelet.md:644</code>). Deprecated since v1.17 and still explicitly
+permitted for a node to write about itself.</p>
+<p><strong>The diff, and why</strong> — the post’s four features had one thing in common in 2017 and nothing in
+common after, and the split runs along whether the feature was a <em>field</em> or a <em>process</em>.</p>
+<p>Node affinity, pod affinity and tolerations are fields. Fields accrete: <code>matchFields</code> arrived beside
+<code>matchExpressions</code>, <code>namespaceSelector</code> beside <code>namespaces</code>, <code>matchLabelKeys</code> and
+<code>mismatchLabelKeys</code> beside <code>labelSelector</code>, <code>Gt</code> and <code>Lt</code> beside the original four operators. Every
+line of the post’s required-form YAML still applies, unchanged, in v1.37. That is nine years of
+compatibility on a beta API, and it is the strongest thing about this post.</p>
+<p>Custom schedulers were a process, and processes get replaced rather than extended. The post’s answer
+to “the scheduler is not enough” was <em>write another one</em>, and it demonstrated that the barrier was
+low by writing one in twenty lines of Bash. The project’s answer became <em>configure the one you have</em>
+— scheduling profiles, then the scheduling framework’s plugin points — which is a better answer and
+a strictly narrower one. You can now change how scheduling scores without writing a scheduler, and
+you can no longer find out from the documentation how to write a scheduler. The <code>Binding</code> resource
+is where that shows: it was never removed, because the framework is built on it, but it stopped being
+something a reader was expected to reach for, and the reference dropped it while keeping <code>eviction</code>,
+its exact structural twin. An undocumented API is not a deprecated API. It is an API whose audience
+changed from <em>users</em> to <em>this project’s own code</em>, with no record of the change.</p>
+<p>Which brings the <code>matchLabelKeys</code> note into focus, because it is the same failure in miniature. Two
+sources describe one field: a <code>stages:</code> list, which is data, and a prose note, which is not. The
+shortcode reads the data and prints <em>stable</em>. The note beside it says <em>beta</em> and tells you to use a
+switch the data marks locked. Nobody was wrong at the time of writing — the note was accurate for
+two releases — and nobody is responsible for the moment it stopped being accurate, because the thing
+that changed was the file the note does not read. The author saw this coming clearly enough to leave
+<code>UPDATE THIS WHEN PROMOTING TO STABLE</code> in the source, and the reminder is now the oldest inaccurate
+thing on the page.</p>
+<p>The two broken manifests are worth separating from all of that, because they are not decay. The
+preferred-affinity block was invalid on the day it was published: <code>PreferredSchedulingTerm</code> had
+<code>preference</code> and <code>weight</code> in v1.6 exactly as it does now. The pod affinity block was invalid on the
+day it was published too, for the entirely different reason that a word processor changed two
+characters. What made both survivable was the word <em>slightly</em>: it invites the reader to read the
+second block as the first block with one word changed, which is how a reader gets a scheduling
+concept right while copying a manifest that cannot be applied.
+<a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/">2016’s StatefulSet exercise</a>
+shows a wrong field name surviving nine years because it sat where nothing checked it. Here nothing
+checked it because nobody applied it.</p>
+<p><strong>The ladder</strong> — the gates behind the post’s four features and their descendants.</p>
+<h2 id="affinityinannotations">AffinityInAnnotations<a class="hl" href="#affinityinannotations" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.6 – v1.7</td>
+</tr>
+<tr>
+<td>deprecated</td>
+<td>—</td>
+<td>—</td>
+<td>v1.8 – v1.8</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>, plus <code>_build: {list: never, render: false}</code>, so the file exists and the site does
+not publish it. This is the gate for the annotation form of pod affinity, and it is the breaking
+change the post’s closing paragraph gestures at without naming. It entered in v1.6 — the release this
+post announces — <strong>already off by default</strong>, was deprecated for exactly one release, and never
+reached beta. The <code>deprecated</code> stage carries no <code>defaultValue</code>, which is the template gap recorded
+against 2016’s authoring ticket rather than a new one.</p>
+<h2 id="taintbasedevictions">TaintBasedEvictions<a class="hl" href="#taintbasedevictions" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.6 – v1.12</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.13 – v1.17</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.18 – v1.20</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>. This is the post’s alpha feature, and the dates match the post exactly: introduced
+in v1.6, described as alpha, and it stayed alpha for seven releases before beta. Twelve releases from
+introduction to stable, three more before the gate was deleted.</p>
+<h2 id="taintnodesbycondition">TaintNodesByCondition<a class="hl" href="#taintnodesbycondition" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.8 – v1.11</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.12 – v1.16</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.17 – v1.18</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>. The other half of the same idea, and it arrived two releases <em>after</em> the post
+without being mentioned in it: node conditions expressed as taints rather than read separately by the
+scheduler. Note that it reached stable at v1.17, one release before <code>TaintBasedEvictions</code> did, having
+started two releases later.</p>
+<h2 id="podaffinitynamespaceselector">PodAffinityNamespaceSelector<a class="hl" href="#podaffinitynamespaceselector" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.21 – v1.21</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.22 – v1.23</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.24 – v1.25</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>. One release alpha, two beta, two stable, then deleted — five releases end to end,
+against <code>TaintBasedEvictions</code>’ fifteen. The post’s pod affinity example has no namespace scoping of
+any kind; this gate is what added the choice.</p>
+<h2 id="matchlabelkeysinpodaffinity">MatchLabelKeysInPodAffinity<a class="hl" href="#matchlabelkeysinpodaffinity" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.29 – v1.30</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.31 – v1.32</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>v1.33 –</td>
+</tr>
+</tbody>
+</table>
+<p>Still present, and the only gate in this set with <code>locked: true</code>. This is the record that
+<code>assign-pod-node.md:386-390</code> contradicts.</p>
+<h2 id="tainttolerationcomparisonoperators">TaintTolerationComparisonOperators<a class="hl" href="#tainttolerationcomparisonoperators" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.35 –</td>
+</tr>
+</tbody>
+</table>
+<p>Enables <code>Lt</code> and <code>Gt</code> for tolerations. Read it against <code>assign-pod-node.md:718</code>, <em>“The following
+operators can only be used with <code>nodeAffinity</code>”</em>, and against the post’s own list, which put those
+two operators in a sentence about node affinity with a full stop in the middle of it.</p>
+<p>Six gates, and the shape of the set is the point: the two that carry the post’s own features are
+<code>removed: true</code> after fifteen and eleven releases, the two that extended pod affinity are
+<code>removed: true</code> after five and eight, and the two live ones were introduced in v1.29 and v1.35. The
+features stopped needing gates. The gates for extending them did not stop being created.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, fresh. Two nodes is the minimum for
+this exercise and the maximum it needs: a control plane at <code>10.10.10.130</code> and one worker at
+<code>10.10.10.131</code>. Node affinity needs two nodes with different labels to prefer between, pod
+anti-affinity needs two nodes to spread across, and the control plane arrives with the exact taint
+the post gives as its motivating example. Bring both guests up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, install Kubernetes with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, join the worker,
+and confirm both nodes are Ready before starting.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Read the taint the installer already set, which is the post’s own example running unprompted:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns='NAME:.metadata.name,TAINTS:.spec.taints[*].key'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.taints}{"\n"}{end}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --show-labels</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'failure-domain.beta.kubernetes.io/zone'</span></span></code></pre>
+<p>Match the taint you found against <code>implementation-details.md:438</code>. Then say which of the post’s
+three sentences about tolerations explains why the control plane still runs <code>kube-apiserver</code>
+despite it, and check the last command’s count against
+<a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/">2016’s multi-zone exercise</a>.</p>
+</li>
+<li>
+<p>Apply the post’s first block exactly as printed, with its deprecated label key:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: aff-required }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: p, image: registry.k8s.io/pause:3.10 }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  affinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    nodeAffinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      requiredDuringSchedulingIgnoredDuringExecution:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        nodeSelectorTerms:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          - matchExpressions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            - key: "failure-domain.beta.kubernetes.io/zone"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              operator: In</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              values: ["us-central1-a"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> aff-required</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> aff-required</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -6</span></span></code></pre>
+<p>The manifest is accepted and the pod does not schedule. Quote the scheduler’s message. Then label
+the worker with the post’s deprecated key and value, and report how long the pod takes to move:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> label</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">worke</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">r</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> failure-domain.beta.kubernetes.io/zone=us-central1-a</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> aff-required</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">   # Ctrl-C once it is Running</span></span></code></pre>
+<p>The label is deprecated and the scheduler honoured it. Read <code>admission-controllers.md:617-618</code>
+and say what that list permits, and what it does not tell you about whether anything writes the
+label.</p>
+</li>
+<li>
+<p>Apply the post’s second block exactly as printed:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: aff-preferred }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: p, image: registry.k8s.io/pause:3.10 }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  affinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    nodeAffinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      preferredDuringSchedulingIgnoredDuringExecution:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        nodeSelectorTerms:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          - matchExpressions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            - key: "failure-domain.beta.kubernetes.io/zone"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              operator: In</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              values: ["us-central1-a"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+<p>Record the error verbatim. Then write the form the API accepts and apply it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: aff-preferred }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: p, image: registry.k8s.io/pause:3.10 }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  affinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    nodeAffinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      preferredDuringSchedulingIgnoredDuringExecution:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - weight: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          preference:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            matchExpressions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              - key: "failure-domain.beta.kubernetes.io/zone"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                operator: In</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                values: ["us-central1-a"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> aff-preferred</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<p>Now delete the label from the worker and create the same pod again under a second name. It should
+still schedule. State the difference in outcome between step 2 and this step when no node
+matches, and count how many edits it took to get from the post’s block to this one.</p>
+</li>
+<li>
+<p>Test the two operators the post appends to its list:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> label</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">worke</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">r</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> blogwalk.example/cores=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">8</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: aff-gt }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: p, image: registry.k8s.io/pause:3.10 }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  affinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    nodeAffinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      requiredDuringSchedulingIgnoredDuringExecution:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        nodeSelectorTerms:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          - matchExpressions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            - key: blogwalk.example/cores</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              operator: Gt</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              values: ["4"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> aff-gt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> label</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">worke</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">r</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --overwrite</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> blogwalk.example/cores=eight</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> aff-gt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --now</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: aff-gt2 }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: p, image: registry.k8s.io/pause:3.10 }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  affinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    nodeAffinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      requiredDuringSchedulingIgnoredDuringExecution:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        nodeSelectorTerms:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          - matchExpressions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            - key: blogwalk.example/cores</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              operator: Gt</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              values: ["4"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> aff-gt2</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span></span></code></pre>
+<p>Compare the second outcome against <code>assign-pod-node.md:727-729</code>. Then say which of the post’s six
+operators the ladder’s last gate would move, and which sentence on the pin’s page stops being true
+when that gate is on.</p>
+</li>
+<li>
+<p>The post’s taint command, unchanged, and its toleration:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> taint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">worke</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">r</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> key=value:NoSchedule</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> t1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=registry.k8s.io/pause:3.10</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> t1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: t2 }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: p, image: registry.k8s.io/pause:3.10 }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  tolerations:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - key: "key"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    operator: "Equal"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    value: "value"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    effect: "NoSchedule"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> t2</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> taint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">worke</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">r</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> key=value:NoSchedule-</span></span></code></pre>
+<p>Both the taint and the toleration are copied from the post verbatim and both work. Then switch the
+effect and watch what the post promises:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> taint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">worke</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">r</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> key=value:NoExecute</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<p>Say which pods went and which stayed, and use <code>PreferNoSchedule</code> to explain why the post’s phrase
+<em>“the preferred version of NoSchedule”</em> is the one sentence in this half you should not repeat to
+anyone.</p>
+</li>
+<li>
+<p>Read back the tolerations you did not write:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> taint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">worke</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">r</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> key=value:NoExecute-</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> plain</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=registry.k8s.io/pause:3.10</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> plain</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.tolerations}{"\n"}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span></span></code></pre>
+<p>Two tolerations with a <code>tolerationSeconds</code> you never asked for. Name the admission controller from
+<code>admission-controllers.md:234-241</code>, give the two apiserver flags and their defaults, and then
+state the inversion: what the post offered as an alpha feature, in relation to what those
+tolerations now are.</p>
+</li>
+<li>
+<p>Apply the post’s pod affinity block exactly as printed, typographic quotes included. Type them, or
+copy them from the post — do not straighten them:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: pa-verbatim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  labels: { service: S2 }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: p, image: registry.k8s.io/pause:3.10 }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  affinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    podAffinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      requiredDuringSchedulingIgnoredDuringExecution:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - labelSelector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          matchExpressions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          - key: service</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            operator: In</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            values: [“S1”]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        topologyKey: failure-domain.beta.kubernetes.io/zone</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+<p>Record the message. Then decide, from <code>labels.md:79-81</code>, whether the value was rejected as a label
+value or never reached that check, and say which of the post’s four YAML blocks are affected by
+this and which are not.</p>
+</li>
+<li>
+<p>Build the anti-affinity case the post describes in prose, across the pair, and then meet the field
+the pin’s page misdescribes:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> taint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">control-plan</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node-role.kubernetes.io/control-plane:NoSchedule-</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Deployment</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: spread }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  replicas: 3</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: { matchLabels: { service: S1 } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: { labels: { service: S1 } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers: [{ name: p, image: registry.k8s.io/pause:3.10 }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      affinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        podAntiAffinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          requiredDuringSchedulingIgnoredDuringExecution:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          - labelSelector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              matchExpressions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              - key: service</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                operator: In</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                values: ["S1"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            topologyKey: kubernetes.io/hostname</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> service=S1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<p>Two nodes, three replicas, a hard rule per host. Say what the third pod is doing and why untainting
+the control plane was necessary for the first two. Then read
+<code>assign-pod-node.md:381-390</code> and attempt what it tells you to do:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "enable-admission-plugins=[^ ]*"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-apiserver.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "feature-gates=[^ ]*"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-scheduler.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># then, on the control plane, add to kube-scheduler.yaml's command:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#   --feature-gates=MatchLabelKeysInPodAffinity=false</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ps</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> scheduler</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -a</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-scheduler</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -q</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span></span></code></pre>
+<p>Report what the scheduler said. Then list the three things <code>assign-pod-node.md:386-390</code> states
+that the gate file does not support, and undo the edit.</p>
+</li>
+<li>
+<p>The post’s custom scheduler, exactly as designed. In one shell:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --port=8001</span></span></code></pre>
+<p>In another, create the post’s pod and confirm nothing takes it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: nginx, labels: { app: nginx } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  schedulerName: my-scheduler</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: nginx, image: nginx:1.10 }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -4</span></span></code></pre>
+<p>Note that <code>describe</code> shows no scheduler events at all — not a failure, an absence. Then bind it by
+hand with the post’s own call, one pod rather than a loop:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">CHOSEN</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].metadata.name}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -sS</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --header</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "Content-Type:application/json"</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --request</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> POST</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --data</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"apiVersion":"v1","kind":"Binding","metadata":{"name":"nginx"},"target":{"apiVersion":"v1","kind":"Node","name":"'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CHOSEN</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'"}}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  http://localhost:8001/api/v1/namespaces/default/pods/nginx/binding/</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<p>It works. Now find the resource you just used in the pin’s reference: search <code>pod-v1.md</code>’s
+Operations section for <code>Binding</code>, and search the whole <code>docs/</code> tree for <code>kind: Binding</code>. Report
+both counts, then find <code>Create Eviction</code> in the same list and say what distinguishes the two
+subresources apart from one being documented.</p>
+</li>
+<li>
+<p>Close on what replaced the post’s last section, without leaving the reference:
+read <code>configure-multiple-schedulers.md</code> and
+<a href="https://kubernetes.io/docs/reference/config-api/kube-scheduler-config.v1/">the scheduler config API</a>.
+Answer three questions. First: in the post’s model, what does a pod’s <code>schedulerName</code> tell you
+about which component will schedule it, and in the pin’s model, what does it tell you? Second:
+the pin’s page uses <code>kube-scheduler</code> itself as the second scheduler and declines to describe
+writing one — say what a reader who needs the post’s section would do today. Third: your pod
+<code>nginx</code> is bound and running under <code>schedulerName: my-scheduler</code> with no such profile
+configured. Say whether that pod is now indistinguishable from a normally-scheduled pod, and how
+you would check.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> plain</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{range .spec.tolerations[*]}{.key}={.tolerationSeconds}{"\n"}{end}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.schedulerName}|{.spec.nodeName}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns='NAME:.metadata.name,TAINTS:.spec.taints[*].key'</span></span></code></pre>
+<p>A pod that scheduled on a deprecated label, a preferred-affinity pod that took three corrections to
+apply, at least one <code>Pending</code> pod from the anti-affinity Deployment, two tolerations on a pod whose
+manifest had none, and one pod bound by <code>curl</code> to a scheduler that does not exist.</p>
+<p>By the end you should be able to say what <code>weight</code> does that the required form has no place for, name
+the component that writes a five-minute toleration into every pod, give the two counts that show the
+<code>Binding</code> resource is undocumented at the pin, and state the three claims
+<code>assign-pod-node.md:386-390</code> makes that its own gate file refutes.</p>
+<p><strong>Read on</strong> — the pin’s
+<a href="https://kubernetes.io/docs/concepts/scheduling-eviction/scheduling-framework/">scheduling framework page</a>
+describes the extension points that replaced the post’s approach. Read it and answer: at which of its
+points would the post’s random-node scheduler have been a plugin, and does the page anywhere tell you
+that the mechanism the post used is still supported?</p>
+<p><strong>Teardown</strong> — <code>kubectl delete deploy spread; kubectl delete pod --all; kubectl label node &#x3C;worker> failure-domain.beta.kubernetes.io/zone- blogwalk.example/cores-</code> — then re-taint the control plane if
+you plan to keep the cluster, and note why leaving it untainted is a change to the cluster the
+installer built. Then <a href="/k8s-academy/strands/lab-topologies/#teardown">the teardown step</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

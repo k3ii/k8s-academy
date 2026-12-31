@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Every line of this post still runs, and the sentence it quotes to justify itself is gone · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2015/" style="color:inherit">2015</a><span>10</span></div><ol><li><a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/" class>Every version in this post is dead, and every rename in it is still law</a></li><li><a href="/k8s-academy/blogwalk/2015/02-resource-usage-monitoring-kubernetes/" class>The pipeline in this post is gone; the sentence describing the kubelet&#39;s role is still exact</a></li><li><a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/" class>Both runtimes this post promises to support are gone, and the promise underneath them was kept</a></li><li><a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/" class>The manifest in this post never parsed, and the stack it describes is no longer shipped at all</a></li><li><a href="/k8s-academy/blogwalk/2015/05-the-distributed-system-toolkit-patterns/" class>Two of the three patterns are still patterns; one became a field</a></li><li><a href="/k8s-academy/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work/" class>Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process</a></li><li><a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/" class="on">Every line of this post still runs, and the sentence it quotes to justify itself is gone</a></li><li><a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/" class>The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters</a></li><li><a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/" class>Nine features, six fates, and the one command in the post that never ran at all</a></li><li><a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/" class>The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2015/07-strong-simple-ssl-for-kubernetes.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Every line of this post still runs, and the sentence it quotes to justify itself is gone</h1></div><div class="prose"><p><a id="strong-simple-ssl-for-kubernetes"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2015/07/strong-simple-ssl-for-kubernetes/">Strong, Simple SSL for Kubernetes Services</a>,
+2015-07-14, Kubernetes pre-1.0 — eight days before 1.0.</p>
+<p><strong>As written</strong> — a Google Cloud solutions architect has Jenkins running in a pod behind a
+<code>type: LoadBalancer</code> service, on the public internet, with no authentication and no encryption,
+and observes that “since there’s no encryption, configuring authentication is kind of a symbolic
+gesture.” Rather than learn how Jenkins does TLS, he puts nginx in front of it — “Kubernetes is
+all about building functionality by orchestrating and composing containers” — and gets
+HTTP→HTTPS redirection and basic auth for free.</p>
+<p>The proxy is a <strong>separate pod behind its own service</strong>, not a container inside the Jenkins pod. It
+finds its backend through the service environment variables:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        env:</span></span>
+<span class="line"><span>          -</span></span>
+<span class="line"><span>            name: "SERVICE_HOST_ENV_NAME"</span></span>
+<span class="line"><span>            value: "JENKINS_SERVICE_HOST"</span></span>
+<span class="line"><span>          -</span></span>
+<span class="line"><span>            name: "SERVICE_PORT_ENV_NAME"</span></span>
+<span class="line"><span>            value: "JENKINS_SERVICE_PORT_UI"</span></span></code></pre>
+<p>— the indirection being that the image is generic, and you tell it <em>which</em> env vars to read. Its
+own service is <code>type: LoadBalancer</code> on 80 and 443 with named <code>targetPort</code>s, and Jenkins’s service
+stops being public.</p>
+<p>Then the key material, under the heading “Keep it secret, keep it safe”. The post links
+<code>GoogleCloudPlatform/kubernetes/blob/master/docs/secrets.md</code> and quotes it: secrets “are intended
+to hold sensitive information, such as passwords, OAuth tokens, and ssh keys. Putting this
+information in a secret is safer and more flexible than putting it verbatim in a pod definition or
+in a docker image.” Three steps: <code>cat ssl.key | base64</code>, paste the output into a <code>Secret</code> with
+<code>data.proxycert</code> / <code>data.proxykey</code> / <code>data.htpasswd</code>, <code>kubectl create -f secrets.json</code>. Then a
+<code>secret</code> volume mounted at <code>/etc/secrets</code>, <code>readOnly: true</code>, and the three files appear
+base64-decoded for nginx to read.</p>
+<p>Idea to working: “about 2 hours.”</p>
+<p><strong>As it runs now</strong> — this is the rarest kind of post in 2015. Run down the mechanics:</p>
+<ul>
+<li><code>apiVersion: "v1"</code>, <code>kind: "Secret"</code>, <code>data:</code> with base64 values — current.</li>
+<li><code>ReplicationController</code> — still a core/v1 resource with a live reference page and a concept page
+that recommends using one “even if your application requires only a single pod”. Nobody writes
+them; nothing removed them.</li>
+<li>Named <code>containerPort</code>s referenced by name from <code>targetPort</code> — current.</li>
+<li><code>volumes: [{secret: {secretName: ...}}]</code> mounted at a path, files appearing decoded — current.</li>
+<li>The service environment variables. <code>JENKINS_SERVICE_HOST</code> and <code>JENKINS_SERVICE_PORT_UI</code> are
+still injected into every container in the namespace, from a service named <code>jenkins</code> with a port
+named <code>ui</code>. Injection is on unless you set <code>enableServiceLinks: false</code> on the pod.</li>
+</ul>
+<p>So the post’s stack is not broken. Four things around it changed instead:</p>
+<ol>
+<li><strong>The link is dead and the quote is gone.</strong> <code>GoogleCloudPlatform/kubernetes</code> is the pre-rename
+org, and per-repo <code>docs/</code> was moved to the website years ago. More interesting: the sentence
+the post quotes to justify putting a private key in a Secret — “safer and more flexible than
+putting it verbatim in a pod definition or in a docker image” — does not appear anywhere in the
+docs at the pin. What sits at the top of the Secret page instead is a caution: Secrets “are, by
+default, stored unencrypted in the API server’s underlying data store (etcd). Anyone with API
+access can retrieve or modify a Secret, and so can anyone with access to etcd. Additionally,
+anyone who is authorized to create a Pod in a namespace can use that access to read any Secret
+in that namespace; this includes indirect access such as the ability to create a Deployment.”
+The post’s central security move is the thing the current page hedges hardest.</li>
+<li><strong>The Secret grew a type, and stopped requiring you to base64 things by hand.</strong>
+<code>kubernetes.io/tls</code> requires the keys <code>tls.crt</code> and <code>tls.key</code>, and the API server verifies they
+are set — “although the API server doesn’t actually validate the values”. <code>kubectl create secret tls</code> builds it from PEM files. <code>stringData</code> takes plaintext and encodes for you. None of
+those existed when the post was written, which is why step 1 is a <code>base64</code> pipeline.</li>
+<li><strong>The front door has a name now, and the post’s front door does not work in a lab.</strong>
+<code>type: LoadBalancer</code> provisions anything only “on cloud providers which support external load
+balancers”. The generic-HTTP-reverse-proxy-in-front-of-a-service pattern this post hand-rolls
+became Ingress, whose canonical TLS configuration is precisely a <code>kubernetes.io/tls</code> Secret.</li>
+<li><strong>At the pin’s own newest release, the private key stopped needing to be a Secret at all.</strong> A
+<code>podCertificate</code> projected volume source hands a pod a private key and an X.509 chain that the
+<em>kubelet</em> requests and rotates — “Kubelet will then handle refreshing the private key and
+certificate chain when they get close to expiration.” You pick a <code>signerName</code>, a <code>keyType</code>, and
+a <code>maxExpirationSeconds</code>; the credential bundle is written into the pod as PEM. Nothing is
+stored in etcd for anyone with API access to read.</li>
+</ol>
+<p><strong>The diff, and why</strong> — the post is <strong>still right</strong>, and the sweep’s usual question — what broke —
+gets no purchase on it. The interesting question is the other one: why does a post whose every
+command still works read as bad advice?</p>
+<p>Because the post is proud of the wrong thing. Its thesis is composition: don’t learn Jenkins’s
+TLS, compose a proxy container instead, two hours, done. Kubernetes agreed with that thesis so
+thoroughly that it absorbed it. Terminating TLS in front of a service is not a thing you assemble
+from a <code>ReplicationController</code>, an env-var indirection convention and a <code>:latest</code> tag in someone
+else’s registry; it is a resource type. The composition happened once, upstream, and the reader
+gets to write eight lines instead of four files.</p>
+<p>The other half of the diff is about the key, and it is a genuine reversal rather than an
+absorption. In 2015, “put it in a Secret” <em>was</em> the security advice, and the post is quoting the
+official documentation saying so. The advice was not wrong; it was under-qualified, and the
+qualifications took eleven years to arrive in the form of encryption at rest, RBAC on Secrets,
+external store providers, and finally credentials the API server never holds. The post cannot be
+faulted for the sentence it quoted. The sentence is what expired.</p>
+<p>Watch the direction of that pressure, because it is the same one behind
+<a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/">CRI</a> and <a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/">logging</a>
+from the other side: those two moved responsibility <em>out</em> of Kubernetes, toward a contract with an
+implementation the project does not own. This one moves it <em>in</em> — the kubelet now generates the
+private key. The consistent rule is not “less code” or “more code”; it is that the project keeps
+whatever it can specify completely and delegates whatever it cannot.</p>
+<p>Release facts and the pressure behind each are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+<p><strong>The ladder</strong> — three gates carry the v1.37 answer to this post, and the transcription is per
+gate:</p>
+<p><code>PodCertificateRequest</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.34 – v1.34</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.35 – v1.36</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>ClusterTrustBundle</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.27 – v1.32</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.33 – v1.36</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>ClusterTrustBundleProjection</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.29 – v1.32</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.33 – v1.36</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p>None of the three declares <code>removed</code> or <code>former_titles</code>. Note that all three are <code>stable</code> /
+<code>true</code> only in the pin’s newest release, and that beta was <code>false</code> throughout — a beta you had to
+ask for. And note a disagreement you will meet in step 8: at this same commit, the generated
+<code>--feature-gates</code> help text in the kubelet reference lists all three as <code>BETA - default=false</code>,
+and the API reference pages are <code>pod-certificate-request-v1beta1</code> and <code>cluster-trust-bundle-v1beta1</code>.
+Two of the three sources say beta. The gate files say stable. Believe your cluster over all of
+them, which is what step 8 is for.</p>
+<p><strong>No gate</strong> — the Secret half of this exercise is not gated at all, in either direction: there is
+no gate for <code>kubernetes.io/tls</code>, for <code>stringData</code>, or for secret volumes, and none was removed to
+make room for the certificate work. The instrument for those claims is the API server itself —
+<code>kubectl explain secret.stringData</code> and a server-side dry run, used in steps 3 and 4 — not a
+feature-gate table.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a> — the guest from
+<a href="/k8s-academy/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work/">the checkpoint exercise</a> is still up; keep it. If
+you are starting here, bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, then <code>ssh zain@10.10.10.180</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Build the post’s backend and its service, with the exact names its env-var indirection depends
+on:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jenkins</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=nginx:alpine</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> expose</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jenkins</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name=jenkins</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --port=8080</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --target-port=80</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jenkins</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'[{"op":"replace","path":"/spec/ports/0/name","value":"ui"}]'</span></span></code></pre>
+</li>
+<li>
+<p>Prove the indirection the post is built on still holds, from inside a container the post never
+wrote:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -it</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> env</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> JENKINS</span></span></code></pre>
+</li>
+<li>
+<p>Now make key material and follow the post’s step 1 literally. Do not skip the <code>wc</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">openssl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> req</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -x509</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -newkey</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rsa:2048</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -days</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -keyout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tls.key</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -out</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tls.crt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -subj</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/CN=jenkins.default.svc'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tls.key</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> base64</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tls.key</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> base64</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -2</span></span></code></pre>
+<p>Write down what pasting that output into a JSON string, as the post instructs, would produce.
+Then find the field that made the pipeline unnecessary:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> secret.stringData</span></span></code></pre>
+</li>
+<li>
+<p>Create it both ways and compare what the API server made of each:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> secret</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> generic</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ssl-proxy-secret</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --from-file=proxycert=tls.crt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --from-file=proxykey=tls.key</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> secret</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ssl-proxy-tls</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --cert=tls.crt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --key=tls.key</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> secret</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ssl-proxy-secret</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ssl-proxy-tls</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns=NAME:.metadata.name,TYPE:.type,KEYS:.data</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> secret</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> broken</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --cert=tls.crt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --key=tls.crt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span></span></code></pre>
+</li>
+<li>
+<p>Mount it the post’s way and read the decoded files:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=nginx:alpine</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">{"spec":{"containers":[{"name":"proxy","image":"nginx:alpine",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "volumeMounts":[{"name":"secrets","mountPath":"/etc/secrets","readOnly":true}]}],</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "volumes":[{"name":"secrets","secret":{"secretName":"ssl-proxy-secret"}}]}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=60s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/secrets/proxykey</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'touch /etc/secrets/x'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>Test the caution’s sharpest clause — “anyone who is authorized to create a Pod in a namespace
+can use that access to read any Secret in that namespace” — and then the other one, that the
+store is unencrypted:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> secrets</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">E</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=etcd</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $E </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  'ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">     --cacert=/etc/kubernetes/pki/etcd/ca.crt \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">     --cert=/etc/kubernetes/pki/etcd/server.crt \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">     --key=/etc/kubernetes/pki/etcd/server.key \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">     get /registry/secrets/default/ssl-proxy-secret'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> strings</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'PRIVATE KEY'</span></span></code></pre>
+</li>
+<li>
+<p>Try the post’s front door:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> expose</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name=nginx-ssl-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --port=443</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=LoadBalancer</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx-ssl-proxy</span></span></code></pre>
+<p>Wait as long as you like. Then find the resource that replaced it:
+<code>kubectl api-resources | grep -i -E 'ingress|gateway'</code>.</p>
+</li>
+<li>
+<p>Ask your cluster which of the three sources in <em>The ladder</em> is telling the truth:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'podcertificate|clustertrustbundle'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod.spec.volumes.projected.sources.podCertificate</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -14</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubernetes_feature_enabled{name="PodCertificateRequest"[^}]*}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span></span></code></pre>
+<p>Record which API groups your server actually serves and at which version, and compare that
+against the gate table, the kubelet’s <code>--feature-gates</code> help, and the API reference page names.</p>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 2 prints <code>JENKINS_SERVICE_HOST</code>, <code>JENKINS_SERVICE_PORT</code>, <code>JENKINS_PORT_8080_TCP_*</code>
+and — because you renamed the port — <code>JENKINS_SERVICE_PORT_UI</code>. The post’s whole configuration
+mechanism, unchanged, in a cluster eleven years newer.</p>
+<p>Step 3: <code>base64</code> from GNU coreutils wraps at 76 columns, so <code>wc -l</code> reports around 23. The post
+says <code>cat ssl.key | base64</code> and then “add the base64-encoded values” to a JSON document, and does
+not mention <code>-w 0</code>. Twenty-three lines is not a JSON string. <code>kubectl explain secret.stringData</code>
+describes the field that removed the whole problem — “Write-only convenience”, merged into <code>data</code>
+on write.</p>
+<p>Step 4: the generic Secret is type <code>Opaque</code> with keys <code>proxycert</code> and <code>proxykey</code>; the TLS one is
+<code>kubernetes.io/tls</code> with <code>tls.crt</code> and <code>tls.key</code>. The <code>broken</code> dry run is rejected server-side —
+the cert and key do not match — which is the API server enforcing something about your key
+material that no gate governs and that the post’s <code>Opaque</code> Secret cannot express.</p>
+<p>Step 5: <code>head -1</code> prints <code>-----BEGIN PRIVATE KEY-----</code>, decoded, exactly as the post promises. The
+<code>touch</code> fails read-only; secret volumes are mounted read-only whether or not you say so, which
+makes the post’s <code>readOnly: true</code> a comment.</p>
+<p>Step 6: both <code>can-i</code> checks return <code>yes</code> for a cluster-admin kubeconfig, and the point is that the
+second one alone would have been enough — step 5 read the key through a pod, not through
+<code>get secrets</code>. The <code>grep -c</code> prints a non-zero count: your private key is sitting in etcd in the
+clear, and the only thing between it and a reader is filesystem access to a node you just used
+<code>exec</code> to reach. That is the sentence the Secret page leads with and the post’s quoted sentence
+did not contain.</p>
+<p>Step 7: <code>EXTERNAL-IP</code> reads <code>&#x3C;pending></code>, permanently. There is no cloud controller manager on this
+guest, so nothing is listening for the request. <code>api-resources</code> shows <code>ingresses</code> and
+<code>ingressclasses</code> in <code>networking.k8s.io/v1</code> — and no Gateway API, which is out-of-tree CRDs you
+would have to install. The post’s front door needs a bill from a cloud provider; its replacement
+needs a controller you choose.</p>
+<p>Step 8 is the only instrument that outranks all four written sources, because it asks the running
+server. On a v1.37 cluster you should find <code>podcertificaterequests</code> and <code>clustertrustbundles</code>
+served, and <code>explain</code> should describe <code>signerName</code>, <code>keyType</code> and <code>credentialBundlePath</code>. The
+<code>/metrics</code> line either prints a <code>kubernetes_feature_enabled</code> sample naming the gate and its stage
+or prints nothing — the metric exists only where a component still tracks the gate, so silence
+here is itself the answer a stable, unconditionally-enabled feature gives. If <code>explain</code> returns
+nothing, your server is older than the pin or your distribution disabled the gates, and you have
+reproduced from the other direction the same disagreement the reference pages carry.</p>
+<p><strong>Read on</strong> — the <a href="https://git.k8s.io/design-proposals-archive/node/all-in-one-volume.md">all-in-one volume design
+proposal</a>, which the pin’s
+projected-volumes page still cites as the origin of the mechanism. Read what it set out to
+combine, then ask what it assumed about where a projected file’s <em>contents</em> come from — and why a
+source the kubelet fills by requesting a fresh, expiring credential from the API server fits that
+design without changing it.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete pod proxy; kubectl delete deployment jenkins; kubectl delete svc jenkins nginx-ssl-proxy; kubectl delete secret ssl-proxy-secret ssl-proxy-tls broken</code>,
+then <code>rm -f tls.key tls.crt</code> — you generated a real private key on the guest and wrote it into
+etcd; do not leave either copy behind. Leave the guest up; the next exercise in this year
+reuses it.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2015/" style="color:inherit">2015</a><span>10</span></div><ol><li><a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/" class>Every version in this post is dead, and every rename in it is still law</a></li><li><a href="/k8s-academy/blogwalk/2015/02-resource-usage-monitoring-kubernetes/" class>The pipeline in this post is gone; the sentence describing the kubelet&#39;s role is still exact</a></li><li><a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/" class>Both runtimes this post promises to support are gone, and the promise underneath them was kept</a></li><li><a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/" class>The manifest in this post never parsed, and the stack it describes is no longer shipped at all</a></li><li><a href="/k8s-academy/blogwalk/2015/05-the-distributed-system-toolkit-patterns/" class>Two of the three patterns are still patterns; one became a field</a></li><li><a href="/k8s-academy/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work/" class>Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process</a></li><li><a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/" class>Every line of this post still runs, and the sentence it quotes to justify itself is gone</a></li><li><a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/" class="on">The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters</a></li><li><a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/" class>Nine features, six fates, and the one command in the post that never ran at all</a></li><li><a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/" class>The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2015/08-using-kubernetes-namespaces-to-manage.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters</h1></div><div class="prose"><p><a id="using-kubernetes-namespaces-to-manage"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2015/08/using-kubernetes-namespaces-to-manage/">Using Kubernetes Namespaces to Manage
+Environments</a>,
+2015-08-28, Kubernetes 1.0.</p>
+<p><strong>As written</strong> — namespaces let you “manage different environments within the same cluster”, so
+test, staging and production can share machines instead of each needing a cluster. Four sections.</p>
+<p><em>The Default Namespace</em>: <code>kubectl get namespaces</code> prints two rows, <code>default</code> and <code>kube-system</code>,
+under the headers <code>NAME LABELS STATUS</code>. The post then drops a hook it never comes back to — “The
+status of the namespace is used later when turning down and deleting the namespace” — and moves
+on.</p>
+<p><em>Creating a New Namespace</em>: a five-line manifest, <code>kind: Namespace</code>, <code>apiVersion: v1</code>, a name and
+a <code>name:</code> label, then <code>kubectl create -f my-namespace.yaml</code>.</p>
+<p><em>Service Names</em>, which is the load-bearing section and worth quoting in full:</p>
+<blockquote>
+<p>This works because each of the resources in the cluster will by default only “see” the other
+resources in the same namespace. This means that you can avoid naming collisions by creating
+pods, services, and replication controllers with the same names provided they are in separate
+namespaces.</p>
+</blockquote>
+<p>Then DNS: short names resolve within the namespace, and to reach across you use “the full DNS name
+which takes the form of <code>SERVICE-NAME.NAMESPACE-NAME</code>. So for example, <code>elasticsearch.prod</code> or
+<code>elasticsearch.canary</code>”.</p>
+<p><em>An Example</em>: four namespaces — <code>default</code>, <code>mytunes-prod</code>, <code>mytunes-staging</code>, <code>my-other-app</code> — and
+<code>kubectl get services --namespace=mytunes-staging</code> twice, showing <code>mytunes</code> and <code>mysql</code> with
+identical names and different IPs in each. One detail in that pasted output: the staging external
+IP is printed as <code>104.185.824.125</code>. There is no such address; <code>824</code> is not an octet. The output was
+hand-edited, and the edit did not survive.</p>
+<p><em>Caveats</em>: if you share a cluster between staging and production you “will need to be careful to
+set up resource limits so that your staging environment doesn’t starve production”, and doing that
+properly “takes a lot of time and effort”, so unless you can measurably save money, “you may not
+really want to do that.” Closing line: “namespaces will also serve as a level where you can apply
+resource limits so look for more resource management features at the namespace level in the
+future.”</p>
+<p><strong>As it runs now</strong> — the census called this “almost the only 2015 post whose commands still run”,
+and that holds. The manifest applies unchanged. <code>--namespace=</code> works. Same-named services in
+different namespaces get different cluster IPs. Short-name DNS resolves in-namespace. What changed:</p>
+<ol>
+<li><strong>The listing is longer and the columns are different.</strong> A cluster starts with <strong>four</strong>
+namespaces, not two: <code>default</code>, <code>kube-system</code>, <code>kube-public</code> — “readable by <em>all</em> clients
+(including those not authenticated)” — and <code>kube-node-lease</code>, which holds the Lease objects the
+kubelet heartbeats into. The <code>LABELS</code> column is gone from default output; you ask for it with
+<code>--show-labels</code>.</li>
+<li><strong><code>kubectl get services</code> prints a different table.</strong> The post’s <code>NAME LABELS SELECTOR IP(S) PORT(S)</code>, with the external IP wrapped onto a second line under <code>IP(S)</code>, became <code>NAME TYPE CLUSTER-IP EXTERNAL-IP PORT(S) AGE</code>. Nothing about the resource changed; the human-readable
+printer did.</li>
+<li><strong>The post’s own recommendation is now advised against.</strong> The pin: “For a production cluster,
+consider <em>not</em> using the <code>default</code> namespace. Instead, make other namespaces and use those.”
+The post opens by teaching you <code>default</code>.</li>
+<li><strong>The cross-namespace name in the post is shorter than the one the docs now require.</strong> The pin
+says the DNS entry is <code>&#x3C;service-name>.&#x3C;namespace-name>.svc.cluster.local</code> and that “if you want
+to reach across namespaces, you need to use the fully qualified domain name (FQDN)”. The post’s
+<code>elasticsearch.prod</code> is not an FQDN, and it resolves anyway — because of the <code>search</code> list and
+<code>ndots</code> in the pod’s <code>/etc/resolv.conf</code>, not because of anything the API promises. Step 5 is
+where that distinction stops being pedantic.</li>
+<li><strong>The prediction came true.</strong> ResourceQuota and LimitRange are namespace-scoped and the
+concepts page now states flatly that “namespaces are a way to divide cluster resources between
+multiple users (via resource quota)”. Pod Security Admission is configured entirely by
+<em>labels on the namespace</em> — <code>pod-security.kubernetes.io/&#x3C;MODE>: &#x3C;LEVEL></code>. Namespaces became the
+place policy attaches, which is exactly what the last line asked for.</li>
+<li><strong>The sentence in <em>Service Names</em> is the one thing here that is dangerous.</strong> Names are scoped.
+Nothing else is. By default “if no policies exist in a namespace, then all ingress and egress
+traffic is allowed to and from pods in that namespace” — a pod in staging can open a connection
+to a pod in production, by IP or by qualified name, with no policy in its way. The pin’s
+multi-tenancy page says the quiet part: “The namespace isolation model requires configuration of
+several other Kubernetes resources, networking plugins, and adherence to security best practices
+to properly isolate tenant workloads.”</li>
+</ol>
+<p><strong>The diff, and why</strong> — this post is three cases at once, and sorting them is the exercise.</p>
+<p>Most of it is <strong>still right</strong>, and that is unusual enough in 2015 to be worth noticing on its own:
+namespaces were designed once, correctly, at v1.0, and have not needed to change. Compare
+<a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/">the SSL post</a>, whose mechanics also survived — the
+difference is that nothing absorbed namespaces, because there was nothing above them to absorb
+them into.</p>
+<p>A small piece is <strong>wrong as published</strong>: <code>104.185.824.125</code> never existed. It is harmless, and it
+is the fourth wrong-at-publication finding in this corpus and the first of its shape — not a
+mangled manifest, but fabricated sample output. Worth cataloguing because it tells you what to
+distrust in a blog post: the prose was reviewed, the pasted terminal output was not.</p>
+<p>The interesting case is the third, and it is neither a break nor a stasis. The sentence “each of
+the resources in the cluster will by default only ‘see’ the other resources in the same namespace”
+was <strong>true of the only thing that could see anything in August 2015</strong>. Service discovery was
+environment variables, injected per namespace, and DNS short names, resolved per namespace. If
+that is how your pod learns about other pods, then namespace scoping really is the whole boundary,
+and the sentence is a fair description of the system. There was no <code>NetworkPolicy</code> at v1.0 to
+contradict it. “See” meant “can find the name of”.</p>
+<p>Then the ways a pod could see things multiplied, and the sentence did not move. Every mechanism
+added since — direct pod IPs, service IPs from another namespace, cross-namespace qualified DNS,
+the API server itself once a ServiceAccount can list — punches straight through, and the sentence
+still reads as a guarantee to anyone who does not already know it is not one. That is why the
+census marks the <em>advice</em> as expired while the commands run: the post did not become wrong by
+being contradicted. It became wrong by staying still while the meaning of one of its verbs widened
+underneath it.</p>
+<p>There was one release era in which the post’s sentence nearly came true, and it is worth knowing
+about because it is the closest Kubernetes ever came to making a namespace a boundary. When
+<code>NetworkPolicy</code> first appeared it lived in <code>extensions/v1beta1</code>, and isolation was switched on by
+<strong>annotating the namespace</strong> — <code>net.beta.kubernetes.io/network-policy</code>. For those releases,
+“resources in a namespace only see each other” was a thing you could literally turn on, per
+namespace, with one annotation. By <code>networking.k8s.io/v1</code> (served since v1.8) the annotation was
+gone and isolation had moved to the Pod: a pod is isolated if and only if some policy’s
+<code>spec.podSelector</code> selects it, and a pod selected by nothing accepts everything. The switch was
+taken off the namespace and handed to a selector — which is why step 1’s automatic
+<code>kubernetes.io/metadata.name</code> label exists at all.</p>
+<p>The pressure behind this is the one the whole sweep keeps meeting from different sides. Kubernetes
+will not ship a boundary it cannot specify completely — see
+<a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/">CRI</a> and
+<a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/">logging</a> for the same refusal in different clothes.
+Network isolation depends on a CNI plugin the project does not own, so <code>NetworkPolicy</code> is an API
+that a plugin may or may not enforce, and a namespace stayed what it always was: a scope for
+names, plus a place to hang policies you must opt into.</p>
+<p>Release facts and the pressure behind each are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+<p><strong>No gate</strong> — nothing in this exercise is gated. Namespaces, ResourceQuota, LimitRange, the DNS
+scheme and PSA’s namespace labels are all unconditional at the pin, and there is no gate to read
+for any claim above. The instruments are the API server’s own resource list
+(<code>kubectl api-resources --namespaced=false</code>, step 8 — the definitive statement of what a namespace
+can never contain), the namespace object’s <code>.status.phase</code> and <code>.spec.finalizers</code> (step 7), and
+the pod’s <code>/etc/resolv.conf</code> (step 5), which is the only place the post’s <code>elasticsearch.prod</code>
+shorthand is actually explained.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a> — the guest from
+<a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/">the SSL exercise</a> is still up; keep it. If you are
+starting here, bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, then <code>ssh zain@10.10.10.180</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Run the post’s first command and count:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespaces</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespaces</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --show-labels</span></span></code></pre>
+</li>
+<li>
+<p>Build the post’s example with the post’s own manifest, unedited except for the name:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> n </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mytunes-prod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mytunes-staging</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> my-other-app</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Namespace</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$n</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> labels:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">   name: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$n</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>Put identically-named services in two of them and compare the table to the post’s:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> n </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mytunes-prod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mytunes-staging</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $n </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mysql</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=nginx:alpine</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $n </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">expose</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mysql</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name=mysql</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --port=3306</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --target-port=80</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --field-selector</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> metadata.name=mysql</span></span></code></pre>
+</li>
+<li>
+<p>Now test the <em>Service Names</em> sentence. From a pod in staging, try to reach production three
+ways — the short name, the post’s two-label name, and the raw cluster IP:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">PIP</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mytunes-prod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mysql</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.clusterIP}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mytunes-staging</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -it</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nslookup mysql | tail -3</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nslookup mysql.mytunes-prod | tail -3</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  wget -qS -O /dev/null http://</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$PIP</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:3306 2>&#x26;1 | head -3</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  echo '--- resolv.conf ---'; cat /etc/resolv.conf"</span></span></code></pre>
+</li>
+<li>
+<p>Then the trap the pin warns about, which the post’s naming style walks straight into. <code>prod</code> is
+not a public top-level domain. <code>dev</code> is:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dev</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dev</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> www</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=nginx:alpine</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dev</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> expose</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> www</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name=www</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --port=80</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -it</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  'nslookup www.dev; nslookup www.dev. | tail -4'</span></span></code></pre>
+<p>Note which of the two lookups went to the cluster and which went to the internet, and what the
+difference between them was.</p>
+</li>
+<li>
+<p>Test the post’s <em>Caveats</em> section — the one place it hedges — by finding out what a namespace
+does <em>not</em> separate:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --field-selector</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status.phase=Running</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns=NS:.metadata.namespace,NAME:.metadata.name,NODE:.spec.nodeName</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mytunes-staging</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> quota</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> starve</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --hard=cpu=100m,memory=128Mi</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mytunes-staging</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> scale</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mysql</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --replicas=3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mytunes-staging</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> events</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --field-selector</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> reason=FailedCreate</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -2</span></span></code></pre>
+</li>
+<li>
+<p>Close the hook the post opened and abandoned. Look at what <code>STATUS</code> is actually made of, then
+watch it change:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> my-other-app</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.finalizers}{"  phase="}{.status.phase}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> my-other-app</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=false</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> my-other-app</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.phase}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Finally, ask the API server for the boundary’s real shape — the list of things no namespace can
+ever contain:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --namespaced=false</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ' '</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> fold</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 88</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --namespaced=false</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 1 prints four namespaces where the post printed two, under <code>NAME STATUS AGE</code>
+rather than <code>NAME LABELS STATUS</code>. <code>--show-labels</code> reveals <code>kubernetes.io/metadata.name</code> on every
+one, set by the control plane so that a <code>namespaceSelector</code> in a NetworkPolicy can match a
+namespace by name — a label that exists only because the isolation the post assumed had to be
+built later, out of selectors.</p>
+<p>Step 2: the eleven-year-old manifest applies with no complaint and no deprecation warning.</p>
+<p>Step 3: two services, both named <code>mysql</code>, different <code>CLUSTER-IP</code>s, <code>EXTERNAL-IP</code> <code>&#x3C;none></code> for
+both. This is the post’s central demonstration and it reproduces exactly. The columns do not match
+the post’s, and neither IP has an octet above 255.</p>
+<p>Step 4 is the whole exercise. <code>nslookup mysql</code> resolves to staging’s IP — names are scoped, as
+promised. <code>nslookup mysql.mytunes-prod</code> resolves to production’s, so the post’s shorthand works.
+And the <code>wget</code> <strong>connects</strong> to production’s cluster IP from a staging pod. It will fail at the HTTP
+layer, because you pointed port 3306 at nginx; read the failure carefully — a refusal from the
+server is a completed TCP connection. Nothing stopped the packet. Then <code>/etc/resolv.conf</code> explains
+the second lookup: <code>search mytunes-staging.svc.cluster.local svc.cluster.local cluster.local</code> and
+<code>options ndots:5</code>. <code>mysql.mytunes-prod</code> has one dot, fewer than five, so the resolver appends each
+search suffix in turn and the second one hits. The post’s “full DNS name” is not full; it is a
+two-label name that a specific resolver configuration completes for you.</p>
+<p>Step 5: <code>www.dev</code> — one dot, under <code>ndots:5</code> — is searched first and resolves to <strong>your cluster’s</strong>
+service. <code>www.dev.</code> with the trailing dot skips the search list and leaves the cluster. That is the
+pin’s warning made concrete: “Workloads from any namespace performing a DNS lookup without a
+trailing dot will be redirected to those services, taking precedence over public DNS.” A namespace
+name is a DNS label, so choosing namespace names is choosing which public domains your cluster
+quietly shadows — and the post’s suggested names (<code>prod</code>, <code>canary</code>, <code>staging</code>) were chosen for
+readability by someone for whom this could not yet go wrong.</p>
+<p>Step 6: every pod, in every namespace, is on the same node — <code>solo</code> guarantees it, but on any
+cluster nothing about a namespace influences scheduling. The quota is where the post’s caveat was
+right: the third replica is refused with a quota error, and the mechanism it asked for in its last
+sentence is the mechanism doing the refusing. Note also what the quota did <em>not</em> do: it did not
+stop staging’s existing pods competing for the node’s CPU with production’s.</p>
+<p>Step 7: the finalizer is <code>["kubernetes"]</code> and the phase is <code>Active</code>. After a non-blocking delete
+the phase reads <code>Terminating</code>, and it stays there until the namespace controller has deleted every
+namespaced object inside and removed the finalizer. That is the “status … used later when turning
+down and deleting the namespace” the post promised and never explained, and it is the single most
+common way a namespace gets stuck: a finalizer waiting on something that is never coming.</p>
+<p>Step 8 prints on the order of fifty kinds — Node, PersistentVolume, StorageClass,
+ClusterRole, ValidatingAdmissionPolicy, the ClusterTrustBundle from
+<a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/">the SSL exercise</a>. Read that list as the negative image
+of the post’s claim. Everything on it is shared by every environment in the cluster, so “test and
+staging in the same cluster” means test and staging share your cluster roles, your storage classes,
+your admission policies and your nodes. The post’s cost argument was about VMs. The list is the
+part of the bill it did not price.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete ns mytunes-prod mytunes-staging dev</code> and
+<code>kubectl get ns my-other-app</code> to confirm the delete from step 7 finished. If any namespace is still
+<code>Terminating</code> after a minute, look for the finalizer before you look for a bigger hammer. Leave the
+guest up; the next exercise in this year reuses it.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

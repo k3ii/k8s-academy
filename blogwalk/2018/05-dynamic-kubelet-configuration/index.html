@@ -1,0 +1,576 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2018/" style="color:inherit">2018</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/" class>The manifest at the centre of this post cannot be pasted at all</a></li><li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/" class>Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed</a></li><li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/" class>Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm</a></li><li><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/" class>The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it</a></li><li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/" class="on">The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago</a></li><li><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/" class>The advice in this post is still the project&#39;s advice and the post can no longer be followed: four of its nine links into kubernetes.io are broken, nothing in the pinned tree redirects any of them, two of the dead paths survive nowhere in the whole checkout except inside this post, and the pin&#39;s own removal reference still says in the future tense that the object at the centre of it will be removed</a></li><li><a href="/k8s-academy/blogwalk/2018/07-health-checking-grpc/" class>The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost</a></li><li><a href="/k8s-academy/blogwalk/2018/08-volume-snapshot-alpha/" class>The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create</a></li><li><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/" class>The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2018/05-dynamic-kubelet-configuration.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago</h1></div><div class="prose"><p><a id="dynamic-kubelet-configuration"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2018/07/11/dynamic-kubelet-configuration/">Dynamic Kubelet Configuration</a>,
+2018-07-11, by Michael Taufen (Google). Kubernetes 1.11, part of the 1.11 in-depth series. Fifty
+lines and 4,447 bytes, the smallest <code>walk</code> in this year.</p>
+<p>This is also the only post in the 2018 census whose first line is a retraction. The pinned copy
+opens with an editor’s note that was added later: “<strong>The feature has been removed in the version
+1.24 after deprecation in 1.22.</strong>” So unlike every other exercise here, the reader is told the
+answer before the argument. What the note does not tell them is that the API is still there.</p>
+<p><strong>As written</strong> — a problem, a mechanism, four features and a pointer.</p>
+<p>The problem is stated in one paragraph and it is a real one. “Most Kubernetes installations,
+however, run the Kubelet as a native process on each host, outside the scope of standard Kubernetes
+APIs.” So administrators “could not rely on Kubernetes APIs to reconfigure Kubelets in a live
+cluster,” and were left with three bad options: “either ssh into machines to perform manual
+reconfigurations, use third-party configuration management automation tools, or create new VMs with
+the desired configuration already installed, then migrate work to the new machines. These
+approaches are environment-specific and can be expensive.”</p>
+<p>The mechanism builds on something that had just shipped. “Kubernetes v1.10 made it possible to
+configure the Kubelet via a beta [config file] API. Kubernetes already provides the ConfigMap
+abstraction for storing arbitrary file data in the API server.” So: put the config file in a
+ConfigMap, and “extend the Node object so that a Node can refer to a ConfigMap that contains the
+same type of config file.”</p>
+<p>Four core features are listed:</p>
+<ul>
+<li>the kubelet uses the dynamically assigned configuration;</li>
+<li>it “checkpoints” that configuration to local disk, “enabling restarts without API server
+access”;</li>
+<li>it “reports assigned, active, and last-known-good configuration sources in the Node status”;</li>
+<li>and on invalid configuration it “automatically falls back to a last-known-good configuration and
+reports errors in the Node status.”</li>
+</ul>
+<p>Then the workflow, which is the post’s central instruction and the thing the exercise turns on:
+post a ConfigMap, “then set each Node.Spec.ConfigSource.ConfigMap reference to refer to the new
+ConfigMap. Operators can update these references at their preferred rate, giving them the ability
+to perform controlled rollouts of new configurations.”</p>
+<p>The rest is the state machine. Each kubelet watches its own Node object. On a change to
+<code>Node.Spec.ConfigSource.ConfigMap</code> it writes the ConfigMap’s files to local disk, “will then exit,
+and the OS-level process manager will restart it.” On restart it validates; on success it updates
+<code>Node.Status.Config</code>; on failure it “will fall back to its last-known-good configuration and report
+an error in Node.Status.Config.” And if the reference is not set at all, “the Kubelet uses the set
+of flags and config files local to the machine it is running on.”</p>
+<p>One precedence rule is stated explicitly, and it is worth holding onto: “Command-line flags that
+overlap with the config file always take precedence over both the local configuration file and
+dynamic configurations, for backwards-compatibility.”</p>
+<p>The post closes with a diagram and a single pointer: “Please see the official tutorial at
+/docs/tasks/administer-cluster/reconfigure-kubelet/, which contains more in-depth details on user
+workflow, how a configuration becomes ‘last-known-good,’ how the Kubelet ‘checkpoints’ config, and
+possible failure modes.”</p>
+<p><strong>As it runs now</strong> — the feature is gone, the API is not, and the API’s documentation has not
+caught up in either direction.</p>
+<p><strong><code>node.spec.configSource</code> is still a field in the core <code>v1</code> API.</strong> It is at
+<code>node-v1.md:72-73</code>, typed <code>NodeConfigSource</code>, in the Node spec table, and its description is a single
+sentence: “Deprecated: Previously used to specify the source of the node’s configuration for the
+DynamicKubeletConfig feature. This feature is removed.” Past tense, no ambiguity, and still
+present in the schema of the pin’s newest release. That is the whole exercise in one line: the
+post’s central instruction — set this field — still applies cleanly and does nothing.</p>
+<p><strong>The status half of the same feature was never marked deprecated at all.</strong> Fifty-seven lines down
+the same file, <code>node-v1.md:129-130</code> documents <code>node.status.config</code>, typed <code>NodeConfigStatus</code>, and its
+description reads: “Status of the config assigned to the node via the dynamic Kubelet config
+feature.” Present tense. No “Deprecated:” prefix. No note. One page, two halves of one feature,
+and only the half you write to says the feature is gone.</p>
+<p><strong>Three different deprecation phrasings appear on that page for one feature.</strong> <code>:73</code> says “This
+feature is removed.” <code>ConfigMapNodeConfigSource</code> at <code>:224</code> says “This API is deprecated since 1.22”
+and links the KEP. <code>NodeConfigSource</code> at <code>:353</code> says “This API is deprecated since 1.22” with no
+link. And <code>:130</code> says nothing. Removed, deprecated-since, deprecated-since, and silent — for four
+parts of the same thing, in one generated reference.</p>
+<p><strong>The state machine is still documented in full working detail.</strong> <code>NodeConfigStatus</code> at
+<code>node-v1.md:368-391</code> is not a stub. It carries all four subfields the post’s third bullet promises
+— <code>active</code>, <code>assigned</code>, <code>lastKnownGood</code>, <code>error</code> — each with a paragraph in the present tense
+describing behaviour that no longer occurs. <code>assigned</code> explains that “When Node.Spec.ConfigSource
+is updated, the node checkpoints the associated config payload to local disk, along with a record
+indicating intended config.” <code>error</code> explains which failures roll back and which do not: “Earlier
+errors (e.g. download or checkpointing errors) will not result in a rollback to LastKnownGood, and
+may resolve across Kubelet retries. Later errors (e.g. loading or validating a checkpointed config)
+will result in a rollback to LastKnownGood.” And <code>lastKnownGood</code> supplies a number the post did not
+give: “This is currently implemented as a 10-minute soak period starting when the local record of
+Assigned config is updated. If the Assigned config is Active at the end of this period, it becomes
+the LastKnownGood.”</p>
+<p>That last paragraph then gives advice about the future: “You should not make assumptions about the
+node’s method of determining config stability and correctness, as this may change or become
+configurable in the future.” It is warning the reader against depending on an implementation
+detail of a feature that has no implementation. This is a better and more complete description of
+how dynamic kubelet configuration worked than the post itself contains, and it is sitting in the
+current API reference of a release that cannot do it.</p>
+<p><strong>The post’s one pointer is dead, and it never worked as a link.</strong> The path
+<code>/docs/tasks/administer-cluster/reconfigure-kubelet/</code> does not exist in the pinned tree. That is
+expected for a removed feature. What is not expected: grep the whole pinned checkout — docs and
+every blog post from 2015 to 2026 — for the string <code>reconfigure-kubelet</code> and you get <strong>exactly one
+hit, this post’s own line 50</strong>. The tutorial the post calls “official” has left no trace anywhere,
+including in the redirect and reference machinery that usually catches this. And look at how the
+post wrote it: as bare text in a sentence, not as a markdown link. It was never clickable, so it
+never showed up as a broken link to any checker. A pointer that was already only a sentence became
+a sentence about nothing.</p>
+<p><strong>What replaced it is a flag and a directory on the node.</strong> <code>kubelet.md:186-189</code> documents
+<code>--config-dir</code>: “Path to a directory containing drop-in configuration files that override settings
+from defaults and the —config file… Drop-in files must have a ‘.conf’ suffix (e.g.,
+‘99-kubelet-address.conf’) and are processed in lexical order.” The task page for it is
+<code>kubelet-config-file.md:103-144</code>, with the example <code>--config-dir=/etc/kubernetes/kubelet.conf.d</code>
+(<code>:107</code>) and a transition note that dates it: “For Kubernetes v1.28 to v1.29, you can only specify
+<code>--config-dir</code> if you also set the environment variable <code>KUBELET_CONFIG_DROPIN_DIR_ALPHA</code> for the
+kubelet process (the value of that variable does not matter)” (<code>:109-111</code>).</p>
+<p>Set that against the post’s opening. The problem it names is that operators had to “ssh into
+machines to perform manual reconfigurations” or “use third-party configuration management
+automation tools.” The pin’s answer to the same problem is a directory of <code>.conf</code> files on each
+machine, populated by whatever put them there. The project accepted the problem and rejected the
+API-shaped solution: reconfiguring a kubelet at the pin means changing files on the host, exactly
+as it did before v1.11, with the improvement being that the files now compose.</p>
+<p><strong>The pin contradicts itself, twice bolded, about how those files compose.</strong>
+<code>kubelet-config-file.md:117-118</code> says: “The kubelet processes files in its config drop-in directory
+by sorting the <strong>entire file name</strong> alphanumerically.” Twenty-five lines later, <code>:142-143</code>, inside a
+note comparing the mechanism to kubeadm’s: “The kubelet determines the order of merges based on
+sorting the <strong>suffixes</strong> alphanumerically, and replaces every field present in a higher priority
+file.” Entire file name, or suffixes. Both emphasised in the source. Both on the same page.</p>
+<p>The tree cannot settle it. <code>kubelet.md:189</code> — the flag’s own help text — says only “processed in
+lexical order” and declines to say lexical in what, while adding a fact the task page never
+mentions: “All .conf files in the directory and its subdirectories are processed in lexical order.”
+And both statements on the task page point the reader at
+<code>/docs/reference/node/kubelet-config-directory-merging/</code> for “more information”; that page exists,
+runs 155 lines, and covers only how data <em>types</em> merge — structure fields, lists, maps. It contains
+no occurrence of “sort”, “order”, “suffix” or “file name”. The two contradictory sentences send you
+to a page that does not discuss ordering.</p>
+<p><strong>The post’s precedence rule is still right, with one carve-out it could not have predicted.</strong> Post:
+command-line flags “always take precedence over both the local configuration file and dynamic
+configurations.” <code>kubelet-config-file.md:133-136</code> gives the pin’s merge order, lowest first:</p>
+<ul>
+<li>“Feature gates specified over the command line (lowest precedence).”</li>
+<li>“The kubelet configuration.”</li>
+<li>“Drop-in configuration files, according to sort order.”</li>
+<li>“Command line arguments excluding feature gates (highest precedence).”</li>
+</ul>
+<p>So command-line arguments are still highest — the post’s “always” holds — except for
+<code>--feature-gates</code>, which is now the <em>lowest</em> precedence input, below the config file it used to
+override. The word doing the work in that list is “excluding”. One flag was carved out of a rule
+the post states without exception, and the carve-out is only visible from the parenthetical.</p>
+<p><strong>One artifact of the feature is still in the kubelet’s own config API.</strong>
+<code>kubelet-config.v1beta1.md:1820-1838</code> documents <code>SerializedNodeConfigSource</code>, whose stated purpose
+is “SerializedNodeConfigSource allows us to serialize v1.NodeConfigSource” — the type that exists
+to write the removed field to disk during the checkpointing step. Its <code>source</code> field links out to
+<code>kubernetes.io/docs/reference/generated/kubernetes-api/v1.36/#nodeconfigsource-v1-core</code>. That
+version in the path is not a comment on this type: all four of the page’s cross-references into the
+core API name <code>v1.36</code>, in a pin whose newest release is v1.37, so the generated page trails the
+tree it ships in by one release across the board.</p>
+<p><strong>And the thing the post was built on won outright.</strong> The post’s second section credits “a beta
+config file API” shipped in v1.10. At the pin, that config file is how the kubelet is configured:
+<code>kubelet.md</code> marks 105 flags <code>DEPRECATED</code>, and 100 of those 105 carry the same appended sentence —
+“(DEPRECATED: This parameter should be set via the config file specified by the Kubelet’s —config
+flag. See <a href="https://kubernetes.io/docs/tasks/administer-cluster/kubelet-config-file/">https://kubernetes.io/docs/tasks/administer-cluster/kubelet-config-file/</a> for more
+information.)” — and <code>--config</code> itself (<code>:179-182</code>) is the flag everything else defers to. The ladder below has what
+happened to its gate, which is not what happened to the file.</p>
+<p><strong>The diff, and why</strong> — this is a <strong>plan the project abandoned</strong>, and it is the cleanest example of
+that case in the year, because the abandonment is so precisely partial. The problem was accepted.
+The mechanism was rejected. The API surface was left behind.</p>
+<p>Take the three pieces separately, because they came apart.</p>
+<p>The <strong>problem</strong> — kubelets are configured outside the API, so fleet reconfiguration is
+environment-specific and expensive — was never disputed and is still real. The pin’s answer to it
+exists and is documented: <code>--config-dir</code>, a drop-in directory, a defined merge order. That answer
+is not API-centric. It requires something to place files on each host, which is the third-party
+configuration management the post lists as one of the bad options. So the project agreed the
+problem was worth solving and disagreed that the API server should be the mechanism.</p>
+<p>The <strong>mechanism</strong> — a Node field pointing at a ConfigMap, checkpointed to disk, with a
+<code>lastKnownGood</code> fallback and a 10-minute soak — was built, shipped as beta, defaulted <strong>on</strong> for
+eleven releases, deprecated, and removed from the kubelet. The ladder below shows that the whole
+arc took twenty-two releases. This is not a feature that failed to land.</p>
+<p>The <strong>API surface</strong> is still here, and this is where the post becomes a trap rather than a
+historical note. <code>node.spec.configSource</code> exists in the current <code>v1</code> Node schema. It is writable.
+<code>kubectl patch node</code> will accept it, the API server will store it, <code>kubectl get node -o yaml</code> will
+show it back to you, and no kubelet anywhere will read it. The post’s central instruction — “set
+each Node.Spec.ConfigSource.ConfigMap reference to refer to the new ConfigMap” — succeeds, returns
+no error, produces no warning, and has no effect. A field that still applies and does nothing is
+worse than a field that was deleted, because a deleted field tells you.</p>
+<p>So the mechanism by which this post misleads is not that the docs are out of date. It is that the
+docs are out of date <em>in one direction only</em>. The spec field says the feature is removed; the
+status field describes it in the present tense; the status subfields describe it in more detail
+than the post does, including a number the post omits, plus advice about how it might change in
+future. If you read the pin from the status side — which is what you do when you are debugging a
+node and run <code>kubectl get node -o yaml</code> — everything you find says this works.</p>
+<p>Release facts and the pressure behind each are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+<p><strong>The ladder</strong> — two gates. Unlike the IPVS exercise next door, this post’s own gate is not
+transcribed anywhere else in the archive, so it gets it here, along with the gate for the config
+file it was built on.</p>
+<p><code>DynamicKubeletConfig</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.4 – v1.10</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.11 – v1.21</td>
+</tr>
+<tr>
+<td>deprecated</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.22 – v1.25</td>
+</tr>
+</tbody>
+</table>
+<p><code>KubeletConfigFile</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.8 – v1.9</td>
+</tr>
+<tr>
+<td>deprecated</td>
+<td>—</td>
+<td>—</td>
+<td>v1.10 – v1.10</td>
+</tr>
+</tbody>
+</table>
+<p>Both files declare <code>removed: true</code>. Neither declares <code>former_titles</code>. <code>KubeletConfigFile</code>’s single
+<code>deprecated</code> row has <strong>no <code>defaultValue</code> at all</strong>, which is why the <code>default</code> column is empty
+rather than <code>false</code>; the transcription prints the absence rather than guessing at it.</p>
+<p>Four readings.</p>
+<p><strong>The default flipped inside the deprecation, and that is the whole shape of a retreat.</strong>
+<code>DynamicKubeletConfig</code> is <code>beta</code> with <code>defaultValue: true</code> for eleven releases, v1.11 through
+v1.21, and this post is written in the first of them. Then one row later it is <code>deprecated</code> with
+<code>defaultValue: false</code>. A repeated stage in a gate file marks a default change; here the change and
+the stage change land together, so the same table records both “we turned this on for everyone” and
+“we turned it off for everyone” in adjacent rows. Eleven releases is a long time to be on by
+default. This was not an experiment that never caught on; it was a shipped default that was
+withdrawn.</p>
+<p><strong>The gate file’s body disagrees with the gate file’s own stages.</strong> The body reads: “Enable the
+dynamic configuration of kubelet. The feature is no longer supported outside of supported skew
+policy. <strong>The feature gate was removed from kubelet in 1.24.</strong>” The <code>stages:</code> list carries the
+<code>deprecated</code> row to <code>toVersion: "1.25"</code>. Cite both and say they disagree: by the body the kubelet
+stopped accepting the gate at v1.24, by the stages the gate is documented as existing through
+v1.25. The census row for this post takes the body’s number, and the table above takes the stages’.
+Both are in the same file, eleven lines apart.</p>
+<p><strong>The alpha ran for seven releases before the beta this post announces.</strong> v1.4 to v1.10 is longer
+than the whole life of most gates in the tree. Read that against the post’s confidence: the four
+core features are stated as accomplished facts, and by v1.11 they had been in the tree, off by
+default, for seven releases. The post is not announcing new code. It is announcing that a default
+changed.</p>
+<p><strong><code>KubeletConfigFile</code> shows the opposite outcome in two rows.</strong> The gate for the config file went
+<code>alpha</code> at v1.8, and at v1.10 its next and last row is <code>deprecated</code> with no default value. The post
+says “Kubernetes v1.10 made it possible to configure the Kubelet via a beta config file API” — and
+what actually happened at v1.10 is that the gate was retired, because the config file stopped
+being optional. A gate deprecated at v1.10 and a mechanism that is now the only supported way to
+configure a kubelet are the same event seen from two sides. <code>DynamicKubeletConfig</code>’s gate went to
+<code>deprecated</code> because the feature was being taken away; <code>KubeletConfigFile</code>’s went to <code>deprecated</code>
+because the feature had won. <strong>The stage name does not tell you which.</strong> That is the reading worth
+carrying out of this exercise: <code>deprecated</code> in a gate file is a statement about the <em>switch</em>, not
+about the <em>feature</em>, and the two gates in this one table point in opposite directions.</p>
+<p>The KEP for the removal is linked from the pinned tree itself, at <code>node-v1.md:224</code>:
+<code>git.k8s.io/enhancements/keps/sig-node/281-dynamic-kubelet-configuration</code>. That number is quoted
+from the tree, not from memory, and it is the only KEP link on the Node reference page.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control-plane node at
+<code>10.10.10.130</code> and a worker at <code>10.10.10.131</code>. Two nodes are the point. The post’s selling
+proposition is not “configure a kubelet”; it is “update these references at their preferred rate,
+giving them the ability to perform controlled rollouts.” A controlled rollout needs somewhere to
+roll to. With two nodes you can set the dead field on one and not the other and watch both kubelets
+behave identically, and then do the replacement properly with <code>--config-dir</code> and see exactly how
+much per-host work the API was meant to remove — twice, by hand, over SSH.</p>
+<p>Bring it up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=pair</code>, then <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline</a> on
+both, then <code>ssh zain@10.10.10.130</code>.</p>
+<p>What this cannot show: whether the feature ever worked. Nothing in the lab can exercise the
+checkpoint, the soak period or the <code>lastKnownGood</code> rollback, because no kubelet in any release you
+can install from <code>pkgs.k8s.io</code> still contains that code. Every step below that touches
+<code>configSource</code> is testing the <em>API server’s</em> willingness to store the field, which is a different
+and much smaller claim than the post’s. Say so in your notes; the exercise is about the gap between
+a schema and an implementation, not about the implementation.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Confirm the field is still in the schema your cluster is serving. Three ways of asking, because
+they can disagree:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl explain node.spec.configSource</span></span>
+<span class="line"><span>kubectl explain node.status.config</span></span>
+<span class="line"><span>kubectl get --raw /openapi/v2 | python3 -c 'import sys,json; d=json.load(sys.stdin)["definitions"]; print(json.dumps(d["io.k8s.api.core.v1.NodeConfigSource"], indent=2))'</span></span></code></pre>
+</li>
+<li>
+<p>Read what your cluster says about each half, and compare the wording to the pin:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl explain node.spec.configSource | sed -n '1,12p'</span></span>
+<span class="line"><span>kubectl explain node.status.config | sed -n '1,12p'</span></span>
+<span class="line"><span>kubectl explain node.status.config.lastKnownGood</span></span>
+<span class="line"><span>kubectl explain node.status.config.error</span></span></code></pre>
+</li>
+<li>
+<p>Ask the kubelet whether it still has the gate. Do this on both nodes:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo journalctl -u kubelet --no-pager | grep -ci 'DynamicKubeletConfig' || true</span></span>
+<span class="line"><span>ps -o args= -C kubelet | tr ' ' '\n' | grep -- '--config\|--feature-gates'</span></span>
+<span class="line"><span>sudo kubelet --feature-gates=DynamicKubeletConfig=true --help 2>&#x26;1 | head -3</span></span></code></pre>
+</li>
+<li>
+<p>Build the post’s ConfigMap exactly as instructed — a kubelet config file stored in the API. This
+part still works, because it is only a ConfigMap:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo cat /var/lib/kubelet/config.yaml | head -20</span></span>
+<span class="line"><span>kubectl -n kube-system create cm kubelet-config-attempt \</span></span>
+<span class="line"><span>  --from-literal=kubelet="$(printf 'apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nmaxPods: 42\n')"</span></span>
+<span class="line"><span>kubectl -n kube-system get cm kubelet-config-attempt -o jsonpath='{.data.kubelet}{"\n"}'</span></span>
+<span class="line"><span>kubectl -n kube-system get cm kubelet-config-attempt -o jsonpath='{.metadata.uid}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Now the post’s central step, on the worker only. Record what the API server does with it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>UID=$(kubectl -n kube-system get cm kubelet-config-attempt -o jsonpath='{.metadata.uid}')</span></span>
+<span class="line"><span>kubectl patch node k8s-worker --type merge -p "$(printf '{"spec":{"configSource":{"configMap":{"name":"kubelet-config-attempt","namespace":"kube-system","uid":"%s","kubeletConfigKey":"kubelet"}}}}' "$UID")"</span></span>
+<span class="line"><span>echo "exit=$?"</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.spec.configSource}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Look for every signal the API is supposed to give you when you write to something dead:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl patch node k8s-worker --type merge -p '{"spec":{"configSource":null}}' >/dev/null</span></span>
+<span class="line"><span>kubectl patch node k8s-worker --type merge -p "$(printf '{"spec":{"configSource":{"configMap":{"name":"kubelet-config-attempt","namespace":"kube-system","uid":"%s","kubeletConfigKey":"kubelet"}}}}' "$(kubectl -n kube-system get cm kubelet-config-attempt -o jsonpath='{.metadata.uid}')")" 2>&#x26;1 | tee /tmp/patch-out</span></span>
+<span class="line"><span>grep -ci 'warn\|deprecat' /tmp/patch-out || echo 'no warning of any kind'</span></span>
+<span class="line"><span>kubectl get --raw '/api/v1/nodes/k8s-worker' -v=6 2>&#x26;1 | grep -i 'warning' || echo 'no Warning header'</span></span></code></pre>
+</li>
+<li>
+<p>Wait out the post’s state machine and see whether any of it happens:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.config}{"\n"}'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.config.assigned}{"\n"}'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.config.error}{"\n"}'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.nodeInfo.kubeletVersion}{"\n"}'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.capacity.pods}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Confirm the field survives a kubelet restart untouched — the post says a change triggers a
+checkpoint and an exit, so a restart is the moment the mechanism would fire:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo ls -la /var/lib/kubelet/ | grep -i 'checkpoint\|config' || echo 'no checkpoint dir'</span></span></code></pre>
+<p>Then on the worker:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ssh zain@10.10.10.131 'sudo systemctl restart kubelet; sleep 15; sudo journalctl -u kubelet --since "-1min" --no-pager | grep -ci "configSource\|checkpoint\|lastKnownGood" || echo 0'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.spec.configSource.configMap.name}{"\n"}'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.capacity.pods}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Prove the ConfigMap is inert by breaking it. If anything were reading it, this is where the
+<code>lastKnownGood</code> fallback and <code>status.config.error</code> would appear:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl -n kube-system patch cm kubelet-config-attempt --type merge \</span></span>
+<span class="line"><span>  -p '{"data":{"kubelet":"this is not yaml at all: [["}}'</span></span>
+<span class="line"><span>ssh zain@10.10.10.131 'sudo systemctl restart kubelet; sleep 15; systemctl is-active kubelet'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.config.error}{"\n"}'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Now do it the way the pin says to. Set <code>maxPods</code> on the worker through the replacement
+mechanism, and count the steps it takes:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ssh zain@10.10.10.131 'sudo mkdir -p /etc/kubernetes/kubelet.conf.d &#x26;&#x26; \</span></span>
+<span class="line"><span>  printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nmaxPods: 42\n" \</span></span>
+<span class="line"><span>  | sudo tee /etc/kubernetes/kubelet.conf.d/99-maxpods.conf'</span></span>
+<span class="line"><span>ssh zain@10.10.10.131 'sudo grep -n "config-dir" /var/lib/kubelet/kubeadm-flags.env /etc/systemd/system/kubelet.service.d/*.conf 2>/dev/null || echo "--config-dir is not set anywhere"'</span></span></code></pre>
+</li>
+<li>
+<p>Set the flag, since nothing set it for you. This is the per-host manual step the post’s opening
+paragraph exists to eliminate:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ssh zain@10.10.10.131 'sudo sed -i "s|KUBELET_KUBEADM_ARGS=\"|KUBELET_KUBEADM_ARGS=\"--config-dir=/etc/kubernetes/kubelet.conf.d |" /var/lib/kubelet/kubeadm-flags.env &#x26;&#x26; cat /var/lib/kubelet/kubeadm-flags.env'</span></span>
+<span class="line"><span>ssh zain@10.10.10.131 'sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.capacity.pods}{"\n"}'</span></span>
+<span class="line"><span>kubectl get node k8s-cp -o jsonpath='{.status.capacity.pods}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Settle the ordering contradiction on your own node, since the tree will not. Two files that
+differ in the prefix and two that differ in the suffix, and see which pair changes the outcome:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ssh zain@10.10.10.131 'cd /etc/kubernetes/kubelet.conf.d &#x26;&#x26; \</span></span>
+<span class="line"><span>  printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nmaxPods: 11\n" | sudo tee 10-aaa.conf >/dev/null &#x26;&#x26; \</span></span>
+<span class="line"><span>  printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nmaxPods: 22\n" | sudo tee 20-aaa.conf >/dev/null &#x26;&#x26; \</span></span>
+<span class="line"><span>  sudo rm -f 99-maxpods.conf &#x26;&#x26; ls'</span></span>
+<span class="line"><span>ssh zain@10.10.10.131 'sudo systemctl restart kubelet; sleep 20'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.capacity.pods}{"\n"}'</span></span></code></pre>
+<p>Then invert it, so the prefixes sort one way and the suffixes the other:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ssh zain@10.10.10.131 'cd /etc/kubernetes/kubelet.conf.d &#x26;&#x26; \</span></span>
+<span class="line"><span>  sudo rm -f 10-aaa.conf 20-aaa.conf &#x26;&#x26; \</span></span>
+<span class="line"><span>  printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nmaxPods: 33\n" | sudo tee 10-zzz.conf >/dev/null &#x26;&#x26; \</span></span>
+<span class="line"><span>  printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nmaxPods: 44\n" | sudo tee 20-aaa.conf >/dev/null &#x26;&#x26; \</span></span>
+<span class="line"><span>  sudo systemctl restart kubelet; sleep 20'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.capacity.pods}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Test the other undocumented half of the flag’s help text — subdirectories, which the task page
+never mentions:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ssh zain@10.10.10.131 'cd /etc/kubernetes/kubelet.conf.d &#x26;&#x26; sudo rm -f *.conf &#x26;&#x26; sudo mkdir -p sub &#x26;&#x26; \</span></span>
+<span class="line"><span>  printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nmaxPods: 55\n" | sudo tee sub/50-nested.conf >/dev/null &#x26;&#x26; \</span></span>
+<span class="line"><span>  sudo systemctl restart kubelet; sleep 20'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.capacity.pods}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Test the precedence carve-out. A flag beats the config file, and <code>--feature-gates</code> does not:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ssh zain@10.10.10.131 'sudo grep -o "\-\-[a-z-]*" /var/lib/kubelet/kubeadm-flags.env | sort -u'</span></span>
+<span class="line"><span>ssh zain@10.10.10.131 'cd /etc/kubernetes/kubelet.conf.d &#x26;&#x26; \</span></span>
+<span class="line"><span>  printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nfeatureGates:\n  CustomCPUCFSQuotaPeriod: true\n" | sudo tee 60-gates.conf >/dev/null &#x26;&#x26; \</span></span>
+<span class="line"><span>  sudo sed -i "s|KUBELET_KUBEADM_ARGS=\"|KUBELET_KUBEADM_ARGS=\"--feature-gates=CustomCPUCFSQuotaPeriod=false |" /var/lib/kubelet/kubeadm-flags.env &#x26;&#x26; \</span></span>
+<span class="line"><span>  sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet'</span></span>
+<span class="line"><span>kubectl get --raw "/api/v1/nodes/k8s-worker/proxy/configz" | python3 -m json.tool | grep -A4 featureGates</span></span></code></pre>
+</li>
+<li>
+<p>Read the config the kubelet actually ended up with, which is the one answer none of the twelve
+steps above could give you directly:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get --raw "/api/v1/nodes/k8s-worker/proxy/configz" | python3 -c 'import sys,json; c=json.load(sys.stdin)["kubeletconfig"]; print("maxPods:", c.get("maxPods")); print("featureGates:", c.get("featureGates"))'</span></span>
+<span class="line"><span>kubectl get --raw "/api/v1/nodes/k8s-cp/proxy/configz" | python3 -c 'import sys,json; c=json.load(sys.stdin)["kubeletconfig"]; print("maxPods:", c.get("maxPods"))'</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.spec.configSource}{"\n"}'</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 is the exercise in three lines. <code>kubectl explain node.spec.configSource</code> returns the field
+and its “This feature is removed.” description; <code>kubectl explain node.status.config</code> returns the
+field and describes it as live. The OpenAPI definition for <code>NodeConfigSource</code> is present with its
+<code>configMap</code> subfield, because it has to be — the field is part of the served <code>v1</code> schema, and
+removing it would be a breaking API change. That is why it is still here, and it is the honest
+reason: the feature was removable, the field was not.</p>
+<p>Step 2 should show you the asymmetry in your own cluster’s output rather than in the pin’s markdown.
+<code>lastKnownGood</code> will hand you the 10-minute soak paragraph. Read it and note that it is a claim
+about running code, delivered by a v1.37 API server, about behaviour last present in a v1.23
+kubelet.</p>
+<p>Step 3 should find zero mentions of the gate in the journal and a kubelet whose <code>--help</code> either
+rejects <code>DynamicKubeletConfig</code> as an unrecognised gate or ignores it. Either outcome makes the same
+point; record which one you got, because “unrecognised” and “silently ignored” are different
+failure modes and the gate file’s own body claims the former from v1.24.</p>
+<p>Step 4 all works. Nothing in it touches the removed feature: it is a ConfigMap with some YAML in it,
+and ConfigMaps are fine. Keep the UID — step 5 needs it, because <code>ConfigMapNodeConfigSource</code>
+requires <code>uid</code> and <code>kubeletConfigKey</code>, which is itself worth noticing: the API still validates the
+shape of a reference nothing will follow.</p>
+<p>Step 5 is the moment. <code>kubectl patch</code> prints <code>node/k8s-worker patched</code>, exits 0, and
+<code>{.spec.configSource}</code> reads the value back to you in full. If your node is named differently,
+substitute; <code>kubectl get nodes</code> has the names. <strong>This is the post’s central instruction and it has
+just succeeded.</strong></p>
+<p>Step 6 is the search for a warning, and it comes up empty. No <code>Warning:</code> line in the patch output,
+no <code>Warning</code> header in the raw request, no deprecation notice, no admission rejection. Compare this
+to what the API server does when you use a genuinely deprecated <em>API version</em> — it emits a
+<code>Warning</code> header the client prints — and note that a deprecated <em>field</em> gets none of that
+machinery. That asymmetry is the whole reason this post is a trap rather than a curiosity.</p>
+<p>Step 7: <code>status.config</code> is empty. Not “reporting an error”, not “assigned”, empty — the kubelet
+never writes it, because the code that wrote it is gone. <code>capacity.pods</code> is whatever your kubelet’s
+real config says, which for a kubeadm node is 110, not the 42 in the ConfigMap.</p>
+<p>Step 8 finds no checkpoint directory under <code>/var/lib/kubelet</code> and no journal lines about
+checkpointing, and <code>configSource</code> is still set on the Node afterwards, unchanged. The post says a
+change to this reference makes the kubelet write files to disk and exit. The kubelet restarts
+cleanly and does neither. <code>capacity.pods</code> is unchanged.</p>
+<p>Step 9 is the negative control and the most useful step for a sceptical reader. You have now put
+syntactically invalid YAML in the ConfigMap that the Node’s <code>configSource</code> points at. If any part
+of the mechanism were live, the kubelet would fail validation, roll back to <code>lastKnownGood</code>, and
+write <code>status.config.error</code>. Instead: kubelet <code>active</code>, <code>status.config.error</code> empty, Node <code>Ready</code>.
+Nothing read the file.</p>
+<p>Step 10 shows that <code>--config-dir</code> is not set on a kubeadm node — kubeadm does not configure a
+drop-in directory — so the file you just placed does nothing either, for a completely different
+reason. Two inert config sources on the same node, one because the feature was removed and one
+because the flag was never set.</p>
+<p>Step 11 is where the real work happens, and where you should count. You edited
+<code>kubeadm-flags.env</code>, restarted a service, and did it over SSH, on one host. <code>capacity.pods</code> on the
+worker becomes 42; on the control-plane node it stays at its default. That difference is the
+“controlled rollout” the post promised through the API, achieved by doing exactly the thing the
+post’s first paragraph describes as expensive. The feature was removed; the need was not.</p>
+<p>Step 12 is the experiment the documentation cannot answer for you. With <code>10-aaa.conf</code> and
+<code>20-aaa.conf</code> both rules agree and you get 22. With <code>10-zzz.conf</code> and <code>20-aaa.conf</code> they disagree:
+sorting by <strong>entire file name</strong> processes <code>10-zzz</code> then <code>20-aaa</code> and yields <strong>44</strong>; sorting by
+<strong>suffix</strong> processes <code>aaa</code> then <code>zzz</code> and yields <strong>33</strong>. Whichever number you get, you have just
+settled which of <code>kubelet-config-file.md:117-118</code> and <code>:142-143</code> is correct at your version, and
+the other one is a documentation bug. Write down the number and the version, because that is a
+finding, not an exercise answer.</p>
+<p>Step 13 should give you 55, matching <code>kubelet.md:189</code>’s “directory and its subdirectories” — and if
+it does, note that the task page’s entire drop-in section describes a flat directory and never
+mentions subdirectories at all. The flag’s generated help text is more accurate than the
+hand-written task page.</p>
+<p>Step 14 tests the parenthetical. <code>CustomCPUCFSQuotaPeriod</code> is set <code>true</code> in a drop-in file and
+<code>false</code> on the command line. By the post’s rule the flag wins and <code>configz</code> reports <code>false</code>; by
+<code>kubelet-config-file.md:133-136</code> the command line is the <em>lowest</em> precedence input for feature
+gates, so the file’s <code>true</code> should win. Read the answer out of <code>configz</code>.</p>
+<p>That gate is chosen for three reasons, and they are the reasons to check before substituting
+another one. Its <code>defaultValue</code> is <code>false</code> and it is still alpha at the pin, with a <code>stages:</code> list
+of one row — <code>alpha</code>, <code>false</code>, from v1.12, no <code>toVersion</code> — so <code>true</code> is the non-default value and
+a <code>true</code> in <code>configz</code> can only have come from the drop-in file. It is kubelet-scoped, so the
+kubelet will accept it and the API server never sees it. And it is inert: it only <em>permits</em> setting
+<code>cpuCFSQuotaPeriod</code> away from the kernel default, which nothing here does, so enabling it changes
+no behaviour on the node. If the file’s <code>true</code> survives, the post’s “always take precedence” now
+has an exception, and that is the finding.</p>
+<p>Step 15 is the reconciliation. <code>configz</code> is the only interface that tells you what the kubelet is
+<em>actually</em> running, and it exists on the Node proxy — reachable through the API server, which is
+mildly ironic given the post’s thesis. Compare its <code>maxPods</code> against the four places you tried to
+set it: the ConfigMap in <code>configSource</code> (ignored), the drop-in files (honoured, once the flag was
+set), the flags file, and the control-plane node’s untouched default. And read <code>.spec.configSource</code>
+one last time: still set, still stored, still doing nothing.</p>
+<p><strong>Read on</strong> — three questions the pinned tree can answer, and one it cannot.</p>
+<ol>
+<li><code>node-v1.md:72</code> says “This feature is removed” and <code>:129</code> says nothing at all, for two halves of
+one feature in one generated reference. Both descriptions come from Go doc comments on the
+<code>core/v1</code> types, so the difference is in the source, not in the site build. Read the two
+descriptions against <code>ConfigMapNodeConfigSource</code> at <code>:224</code> and <code>NodeConfigSource</code> at <code>:353</code>, both
+of which say “This API is deprecated since 1.22” — and ask which of the four phrasings a
+client-side deprecation checker could act on.</li>
+<li><code>kubelet-config-file.md:117-118</code> and <code>:142-143</code> contradict each other about drop-in ordering, and
+the reference page they both cite covers only data-type merging. Read
+<code>/docs/reference/node/kubelet-config-directory-merging/</code> in full — it is 155 lines, three
+sections, all about structure fields, lists and maps — and ask what the page would need to say
+for either of the two contradictory sentences to be checkable against it.</li>
+<li><code>DynamicKubeletConfig</code>’s gate body says the gate “was removed from kubelet in 1.24” while its
+<code>stages:</code> list runs the <code>deprecated</code> row through v1.25. Compare that against
+<code>KubeletConfigFile</code>, whose two-row ladder ends at <code>deprecated</code> for the opposite reason, and ask
+what <code>deprecated</code> in a gate file’s stage list is a statement <em>about</em> — the switch, the feature,
+or the support commitment.</li>
+<li>The unanswerable one. The pinned tree does not say why <code>node.spec.configSource</code> is still in the
+schema. The API-compatibility rule is the obvious explanation and it is a good one: <code>v1</code> is
+stable, so a field cannot be removed, only emptied of meaning. But that explanation predicts a
+<em>symmetric</em> treatment — both halves of the feature marked the same way, with the same words, at
+the same time — and that is not what happened. There is no page in the tree recording a decision
+about how to document a field that must remain but must not be used, no convention stated for
+the wording, and no index of such fields. So what cannot be settled here is whether the
+asymmetry between <code>:72</code> and <code>:129</code> is a deliberate distinction (you write to spec, so spec is
+where the warning belongs) or simply the half that nobody edited. <code>SerializedNodeConfigSource</code>
+at <code>kubelet-config.v1beta1.md:1820-1838</code>, still documented and still pointing at a v1.36 URL, is
+weak evidence for the second reading, and this exercise cannot get past weak.</li>
+</ol>
+<p>Sibling exercises worth reading first, both backward. The kubelet config file that this post builds
+on, and where kubeadm actually writes it on a node, is Do-step material in the node-dashboard
+exercise
+(<a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/"><code>../2016/12-visualize-kubelet-performance-with-node-dashboard.md</code></a>),
+which is the fastest way to get oriented on the file before step 4 here. And the pattern of a
+<code>deprecated</code> gate row that means two opposite things is the same reading problem as the two IPVS
+gates facing opposite directions, worked out in the exercise next door
+(<a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/"><code>04-ipvs-in-cluster-load-balancing.md</code></a>) — read the two
+ladders together and the stage names stop being self-explanatory.</p>
+<p><strong>Teardown</strong> — undo the node edits before the objects, because a kubelet with a bad drop-in file and
+no drop-in directory is harder to reason about than one that never had either:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ssh zain@10.10.10.131 'sudo rm -rf /etc/kubernetes/kubelet.conf.d &#x26;&#x26; \</span></span>
+<span class="line"><span>  sudo sed -i "s|--config-dir=/etc/kubernetes/kubelet.conf.d ||; s|--feature-gates=CustomCPUCFSQuotaPeriod=false ||" /var/lib/kubelet/kubeadm-flags.env &#x26;&#x26; \</span></span>
+<span class="line"><span>  cat /var/lib/kubelet/kubeadm-flags.env &#x26;&#x26; sudo systemctl restart kubelet'</span></span>
+<span class="line"><span>kubectl patch node k8s-worker --type merge -p '{"spec":{"configSource":null}}'</span></span>
+<span class="line"><span>kubectl -n kube-system delete cm kubelet-config-attempt --ignore-not-found</span></span>
+<span class="line"><span>kubectl get node k8s-worker -o jsonpath='{.status.capacity.pods}{"\n"}'</span></span>
+<span class="line"><span>rm -f /tmp/patch-out</span></span></code></pre>
+<p>Check <code>capacity.pods</code> is back to the kubeadm default and both nodes agree before you finish; if the
+worker is still reporting 42 or 55, the <code>sed</code> did not match and <code>kubeadm-flags.env</code> still has
+<code>--config-dir</code> in it. Then
+<a href="/k8s-academy/strands/lab-topologies/#teardown">tear the topology down</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

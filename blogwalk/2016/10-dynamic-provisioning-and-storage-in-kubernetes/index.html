@@ -1,0 +1,669 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2016/" style="color:inherit">2016</a><span>15</span></div><ol><li><a href="/k8s-academy/blogwalk/2016/01-simple-leader-election-with-kubernetes/" class>The trick in this post is now an API kind, and the object it borrowed is deprecated</a></li><li><a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/" class>The label in this post is still served, the name is gone, and the spreading it calls automatic is not a guarantee</a></li><li><a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/" class>Nothing in this post&#39;s fences ran as printed, and the manifest they were meant to create is three kinds of dead</a></li><li><a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/" class>Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone</a></li><li><a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/" class>Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes</a></li><li><a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/" class>The annotation in this post still applies cleanly and has never done anything, and the architecture it describes is now on the API&#39;s own list of what it cannot do</a></li><li><a href="/k8s-academy/blogwalk/2016/07-autoscaling-in-kubernetes/" class>The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms</a></li><li><a href="/k8s-academy/blogwalk/2016/08-security-best-practices-kubernetes-deployment/" class>The project marked this post partly obsolete without saying which part, its one still-exact snippet is the one nobody should use, and its example manifest contradicts its own table</a></li><li><a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/" class>The three stages in this post are still exactly right, all five of its own links are dead, and the hole its join command left open was renamed rather than closed</a></li><li><a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/" class="on">This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them</a></li><li><a href="/k8s-academy/blogwalk/2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes/" class>The canonical location this post promoted is unreachable from every page of the current documentation, and what outlived it is a label set the same documentation says nothing reads</a></li><li><a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/" class>The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha</a></li><li><a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/" class>Both switches this post asks you to set have been removed</a></li><li><a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/" class>Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates</a></li><li><a href="/k8s-academy/blogwalk/2016/15-kubernetes-supports-openapi/" class>The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#dynamicvolumeprovisioning">DynamicVolumeProvisioning</a></li><li class="d2"><a href="#dynamicprovisioningscheduling">DynamicProvisioningScheduling</a></li><li class="d2"><a href="#volumescheduling">VolumeScheduling</a></li><li class="d2"><a href="#csimigrationgce">CSIMigrationGCE</a></li><li class="d2"><a href="#csimigrationgcecomplete">CSIMigrationGCEComplete</a></li><li class="d2"><a href="#intreeplugingceunregister">InTreePluginGCEUnregister</a></li><li class="d2"><a href="#retroactivedefaultstorageclass">RetroactiveDefaultStorageClass</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them</h1></div><div class="prose"><p><a id="dynamic-provisioning-and-storage-in-kubernetes"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2016/10/dynamic-provisioning-and-storage-in-kubernetes/">Dynamic Provisioning and Storage Classes in Kubernetes</a>,
+2016-10-07, Kubernetes v1.4 — Saad Ali of Google, announcing <code>StorageClass</code> and the promotion of
+dynamic provisioning from alpha to beta. It is the rare post whose text you can still find at the
+pin, because the pin’s concept page is this post with two edits.</p>
+<p><strong>As written</strong> — the post’s frame is a promotion, and it explains the alpha it is replacing:</p>
+<blockquote>
+<p>The alpha version of dynamic provisioning only allowed a single, hard-coded provisioner to be used
+in a cluster at once. […] The provisioner to use was inferred based on the cloud environment -
+EBS for AWS, Persistent Disk for Google Cloud, Cinder for OpenStack, and vSphere Volumes on
+vSphere. Furthermore, the parameters used to provision new storage volumes were fixed: only the
+storage size was configurable.</p>
+</blockquote>
+<p>Then the beta, in one sentence that is still the design:</p>
+<blockquote>
+<p>The beta version of dynamic provisioning, new in Kubernetes 1.4, introduces a new API object,
+StorageClass. Multiple StorageClass objects can be defined each specifying a volume plugin (aka
+provisioner) to use to provision a volume and the set of parameters to pass to that provisioner
+when provisioning.</p>
+</blockquote>
+<p>Two admin manifests, <code>slow</code> and <code>fast</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kind: StorageClass</span></span>
+<span class="line"><span>apiVersion: storage.k8s.io/v1beta1</span></span>
+<span class="line"><span>metadata:</span></span>
+<span class="line"><span>  name: fast</span></span>
+<span class="line"><span>provisioner: kubernetes.io/gce-pd</span></span>
+<span class="line"><span>parameters:</span></span>
+<span class="line"><span>  type: pd-ssd</span></span></code></pre>
+<p>and a user request, written as JSON rather than YAML, asking for the class by <strong>annotation</strong>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>{</span></span>
+<span class="line"><span>  "kind": "PersistentVolumeClaim",</span></span>
+<span class="line"><span>  "apiVersion": "v1",</span></span>
+<span class="line"><span>  "metadata": {</span></span>
+<span class="line"><span>    "name": "claim1",</span></span>
+<span class="line"><span>    "annotations": {</span></span>
+<span class="line"><span>        "volume.beta.kubernetes.io/storage-class": "fast"</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>  },</span></span>
+<span class="line"><span>  "spec": {</span></span>
+<span class="line"><span>    "accessModes": [ "ReadWriteOnce" ],</span></span>
+<span class="line"><span>    "resources": { "requests": { "storage": "30Gi" } }</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>Defaulting is a third annotation, on the class rather than the claim —
+<code>storageclass.beta.kubernetes.io/is-default-class</code> — plus a new admission controller,
+<code>DefaultStorageClass</code>, which the post says <em>“automatically adds the class annotation pointing to
+the default storage class.”</em></p>
+<p>Then the section this exercise is named for. The post keeps the older annotation working and says
+what will happen to it:</p>
+<blockquote>
+<p>Kubernetes 1.4 maintains backwards compatibility with the alpha version of the dynamic
+provisioning feature to allow for a smoother transition to the beta version. The alpha behavior is
+triggered by the existence of the alpha dynamic provisioning annotation
+(volume.<strong>alpha</strong>.kubernetes.io/storage-class). Keep in mind that if the beta annotation
+(volume.<strong>beta</strong>.kubernetes.io/storage-class) is present, it takes precedence, and triggers the
+beta behavior.</p>
+<p>Support for the alpha version is deprecated and will be removed in a future release.</p>
+</blockquote>
+<p>And a <em>“What’s Next?”</em> with two candidate directions, both hedged: standard cloud provisioners
+(<em>“we are considering”</em>, <em>“It is also being debated whether these provisioners should be marked as
+default”</em>) and out-of-tree provisioners (<em>“whether Kubernetes storage plugins should live ‘in-tree’
+or ‘out-of-tree’”</em>, with the implementation <em>“still in the air”</em>).</p>
+<p><strong>As it runs now</strong> — start with what did not change, because it is most of the post.</p>
+<p>The pin’s <code>docs/concepts/storage/dynamic-provisioning.md</code> is this post. Not its subject — its
+sentences. Compare the post’s design paragraph with the pin’s, which reproduces its second half
+verbatim:</p>
+<blockquote>
+<p>This design also ensures that end users don’t have to worry about the complexity and nuances of
+how storage is provisioned, but still have the ability to select from multiple storage options.</p>
+<p>— <code>docs/concepts/storage/dynamic-provisioning.md:33-35</code>, and the post</p>
+</blockquote>
+<p>The classes are still called <code>slow</code> and <code>fast</code>, still provisioned by <code>kubernetes.io/gce-pd</code>, still
+parameterised <code>pd-standard</code> and <code>pd-ssd</code>. The claim is still <code>claim1</code>, still <code>ReadWriteOnce</code>, still
+<code>30Gi</code>. The post’s closing sentence on that claim —</p>
+<blockquote>
+<p>This claim will result in an SSD-like Persistent Disk being automatically provisioned. When the
+claim is deleted, the volume will be destroyed.</p>
+</blockquote>
+<p>— appears at the pin with two tenses shifted:</p>
+<blockquote>
+<p>This claim results in an SSD-like Persistent Disk being automatically provisioned. When the claim
+is deleted, the volume is destroyed.</p>
+<p>— <code>docs/concepts/storage/dynamic-provisioning.md:102-103</code></p>
+</blockquote>
+<p>Against ten years, the page carries exactly three mechanical edits: <code>storage.k8s.io/v1beta1</code> became
+<code>storage.k8s.io/v1</code>, the claim’s annotation became <code>storageClassName: fast</code> in the spec, and
+<code>storageclass.beta.kubernetes.io/is-default-class</code> lost its <code>beta.</code></p>
+<p>Each of those three has a different afterlife.</p>
+<p><strong>The group-version was withdrawn, on the record.</strong> The pin’s deprecation guide dates it:</p>
+<blockquote>
+<p>The <strong>storage.k8s.io/v1beta1</strong> API version of CSIDriver, CSINode, StorageClass, and
+VolumeAttachment is no longer served as of v1.22.</p>
+<p>— <code>docs/reference/using-api/deprecation-guide.md:298</code></p>
+</blockquote>
+<p>so the post’s two admin manifests are rejected at admission, not warned about.</p>
+<p><strong>The class-level annotation died completely.</strong> <code>storageclass.beta.kubernetes.io/is-default-class</code>
+has <strong>zero</strong> occurrences anywhere at the pin. Its unprefixed successor,
+<code>storageclass.kubernetes.io/is-default-class</code>, appears in five files, and the mechanism the post
+described is intact down to the admission controller’s name — with one behaviour the post could not
+have promised:</p>
+<blockquote>
+<p>Note that if you set the <code>storageclass.kubernetes.io/is-default-class</code> annotation to true on more
+than one StorageClass in your cluster, and you then create a <code>PersistentVolumeClaim</code> with no
+<code>storageClassName</code> set, Kubernetes uses the most recently created default StorageClass.</p>
+<p>— <code>docs/concepts/storage/dynamic-provisioning.md:126-129</code></p>
+</blockquote>
+<p><strong>The claim-level annotations both outlived the post’s forecast, and they outlived it in opposite
+directions.</strong></p>
+<p>The alpha annotation — the one the post said <em>“is deprecated and will be removed in a future
+release”</em> — was never removed from the corpus. It survives at the pin in exactly one place, and it
+is not a deprecation note. It is a live tutorial explaining its own manifest:</p>
+<blockquote>
+<p>The <code>volumeClaimTemplates</code> field of the <code>zk</code> StatefulSet’s <code>spec</code> specifies a PersistentVolume
+provisioned for each Pod.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">volumeClaimTemplates</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">datadir</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      annotations</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        volume.alpha.kubernetes.io/storage-class</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">anything</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      accessModes</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: [ </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"ReadWriteOnce"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ]</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      resources</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        requests</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">          storage</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">20Gi</span></span></code></pre>
+<p>— <code>docs/tutorials/stateful-application/zookeeper.md:409-422</code></p>
+</blockquote>
+<p>Two things are wrong with that snippet and only one of them is about the annotation. The manifest
+the tutorial actually tells you to apply is
+<code>examples/application/zookeeper/zookeeper.yaml</code>, whose <code>volumeClaimTemplates</code> carries <strong>no
+annotations at all</strong> and requests <strong>10Gi</strong>, not 20Gi. So a page that says <em>“specifies”</em> prints
+something its own example file does not say, in a block that hands the reader an annotation with
+the literal value <code>anything</code> — a value that was always a placeholder, because under the alpha
+behaviour the string was never read.</p>
+<p>The beta annotation went the other way. It is still honoured, and the pin says it wins:</p>
+<blockquote>
+<p>When both the <code>storageClassName</code> attribute and the <code>volume.beta.kubernetes.io/storage-class</code>
+annotation are specified, the annotation <code>volume.beta.kubernetes.io/storage-class</code> takes
+precedence over the <code>storageClassName</code> attribute.</p>
+<p>— <code>docs/reference/labels-annotations-taints/_index.md:1281-1284</code></p>
+</blockquote>
+<p>Ten years after being replaced, the post’s annotation still outranks the field that replaced it.</p>
+<p>And the corpus cannot agree on what state it is in. Four statements, at the pin, about one
+annotation:</p>
+<table>
+<thead>
+<tr>
+<th>source</th>
+<th>what it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/concepts/storage/dynamic-provisioning.md:79-81</code></td>
+<td><em>“this annotation is deprecated since v1.9”</em></td>
+</tr>
+<tr>
+<td><code>docs/reference/labels-annotations-taints/_index.md:1272</code></td>
+<td>heading reads <strong>(deprecated)</strong>; body: <em>“This annotation has been deprecated.”</em></td>
+</tr>
+<tr>
+<td><code>docs/concepts/storage/persistent-volumes.md:697-699</code></td>
+<td><em>“This annotation is still working; however, it will become fully deprecated in a future Kubernetes release.”</em></td>
+</tr>
+<tr>
+<td><code>docs/concepts/storage/persistent-volumes.md:910-912</code></td>
+<td><em>“This annotation is still working; however, it won’t be supported in a future Kubernetes release.”</em></td>
+</tr>
+</tbody>
+</table>
+<p>Deprecated seven years ago, deprecated, not-yet-deprecated, and about-to-be-unsupported. The last
+two are near-duplicate paragraphs in the same file, 213 lines apart, disagreeing about whether the
+future event is a deprecation or a removal. This is the year’s second such split;
+<a href="/k8s-academy/blogwalk/2016/07-autoscaling-in-kubernetes/">07</a> found the same shape in a scheduler message frozen in three
+eras across four pages.</p>
+<p><strong>One more disagreement, and this one is about the post’s own example.</strong> The pin’s reference page
+for provisioners lists eleven volume plugins in an <em>Internal Provisioner</em> column, and says what
+that column means:</p>
+<blockquote>
+<p>You are not restricted to specifying the “internal” provisioners listed here (whose names are
+prefixed with “kubernetes.io” and shipped alongside Kubernetes).</p>
+<p>— <code>docs/concepts/storage/storage-classes.md:110-112</code></p>
+</blockquote>
+<p>Three of the eleven still carry a tick: AzureFile, PortworxVolume, VsphereVolume — and two of those
+three have <em>(deprecated)</em> in their own parameter headings. <strong>GCE PD is not in the table at all.</strong> It
+is, however, the provisioner in both examples on the dynamic-provisioning page. So the pin teaches
+<code>provisioner: kubernetes.io/gce-pd</code> on the concept page and omits it from the reference table of
+internal provisioners on the next page over. Cite both; do not pick.</p>
+<p><strong>The diff, and why</strong> — this is the post that was right, and the interesting failure is that its one
+prediction about itself was the thing that did not happen.</p>
+<p>The design held because it put the variability in an object instead of in the cluster’s
+environment. The alpha inferred the provisioner from the cloud; the beta made the provisioner a
+field on a named object with free-form <code>parameters</code>. That is why the post’s paragraph is still the
+documentation: nothing since has needed to change the <em>shape</em> of the answer, only the plugins
+plugged into it. Both of the post’s hedged <em>“What’s Next?”</em> items landed, and neither needed a new
+object. Standard cloud provisioners became normal — the pin’s own guide to changing the default
+class is written as if a cloud-installed default is what you will find. Out-of-tree provisioners
+became CSI, and the post’s <em>“still in the air”</em> is the last moment at which that was an open
+question.</p>
+<p>What went wrong is smaller and more instructive: <strong>the post promised a removal it did not control.</strong>
+<em>“Support for the alpha version is deprecated and will be removed in a future release”</em> is a
+sentence about a code path, written by someone who could see the code path. What survived is not
+the code path — the alpha annotation is inert, and a PVC carrying it gets no class at all rather
+than an error. What survived is the <strong>string</strong>, in a tutorial, in a snippet that drifted from the
+manifest it claims to describe. A deprecation notice can retire an implementation. It cannot retire
+a copy of the annotation living in prose, and prose is where readers find it.</p>
+<p>The beta annotation is the opposite lesson. It was never load-bearing for long — <code>storageClassName</code>
+arrived in v1.6, two releases later — and it is still honoured, still precedence-holding, and still
+documented four different ways. Backward compatibility that is cheap to keep gets kept
+indefinitely, and the cost lands on the documentation rather than on the code.</p>
+<p><strong>The ladder</strong> — dynamic provisioning’s own gate, and the gates for the two directions the post
+guessed at.</p>
+<p>The feature itself:</p>
+<h2 id="dynamicvolumeprovisioning">DynamicVolumeProvisioning<a class="hl" href="#dynamicvolumeprovisioning" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.3 – v1.7</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.8 – v1.12</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code> is declared at file level. Note two things a reader chasing this post will trip on.
+The gate’s alpha <strong>defaults on</strong>, which is unusual, and it never records a beta stage at all — yet
+this post exists to announce a promotion to beta in v1.4, squarely inside the alpha row. The gate
+tracked whether the code path was compiled in; the post’s alpha and beta describe which annotation
+the code path honoured. They are not the same axis, and the gate file does not say so.</p>
+<p>The post’s first <em>“What’s Next?”</em>, topology-aware provisioning, is two gate files in sequence, and
+the first hands off to the second in its own body:</p>
+<h2 id="dynamicprovisioningscheduling">DynamicProvisioningScheduling<a class="hl" href="#dynamicprovisioningscheduling" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.11 – v1.11</td>
+</tr>
+<tr>
+<td>deprecated</td>
+<td>—</td>
+<td>—</td>
+<td>v1.12 –</td>
+</tr>
+</tbody>
+</table>
+<h2 id="volumescheduling">VolumeScheduling<a class="hl" href="#volumescheduling" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.9 – v1.9</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.10 – v1.12</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.13 – v1.16</td>
+</tr>
+</tbody>
+</table>
+<p>Both declare <code>removed: true</code>. <code>DynamicProvisioningScheduling</code>’s description says <em>“This feature was
+superseded by the <code>VolumeScheduling</code> feature in v1.12”</em> — which is why its second row is a
+<code>deprecated</code> stage with <strong>no default value and no closing release</strong>. A <code>stages:</code> entry is not
+obliged to carry a <code>defaultValue</code>, and a <code>deprecated</code> stage does not: deprecation is not a default.
+Transcribed losslessly, that cell is empty, and the em-dash above is the absence, not a <code>false</code>.</p>
+<p>The post’s second <em>“What’s Next?”</em>, out-of-tree plugins, is the CSI migration, and for the post’s
+own provisioner it is three gates:</p>
+<h2 id="csimigrationgce">CSIMigrationGCE<a class="hl" href="#csimigrationgce" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.14 – v1.16</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.17 – v1.22</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.23 – v1.24</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.25 – v1.27</td>
+</tr>
+</tbody>
+</table>
+<h2 id="csimigrationgcecomplete">CSIMigrationGCEComplete<a class="hl" href="#csimigrationgcecomplete" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.17 – v1.20</td>
+</tr>
+<tr>
+<td>deprecated</td>
+<td>—</td>
+<td>—</td>
+<td>v1.21 – v1.21</td>
+</tr>
+</tbody>
+</table>
+<h2 id="intreeplugingceunregister">InTreePluginGCEUnregister<a class="hl" href="#intreeplugingceunregister" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.21 – v1.30</td>
+</tr>
+</tbody>
+</table>
+<p>All three declare <code>removed: true</code>. The repeated <code>beta</code> row in <code>CSIMigrationGCE</code> is a
+<code>defaultValue</code> change, not a re-promotion: the gate stayed at beta from v1.17 to v1.24 and flipped
+from off to on in v1.23. <code>CSIMigrationGCEComplete</code>’s body names its own replacement — <em>“This flag
+has been deprecated in favor of the <code>InTreePluginGCEUnregister</code> feature flag”</em> — so the three files
+are one migration told in three overlapping windows.</p>
+<p>Finally, the post’s defaulting behaviour got a later gate of its own, for the case the post did not
+consider — a claim created <em>before</em> any default class exists:</p>
+<h2 id="retroactivedefaultstorageclass">RetroactiveDefaultStorageClass<a class="hl" href="#retroactivedefaultstorageclass" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.25 – v1.25</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.26 – v1.27</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.28 – v1.28</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code> at file level. Its behaviour is on the pin’s PersistentVolumes page under
+<em>Retroactive default StorageClass assignment</em>, marked stable for v1.28.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, fresh. Two nodes are needed for the
+one thing this exercise measures that a single node cannot show: <code>WaitForFirstConsumer</code> binding,
+where the choice of node and the choice of volume are made together. There is no cloud here, so
+nothing in this exercise dynamically provisions anything — which is the point of step 8. Bring the
+topology up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a> using
+<code>topology=pair</code>, install Kubernetes with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, then
+<code>ssh zain@10.10.10.130</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Apply the post’s <code>fast</code> class exactly as printed, group-version and all:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StorageClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: storage.k8s.io/v1beta1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: fast</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">provisioner: kubernetes.io/gce-pd</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">parameters:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  type: pd-ssd</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+<p>It is refused. Establish which half is refused, by asking the server what it serves:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-versions</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storage</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --api-group=storage.k8s.io</span></span></code></pre>
+</li>
+<li>
+<p>Fix only the group-version and apply again. It is <strong>accepted</strong> — with a provisioner no plugin in
+this cluster implements and parameters nobody will read. Confirm the object exists and that
+nothing has happened:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> fast</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span></span></code></pre>
+<p>A <code>StorageClass</code> naming an absent provisioner is a valid object. Say what that implies about
+where the validation of <code>provisioner</code> lives.</p>
+</li>
+<li>
+<p>Now the post’s claim, translated to YAML but keeping its annotation:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: claim-beta</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  annotations:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    volume.beta.kubernetes.io/storage-class: fast</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    requests:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> claim-beta</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.storageClassName}{"\n"}'</span></span></code></pre>
+<p>Watch for two things. Whether the apply printed a warning at all — the corpus disagrees about
+this annotation’s status, so measure your server rather than trusting any of the four pages. And
+whether <code>.spec.storageClassName</code> came back populated, which tells you the annotation was read and
+translated rather than merely stored.</p>
+</li>
+<li>
+<p>Test the precedence claim the pin makes. One claim carrying both, and they must disagree:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: claim-both</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  annotations:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    volume.beta.kubernetes.io/storage-class: fast</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: slow-does-not-exist</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    requests:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> claim-both</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.storageClassName}{"\n"}'</span></span></code></pre>
+<p>The pin says the annotation wins. Record what your server did. If it does not match, you have
+found a fifth statement about this annotation to add to the table above.</p>
+</li>
+<li>
+<p>Now the alpha annotation, the one the post retired in 2016:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: claim-alpha</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  annotations:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    volume.alpha.kubernetes.io/storage-class: anything</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    requests:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> claim-alpha</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A4</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'storageClassName\|annotations'</span></span></code></pre>
+<p>Compare with step 3. One annotation was translated into a field; the other was stored and
+ignored. Neither produced an error. Note that the value here — <code>anything</code> — is the value the
+pin’s ZooKeeper tutorial still prints.</p>
+</li>
+<li>
+<p>Read that drift for yourself, since it is the exercise’s finding rather than a claim to take on
+trust:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> https://k8s.io/examples/application/zookeeper/zookeeper.yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A8</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> volumeClaimTemplates</span></span></code></pre>
+<p>Two differences from the snippet quoted above. Both are in the tutorial’s favour or against it —
+decide which, and decide which of the two a reader is more likely to be harmed by.</p>
+</li>
+<li>
+<p>Build the class the post could not: no provisioner, lazy binding. This is the pin’s own
+<code>local-storage</code> example:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StorageClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: local-storage</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">provisioner: kubernetes.io/no-provisioner</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">volumeBindingMode: WaitForFirstConsumer</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+<p><code>provisioner</code> is a required field, so a class that provisions nothing still has to name a
+provisioner that provisions nothing. Say what the field is doing in that manifest.</p>
+</li>
+<li>
+<p>Make a PV by hand on the worker, and a claim for it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo mkdir -p /mnt/disks/vol1'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: local-pv1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Retain</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: local-storage</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  local:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    path: /mnt/disks/vol1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nodeAffinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    required:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      nodeSelectorTerms:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - matchExpressions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            - key: kubernetes.io/hostname</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              operator: In</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              values: ["&#x3C;the worker's node name>"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: local-claim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: local-storage</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    requests:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> local-claim</span></span></code></pre>
+<p>The claim sits <code>Pending</code>. <code>kubectl describe pvc local-claim</code> says why in one event, and the
+reason is not that anything is missing.</p>
+</li>
+<li>
+<p>Create the consumer and watch both decisions land at once:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvuser</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'{"spec":{"volumes":[{"name":"v","persistentVolumeClaim":{"claimName":"local-claim"}}],"containers":[{"name":"pvuser","image":"busybox","command":["sleep","3600"],"volumeMounts":[{"name":"v","mountPath":"/data"}]}]}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> local-claim</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span></span></code></pre>
+<p>The claim binds and the pod schedules in the same moment, on the node the PV’s <code>nodeAffinity</code>
+named. This is the post’s <em>“What’s Next?”</em> topology item, delivered — and the reason it needed
+delivering is in the pin’s own sentence about <code>Immediate</code> mode: binding before the Pod’s
+scheduling requirements are visible produces unschedulable pods. Construct the failure: what
+would have happened here with <code>volumeBindingMode</code> left unset?</p>
+</li>
+<li>
+<p>Finally, take the post’s defaulting behaviour and its modern annotation:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> local-storage</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: claim-defaulted</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    requests:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> claim-defaulted</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.storageClassName}{"\n"}'</span></span></code></pre>
+<p>The <code>DefaultStorageClass</code> admission controller filled the field in. The post said it <em>“adds the
+class annotation”</em>; check which of the two it actually added, and confirm the controller is on:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> enable-admission-plugins</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-apiserver.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'not listed — so it is on by default'</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pv</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns='NAME:.metadata.name,CLASS:.spec.storageClassName,ANNOT:.metadata.annotations'</span></span></code></pre>
+<p>Five claims, of which one is <code>Bound</code> and four are <code>Pending</code>, and the four are pending for three
+different reasons: a class whose provisioner does not exist, a class name that does not exist, and
+no class at all. The last column is the exercise: for each claim, whether the class arrived as an
+annotation, as a field the reader wrote, or as a field admission wrote — and for <code>claim-alpha</code>,
+neither.</p>
+<p>The post’s two admin manifests do not apply and its user request does. That asymmetry is the whole
+story: the object was versioned and the annotation was not, so the versioned thing was withdrawn on
+a published schedule and the unversioned thing is still here, still winning ties, and described four
+incompatible ways in one corpus.</p>
+<p><strong>Read on</strong> — the pin’s
+<a href="https://kubernetes.io/docs/concepts/storage/storage-classes/#volume-binding-mode">volume binding mode section</a>
+carries a note that step 9 sidesteps: with <code>WaitForFirstConsumer</code>, <em>“do not use <code>nodeName</code> in the
+Pod spec”</em>, because <em>“the scheduler will be bypassed and PVC will remain in <code>pending</code> state”</em>. Read
+it and answer: which component in step 9 actually moved the claim from <code>Pending</code> to <code>Bound</code>, and why
+does naming the node directly stop it rather than help it?</p>
+<p><strong>Teardown</strong> — <a href="/k8s-academy/strands/lab-topologies/#teardown">the teardown step</a>. The PV in step 8 has
+<code>persistentVolumeReclaimPolicy: Retain</code>, so <code>/mnt/disks/vol1</code> on the worker survives the claim; the
+guests are what you throw away.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

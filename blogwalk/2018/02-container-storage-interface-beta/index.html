@@ -1,0 +1,692 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed — a missing colon, not a version — and every one of the four limitations the post records against beta was closed in a release you can name, including the one about a sidecar needing write access to every Node object, which is gone from the pinned documentation so completely that the object built to replace it is governed by a feature gate naming an API group that does not exist · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2018/" style="color:inherit">2018</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/" class>The manifest at the centre of this post cannot be pasted at all</a></li><li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/" class="on">Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed</a></li><li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/" class>Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm</a></li><li><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/" class>The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it</a></li><li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/" class>The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago</a></li><li><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/" class>The advice in this post is still the project&#39;s advice and the post can no longer be followed: four of its nine links into kubernetes.io are broken, nothing in the pinned tree redirects any of them, two of the dead paths survive nowhere in the whole checkout except inside this post, and the pin&#39;s own removal reference still says in the future tense that the object at the centre of it will be removed</a></li><li><a href="/k8s-academy/blogwalk/2018/07-health-checking-grpc/" class>The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost</a></li><li><a href="/k8s-academy/blogwalk/2018/08-volume-snapshot-alpha/" class>The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create</a></li><li><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/" class>The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2018/02-container-storage-interface-beta.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed — a missing colon, not a version — and every one of the four limitations the post records against beta was closed in a release you can name, including the one about a sidecar needing write access to every Node object, which is gone from the pinned documentation so completely that the object built to replace it is governed by a feature gate naming an API group that does not exist</h1></div><div class="prose"><p><a id="container-storage-interface-beta"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2018/04/10/container-storage-interface-beta/">Container Storage Interface (CSI) for Kubernetes Goes Beta</a>,
+2018-04-10, Kubernetes v1.10. It carries no author frontmatter and no editor’s note; the credit is
+two contributor lists at the end, fifteen names in all. The census marks its own alpha post from
+three months earlier <code>read</code>, so this is the CSI post the sweep walks.</p>
+<p><strong>As written</strong> — an announcement built as a FAQ, nine questions with headings, and the answers to
+four of them are manifests you are meant to copy.</p>
+<p>The argument first. <em>“Because volume plugins are currently “in-tree”—volume plugins are part of the
+core Kubernetes code and shipped with the core Kubernetes binaries—vendors wanting to add support
+for their storage system to Kubernetes (or even fix a bug in an existing volume plugin) must align
+themselves with the Kubernetes release process.”</em> CSI ends that: <em>“Third party storage developers
+can now write and deploy volume plugins exposing new storage systems in Kubernetes without ever
+having to touch the core Kubernetes code.”</em></p>
+<p>Then nine bullets under <em>“What’s new in Beta?”</em>, opening with the one that matters most to a
+reader: <em>“With the promotion to beta CSI is now enabled by default on standard Kubernetes
+deployments instead of being opt-in.”</em> Six of the remaining eight are API facts, and each names a
+thing:</p>
+<ul>
+<li>Kubernetes moved from CSI spec v0.1 to v0.2, and <em>“There were breaking changes between the CSI
+spec v0.1 and v0.2, so existing CSI drivers must be updated to be 0.2 compatible before use with
+Kubernetes 1.10.0+.”</em></li>
+<li>Mount propagation, <em>“a feature that allows bidirectional mounts between containers and host (a
+requirement for containerized CSI drivers), has also moved to beta.”</em></li>
+<li><em>“The Kubernetes <code>VolumeAttachment</code> object, introduced in v1.9 in the storage v1alpha1 group, has
+been added to the storage v1beta1 group.”</em></li>
+<li><code>CSIPersistentVolumeSource</code> promoted to beta, and <em>“A <code>VolumeAttributes</code> field was added … (in
+alpha this was passed around via annotations).”</em></li>
+<li><em>“Node authorizer has been updated to limit access to <code>VolumeAttachment</code> objects from kubelet.”</em></li>
+<li><code>fsType</code> can now be passed in, <em>“previously always assumed to be <code>ext4</code>”</em>.</li>
+<li>And a new optional CSI call: <em>“<code>NodeStageVolume</code>, has been added to the CSI spec, and the
+Kubernetes CSI volume plugin has been modified to call <code>NodeStageVolume</code> during <code>MountDevice</code> (in
+alpha this step was a no-op).”</em></li>
+</ul>
+<p>The flag requirement is stated once and hedged once: CSI <em>“may require the following flag”</em> on
+<em>“API server binary and kubelet binaries”</em>, namely <code>--allow-privileged=true</code>, because <em>“Most CSI
+plugins will require bidirectional mount propagation, which can only be enabled for privileged
+pods. Privileged pods are only permitted on clusters where this flag has been set to true (this is
+the default in some environments like GCE, GKE, and kubeadm).”</em></p>
+<p>Then the four manifests. A StorageClass:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">StorageClass</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">fast-storage</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">provisioner</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">com.example.csi-driver</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">parameters</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  type</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">pd-ssd</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  csiProvisionerSecretName</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">mysecret</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  csiProvisionerSecretNamespace</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">mynamespace</span></span></code></pre>
+<p>with a claim about two of those keys: <em>“New for beta, the default CSI external-provisioner reserves
+the parameter keys <code>csiProvisionerSecretName</code> and <code>csiProvisionerSecretNamespace</code>. If specified, it
+fetches the secret and passes it to the CSI driver during provisioning.”</em> A PersistentVolumeClaim,
+five lines of spec, <code>storageClassName: fast-storage</code>. A pre-provisioned PersistentVolume, whose
+<code>csi:</code> block is the longest artefact in the post and carries all three of the secret references the
+beta added. And a Pod, ten lines, an <code>nginx</code> container with a <code>volumeMounts</code> entry and a
+<code>persistentVolumeClaim</code> volume.</p>
+<p>For deployment the post is honest that it cannot tell you much: <em>“CSI plugin authors must provide
+their own instructions for deploying their plugin on Kubernetes.”</em> What it can offer is the
+sidecar list, four helper containers <em>“the Kubernetes team provides”</em> as part of the suggested
+deployment process: <code>external-attacher</code>, which <em>“watches Kubernetes <code>VolumeAttachment</code> objects and
+triggers <code>ControllerPublish</code> and <code>ControllerUnpublish</code> operations against a CSI endpoint”</em>;
+<code>external-provisioner</code>, which watches PersistentVolumeClaims and triggers <code>CreateVolume</code> and
+<code>DeleteVolume</code>; <code>driver-registrar</code>, which <em>“registers the CSI driver with kubelet (in the future)
+and adds the drivers custom <code>NodeId</code> (retrieved via <code>GetNodeID</code> call against the CSI endpoint) to
+an annotation on the Kubernetes Node API Object”</em>; and <code>livenessprobe</code>. The pitch for the set is a
+sentence: <em>“Storage vendors can build Kubernetes deployments for their plugins using these
+components, while leaving their CSI driver completely unaware of Kubernetes.”</em></p>
+<p>The comparison with FlexVolume is the post’s sharpest passage, and it is an argument about
+deployment rather than about interfaces. FlexVolume <em>“requires files for third party driver
+binaries (or scripts) to be copied to a special plugin directory on the root filesystem of every
+node (and, in some cases, master) machine. This requires a cluster admin to have write access to
+the host filesystem for each node and some external mechanism to ensure that the driver file is
+recreated if deleted, just to deploy a volume plugin.”</em> And: <em>“Flex did not address the pain of
+plugin dependencies: Volume plugins tend to have many external requirements (on mount and
+filesystem tools, for example). These dependencies are assumed to be available on the underlying
+host OS, which is often not the case.”</em></p>
+<p>It ends with two forecasts and four limitations. The forecasts: <em>“Once CSI reaches stability, we
+plan to migrate most of the in-tree volume plugins to CSI”</em>, and <em>“the Kubernetes team plans to
+push the CSI implementation to GA in 1.12.”</em> The limitations, verbatim, because each one has a
+release attached to it now:</p>
+<blockquote>
+<ul>
+<li>Block volumes are not supported; only file.</li>
+<li>CSI drivers must be deployed with the provided external-attacher sidecar plugin, even if they
+don’t implement <code>ControllerPublishVolume</code>.</li>
+<li>Topology awareness is not supported for CSI volumes, including the ability to share information
+about where a volume is provisioned (zone, regions, etc.) with the Kubernetes scheduler to allow
+it to make smarter scheduling decisions, and the ability for the Kubernetes scheduler or a
+cluster administrator or an application developer to specify where a volume should be
+provisioned.</li>
+<li><code>driver-registrar</code> requires permissions to modify all Kubernetes node API objects which could
+result in a compromised node gaining the ability to do the same.</li>
+</ul>
+</blockquote>
+<p><strong>As it runs now</strong> — three of the four manifests apply unchanged, so the interesting question is
+not what broke but what the post’s own limitation list turned into.</p>
+<p><em>The Pod, the PVC and the StorageClass are all still exactly right.</em> The Pod is ten lines of
+<code>persistentVolumeClaim</code> reference and nothing in it has moved. The PVC’s <code>accessModes</code>,
+<code>resources.requests.storage</code> and <code>storageClassName</code> are unchanged. The StorageClass is still
+<code>storage.k8s.io/v1</code> — a group version that was already <code>v1</code> when the post was written and is <code>v1</code>
+now — with <code>provisioner</code> and an opaque <code>parameters</code> map.</p>
+<p><em>The StorageClass applies, and two of its keys mean nothing.</em> <code>csiProvisionerSecretName</code> and
+<code>csiProvisionerSecretNamespace</code>, the two keys the post says the external-provisioner reserves as
+new for beta, do not appear anywhere in the pinned documentation. Neither does the string
+<code>provisioner-secret-name</code>. The prefix that does exist, <code>csi.storage.k8s.io/</code>, is used for something
+else entirely: pod-identity keys the kubelet passes as volume context when a CSIDriver sets
+<code>podInfoOnMount</code>, and a service-account-token key (<code>csi-driver-v1.md:81</code>, <code>:105</code>). The post’s two
+keys still apply, because <code>parameters</code> is a free-form string map that nothing validates. They are
+stored, and no component in the pinned tree is documented as reading them.</p>
+<p><em>The PersistentVolume has never parsed.</em> Line 119 of the post’s source is <code>nodePublishSecretRef</code>
+with no colon, followed by two indented keys. It is not a version problem, a field rename or an
+escaping artefact — it is a missing character, and it means the longest and most instructive
+manifest in the post has never been applyable, on any release, including the one it was written
+for. Add the colon and it applies at the pin unchanged: <code>driver</code>, <code>volumeHandle</code>, <code>readOnly</code>,
+<code>fsType</code>, <code>volumeAttributes</code>, <code>controllerPublishSecretRef</code>, <code>nodeStageSecretRef</code> and
+<code>nodePublishSecretRef</code> are all still fields of <code>PersistentVolumeSpec.csi</code>
+(<code>volumes.md:1013-1042</code>), described in the same terms.</p>
+<p><em>And the API has grown two more secret references the post could not have.</em>
+<code>controllerExpandSecretRef</code> and <code>nodeExpandSecretRef</code> (<code>persistent-volume-v1.md:364</code>, <code>:380</code>) exist
+because volumes can now be resized, which was not a thing CSI did in v1.10. The pin’s own list of
+those fields carries a defect worth seeing: at <code>volumes.md:1027-1032</code> a bullet about enabling the
+<code>CSINodeExpandSecret</code> feature gate sits at the top level of the field list, as though the gate were
+a field of the <code>csi</code> block. That gate’s ladder is beta-and-on from v1.27 and stable from v1.29, and
+the file is marked <code>removed: true</code>; the bullet’s own last sentence says as much. So it is an
+instruction that retracts itself, indented one level too shallow.</p>
+<p><em><code>storage/v1beta1</code> is the one version claim that broke.</em> The post’s <code>VolumeAttachment</code> bullet tracks
+the object from <code>storage v1alpha1</code> in v1.9 to <code>storage v1beta1</code> in v1.10. That <code>v1beta1</code> stopped
+being served at v1.22, for <code>VolumeAttachment</code> along with <code>CSIDriver</code>, <code>CSINode</code> and <code>StorageClass</code>,
+and <code>VolumeAttachment</code> has been in <code>storage.k8s.io/v1</code> since v1.13
+(<code>deprecation-guide.md:298-306</code>). The post’s StorageClass, written against <code>v1</code>, was already on the
+right side of that; its narrative bullet was not.</p>
+<p><em>The CSI spec version the post announces is deprecated, and has been for twelve releases.</em>
+<code>volumes.md:959-962</code> still carries this note: <em>“Support for CSI spec versions 0.2 and 0.3 is
+deprecated in Kubernetes v1.13 and will be removed in a future release.”</em> The post’s headline
+compatibility fact — v0.2, up from v0.1, with breaking changes in between — is the subject of a
+deprecation notice whose promised future release has not arrived in twenty-four releases.</p>
+<p><em>The four sidecars are down to one mention.</em> <code>driver-registrar</code> and <code>livenessprobe</code> appear nowhere
+in the pinned documentation. <code>external-attacher</code> and <code>external-provisioner</code> appear only as version
+pins in unrelated pages and as a <code>SecretReference</code> description. The one survivor is
+<code>node-driver-registrar</code>, and it is named exactly once, inside the CSINode API description:
+<em>“CSI drivers do not need to create the CSINode object directly. As long as they use the
+node-driver-registrar sidecar container, the kubelet will automatically populate the CSINode object
+for the CSI driver as part of kubelet plugin registration”</em> (<code>csi-node-v1.md:31</code>). The whole
+deployment story the post spends a third of its length on now lives outside the tree, at the
+project’s separate CSI site.</p>
+<p><strong>The diff, and why</strong> — this post is the rare case where the diff is almost entirely the post’s own
+closing list coming true. Four limitations, four releases, and one of them is the reason a new API
+object exists.</p>
+<p><em>The plan was carried out, which is not the same as the post being right.</em> <em>“Once CSI reaches
+stability, we plan to migrate most of the in-tree volume plugins to CSI”</em> happened, on a mechanism
+with its own name and its own gate. <code>CSIMigration</code> went stable at v1.25 and redirects operations
+against in-tree plugins to the corresponding CSI driver, so <em>“operators do not have to make any
+configuration changes to existing Storage Classes, PersistentVolumes, or PersistentVolumeClaims”</em>
+(<code>volumes.md:1082-1090</code>). What it cost is stated in the same section, in bold: as part of that
+migration you <em>“<strong>must</strong> have installed and configured the appropriate CSI driver for that storage.
+The core of Kubernetes does not install that software for you”</em> (<code>:1097-1098</code>). The in-tree plugin
+the post’s own StorageClass parameters imitate is the clearest case: <em>“In Kubernetes v1.37, all
+operations for the in-tree <code>gcePersistentDisk</code> type are redirected to the <code>pd.csi.storage.gke.io</code>
+CSI driver. The <code>gcePersistentDisk</code> in-tree storage driver was deprecated in the Kubernetes v1.17
+release and then removed entirely in the v1.28 release”</em> (<code>volumes.md:297-301</code>). And yet
+<code>gcePersistentDisk</code> is still a field of <code>PersistentVolumeSpec</code>
+(<code>persistent-volume-v1.md:120-121</code>), marked Deprecated, describing its own redirection. A driver
+removed entirely and a field still served are not a contradiction, but the two pages never say
+which of the two they are talking about, so read them together.</p>
+<p><em>The GA forecast missed by one release, and the gate says so.</em> The post says GA in v1.12. Here is
+the ladder for <code>CSIPersistentVolume</code>, the feature gate for the mechanism this post announces:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.9 – v1.9</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.10 – v1.12</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.13 – v1.16</td>
+</tr>
+</tbody>
+</table>
+<p>The file declares <code>removed: true</code>. One release of alpha, three of beta, four of stable, then the
+gate was deleted — and stable arrived at v1.13, not v1.12. The gate’s body describes what it
+switched: <em>“Enable discovering and mounting volumes provisioned through a CSI (Container Storage
+Interface) compatible volume plugin.”</em> The <code>beta</code> row’s <code>default: true</code> is the post’s headline
+sentence about being enabled by default rather than opt-in, in table form.</p>
+<p><em>Limitation one, block volumes, closed at v1.18.</em> <code>CSIBlockVolume</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.11 – v1.13</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.14 – v1.17</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.18 – v1.21</td>
+</tr>
+</tbody>
+</table>
+<p>Alpha in v1.11, the release immediately after this post. <code>persistent-volumes.md:1014-1021</code> now
+lists CSI first among the plugins supporting raw block volumes, at <code>state="stable"</code> for v1.18, and
+tells you to set up the PV and PVC <em>“as usual, without any CSI-specific changes”</em>.</p>
+<p><em>Limitation two, the mandatory attacher, closed by an object rather than a release.</em> The post says
+drivers must ship the external-attacher <em>“even if they don’t implement <code>ControllerPublishVolume</code>”</em>.
+The pin’s answer is a field: <code>attachRequired</code> on CSIDriver, which <em>“indicates this CSI volume driver
+requires an attach operation (because it implements the CSI ControllerPublishVolume() method) …
+If the value is specified to false, the attach operation will be skipped”</em>
+(<code>csi-driver-v1.md:69</code>). The object that field lives on did not exist when the post was written.
+<code>CSIDriverRegistry</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.12 – v1.13</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.14 – v1.17</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.18 – v1.21</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>. CSIDriver now carries twelve spec fields (<code>csi-driver-v1.md:68-108</code>), of which the
+post’s world had none.</p>
+<p><em>Limitation three, topology, was half-shipped before the post was published.</em> Here is
+<code>VolumeScheduling</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.9 – v1.9</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.10 – v1.12</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.13 – v1.16</td>
+</tr>
+</tbody>
+</table>
+<p>That is the same ladder, release for release, as the post’s own gate: beta and default-on in v1.10.
+What it carries is <code>volumeBindingMode: WaitForFirstConsumer</code>, which <em>“will delay the binding and
+provisioning of a PersistentVolume until a Pod using the PersistentVolumeClaim is created”</em> so that
+volumes are <em>“selected or provisioned conforming to the topology that is specified by the Pod’s
+scheduling constraints”</em> (<code>storage-classes.md:183-187</code>), plus <code>allowedTopologies</code> for the cases
+where that is not enough (<code>:212-220</code>). At the pin, CSI is the <strong>only</strong> plugin listed as supporting
+<code>WaitForFirstConsumer</code> with dynamic provisioning (<code>:193-195</code>). So the scheduler-side mechanism the
+post’s third limitation describes was already beta and on in the post’s release; what CSI lacked was
+somewhere to report a node’s topology from. <code>CSINodeInfo</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.12 – v1.13</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.14 – v1.16</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.17 – v1.22</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>. Two releases after the post, and the missing half arrived. Read the two ladders
+side by side before accepting the post’s limitation at face value: it reads like a feature that had
+not been built, and it was closer to two features that had not been connected.</p>
+<p><em>Limitation four is the one that changed the API, and it is this exercise’s title.</em> The post records
+its own sidecar as a security problem: <code>driver-registrar</code> <em>“requires permissions to modify all
+Kubernetes node API objects which could result in a compromised node gaining the ability to do the
+same.”</em> Read that against the post’s own FlexVolume complaint — that Flex <em>“requires a cluster admin
+to have write access to the host filesystem for each node”</em> — and the symmetry is unmissable. The
+post argues that Flex is unacceptable because deploying it needs write access to every node’s
+filesystem, and then records that its own recommended deployment needs write access to every node’s
+API object. What closed it is the <code>CSINode</code> object: same name as the Node, owned by it through an
+OwnerReference, populated by the kubelet as part of plugin registration rather than by a sidecar
+writing Node annotations (<code>csi-node-v1.md:31</code>). The registrar no longer writes to Nodes because it
+no longer writes to the API at all; it talks to the kubelet, and the kubelet writes the object.</p>
+<p><em>And the sidecar’s replacement is governed by a gate that names a group which does not exist.</em> Both
+<code>CSIDriverRegistry</code> and <code>CSINodeInfo</code> describe their objects as living in <code>csi.storage.k8s.io</code> —
+<em>“Enable all logic related to the CSINodeInfo API object in <code>csi.storage.k8s.io</code>”</em>. There is no such
+API group at the pin. <code>group-versions.md:34</code> lists <code>storage.k8s.io</code> with <code>v1, v1beta1</code>, and no
+<code>csi.storage.k8s.io</code> row exists anywhere; <code>csi-node-v1.md:3</code> gives the object’s version as
+<code>storage.k8s.io/v1</code>. The gate files also keep the object’s old name: the API kind is <code>CSINode</code>, and
+<code>CSINodeInfo</code> survives only as the name of a switch that was removed after v1.22.</p>
+<p><em>The post is still right about privileged mounts, and the page it rests on now argues with itself.</em>
+<code>Bidirectional</code> mount propagation <em>“can be dangerous. It can damage the host operating system, and
+therefore, it is allowed only in privileged containers”</em> (<code>volumes.md:1191-1193</code>), and <em>“A typical
+use case for this mode is a Pod with a FlexVolume or CSI driver”</em> (<code>:1184</code>) — the post’s flag
+requirement, unchanged, still naming the mechanism the post spends a section arguing against. But
+the same section opens with a caution: mount propagation <em>“is a low-level feature that does not work
+consistently on all volume types. The Kubernetes project recommends only using mount propagation
+with <code>hostPath</code> or memory-backed <code>emptyDir</code> volumes”</em> (<code>:1141-1144</code>). Forty lines apart, in one section, the
+page names CSI as a typical use case and recommends against using the feature for anything but two
+volume types that are not CSI. Both are in the pin. This exercise cites both and does not resolve
+them.</p>
+<p><em>One limitation the post does not list has been reopened as a feature.</em> The number of volumes a node
+can take was fixed at registration time; <code>MutableCSINodeAllocatableCount</code> makes it adjustable at
+runtime:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.33 – v1.33</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.34 – v1.34</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.35 – v1.35</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.36 –</td>
+</tr>
+</tbody>
+</table>
+<p>Four rows for four releases, because the beta stage changed its default halfway through — the one
+ladder in this exercise where two rows carry the same stage name, and the reason <code>default</code> is a
+column. It is stable and on from v1.36, and <code>storage-limits.md:75</code> still says <em>“you must enable the
+<code>MutableCSINodeAllocatableCount</code> feature gate”</em> on kube-apiserver and kubelet. The gate file has no
+<code>removed:</code> key, so the gate does exist; its stage says the feature does not need it. Neither
+component’s own flag reference lists it: <code>MutableCSINodeAllocatableCount</code> has zero occurrences in
+<code>kube-apiserver.md</code> and zero in <code>kubelet.md</code>, while <code>CSIVolumeHealth</code> is in the kube-apiserver
+<code>--feature-gates</code> list as <code>(ALPHA - default=false)</code>. So the page names two components and a gate
+that those two components no longer offer. Both cited, said to disagree.</p>
+<p><em>And one thing has not moved in sixteen releases.</em> <code>CSIVolumeHealth</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.21 –</td>
+</tr>
+</tbody>
+</table>
+<p>Alpha, off, from v1.21, with no upper bound and no <code>removed:</code> key. Volume health monitoring on the
+node has been one release away for longer than CSI itself took to go from alpha to the removal of
+its own gate.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control-plane node at
+<code>10.10.10.130</code> and a worker at <code>10.10.10.131</code>. The second node is not decoration. The post’s fourth
+limitation is about <em>all</em> Node objects, so the test of what a kubelet may write needs a Node that
+is not its own; and <code>kubectl get csinodes</code> is only interesting when it has more than one row. Bring
+it up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=pair</code>, then <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline</a> on
+both, then <code>ssh zain@10.10.10.130</code>.</p>
+<p>Say plainly what this topology cannot show. No CSI driver is installed, so nothing here calls
+<code>CreateVolume</code>, stages a device or mounts anything. Every PVC in this exercise stays <code>Pending</code> and
+that is the point: the objects, the schema and the authorizer are all testable with no storage
+backend at all, and the post’s own limitation list turns out to be readable entirely from the API.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Check the post’s version claim about its own group.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl api-versions | grep storage</span></span>
+<span class="line"><span>kubectl api-resources --api-group=storage.k8s.io</span></span></code></pre>
+<p><code>group-versions.md:34</code> lists two versions for <code>storage.k8s.io</code>. <code>deprecation-guide.md:298</code> says
+the <code>v1beta1</code> forms of <code>VolumeAttachment</code>, <code>CSIDriver</code>, <code>CSINode</code> and <code>StorageClass</code> stopped being
+served at v1.22. Note which kinds your cluster actually serves under <code>v1beta1</code>, and which of the
+two pages that leaves standing.</p>
+</li>
+<li>
+<p>Look at what a cluster with no CSI driver already holds.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get csidrivers</span></span>
+<span class="line"><span>kubectl get csinodes -o wide</span></span>
+<span class="line"><span>kubectl get volumeattachments</span></span></code></pre>
+<p>Note how many <code>csinodes</code> rows there are and what is in their <code>spec.drivers</code>.</p>
+</li>
+<li>
+<p>Apply the post’s StorageClass verbatim, then read back what the API server kept.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl apply -f post-storageclass.yaml</span></span>
+<span class="line"><span>kubectl get storageclass fast-storage -o yaml</span></span></code></pre>
+<p>All three <code>parameters</code> keys survive, including the two the post says the external-provisioner
+reserves. Search the pinned tree for either of them before deciding what that means.</p>
+</li>
+<li>
+<p>Apply the post’s PersistentVolumeClaim verbatim and find out why it does not bind.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl apply -f post-pvc.yaml</span></span>
+<span class="line"><span>kubectl describe pvc my-request-for-storage</span></span></code></pre>
+</li>
+<li>
+<p>Apply the post’s PersistentVolume verbatim, exactly as printed.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl apply -f post-pv.yaml</span></span></code></pre>
+<p>Read the error and find the character it is complaining about. Then add that character and apply
+again.</p>
+</li>
+<li>
+<p>Apply the post’s Pod verbatim and note which of the two pending objects the scheduler blames.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl apply -f post-pod.yaml</span></span>
+<span class="line"><span>kubectl get pod my-pod -o wide</span></span>
+<span class="line"><span>kubectl describe pod my-pod | tail -5</span></span></code></pre>
+</li>
+<li>
+<p>Compare the post’s <code>csi:</code> block against the current field list.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl explain persistentvolume.spec.csi | grep -E '^\s+[a-z]'</span></span></code></pre>
+<p>Eight of these fields are in the post. Name the two that are not, and say what changed about
+volumes between v1.10 and now that required them.</p>
+</li>
+<li>
+<p>Now the title’s question. Ask the API server, as the worker’s kubelet, what it may do.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>N=$(kubectl get nodes -o name | sed -n 2p | cut -d/ -f2); echo "$N"</span></span>
+<span class="line"><span>for r in nodes csinodes volumeattachments; do</span></span>
+<span class="line"><span>  for v in get list update patch create; do</span></span>
+<span class="line"><span>    printf '%-18s %-7s ' "$r" "$v"</span></span>
+<span class="line"><span>    kubectl auth can-i "$v" "$r" --as="system:node:$N" --as-group=system:nodes</span></span>
+<span class="line"><span>  done</span></span>
+<span class="line"><span>done</span></span></code></pre>
+<p>This runs a SubjectAccessReview per line, so the answer comes from the cluster’s own authorizer
+chain rather than from a page. Read the results against the Node authorizer’s documented lists
+(<code>node.md:21-40</code>) and note which of the three resources that page names at all.</p>
+</li>
+<li>
+<p>Ask the same question about a Node the kubelet does not own, and about the object owned by it.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>C=$(kubectl get nodes -o name | sed -n 1p | cut -d/ -f2)</span></span>
+<span class="line"><span>kubectl auth can-i patch node/"$C" --as="system:node:$N" --as-group=system:nodes</span></span>
+<span class="line"><span>kubectl get csinode "$N" -o jsonpath='{.metadata.ownerReferences}' ; echo</span></span></code></pre>
+<p>The second command is the mechanism that closed the post’s fourth limitation. Say what owning the
+object buys that annotating the Node did not.</p>
+</li>
+<li>
+<p>Read the field that closed the post’s second limitation, and the eleven others beside it.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl explain csidriver.spec | grep -E '^\s+[a-z]'</span></span>
+<span class="line"><span>kubectl explain csidriver.spec.attachRequired</span></span></code></pre>
+</li>
+<li>
+<p>Read the two fields that closed the third limitation, then create a StorageClass that uses one.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl explain storageclass.volumeBindingMode</span></span>
+<span class="line"><span>kubectl explain storageclass.allowedTopologies</span></span>
+<span class="line"><span>kubectl create -f wait-storageclass.yaml</span></span>
+<span class="line"><span>kubectl apply -f wait-pvc.yaml</span></span>
+<span class="line"><span>kubectl get pvc</span></span></code></pre>
+<p>Use the post’s StorageClass with <code>volumeBindingMode: WaitForFirstConsumer</code> added and a different
+name, and a PVC pointing at it. Compare this PVC’s events with step 4’s.</p>
+</li>
+<li>
+<p>Test the first limitation.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl explain persistentvolumeclaim.spec.volumeMode</span></span>
+<span class="line"><span>kubectl apply -f block-pvc.yaml</span></span></code></pre>
+<p>Use the post’s PVC with <code>volumeMode: Block</code> added and a different name. Note whether the API
+server takes it.</p>
+</li>
+<li>
+<p>Test the post’s flag requirement, twice — once against the cluster, once against the reference.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl apply -f bidir-pod.yaml</span></span>
+<span class="line"><span>tr ' ' '\n' &#x3C; /proc/"$(pgrep kube-apiserver)"/cmdline | grep -i privileged</span></span></code></pre>
+<p><code>bidir-pod.yaml</code> is a one-container Pod with a <code>hostPath</code> volume mounted at <code>mountPropagation: Bidirectional</code> and <strong>no</strong> <code>securityContext.privileged</code>. Then set <code>privileged: true</code> and apply
+again. <code>kube-apiserver.md:87-90</code> still documents <code>--allow-privileged</code> with <code>[default=false]</code>, and
+<code>kubeadm/implementation-details.md:314</code> says kubeadm sets it to <code>true</code> unconditionally,
+<em>“(required e.g. by kube proxy)”</em>. Say which of those two your own control plane matches.</p>
+</li>
+<li>
+<p>Last, the migration the post forecast.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl explain persistentvolume.spec.gcePersistentDisk</span></span>
+<span class="line"><span>kubectl explain persistentvolume.spec.flexVolume</span></span>
+<span class="line"><span>kubectl get storageclass</span></span></code></pre>
+<p><code>volumes.md:301</code> says the in-tree <code>gcePersistentDisk</code> driver was <em>“removed entirely in the v1.28
+release”</em>. Reconcile that with what <code>kubectl explain</code> prints, then say what a manifest setting
+that field would do on this cluster.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 — <code>storage.k8s.io/v1</code> certainly. If <code>v1beta1</code> is also served, check which kinds sit under it:
+the four the deprecation guide names should not be among them, so a non-empty <code>v1beta1</code> is a
+different resource, not a contradiction of <code>deprecation-guide.md:298</code>.</p>
+<p>Step 2 — no <code>csidrivers</code> and no <code>volumeattachments</code>. For <code>csinodes</code>, either no resources at all or
+one object per node with an empty or absent <code>spec.drivers</code>; <code>csi-node-v1.md:31</code> says a missing
+object means <em>“there are no CSI Drivers available on the node”</em>, so whichever you see, the cluster
+is telling you the same thing two ways. Note which way yours does it.</p>
+<p>Step 3 — <code>storageclass.storage.k8s.io/fast-storage created</code>, and all three parameters present in the
+read-back, unchanged, including <code>csiProvisionerSecretName: mysecret</code>. No warning, no validation, no
+component that reads them. <code>parameters</code> is <code>map[string]string</code> and the API server checks nothing
+beyond that.</p>
+<p>Step 4 — <code>Pending</code>, with an event of the form <code>waiting for a volume to be created, either by external provisioner "com.example.csi-driver" or manually by system administrator</code>. Note that the
+provisioner name comes straight out of the post.</p>
+<p>Step 5 — a YAML error naming a line in the <code>csi:</code> block, something like <code>error converting YAML to JSON: yaml: line 24: could not find expected ':'</code>. The reported line number is your file’s, not the
+post’s; the missing colon is on the post’s line 119. After adding it,
+<code>persistentvolume/my-manually-created-pv created</code>, and <code>kubectl get pv</code> shows it <code>Available</code> — the
+PV binds to nothing, because its capacity and access mode match the pending claim but its
+<code>storageClassName</code> is unset while the claim asks for <code>fast-storage</code>.</p>
+<p>Step 6 — <code>Pending</code>, and the reason names the claim, not the volume: <code>pod has unbound immediate PersistentVolumeClaims</code>. The Pod manifest itself is accepted without complaint, which is the
+byte-for-byte-still-correct manifest in this post.</p>
+<p>Step 7 — ten fields. Eight are the post’s; the two extra are <code>controllerExpandSecretRef</code> and
+<code>nodeExpandSecretRef</code>.</p>
+<p>Step 8 — <code>nodes</code> readable and writable; <code>csinodes</code> and <code>volumeattachments</code> <strong>not</strong> listed in
+<code>node.md</code> at all, so whatever your cluster answers for them is information the Node authorizer page
+does not carry. Record the answers rather than predicting them: this is the step where the cluster
+is a better source than the documentation.</p>
+<p>Step 9 — the <code>patch</code> on the control-plane Node is where <code>NodeRestriction</code> earns its place;
+<code>node.md:36-37</code> says the plugin is what limits <em>“a kubelet to modify its own node”</em>, so the answer
+depends on whether your control plane enables it. Reads are limited elsewhere: <code>node.md:32</code> says
+<em>“Kubelets are limited to reading their own Node objects”</em>, under the <code>AuthorizeNodeWithSelectors</code>
+gate rather than under the plugin, so a <code>get</code> and a <code>patch</code> on another node’s object can be refused
+by two different mechanisms. Note which one your cluster uses for which. The <code>csinode</code> ownerReferences output is a single reference with
+<code>kind: Node</code>, the node’s own name, and <code>uid</code> matching <code>kubectl get node "$N" -o jsonpath='{.metadata.uid}'</code>.</p>
+<p>Step 10 — twelve fields: <code>attachRequired</code>, <code>fsGroupPolicy</code>, <code>nodeAllocatableUpdatePeriodSeconds</code>,
+<code>podInfoOnMount</code>, <code>preventPodSchedulingIfMissing</code>, <code>requiresRepublish</code>, <code>seLinuxMount</code>,
+<code>serviceAccountTokenInSecrets</code>, <code>storageCapacity</code>, <code>tokenRequests</code>, <code>volumeLifecycleModes</code>, and
+whichever your version adds. <code>attachRequired</code> is described as immutable.</p>
+<p>Step 11 — the new StorageClass is created, and its PVC stays <code>Pending</code> with a <strong>different</strong> event
+from step 4’s: <code>waiting for first consumer to be created before binding</code>. The claim is not waiting
+for a provisioner; it is waiting for a Pod. That difference is the post’s third limitation, closed.</p>
+<p>Step 12 — accepted. <code>volumeMode</code> takes <code>Filesystem</code> or <code>Block</code>, the PVC is created, and it stays
+<code>Pending</code> for step 4’s reason rather than for anything to do with block.</p>
+<p>Step 13 — the non-privileged Pod is <strong>rejected</strong> by validation, with a message naming the field:
+<code>spec.containers[0].volumeMounts[0].mountPropagation: Forbidden: Bidirectional mount propagation is available only to privileged containers</code>. With <code>privileged: true</code> it is created. This is the post’s
+<code>--allow-privileged</code> sentence, still exactly true, enforced by API validation rather than by the
+flag. Whether the flag itself appears in your API server’s arguments is the second half of the step,
+and either answer is worth writing down.</p>
+<p>Step 14 — both fields exist and both are described as deprecated in favour of CSI. A PV setting
+<code>gcePersistentDisk</code> is accepted by the API server; nothing on this cluster can act on it, because
+the in-tree driver is gone and no <code>pd.csi.storage.gke.io</code> driver is installed. <code>kubectl get storageclass</code> shows only what you created.</p>
+<p><strong>Read on</strong> — three questions against the pinned tree, and one that the tree cannot settle.</p>
+<ol>
+<li><code>volumes.md:959-962</code> says support for CSI spec v0.2 and v0.3 was deprecated in v1.13 and <em>“will
+be removed in a future release”</em>. The pin is v1.37. Read the note next to it — <em>“CSI drivers may
+not be compatible across all Kubernetes releases”</em> (<code>:964-968</code>) — and ask what a deprecation with
+no removal release, kept for twenty-four releases, is actually promising a driver author.</li>
+<li><code>csi-driver-v1.md:97</code> describes <code>serviceAccountTokenInSecrets</code>, added because <em>“sensitive tokens
+were being logged as part of volume context”</em>. Read it against <code>:105</code>, which documents the
+original <code>tokenRequests</code> behaviour of passing tokens in <code>VolumeContext</code>, and ask why the fix is
+an opt-in boolean rather than a change of default — then check <code>podInfoOnMount</code> at <code>:81</code> for what
+else travels through the same field.</li>
+<li><code>storage-limits.md:132-136</code> says to set <code>preventPodSchedulingIfMissing</code> to <code>true</code> only when
+cluster autoscaler runs with <code>--enable-csi-node-aware-scheduling=true</code>, because otherwise its
+scheduling simulations <em>“do not include the required <code>CSINode</code> information for new nodes”</em>. Trace
+that back to the object in step 9 and ask what it means that a node’s CSI registration state is
+now load-bearing for a component outside the cluster’s control plane.</li>
+<li>The unanswerable one. The post’s four limitations were all closed, and its migration plan was
+carried out — so this post is now history in the strongest sense available: not wrong, not
+deprecated, but finished. What the pinned tree cannot tell you is whether the fourth limitation
+was closed <em>because</em> the post wrote it down. <code>CSINode</code> exists, the registrar no longer writes to
+Nodes, and the two pages that document the object never mention the annotation it replaced or the
+permission problem that made it necessary. The post is the only place in this corpus where the
+defect and the fix appear in the same lineage, and the link between them is not recorded anywhere
+the archive can reach. That is a different shape from a post that broke: this one was retired by
+being agreed with.</li>
+</ol>
+<p>Sibling exercises worth reading first, both backward and both about the machinery this post plugs
+into. Dynamic provisioning arrived as annotations in 2016
+(<a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/"><code>../2016/10-dynamic-provisioning-and-storage-in-kubernetes.md</code></a>),
+and the StorageClass this post’s first manifest writes is the object that replaced them. A year
+later the cloud-provider StorageClass table became the subject of its own post
+(<a href="/k8s-academy/blogwalk/2017/01-dynamic-provisioning-and-storage-classes-kubernetes/"><code>../2017/01-dynamic-provisioning-and-storage-classes-kubernetes.md</code></a>),
+and every provisioner in that table is one of the in-tree plugins this post promises to migrate.
+Read the three in order and the migration stops being a plan in a closing paragraph: it is the
+table from 2017 emptying out.</p>
+<p><strong>Teardown</strong> — delete what this exercise created before you leave, because two of the objects have
+finalizers and one has a <code>Retain</code> reclaim policy, so a half-deleted PV will still be there when you
+next bring <code>pair</code> up:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl delete pod my-pod --ignore-not-found</span></span>
+<span class="line"><span>kubectl delete pvc --all</span></span>
+<span class="line"><span>kubectl delete pv my-manually-created-pv --ignore-not-found</span></span>
+<span class="line"><span>kubectl delete storageclass fast-storage --ignore-not-found</span></span></code></pre>
+<p>If the PVCs sit in <code>Terminating</code>, it is the <code>kubernetes.io/pvc-protection</code> finalizer waiting for the
+Pod to go first; delete the Pod and they clear. Then
+<a href="/k8s-academy/strands/lab-topologies/#teardown">tear the topology down</a> — the next exercise wants a
+cluster with no storage objects on it at all.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

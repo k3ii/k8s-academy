@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>36. Which of your reads reached etcd · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/03/" style="color:inherit">Phase 3 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/03/01-hand-wire-the-control-plane/" class data-key="lab-done-03-1"><span class="n">1</span><span>A control plane with no installer under it</span></a></li><li><a href="/k8s-academy/labs/03/02-every-flag-located-in-source/" class data-key="lab-done-03-2"><span class="n">2</span><span>Every flag you passed, found being read</span></a></li><li><a href="/k8s-academy/labs/03/03-local-up-cluster-as-inventory/" class data-key="lab-done-03-3"><span class="n">3</span><span>The honest inventory: what a control plane minimally is</span></a></li><li><a href="/k8s-academy/labs/03/04-mis-sign-a-client-cert/" class data-key="lab-done-03-4"><span class="n">4</span><span>A wrong client cert fails at a nameable place</span></a></li><li><a href="/k8s-academy/labs/03/05-hand-start-an-apiserver/" class data-key="lab-done-03-5"><span class="n">5</span><span>An apiserver you built, started from flags, with nothing around it</span></a></li><li><a href="/k8s-academy/labs/03/06-a-url-becomes-a-requestinfo/" class data-key="lab-done-03-6"><span class="n">6</span><span>Six URLs, predicted before they are parsed</span></a></li><li><a href="/k8s-academy/labs/03/07-rejected-at-authorization-not-admission/" class data-key="lab-done-03-7"><span class="n">7</span><span>The same request, refused at two different stages</span></a></li><li><a href="/k8s-academy/labs/03/08-the-order-of-calls-in-create-go/" class data-key="lab-done-03-8"><span class="n">8</span><span>Where validating admission is actually called from</span></a></li><li><a href="/k8s-academy/labs/03/09-a-precondition-becomes-a-txn/" class data-key="lab-done-03-9"><span class="n">9</span><span>resourceVersion is etcd&#39;s mod_revision, wearing a different name</span></a></li><li><a href="/k8s-academy/labs/03/10-one-object-read-out-of-etcd/" class data-key="lab-done-03-10"><span class="n">10</span><span>What is actually stored is not YAML, and not JSON either</span></a></li><li><a href="/k8s-academy/labs/03/11-the-node-authorizer-graph/" class data-key="lab-done-03-11"><span class="n">11</span><span>A kubelet may read exactly the secrets its own pods use</span></a></li><li><a href="/k8s-academy/labs/03/12-what-a-strategy-decides/" class data-key="lab-done-03-12"><span class="n">12</span><span>The fields the generic path could not have known to drop</span></a></li><li><a href="/k8s-academy/labs/03/13-toggle-a-built-in-plugin/" class data-key="lab-done-03-13"><span class="n">13</span><span>Defaults that appear and vanish with one flag</span></a></li><li><a href="/k8s-academy/labs/03/14-the-line-that-orders-the-chain/" class data-key="lab-done-03-14"><span class="n">14</span><span>The two-method guarantee, cited and then watched</span></a></li><li><a href="/k8s-academy/labs/03/15-why-a-mutating-webhook-reruns/" class data-key="lab-done-03-15"><span class="n">15</span><span>Reinvocation, written as a claim before it is seen</span></a></li><li><a href="/k8s-academy/labs/03/16-a-policy-with-no-webhook/" class data-key="lab-done-03-16"><span class="n">16</span><span>A rejection with no network hop in it</span></a></li><li><a href="/k8s-academy/labs/03/17-a-ca-and-a-serving-cert-by-hand/" class data-key="lab-done-03-17"><span class="n">17</span><span>A CA, a serving cert with the right SANs, and a caBundle</span></a></li><li><a href="/k8s-academy/labs/03/18-the-webhook-the-apiserver-dials/" class data-key="lab-done-03-18"><span class="n">18</span><span>Stage 1: the apiserver calls a process you are still editing</span></a></li><li><a href="/k8s-academy/labs/03/19-change-one-san/" class data-key="lab-done-03-19"><span class="n">19</span><span>One SAN wrong, recognised from the apiserver&#39;s log in two minutes</span></a></li><li><a href="/k8s-academy/labs/03/20-the-same-rejection-twice/" class data-key="lab-done-03-20"><span class="n">20</span><span>Identical semantics, two failure surfaces</span></a></li><li><a href="/k8s-academy/labs/03/21-the-webhook-behind-a-service/" class data-key="lab-done-03-21"><span class="n">21</span><span>Stage 2: what clientConfig.service actually costs</span></a></li><li><a href="/k8s-academy/labs/03/22-the-mutating-webhook-cert-manager-signs/" class data-key="lab-done-03-22"><span class="n">22</span><span>The second webhook, with the certificate handled for you</span></a></li><li><a href="/k8s-academy/labs/03/23-reinvocation-observed/" class data-key="lab-done-03-23"><span class="n">23</span><span>The webhook that has to run twice, and the pod that proves it</span></a></li><li><a href="/k8s-academy/labs/03/24-matchconditions-stop-the-call/" class data-key="lab-done-03-24"><span class="n">24</span><span>Narrowing that happens before the network call, not after it</span></a></li><li><a href="/k8s-academy/labs/03/25-a-kubectl-plugin/" class data-key="lab-done-03-25"><span class="n">25</span><span>A client binary, and why it never gets a stage 2</span></a></li><li><a href="/k8s-academy/labs/03/26-3c1-corrupt-a-cabundle/" class data-key="lab-done-03-26"><span class="n">26</span><span>3.C1 — a flipped byte that blocks the write that would fix it</span></a></li><li><a href="/k8s-academy/labs/03/27-a-two-version-crd/" class data-key="lab-done-03-27"><span class="n">27</span><span>Two served versions, one stored, no webhook yet</span></a></li><li><a href="/k8s-academy/labs/03/28-the-conversion-webhook/" class data-key="lab-done-03-28"><span class="n">28</span><span>The third webhook: a different request shape entirely</span></a></li><li><a href="/k8s-academy/labs/03/29-a-round-trip-that-loses-nothing/" class data-key="lab-done-03-29"><span class="n">29</span><span>Prove the round trip, then break it on purpose</span></a></li><li><a href="/k8s-academy/labs/03/30-how-a-crd-gets-its-storage/" class data-key="lab-done-03-30"><span class="n">30</span><span>Where a CRD&#39;s REST storage comes from at runtime</span></a></li><li><a href="/k8s-academy/labs/03/31-an-apiservice-routes-out-of-process/" class data-key="lab-done-03-31"><span class="n">31</span><span>A URL path served by a process that is not the apiserver</span></a></li><li><a href="/k8s-academy/labs/03/32-3c2-garbage-from-the-conversion-webhook/" class data-key="lab-done-03-32"><span class="n">32</span><span>3.C2 — every read of one resource type fails</span></a></li><li><a href="/k8s-academy/labs/03/33-overflow-the-ring/" class data-key="lab-done-03-33"><span class="n">33</span><span>too old resource version, produced on demand</span></a></li><li><a href="/k8s-academy/labs/03/34-the-same-failure-two-layers/" class data-key="lab-done-03-34"><span class="n">34</span><span>Two too old errors, one status code, different causes</span></a></li><li><a href="/k8s-academy/labs/03/35-a-bookmark-advances-nothing-else/" class data-key="lab-done-03-35"><span class="n">35</span><span>A watch event that carries no object change</span></a></li><li><a href="/k8s-academy/labs/03/36-cache-or-etcd/" class="on" data-key="lab-done-03-36"><span class="n">36</span><span>Which of your reads reached etcd</span></a></li><li><a href="/k8s-academy/labs/03/37-managedfields-and-a-conflict/" class data-key="lab-done-03-37"><span class="n">37</span><span>Two owners, one field, one conflict</span></a></li><li><a href="/k8s-academy/labs/03/38-which-flowschema-caught-the-request/" class data-key="lab-done-03-38"><span class="n">38</span><span>Naming the FlowSchema and priority level for a request you sent</span></a></li><li><a href="/k8s-academy/labs/03/39-3c3-starve-an-apf-priority-level/" class data-key="lab-done-03-39"><span class="n">39</span><span>3.C3 — one client, one priority level, everyone in it queued</span></a></li><li><a href="/k8s-academy/labs/03/40-3c4-apiserver-down-controllers-up/" class data-key="lab-done-03-40"><span class="n">40</span><span>3.C4 — the apiserver stops; the controllers stop acting</span></a></li><li><a href="/k8s-academy/labs/03/41-3c5-an-expired-component-certificate/" class data-key="lab-done-03-41"><span class="n">41</span><span>3.C5 — x509 from the inside, and the order recovery has to happen in</span></a></li><li><a href="/k8s-academy/labs/03/42-k0s-in-one-binary/" class data-key="lab-done-03-42"><span class="n">42</span><span>One binary, four components, no manifests you wrote</span></a></li><li><a href="/k8s-academy/labs/03/43-kill-the-one-process/" class data-key="lab-done-03-43"><span class="n">43</span><span>Kill one process, lose four components</span></a></li><li><a href="/k8s-academy/labs/03/44-three-control-planes/" class data-key="lab-done-03-44"><span class="n">44</span><span>Three control planes, one comparison, written from your own notes</span></a></li><li><a href="/k8s-academy/labs/03/45-the-capstone-trace/" class data-key="lab-done-03-45"><span class="n">45</span><span>The capstone: one kubectl apply, cited end to end</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 3.36</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/03/36-cache-or-etcd.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Which of your reads reached etcd</h1></div><div class="prose"><p><a id="cache-or-etcd"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> for any <code>GET</code> or <code>LIST</code>, you can say in advance whether the watch cache or etcd serves it, from the request’s parameters alone. You’ll also see how a fully consistent read can be served from the cache without breaking consistency, and you’ll watch that mechanism work.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/labs/03/33-overflow-the-ring/">the ring</a> and <a href="/k8s-academy/labs/03/34-the-same-failure-two-layers/">the two-layer comparison</a> showed that both sources exist. The reading is <a href="/k8s-academy/phases/03-api-machinery/#m3-5">KEP-2340</a>. This lab runs on <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, continued.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>A list that goes to etcd costs etcd a full range read. A list served from the cache costs etcd almost nothing. On a big cluster that difference decides whether etcd stays healthy. Most people learn one rule, “<code>resourceVersion=0</code> hits the cache”, and guess the rest. Here you predict every case from the source, then check your table against the apiserver’s metrics.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-fill-in-the-prediction-table-before-you-touch-the-cluster">1. Fill in the prediction table before you touch the cluster<a class="hl" href="#1-fill-in-the-prediction-table-before-you-touch-the-cluster" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Read <code>staging/src/k8s.io/apiserver/pkg/storage/cacher/delegator.go</code> and <code>cacher/delegator/interface.go</code> (<code>ShouldDelegateList</code>). Fill in your answers:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Cache or etcd?</th>
+<th>Which line decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/v1/namespaces/x/configmaps/c</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>LIST ...?resourceVersion=0</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>LIST ...</code> with no <code>resourceVersion</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>LIST ...?resourceVersion=0&#x26;limit=5</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>LIST ...?resourceVersion=&#x3C;recent>&#x26;resourceVersionMatch=NotOlderThan</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>LIST ...?resourceVersion=&#x3C;exact>&#x26;resourceVersionMatch=Exact</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>LIST ...?labelSelector=a=b</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Two of these trip up most people, and <code>limit</code> is one of them. Commit to the table in writing first. A table filled in after reading the metrics teaches nothing.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>seven predictions, each with a line number.</p>
+</details>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-create-200-configmaps">1. Create 200 ConfigMaps<a class="hl" href="#1-create-200-configmaps" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> reads</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">seq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 200</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> reads</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--from-literal=k=v</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> reads</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> label</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> a=b</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>kubectl -n reads get cm --no-headers | wc -l</code> prints <code>201</code> (your 200 plus <code>kube-root-ca.crt</code>).</p>
+</details>
+<h3 id="2-measure-each-request">2. Measure each request<a class="hl" href="#2-measure-each-request" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Take a metrics snapshot, run one request, take another snapshot and diff them. You’ll do this seven times, so put it in a function:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#DCBDFB">snap</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">() { </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^etcd_request_duration_seconds_count|^apiserver_cache_list_total|^apiserver_watch_cache_consistent_read_total|^apiserver_watch_cache_read_wait_seconds_count'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmaps</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; }</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#DCBDFB">try</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">() { </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">snap</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/a</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">snap</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/b</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">diff</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/a</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/b</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; }</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">try</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/namespaces/reads/configmaps?resourceVersion=0"</span></span></code></pre>
+<p>Metric names change between releases. Check which ones your apiserver exports with <code>kubectl get --raw /metrics | grep -i cache</code>, and note which you used.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>for each request, either <code>apiserver_cache_list_total</code> goes up (cache) or <code>etcd_request_duration_seconds_count{operation="list"}</code> goes up (etcd). Some requests move both.</p>
+</details>
+<p><strong>Why:</strong> <code>apiserver_cache_list_total</code> counts lists the cache served. <code>etcd_request_duration_seconds_count</code> counts requests the apiserver sent to etcd, labelled by operation.</p>
+<h3 id="3-score-your-table">3. Score your table<a class="hl" href="#3-score-your-table" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<details class="expect">
+<summary>Expect</summary>
+<p>on 1.35:</p>
+</details>
+<ul>
+<li><code>GET</code> with no <code>resourceVersion</code> goes to etcd. Single-object reads are not served from cache unless you give a version.</li>
+<li><code>resourceVersion=0</code> is served from the cache, and <code>limit</code> is <strong>ignored</strong>. You get all 201 items, not 5.</li>
+<li><code>NotOlderThan</code> is served from the cache.</li>
+<li><code>Exact</code> is served from a cache snapshot if the cache still has one at that version. Otherwise it goes to etcd.</li>
+<li>No <code>resourceVersion</code>, with or without <code>labelSelector</code> or <code>limit</code>, is a consistent read served from the cache. etcd sees one small request, not the full list.</li>
+</ul>
+<h3 id="4-find-the-consistent-read-mechanism">4. Find the consistent-read mechanism<a class="hl" href="#4-find-the-consistent-read-mechanism" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Find in the cacher code how a consistent read is served from the cache at all. Look for <code>GetCurrentResourceVersion</code> and the wait that follows it. Then find which etcd feature keeps that wait short. Check the metrics:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^apiserver_watch_cache_consistent_read_total'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>apiserver_watch_cache_consistent_read_total{fallback="false",success="true",...}</code> is non-zero.</p>
+</details>
+<p><strong>Why:</strong> the cache asks etcd for its current revision with a one-key list. It then waits until its own data reaches that revision and serves the list locally. etcd’s progress notifications (<code>RequestWatchProgress</code>) make sure the cache learns the latest revision quickly even when nothing is changing. On 1.35 this is GA (<code>ConsistentListFromCache</code>) and can’t be switched off, so there is no feature gate to check in the manifest.</p>
+<h3 id="5-watch-the-wait-move">5. Watch the wait move<a class="hl" href="#5-watch-the-wait-move" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>With a write loop running against ConfigMaps, run consistent reads in a tight loop:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">( </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">while</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> :</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> reads</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> annotate</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> c2</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> t=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$RANDOM </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--overwrite</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ) &#x26;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">seq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 50</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /api/v1/namespaces/reads/configmaps</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^apiserver_watch_cache_read_wait_seconds_(count|sum)'</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">kill</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> %1</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>apiserver_watch_cache_read_wait_seconds_count</code> goes up by about 50. The sum divided by the count is a few milliseconds.</p>
+</details>
+<p>⚠️ <strong>If <code>fallback="true"</code> goes up instead</strong>, the cache didn’t catch up in time and the read went to etcd. Say so in your notes. A negative result you can explain is still an answer.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>A consistent read no longer has to mean a full read from etcd. The cache asks etcd where “now” is, waits to get there, and serves the list itself.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The table, with your predictions and the actual results.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The two rows you got wrong.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The consistent-read mechanism in one sentence, with its <code>file:line</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> One line for <a href="/k8s-academy/phases/04-controllers/">Phase 4</a>: on 1.35, an informer starts with a watch using <code>sendInitialEvents=true</code> (WatchList, on by default in client-go). The older pattern, a <code>resourceVersion=0</code> list then a watch, is the fallback. Both are served from the cache.</li>
+</ul>
+<details class="admonition question">
+<summary>Check yourself</summary>
+<p>Why does <code>limit=5</code> with <code>resourceVersion=0</code> return all 201 items?</p>
+<details class="admonition success">
+<summary>Answer</summary>
+<p>A <code>resourceVersion=0</code> list is served from the cache, and the apiserver ignores <code>limit</code> for it. Paging needs a stable snapshot and a continue token. “Any version is fine” doesn’t give the server a version to page through.</p>
+</details>
+</details>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">jobs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> xargs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kill</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> reads</span></span></code></pre>
+<p><strong>Keep <code>pair</code> running.</strong> <a href="/k8s-academy/labs/03/37-managedfields-and-a-conflict/">Server-side apply</a> is next.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-03-36" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/03/35-a-bookmark-advances-nothing-else/">← 35. A watch event that carries no object change</a><a href="/k8s-academy/labs/03/37-managedfields-and-a-conflict/">37. Two owners, one field, one conflict →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

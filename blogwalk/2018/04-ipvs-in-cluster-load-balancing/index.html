@@ -1,0 +1,838 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2018/" style="color:inherit">2018</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/" class>The manifest at the centre of this post cannot be pasted at all</a></li><li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/" class>Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed</a></li><li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/" class>Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm</a></li><li><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/" class="on">The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it</a></li><li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/" class>The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago</a></li><li><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/" class>The advice in this post is still the project&#39;s advice and the post can no longer be followed: four of its nine links into kubernetes.io are broken, nothing in the pinned tree redirects any of them, two of the dead paths survive nowhere in the whole checkout except inside this post, and the pin&#39;s own removal reference still says in the future tense that the object at the centre of it will be removed</a></li><li><a href="/k8s-academy/blogwalk/2018/07-health-checking-grpc/" class>The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost</a></li><li><a href="/k8s-academy/blogwalk/2018/08-volume-snapshot-alpha/" class>The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create</a></li><li><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/" class>The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2018/04-ipvs-in-cluster-load-balancing.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it</h1></div><div class="prose"><p><a id="ipvs-in-cluster-load-balancing"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2018/07/09/ipvs-in-cluster-load-balancing/">IPVS-Based In-Cluster Load Balancing Deep Dive</a>,
+2018-07-09, by Jun Du, Haibin Xie and Wei Liang of Huawei. Kubernetes 1.11. Part of the 1.11
+release series, and the post that announces IPVS-based in-cluster Service load balancing at
+General Availability.</p>
+<p><strong>As written</strong> — a deep dive with a thesis, six parameters, four design sections and one very
+large table.</p>
+<p>The thesis is scale, argued in four paragraphs. “As Kubernetes grows in usage, the scalability of
+its resources becomes more and more important.” Kube-proxy “has relied on the battle-hardened
+iptables”; iptables “struggles to scale to tens of thousands of Services because it is designed
+purely for firewalling purposes and is based on in-kernel rule lists.” Then the arithmetic that
+carries the whole post:</p>
+<blockquote>
+<p>Even though Kubernetes already support 5000 nodes in release v1.6, the kube-proxy with iptables
+is actually a bottleneck to scale the cluster to 5000 nodes. One example is that with NodePort
+Service in a 5000-node cluster, if we have 2000 services and each services have 10 pods, this
+will cause at least 20000 iptable records on each worker node, and this can make the kernel
+pretty busy.</p>
+</blockquote>
+<p>Against that, IPVS: “specifically designed for load balancing and uses more efficient data
+structures (hash tables) allowing for almost unlimited scale under the hood.”</p>
+<p>Then <strong>Parameter Changes</strong>, six of them, each with its own bold lead-in:</p>
+<ul>
+<li><code>--proxy-mode</code> — “In addition to existing userspace and iptables modes, IPVS mode is configured
+via <code>--proxy-mode=ipvs</code>. It implicitly uses IPVS NAT mode for service port mapping.”</li>
+<li><code>--ipvs-scheduler</code> — the load-balancing algorithm, defaulting to round-robin, with six values
+offered: <code>rr</code>, <code>lc</code>, <code>dh</code>, <code>sh</code>, <code>sed</code>, <code>nq</code>. Followed by a forecast: “In the future, we can
+implement Service specific scheduler (potentially via annotation), which has higher priority and
+overwrites the value.”</li>
+<li><code>--cleanup-ipvs</code> — “Similar to the <code>--cleanup-iptables</code> parameter, if true, cleanup IPVS
+configuration and IPTables rules that are created in IPVS mode.”</li>
+<li><code>--ipvs-sync-period</code> — maximum refresh interval, must be greater than 0.</li>
+<li><code>--ipvs-min-sync-period</code> — minimum refresh interval, must be greater than 0.</li>
+<li><code>--ipvs-exclude-cidrs</code> — CIDRs the proxier must not touch when cleaning up, “because IPVS proxier
+can’t distinguish kube-proxy created IPVS rules from user original IPVS rules.”</li>
+</ul>
+<p>Then four <strong>Design Considerations</strong>, and this is the part of the post that is doing teaching rather
+than reference.</p>
+<p><em>IPVS Service Network Topology.</em> Creating a ClusterIP Service makes the proxier do three things:
+“Make sure a dummy interface exists in the node, defaults to kube-ipvs0”, bind Service IPs to that
+interface, and create one IPVS virtual server per Service IP. The post then prints a worked
+example — <code>kubectl describe svc</code>, <code>ip addr</code>, <code>ipvsadm -ln</code> — showing <code>73: kube-ipvs0: &#x3C;BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN</code>, the ClusterIP <code>10.102.128.4/32</code> bound to it, and
+two real servers behind <code>TCP 10.102.128.4:3080 rr</code>. And it states two cardinalities plainly: Service
+to virtual server is <code>1:N</code> (an External IP Service has two IPs, so two virtual servers), and
+Endpoint — “each IP+Port pair” — to virtual server is <code>1:1</code>.</p>
+<p><em>Port Mapping.</em> “There are three proxy modes in IPVS: NAT (masq), IPIP and DR. Only NAT mode
+supports port mapping.” Hence <code>Masq</code> in the output, and hence Service port 3080 can front Pod port
+8080.</p>
+<p><em>Session Affinity.</em> “IPVS supports client IP session affinity (persistent connection). When a
+Service specifies session affinity, the IPVS proxier will set a timeout value (180min=10800s by
+default) in the IPVS virtual server” — shown as <code>persistent 10800</code> in <code>ipvsadm</code> output.</p>
+<p><em>Iptables &#x26; Ipset in IPVS Proxier.</em> The admission that the mode is not IPVS alone: “IPVS is for
+load balancing and it can’t handle other workarounds in kube-proxy, e.g. packet filtering,
+hairpin-masquerade tricks, SNAT, etc.” The proxier falls back to iptables in exactly four
+scenarios — <code>--masquerade-all=true</code>, a cluster CIDR being specified, LoadBalancer Services, and
+NodePort Services. “However, we don’t want to create too many iptables rules. So we adopt ipset for
+the sake of decreasing iptables rules,” followed by an eleven-row table of the ipset sets the
+proxier maintains: <code>KUBE-CLUSTER-IP</code>, <code>KUBE-LOOP-BACK</code>, <code>KUBE-EXTERNAL-IP</code>, <code>KUBE-LOAD-BALANCER</code>,
+<code>KUBE-LOAD-BALANCER-LOCAL</code>, <code>KUBE-LOAD-BALANCER-FW</code>, <code>KUBE-LOAD-BALANCER-SOURCE-CIDR</code>,
+<code>KUBE-NODE-PORT-TCP</code>, <code>KUBE-NODE-PORT-LOCAL-TCP</code>, <code>KUBE-NODE-PORT-UDP</code>, <code>KUBE-NODE-PORT-LOCAL-UDP</code>.
+It closes with the claim the table exists to support: “In general, for IPVS proxier, the number of
+iptables rules is static, no matter how many Services/Pods we have.”</p>
+<p>Finally <strong>Run kube-proxy in IPVS Mode</strong>: local-up scripts, GCE scripts and kubeadm support
+<code>KUBE_PROXY_MODE=ipvs</code> or <code>--proxy-mode=ipvs</code>; five kernel modules must be present (<code>ip_vs</code>,
+<code>ip_vs_rr</code>, <code>ip_vs_wrr</code>, <code>ip_vs_sh</code>, <code>nf_conntrack_ipv4</code>); and the gate note — “for Kubernetes
+v1.10, feature gate <code>SupportIPVSProxyMode</code> is set to <code>true</code> by default. For Kubernetes v1.11, the
+feature gate is entirely removed.”</p>
+<p><strong>As it runs now</strong> — the mode is deprecated with three dated milestones against it, and the
+post’s own text splits cleanly in two: almost every <em>parameter</em> survives, and almost every
+<em>explanation</em> is gone from the documentation.</p>
+<p>Start with what this exercise does <strong>not</strong> cover, because it is covered better one exercise
+backward and restating it here would put one fact in two places. The two feature gates that carried
+this mode — <code>SupportIPVSProxyMode</code>, with its two beta rows, and <code>KubeProxyIPVS</code>, with its single
+<code>deprecated</code> row facing the other way — are transcribed and read against each other in
+<a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/">the 1.1 release-announcement exercise</a>.
+So is the list of values <code>--proxy-mode</code> now accepts, the disappearance of <code>userspace</code>, the argument
+about why the iptables default outlasted a faster mode, and the four supported-scale limits the
+post’s 5,000-node arithmetic is drawn from. Read that exercise first; this one starts where it
+stops, inside the post’s own six parameters and four design sections.</p>
+<p><strong>Five of the six parameters are still in <code>kube-proxy --help</code>, and the sixth was renamed and
+widened.</strong> <code>--ipvs-scheduler</code>, <code>--ipvs-sync-period</code> (default 30s), <code>--ipvs-min-sync-period</code>
+(default 1s) and <code>--ipvs-exclude-cidrs</code> are at <code>kube-proxy.md:244</code>, <code>:258</code>, <code>:237</code> and <code>:230</code>, with
+<code>--proxy-mode</code> at <code>:447-450</code>. <code>--cleanup-ipvs</code> occurs <strong>zero times</strong> in the pinned documentation, and so does the
+<code>--cleanup-iptables</code> the post compares it to; both were replaced by a single <code>--cleanup</code>, at
+<code>kube-proxy.md:83-86</code>, described as “If true cleanup iptables and ipvs rules and exit.” Two
+mode-specific flags became one flag that does not name a mode.</p>
+<p><strong>The mode gained four flags after being declared complete.</strong> Beyond the four the post lists, the
+pin carries <code>--ipvs-strict-arp</code>, <code>--ipvs-tcp-timeout</code>, <code>--ipvs-tcpfin-timeout</code> and
+<code>--ipvs-udp-timeout</code>. Eight <code>--ipvs-*</code> flags exist; the post announcing GA documents four of them.
+The config-file equivalents are at <code>kube-proxy-config.v1alpha1.md:893-976</code>, eight fields under
+<code>KubeProxyIPVSConfiguration</code> — <code>syncPeriod</code>, <code>minSyncPeriod</code>, <code>scheduler</code>, <code>excludeCIDRs</code>,
+<code>strictARP</code>, <code>tcpTimeout</code>, <code>tcpFinTimeout</code>, <code>udpTimeout</code> — and every one of the eight is marked
+<code>[Required]</code>, on a mode with a removal date.</p>
+<p><strong>The scheduler list nearly doubled, and every one of the post’s six is still valid.</strong> The pin
+lists eleven at <code>virtual-ips.md:245-287</code>: <code>rr</code>, <code>wrr</code>, <code>lc</code>, <code>wlc</code>, <code>lblc</code>, <code>lblcr</code>, <code>sh</code>, <code>dh</code>,
+<code>sed</code>, <code>nq</code>, <code>mh</code>. The post’s six are a subset. The five additions are the weighted and
+locality-based variants plus Maglev hashing, and the <code>mh</code> entry carries a caveat the post’s
+one-line-per-scheduler format could not have held: “In proxy-mode=ipvs <code>mh</code> will work as
+source-hashing (<code>sh</code>), but with ports” (<code>:287</code>). Note also that the post’s kernel-module list ships
+<code>ip_vs_wrr</code> while its scheduler list omits <code>wrr</code> — the modules were ahead of the flag
+documentation on the day of publication, and the pin has since documented the scheduler the module
+was already there for.</p>
+<p><strong>Where you set the scheduler moved.</strong> The post presents it as a command-line flag; the pin closes
+its scheduler list with “These scheduling algorithms are configured through the <code>ipvs.scheduler</code>
+field in the kube-proxy configuration” (<code>:289-291</code>). The flag reference half-agrees. Eleven of its
+sixty-four flag rows end with a sentence the post’s era did not need — “This parameter is ignored
+if a config file is specified by —config” — and <code>--proxy-mode</code> at <code>kube-proxy.md:450</code> is one of
+them, but <strong>none of the eight <code>--ipvs-*</code> rows carries it</strong>. So the mode is documented as a
+config-file setting and its own eight parameters are still documented as flags, on the same page.</p>
+<p><strong>The forecast in the <code>--ipvs-scheduler</code> section was never built.</strong> No per-Service scheduler
+annotation exists anywhere in the pinned documentation, and the closest thing the project actually
+shipped — a Service field for topology-based routing — went alpha and then straight to
+<code>deprecated</code> without ever reaching beta. Its field name, <code>topologyKeys</code>, occurs twice in the pinned documentation
+and neither occurrence is on a Service: once in topology spread constraints and once on <code>CSINode</code>,
+where it means something else entirely. The ladder below has this.</p>
+<p><strong><code>kube-ipvs0</code> is named exactly once in the entire pinned documentation set, and not in the IPVS
+reference.</strong> The dummy interface that the post’s first design section is built around, and that its
+worked <code>ip addr</code> output exists to show you, survives in the pin only inside the description of the
+<code>strictARP</code> config field: “strictARP configures arp_ignore and arp_announce to avoid answering ARP
+queries from kube-ipvs0 interface” (<code>kube-proxy-config.v1alpha1.md:947-948</code>). The three-step
+sequence — ensure the interface, bind the Service IPs, create the virtual servers — is documented
+nowhere. The interface is now a thing another field exists to work around rather than a thing
+explained.</p>
+<p><strong>And it is still load-bearing for a page that does not name it.</strong> The NodeLocal DNSCache setup
+task branches on proxy mode, and the IPVS branch says: “The <code>node-local-dns</code> interface cannot bind
+the CoreDNS cluster IP since the interface used for IPVS loadbalancing already uses this address”
+(<code>nodelocaldns.md:117-118</code>), so in IPVS mode the cache listens only on the node-local address, a
+different <code>sed</code> substitution is applied to the manifest, and the kubelet’s <code>--cluster-dns</code> has to
+be changed too (<code>:110-118</code>, <code>:123-127</code>). That page needs the fact this post teaches, states the
+consequence, and never states the fact — it says “the interface used for IPVS loadbalancing” and
+leaves the reader to find out which interface that is from a config-field description in a
+different reference.</p>
+<p><strong>The ipset table has no counterpart in the pin at all.</strong> None of the eleven <code>KUBE-*</code> set names
+occurs anywhere in the pinned documentation. The word <code>ipset</code> occurs once, on a third-party
+network-policy addon page (<code>kube-router-network-policy.md:20</code>), not in any kube-proxy reference.
+The four iptables-fallback scenarios are not listed. The claim the whole section builds to — that
+the iptables rule count is static under IPVS regardless of Service and Pod count — is not stated,
+qualified or contradicted; it is simply absent. This is the post’s longest and most carefully
+constructed artifact, and the only way to check it now is to run <code>ipset list</code> on a node, which is
+step 10.</p>
+<p><strong>Two of the design sections survived as a debugging page, in almost the post’s words.</strong> The
+<code>ipvsadm -ln</code> output and the cardinality rule are at <code>debug-service.md:572-594</code>: “For each port of
+each Service, plus any NodePorts, external IPs, and load-balancer IPs, kube-proxy will create a
+virtual server. For each Pod endpoint, it will create corresponding real servers.” That is the
+post’s <code>1:N</code> and <code>1:1</code>, restated as a troubleshooting step. The mode’s own reference does not carry
+it.</p>
+<p><strong>Session affinity is still exactly right, and no longer an IPVS fact.</strong> The 10800-second default
+the post attributes to the IPVS proxier is now a Service API default:
+<code>.spec.sessionAffinityConfig.clientIP.timeoutSeconds</code>, “the default value is 10800, which works out
+to be 3 hours” (<code>virtual-ips.md:411-415</code>). The number did not change. What changed is that it
+became configurable per Service through a field, which is the shape the post’s own scheduler
+forecast asked for and did not get.</p>
+<p><strong>The instruction for doing what the post’s last section describes is a link to a moving branch.</strong>
+<code>kubeadm-init.md:242-250</code> has a subsection called <em>Adding kube-proxy parameters</em>. It offers two
+pointers: the config-API reference, and then “For information about enabling IPVS mode with kubeadm
+see: - <a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2018/%E2%80%A6/kubernetes/kubernetes/blob/master/pkg/proxy/ipvs/README.md">IPVS</a>” — the target is
+<code>pkg/proxy/ipvs/README.md</code> on <code>kubernetes/kubernetes</code>’s <code>master</code> branch. That
+is a link into the source tree, on <code>master</code>, so what it says at any given moment cannot be pinned
+and is not verifiable from this archive’s frozen checkout at all. The post’s own mechanism —
+<code>KUBE_PROXY_MODE=ipvs</code> — occurs nowhere in the pin. So the documented answer to “how do I run the
+thing this post is about” is a URL to a branch that moves.</p>
+<p><strong>The five kernel modules are gone from the documentation, and one node-level sysctl is left
+behind in the wrong list.</strong> None of <code>ip_vs</code>, <code>ip_vs_rr</code>, <code>ip_vs_wrr</code>, <code>ip_vs_sh</code> or
+<code>nf_conntrack_ipv4</code> occurs in the pin. What remains is a single line:
+<code>net.ipv4.vs.conn_reuse_mode</code> “(used in <code>ipvs</code> proxy mode, needs kernel 4.1+)”, at
+<code>kernel-version-requirements.md:39</code>. Two things are wrong with where it sits. It is under the
+heading <code>## Pod sysctls</code> (<code>:15</code>), and it is a kube-proxy setting on the node, not a pod sysctl.
+And the list it is in is introduced as sysctls that “are supported in the
+<a href="https://kubernetes.io/docs/tasks/administer-cluster/sysctl-cluster/#safe-and-unsafe-sysctls">safe set</a>” (<code>:23-24</code>),
+while the actual safe set at <code>sysctl-cluster.md:74-87</code> has fourteen entries and
+<code>net.ipv4.vs.conn_reuse_mode</code> is <strong>not one of them</strong>. Ten of the eleven entries in the
+kernel-requirements list appear in the safe set; the IPVS one is the exception, and it is also the
+only entry in the list whose annotation names a component rather than a version. Cite both
+pages and say they disagree: the safe-set page governs what a Pod may set, and the
+kernel-requirements page is where a reader chasing IPVS kernel prerequisites will land first.</p>
+<p><strong>The gate the deprecation notice tells you to use is absent from the binary that would consume
+it.</strong> <code>virtual-ips.md:212-214</code> says support “will be disabled by default from Kubernetes v1.40 (you
+can re-enable it with the <code>KubeProxyIPVS</code> feature gate); <code>ipvs</code> mode will be fully removed in
+Kubernetes v1.43.” The string <code>KubeProxyIPVS</code> occurs <strong>zero times</strong> in <code>kube-proxy.md</code>, whose
+<code>--feature-gates</code> row (<code>:167-170</code>) enumerates every gate that component accepts by name and stage.
+Outside the gate’s own file, the only other occurrences in the docs tree are at <code>virtual-ips.md:290</code> and
+<code>kube-proxy-config.v1alpha1.md:614</code>, <code>:893</code> and <code>:901</code>, and all four of those are the unrelated
+<code>KubeProxyIPVSConfiguration</code> struct rather than the gate. So the escape hatch for the deprecation
+is named once, in prose, on a page that is not the component’s reference — and the component’s
+reference does not list it. This is the same failure shape as
+<a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/">the CSI beta exercise’s <code>MutableCSINodeAllocatableCount</code></a>:
+a gate the prose instructs you to set, missing from the flag list of the process you would set it
+on.</p>
+<p><strong>And the reason the post existed was fixed inside the mode it was written against.</strong> The pin’s
+note on the IPVS mode is unusually direct for documentation (<code>virtual-ips.md:223-240</code>): the mode
+“was an experiment”, it “succeeded in those goals”, but “the kernel IPVS API turned out to be a bad
+match for the Kubernetes Services API, and the <code>ipvs</code> backend was never able to implement all of
+the edge cases of Kubernetes Service functionality correctly.” Then the recommendation that closes
+the loop: if your kernel is too old for <code>nftables</code>, “you should also consider trying the <code>iptables</code>
+mode rather than <code>ipvs</code>, since the performance of <code>iptables</code> mode has improved greatly since the
+<code>ipvs</code> mode was first introduced” (<code>:235-239</code>). The post’s opening premise — iptables cannot be
+made to scale — is answered on the same page that deprecates its subject.</p>
+<p><strong>One number in the post’s arithmetic has not moved at all.</strong> “Kubernetes already support 5000
+nodes in release v1.6,” the post says, and calls that the ceiling kube-proxy was blocking.
+<code>cluster-large.md:12-18</code> still says “supports clusters with up to 5,000 nodes.” Twenty-six releases
+later, three proxy backends, and the supported node count is the same integer. The bottleneck was
+removed and the ceiling did not rise, which means the ceiling was never that bottleneck.</p>
+<p><strong>The diff, and why</strong> — this is a <strong>post that broke</strong> and a <strong>post that was overtaken by stasis</strong>
+at the same time, and the interesting thing is which half is which. The parameters are the part
+that survived. The reasoning is the part that vanished.</p>
+<p>Take the two halves separately, because the post is organised as a reference wrapped around an
+explanation and they have had opposite fates.</p>
+<p>The <strong>reference</strong> half — six flags, six schedulers, one timeout default, two cardinality rules —
+is in very good shape for a 2018 document. Five flags still work; the sixth was renamed to
+something more general. All six schedulers are still accepted, and five more joined them. The
+10800-second default is still 10800. The <code>1:N</code> and <code>1:1</code> rules are still true and are now printed
+on the debugging page in almost the post’s own sentences. A reader who wanted only the parameters
+would find this post more accurate than most 2018 posts about anything.</p>
+<p>The <strong>explanation</strong> half is gone. The dummy interface, the three-step provisioning sequence, the
+NAT-versus-IPIP-versus-DR choice, the four iptables-fallback scenarios, the eleven ipset sets, the
+static-rule-count claim, the five kernel modules, the environment variable — none of it is in the
+pinned documentation. Not contradicted: absent. And this is the harder failure to notice, because
+nothing tells you. A removed field throws an error. A renamed flag prints usage. A design
+explanation that stops being documented leaves no artifact at all; the mechanism is still running
+on the node, and the only record of why it looks like that is the blog post.</p>
+<p>The confirmation is <code>nodelocaldns.md:117-118</code>. That page cannot state its own instruction without
+the fact this post teaches — an interface is holding the CoreDNS cluster IP, so something else
+cannot bind it — and it states the consequence while omitting the fact and the interface’s name.
+A current, maintained task page is standing on a 2018 blog post’s design section and cannot cite
+it, because the reference page that should have carried the fact never did. The one line in the pin
+that names <code>kube-ipvs0</code> is inside a field description for <code>strictARP</code>, a setting whose entire
+purpose is to stop the interface from answering ARP. The interface is documented only through the
+problem it causes.</p>
+<p>So the diff is not “IPVS was deprecated”. That is the headline and it is the shallow reading, and
+<a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/">the 1.1 exercise</a>
+already carries why the mode lost. The diff here is that a <em>deep dive</em> — a post whose value is the
+explanation, not the flag list — was the only place the explanation ever lived, and when the
+feature was wound down the flag list was maintained and the explanation was not. Deprecating a
+feature deletes its documentation on a schedule. Nobody ever writes the migration guide for an
+explanation.</p>
+<p>Which gives the mechanism behind this post’s title. GA in v1.11 protected the <em>interface</em>: the
+flags kept working, kept their defaults documented, kept gaining siblings, and are still in the
+reference at the pin while the mode has a removal release named against it. GA protected nothing
+about the <em>account</em>. And the ladder kept moving anyway — not the mode’s own ladder, which is the
+1.1 exercise’s material, but the ladders underneath it, governing which endpoints the post’s
+virtual servers are allowed to have real servers for. The post describes a proxier watching
+Endpoints objects and creating one real server per IP+Port pair. Between v1.17 and v1.35, seven
+gates changed what that sentence means: the object being watched, whether terminating endpoints
+count, whether the node’s own endpoints are preferred, whether topology is expressed per Service
+or computed centrally. Every one of those landed while the mode itself sat at <code>stable</code>. GA is not
+the end of the ladder because a feature’s own gate is not the only ladder it is standing on.</p>
+<p>Release facts and the pressure behind each are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+<p><strong>The ladder</strong> — seven gates, transcribed per gate. <strong>None of them governs the IPVS mode.</strong> They
+govern the thing the post’s <code>1:1</code> rule is about: which endpoints become real servers behind a
+virtual server. They are here because they are what moved while the mode did not, and because the
+first of them is the answer to the post’s own forecast.</p>
+<p><code>ServiceTopology</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.17 – v1.19</td>
+</tr>
+<tr>
+<td>deprecated</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.20 – v1.22</td>
+</tr>
+</tbody>
+</table>
+<p><code>TopologyAwareHints</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.21 – v1.22</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.23 – v1.23</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.24 – v1.32</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>v1.33 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>EndpointSliceProxying</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.18 – v1.18</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.19 – v1.21</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.22 – v1.24</td>
+</tr>
+</tbody>
+</table>
+<p><code>EndpointSliceTerminatingCondition</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.20 – v1.21</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.22 – v1.25</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.26 – v1.27</td>
+</tr>
+</tbody>
+</table>
+<p><code>ProxyTerminatingEndpoints</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.22 – v1.25</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.26 – v1.27</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.28 – v1.29</td>
+</tr>
+</tbody>
+</table>
+<p><code>KubeProxyDrainingTerminatingNodes</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.28 – v1.30</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.30 – v1.30</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.31 – v1.32</td>
+</tr>
+</tbody>
+</table>
+<p><code>ServiceTrafficDistribution</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.30 – v1.30</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.31 – v1.32</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>v1.33 –</td>
+</tr>
+</tbody>
+</table>
+<p>Five of the seven files declare <code>removed: true</code>; <code>TopologyAwareHints</code> and <code>ServiceTrafficDistribution</code>
+do not, and both of their stable rows carry <code>locked: true</code>. None declares <code>former_titles</code>.</p>
+<p>Four readings, in order of what they cost you to miss.</p>
+<p><strong><code>ServiceTopology</code> is the post’s forecast, tried and abandoned.</strong> Its gate body reads “Enable
+service to route traffic based upon the Node topology of the cluster.” That is a per-Service
+routing-policy override, expressed as a field on the Service — the same shape as “Service specific
+scheduler (potentially via annotation), which has higher priority and overwrites the value.” It
+went alpha at v1.17, and its second and last row is <code>deprecated</code>. <strong>It never reached beta.</strong> Two
+rows, <code>alpha</code> then <code>deprecated</code>, means the idea was rejected after being shipped behind a switch,
+and it is not a freak: <strong>25 of the pinned tree’s 488 gate files have exactly that shape</strong>, about
+one in twenty, so abandoning an alpha without ever promoting it is a routine outcome rather than
+an accident. Then read the next gate: what the
+project built instead was <code>TopologyAwareHints</code>, which is the same goal reached from the opposite
+direction — hints computed by the control plane and written into EndpointSlices, rather than a
+policy the Service author declares. It climbed all the way to <code>stable</code> with <code>locked: true</code>, meaning
+it can no longer be switched off. Two ladders, one abandoned and one locked on, and between them
+they say the project agreed with the post about the problem and disagreed about who gets to state
+the answer. This is the clean case of a <strong>plan the project abandoned</strong>, and unusually it is a plan
+the post itself proposed rather than one the project announced.</p>
+<p><strong><code>EndpointSliceProxying</code> moved the object under the post’s <code>1:1</code> rule.</strong> The post says “the
+relationship between a Kubernetes Endpoint (each IP+Port pair) and an IPVS virtual server is
+<code>1:1</code>.” From v1.22 the proxier’s source of truth is EndpointSlice, not Endpoints, and at the pin
+the Endpoints API itself is marked deprecated from v1.33 (<code>service.md:310-325</code>), with three reasons
+given: no dual-stack, no room for newer fields such as <code>trafficDistribution</code>, and truncation of
+long endpoint lists. The post’s sentence is still true about the shape of the mapping and wrong
+about the noun. This is the quiet kind of break: the sentence stays grammatical and the object it
+names is on its way out.</p>
+<p><strong>Three gates in a row are about endpoints that are going away, and they are the edge cases.</strong>
+<code>EndpointSliceTerminatingCondition</code>, <code>ProxyTerminatingEndpoints</code> and
+<code>KubeProxyDrainingTerminatingNodes</code> all concern whether a terminating Pod, or a Pod on a
+terminating Node, still gets traffic. Read them against <code>virtual-ips.md:227-230</code> — the <code>ipvs</code>
+backend “was never able to implement all of the edge cases of Kubernetes Service functionality
+correctly.” These three ladders are three of those edge cases arriving as work, each one taking
+three to four releases, on a mode that was already GA. A post announcing GA has no way to see this
+coming, and it is the concrete content of the pin’s otherwise abstract complaint.</p>
+<p><strong>One file’s rows overlap, and the transcription says so rather than tidying it.</strong>
+<code>KubeProxyDrainingTerminatingNodes</code> has <code>alpha</code> with <code>toVersion: "1.30"</code> and <code>beta</code> with
+<code>fromVersion: "1.30"</code> — the same release in both rows. The table prints what the file says,
+because the columns are a lossless transcription of the <code>stages:</code> list and correcting an
+overlapping boundary would be inventing a fact the tree does not carry. Treat v1.30 as ambiguous
+in this gate and go to the release notes if it matters.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control-plane node at
+<code>10.10.10.130</code> and a worker at <code>10.10.10.131</code>. Two nodes, for two reasons that are both in the
+post. Four of the eleven ipset sets exist only to serve <code>externalTrafficPolicy=Local</code>, which is
+meaningless with one node because every endpoint is local. And <code>--ipvs-exclude-cidrs</code> and the
+“can’t distinguish kube-proxy created IPVS rules from user original IPVS rules” problem are only
+visible if you can put a rule on one node and not the other. Bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting <code>topology=pair</code>,
+then <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline</a> on both, then
+<code>ssh zain@10.10.10.130</code>.</p>
+<p>Say plainly what this topology cannot show. Nothing here tests the post’s thesis. Two nodes and a
+handful of Services cannot distinguish a hash table from an in-kernel rule list, and the 2,000
+Services and 20,000 iptables records the post’s arithmetic needs are three orders of magnitude
+past a 4-vCPU guest. Step 13 measures the <em>shape</em> of the static-rule claim by adding Services and
+counting, which is a different and much weaker test than the one the post makes, and it says so.
+What this lab is good for is the design sections: the interface, the sets, the cardinalities, the
+schedulers, the affinity timeout, and the flags. Those are all checkable at two nodes and one
+Service, and they are the half of the post that the documentation no longer carries.</p>
+<p>One more thing to say out loud before you start: <strong>this exercise has an expiry date the pin
+states.</strong> <code>ipvs</code> mode is disabled by default from v1.40 and removed in v1.43
+(<code>virtual-ips.md:212-214</code>). If the <code>$V</code> you installed is v1.40 or later, step 4 will need the
+<code>KubeProxyIPVS</code> gate that step 2 shows the binary does not advertise; if it is v1.43 or later,
+<code>--proxy-mode=ipvs</code> will be rejected and steps 4 through 14 have nothing to run against. That is
+not a defect in the exercise. It is the exercise’s subject arriving on schedule, and step 1 pins
+down which case you are in before anything else happens.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Establish which release you are on and what it means for the rest of this file. Everything
+downstream depends on the answer:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl version -o json | grep -E 'gitVersion|minor' | head -4</span></span>
+<span class="line"><span>kubectl -n kube-system get ds kube-proxy -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Ask the binary itself about the post’s six parameters and about the gate the deprecation notice
+names. Run this against the running DaemonSet’s own image so the answer is about your cluster
+and not about the pin:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>P=$(kubectl -n kube-system get pod -l k8s-app=kube-proxy -o name | head -1)</span></span>
+<span class="line"><span>kubectl -n kube-system exec $P -- kube-proxy --help 2>&#x26;1 | grep -c -- '--ipvs-'</span></span>
+<span class="line"><span>kubectl -n kube-system exec $P -- kube-proxy --help 2>&#x26;1 | grep -o -- '--ipvs-[a-z-]*' | sort -u</span></span>
+<span class="line"><span>kubectl -n kube-system exec $P -- kube-proxy --help 2>&#x26;1 | grep -c -- '--cleanup-ipvs'</span></span>
+<span class="line"><span>kubectl -n kube-system exec $P -- kube-proxy --help 2>&#x26;1 | grep -A2 -- '--cleanup '</span></span>
+<span class="line"><span>kubectl -n kube-system exec $P -- kube-proxy --help 2>&#x26;1 | grep -c 'KubeProxyIPVS'</span></span></code></pre>
+</li>
+<li>
+<p>Prepare the node, and count how many of the post’s five kernel modules the kernel still answers
+to. Do this on <strong>both</strong> nodes; kube-proxy runs on both and a mode change applies to both:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo apt-get update &#x26;&#x26; sudo apt-get install -y ipvsadm ipset</span></span>
+<span class="line"><span>for m in ip_vs ip_vs_rr ip_vs_wrr ip_vs_sh nf_conntrack_ipv4; do</span></span>
+<span class="line"><span>  printf '%-18s ' "$m"; sudo modprobe $m 2>&#x26;1 &#x26;&#x26; echo ok || true</span></span>
+<span class="line"><span>done</span></span>
+<span class="line"><span>lsmod | grep -c '^ip_vs'</span></span>
+<span class="line"><span>sudo sysctl net.ipv4.vs.conn_reuse_mode</span></span></code></pre>
+</li>
+<li>
+<p>Switch the mode. kube-proxy reads a ConfigMap, so this is an edit and a restart rather than a
+flag, which is itself the answer to the post’s <code>KUBE_PROXY_MODE</code> instruction:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl -n kube-system get cm kube-proxy -o jsonpath='{.data.config\.conf}' | grep -E '^mode:|^ipvs:' -A 9</span></span>
+<span class="line"><span>kubectl -n kube-system get cm kube-proxy -o yaml > /tmp/kp-orig.yaml</span></span>
+<span class="line"><span>sed -i '/resourceVersion:/d' /tmp/kp-orig.yaml</span></span>
+<span class="line"><span>cp /tmp/kp-orig.yaml /tmp/kp-ipvs.yaml</span></span>
+<span class="line"><span>sed -i 's/^\( *\)mode: ""$/\1mode: "ipvs"/; s/^\( *\)mode: iptables$/\1mode: ipvs/' /tmp/kp-ipvs.yaml</span></span>
+<span class="line"><span>grep -n 'mode:' /tmp/kp-ipvs.yaml</span></span>
+<span class="line"><span>kubectl -n kube-system replace -f /tmp/kp-ipvs.yaml</span></span>
+<span class="line"><span>kubectl -n kube-system rollout restart ds kube-proxy</span></span>
+<span class="line"><span>kubectl -n kube-system rollout status ds kube-proxy --timeout=90s</span></span>
+<span class="line"><span>kubectl -n kube-system logs -l k8s-app=kube-proxy --tail=20 | grep -i 'ipvs\|proxy mode\|Using'</span></span></code></pre>
+</li>
+<li>
+<p>Look for the interface the post’s first design section promises, and read its flags:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ip -o addr show kube-ipvs0</span></span>
+<span class="line"><span>ip -d link show kube-ipvs0</span></span></code></pre>
+</li>
+<li>
+<p>Create the post’s Service shape — Service port 3080 in front of a different container port,
+which is the mapping the post’s <code>Masq</code> claim rests on — and read the virtual
+server it produces. This is the post’s own worked example, on your own cluster:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl create deploy nginx-svc --image=nginx --replicas=2</span></span>
+<span class="line"><span>kubectl expose deploy nginx-svc --name=nginx-service --port=3080 --target-port=80</span></span>
+<span class="line"><span>kubectl get svc nginx-service -o wide</span></span>
+<span class="line"><span>kubectl get endpointslices -l kubernetes.io/service-name=nginx-service -o wide</span></span>
+<span class="line"><span>sudo ipvsadm -ln | grep -A3 "$(kubectl get svc nginx-service -o jsonpath='{.spec.clusterIP}')"</span></span></code></pre>
+</li>
+<li>
+<p>Test the two cardinality claims. <code>1:N</code> needs a Service with more than one IP, and <code>1:1</code> needs a
+replica count you change:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo ipvsadm -ln | grep -c '^TCP\|^UDP'</span></span>
+<span class="line"><span>kubectl patch svc nginx-service -p '{"spec":{"externalIPs":["10.10.10.199"]}}'</span></span>
+<span class="line"><span>sudo ipvsadm -ln | grep -c '^TCP\|^UDP'</span></span>
+<span class="line"><span>ip -o addr show kube-ipvs0 | wc -l</span></span>
+<span class="line"><span>kubectl scale deploy nginx-svc --replicas=4</span></span>
+<span class="line"><span>sudo ipvsadm -ln | grep -c '^  ->'</span></span></code></pre>
+</li>
+<li>
+<p>Port mapping and the <code>Masq</code> forwarding method — the post’s claim that only NAT mode supports it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo ipvsadm -ln | grep -B2 'Masq' | head -8</span></span>
+<span class="line"><span>sudo ipvsadm -ln --stats | head -6</span></span></code></pre>
+</li>
+<li>
+<p>Session affinity, first as the post shows it and then as the pin lets you change it — a thing
+the post’s flag-and-implementation framing had no way to offer:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl patch svc nginx-service -p '{"spec":{"sessionAffinity":"ClientIP"}}'</span></span>
+<span class="line"><span>sudo ipvsadm -ln | grep 'persistent'</span></span>
+<span class="line"><span>kubectl patch svc nginx-service -p '{"spec":{"sessionAffinityConfig":{"clientIP":{"timeoutSeconds":600}}}}'</span></span>
+<span class="line"><span>sudo ipvsadm -ln | grep 'persistent'</span></span>
+<span class="line"><span>kubectl explain service.spec.sessionAffinityConfig.clientIP.timeoutSeconds</span></span></code></pre>
+</li>
+<li>
+<p>The eleven-row table, checked. This is the post’s largest artifact and the pin says nothing
+about it, so the node is the only witness:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo ipset list -n | sort</span></span>
+<span class="line"><span>sudo ipset list -n | wc -l</span></span>
+<span class="line"><span>for s in KUBE-CLUSTER-IP KUBE-LOOP-BACK KUBE-EXTERNAL-IP KUBE-LOAD-BALANCER \</span></span>
+<span class="line"><span>         KUBE-LOAD-BALANCER-LOCAL KUBE-LOAD-BALANCER-FW KUBE-LOAD-BALANCER-SOURCE-CIDR \</span></span>
+<span class="line"><span>         KUBE-NODE-PORT-TCP KUBE-NODE-PORT-LOCAL-TCP KUBE-NODE-PORT-UDP \</span></span>
+<span class="line"><span>         KUBE-NODE-PORT-LOCAL-UDP; do</span></span>
+<span class="line"><span>  printf '%-32s %s\n' "$s" "$(sudo ipset list -n | grep -qx "$s" &#x26;&#x26; echo present || echo MISSING)"</span></span>
+<span class="line"><span>done</span></span>
+<span class="line"><span>sudo ipset list KUBE-CLUSTER-IP | tail -6</span></span></code></pre>
+</li>
+<li>
+<p>Change the scheduler, using a value the post’s list does not have, to confirm the pin’s longer
+list is the real one:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl -n kube-system get cm kube-proxy -o jsonpath='{.data.config\.conf}' | grep -A3 '^ipvs:'</span></span>
+<span class="line"><span> sed -i 's/^\( *\)scheduler: ""$/\1scheduler: "lblcr"/' /tmp/kp-ipvs.yaml</span></span>
+<span class="line"><span>grep -n 'scheduler:' /tmp/kp-ipvs.yaml</span></span>
+<span class="line"><span>kubectl -n kube-system replace -f /tmp/kp-ipvs.yaml</span></span>
+<span class="line"><span>kubectl -n kube-system rollout restart ds kube-proxy</span></span>
+<span class="line"><span>kubectl -n kube-system rollout status ds kube-proxy --timeout=90s</span></span>
+<span class="line"><span>sudo ipvsadm -ln | grep -E '^TCP|^UDP' | head -4</span></span></code></pre>
+</li>
+<li>
+<p>Look for the post’s forecast, and then for what the project shipped instead. Neither the
+annotation nor the field exists; the replacement is not on the Service at all:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl annotate svc nginx-service ipvs.kubernetes.io/scheduler=sed</span></span>
+<span class="line"><span>sudo ipvsadm -ln | grep -E '^TCP|^UDP' | head -4</span></span>
+<span class="line"><span>kubectl explain service.spec | grep -ci 'topologyKeys\|scheduler'</span></span>
+<span class="line"><span>kubectl explain service.spec.trafficDistribution</span></span>
+<span class="line"><span>kubectl get endpointslices -l kubernetes.io/service-name=nginx-service -o yaml | grep -A4 'hints:' || echo 'no hints on this slice'</span></span></code></pre>
+</li>
+<li>
+<p>The static-rule claim, measured as far as two nodes allow. Count first, then add Services, then
+count again — and read the numbers as a shape, not as a scale test:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo iptables-save | grep -c '^-A KUBE-'</span></span>
+<span class="line"><span>sudo ipvsadm -ln | grep -c '^TCP\|^UDP'</span></span>
+<span class="line"><span>for i in $(seq 1 20); do kubectl expose deploy nginx-svc --name=fan-$i --port=$((9000+i)) --target-port=80 >/dev/null; done</span></span>
+<span class="line"><span>kubectl get svc --no-headers | wc -l</span></span>
+<span class="line"><span>sudo iptables-save | grep -c '^-A KUBE-'</span></span>
+<span class="line"><span>sudo ipvsadm -ln | grep -c '^TCP\|^UDP'</span></span></code></pre>
+</li>
+<li>
+<p>The two-node payoff: a NodePort with <code>externalTrafficPolicy: Local</code>, which is what four of the
+post’s eleven sets exist for. Run the <code>ipset</code> half on the <strong>worker</strong> as well as the
+control-plane node:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl patch svc nginx-service -p '{"spec":{"type":"NodePort","externalTrafficPolicy":"Local"}}'</span></span>
+<span class="line"><span>kubectl get svc nginx-service -o jsonpath='{.spec.ports[0].nodePort}{"\n"}'</span></span>
+<span class="line"><span>sudo ipset list KUBE-NODE-PORT-LOCAL-TCP | tail -4</span></span>
+<span class="line"><span>sudo ipset list KUBE-NODE-PORT-TCP | tail -4</span></span>
+<span class="line"><span>kubectl get pod -l app=nginx-svc -o wide</span></span></code></pre>
+</li>
+<li>
+<p>Put the cluster back, and watch what the post’s <code>--cleanup-ipvs</code> successor does and does not
+remove:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl -n kube-system replace -f /tmp/kp-orig.yaml</span></span>
+<span class="line"><span>kubectl -n kube-system rollout restart ds kube-proxy</span></span>
+<span class="line"><span>kubectl -n kube-system rollout status ds kube-proxy --timeout=90s</span></span>
+<span class="line"><span>sudo ipvsadm -ln | head -5</span></span>
+<span class="line"><span>ip -o addr show kube-ipvs0 || echo 'kube-ipvs0 gone'</span></span>
+<span class="line"><span>sudo ipset list -n | grep -c '^KUBE-'</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 is the gate on everything else. Below v1.40 the mode is deprecated and still on by default,
+and steps 4 through 14 run as written. At v1.40 or above, step 4’s rollout will report the mode
+falling back and the logs will say so; add <code>KubeProxyIPVS=true</code> to the ConfigMap’s
+<code>featureGates:</code> and note that you found the gate’s name in prose and not in step 2’s output. At
+v1.43 or above, stop after step 3 and read the rest as archaeology — which is the honest outcome
+and worth recording, because the census row for this post was written against a pin where the mode
+still ran.</p>
+<p>Step 2 should print <strong>eight</strong> <code>--ipvs-*</code> flags where the post documents four, and the four extras
+are <code>--ipvs-strict-arp</code>, <code>--ipvs-tcp-timeout</code>, <code>--ipvs-tcpfin-timeout</code> and <code>--ipvs-udp-timeout</code>.
+<code>--cleanup-ipvs</code> counts <strong>zero</strong>; <code>--cleanup</code> is there instead, and its help text names iptables
+and ipvs together. The <code>KubeProxyIPVS</code> count is the one to sit with: <strong>zero</strong>, in the complete gate
+list of the binary the docs tell you to set it on.</p>
+<p>Step 3 is where the post’s kernel-module list stops matching the kernel. <code>ip_vs</code>, <code>ip_vs_rr</code>,
+<code>ip_vs_wrr</code> and <code>ip_vs_sh</code> load. <code>nf_conntrack_ipv4</code> is the interesting one — modern kernels do not
+carry it under that name, so expect <code>modprobe</code> to fail on the fifth of five, and expect
+<code>lsmod | grep -c '^ip_vs'</code> to be non-zero anyway. The post’s prerequisite list is 80% correct and
+the failing 20% does not stop the mode working, which is why nobody noticed. <code>conn_reuse_mode</code>
+prints a value, and it is the sysctl that <code>kernel-version-requirements.md:39</code> files under pod
+sysctls in the safe set while <code>sysctl-cluster.md:74-87</code> does not list it.</p>
+<p>Step 4’s logs are the confirmation that the mode changed; grep for the line naming the proxier. If
+the rollout wedges, the usual cause is the <code>sed</code> having missed the <code>mode:</code> line’s indentation, so
+check step 4’s <code>grep -n 'mode:'</code> output before restarting — and <code>/tmp/kp-orig.yaml</code>
+is your way back, and step 15 uses it.</p>
+<p>Step 5 is the post’s screenshot, eight years later. <code>kube-ipvs0</code> exists, carries <code>NOARP</code>, and is
+<code>state DOWN</code> with no route through it — the post’s <code>&#x3C;BROADCAST,NOARP> ... state DOWN</code> is still
+exactly what you see, and <code>ip -o addr show</code> lists one address per Service IP on the node. This is
+the single fact in the post that the pin names only once, inside <code>strictARP</code>’s description.</p>
+<p>Step 6 gives you the post’s <code>TCP &#x3C;clusterIP>:3080 rr</code> with two real servers on port 80. The
+<code>endpointslices</code> line is the correction to the post’s vocabulary: the object behind the <code>1:1</code> rule
+is an EndpointSlice, and <code>Endpoints</code> is deprecated from v1.33.</p>
+<p>Step 7 is the <code>1:N</code> and <code>1:1</code> rules, measured. Adding an external IP takes the virtual-server count
+up by one and the <code>kube-ipvs0</code> address count up by one, because the post’s rule is per Service <em>IP</em>
+and not per Service. Scaling to four replicas takes the real-server count to four. Both rules hold.</p>
+<p>Step 8 prints <code>Masq</code> against every real server, which is the post’s NAT-mode claim: 3080 in front
+of 80 is only possible because the forwarding method rewrites the port.</p>
+<p>Step 9 first prints <code>persistent 10800</code> — the post’s 180 minutes, unchanged — and then <code>persistent 600</code>, which the post could not have shown you, because in 2018 the timeout was a property of the
+proxier and now it is a field on the Service. Read <code>kubectl explain</code>’s default line and note that
+10800 is documented at the API rather than in the IPVS reference.</p>
+<p>Step 10 is the payoff of the whole exercise. Expect most of the eleven names to be <strong>MISSING</strong> and
+expect a longer list of sets that the post does not name — the set naming and partitioning were
+reworked, and the pin records none of it, so the diff between the post’s table and <code>ipset list -n</code>
+is a fact that exists only on your node. Write down the two counts. <code>KUBE-CLUSTER-IP</code> should be
+present and its members should be your Service IP-and-port pairs, which is the one row of the
+eleven you can confirm against the post’s <code>usage</code> column.</p>
+<p>Step 11 should show the scheduler change taking effect in the third column of <code>ipvsadm</code>’s output,
+with <code>lblcr</code> — a value the post’s six-item list does not contain and the pin’s eleven-item list
+does. If your build rejects it, that is worth recording too: it would mean the pin’s list is ahead
+of the binary, which is the reverse of the usual direction.</p>
+<p>Step 12 is the post’s forecast, answered. The annotation is accepted — annotations always are —
+and the scheduler does not change, which is the whole lesson: an annotation that applies cleanly
+and does nothing. <code>kubectl explain service.spec</code> has no <code>topologyKeys</code> and no scheduler field.
+<code>trafficDistribution</code> is the field that does exist, and the <code>hints:</code> grep on the EndpointSlice
+shows where the topology decision actually landed: computed by the control plane and written into
+the slice, not declared by whoever wrote the Service. That is <code>ServiceTopology</code> deprecated at alpha
+and <code>TopologyAwareHints</code> locked on, seen from the cluster instead of from the ladder.</p>
+<p>Step 13 will not settle the post’s thesis and should not be read as if it might. What it does show
+is the shape: adding twenty ClusterIP Services takes the virtual-server count up by twenty, while
+the <code>KUBE-</code> iptables rule count moves by a small constant or not at all. That is the post’s
+“the number of iptables rules is static” — visible in the direction of the claim if not at the
+magnitude that made it worth writing.</p>
+<p>Step 14 needs both nodes to be interesting. <code>KUBE-NODE-PORT-LOCAL-TCP</code> should carry the node port
+only where a backing Pod is actually running, and <code>KUBE-NODE-PORT-TCP</code> should carry it on both. If
+your build has renamed these — likely, given step 10 — find the successor by name in
+<code>ipset list -n</code> and compare members. The four <code>-LOCAL-</code> rows in the post’s table are the only part
+of it that a single-node cluster cannot test at all.</p>
+<p>Step 15 closes the loop on <code>--cleanup-ipvs</code>. Reverting the ConfigMap and restarting is enough to
+put the cluster back on iptables, but expect <code>kube-ipvs0</code> and at least some <code>KUBE-</code> ipsets to
+<strong>still be there</strong> afterwards: kube-proxy does not tear down the previous mode’s artifacts on a
+mode switch, which is precisely the problem <code>--cleanup</code> exists for and precisely why
+<code>kubeadm reset</code> warns that it “does not clean any iptables, nftables or IPVS rules applied”
+(<code>kubeadm-reset.md:57</code>) and <code>create-cluster-kubeadm.md:487-491</code> tells you to run <code>ipvsadm -C</code> by
+hand. The post’s flag was renamed; the problem it names was not solved.</p>
+<p><strong>Read on</strong> — three questions the pinned tree can answer, and one it cannot.</p>
+<ol>
+<li><code>virtual-ips.md:223-240</code> says the <code>ipvs</code> backend “was never able to implement all of the edge
+cases of Kubernetes Service functionality correctly” without naming one. The ladder above offers
+three candidates in <code>EndpointSliceTerminatingCondition</code>, <code>ProxyTerminatingEndpoints</code> and
+<code>KubeProxyDrainingTerminatingNodes</code>. Read those three gate bodies against the <code>nftables</code>
+migration notes at <code>:312-367</code>, which list four behavioural differences by name, and ask why the
+mode being replaced gets an unnamed complaint while the mode replacing it gets an itemised list.</li>
+<li><code>kubeadm-init.md:242-250</code> answers “how do I enable IPVS with kubeadm” with a link to
+<code>pkg/proxy/ipvs/README.md</code> on the <code>master</code> branch. Compare that against how the same page
+answers the two questions either side of it (<code>:244-246</code>, <code>:252-256</code>), both of which point at
+versioned documentation pages, and ask what it means that the one question with a
+source-tree answer is the one about a deprecated mode.</li>
+<li>The eight fields of <code>KubeProxyIPVSConfiguration</code> at <code>kube-proxy-config.v1alpha1.md:893-976</code> are
+every one of them marked <code>[Required]</code>. Read that against <code>mode</code> at <code>:599-604</code>, also <code>[Required]</code>,
+and against a mode whose removal release is stated at <code>virtual-ips.md:214</code>, and ask what
+<code>[Required]</code> means in a generated config-API reference — a promise about your input, or an
+artifact of how the page was produced.</li>
+<li>The unanswerable one. Every design section in this post describes a mechanism that is still
+running on the node in step 5 and step 10 and is described in no current documentation. The
+pinned tree cannot tell you whether that is deliberate. There is no page saying “the ipset
+partitioning is an implementation detail and will not be documented”, and no page saying it was
+removed from the docs when the mode was deprecated; the sets are simply not mentioned, in a
+reference that documents eight flags for configuring the mode they belong to. So the question
+that cannot be settled from the archive is whether the explanation was ever <em>meant</em> to be
+documentation. If the design sections were always taken — the post’s own framing is “a deep
+dive”, not a reference — as a one-time account of a decision, then nothing went wrong here and
+the blog is doing the job the docs never claimed. If they were the only account and everyone
+assumed the reference would pick them up, then a maintained task page is standing on a 2018 blog
+post because of an omission nobody noticed for eight years. <code>nodelocaldns.md:117-118</code> is
+evidence for the second reading and not proof of it, and this exercise cannot get further than
+that.</li>
+</ol>
+<p>Sibling exercises worth reading first, both backward. The gates that carried this mode, the values
+<code>--proxy-mode</code> accepts, and the argument about why a slower default outlasted a faster option are
+all in the 1.1 release-announcement exercise
+(<a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/"><code>../2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community.md</code></a>),
+which is the other half of this post and should be read as one piece with it. And the pattern in
+which a prose page instructs you to set a feature gate that the component’s own reference does not
+list turns up first, in the same year, in the CSI beta exercise
+(<a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/"><code>02-container-storage-interface-beta.md</code></a>) — two
+independent instances thirteen weeks apart in 2018 is enough to call it a class rather than a typo.</p>
+<p><strong>Teardown</strong> — the ConfigMap is the thing that must go back; everything else is objects and node
+state:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl -n kube-system get cm kube-proxy -o jsonpath='{.data.config\.conf}' | grep '^mode:'</span></span>
+<span class="line"><span>kubectl delete svc nginx-service $(kubectl get svc -o name | grep 'fan-') --ignore-not-found</span></span>
+<span class="line"><span>kubectl delete deploy nginx-svc --ignore-not-found</span></span>
+<span class="line"><span>sudo ipvsadm -C</span></span>
+<span class="line"><span>sudo ipset list -n | grep '^KUBE-' | xargs -r -n1 sudo ipset destroy</span></span>
+<span class="line"><span>sudo ip link delete kube-ipvs0 2>/dev/null || true</span></span>
+<span class="line"><span>rm -f /tmp/kp-orig.yaml /tmp/kp-ipvs.yaml</span></span></code></pre>
+<p>Run the <code>mode:</code> check <strong>first</strong> and confirm it does not say <code>ipvs</code> before you delete anything: if
+step 15 did not take, the three node-level commands will be fighting a running proxier that
+recreates what you remove, and the loop will look like it failed when it is working. The last three
+commands are the manual <code>--cleanup</code> the pin tells you to perform by hand, and they need running on
+<strong>both</strong> nodes. Then
+<a href="/k8s-academy/strands/lab-topologies/#teardown">tear the topology down</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

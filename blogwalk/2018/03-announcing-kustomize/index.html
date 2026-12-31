@@ -1,0 +1,543 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2018/" style="color:inherit">2018</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/" class>The manifest at the centre of this post cannot be pasted at all</a></li><li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/" class>Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed</a></li><li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/" class="on">Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm</a></li><li><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/" class>The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it</a></li><li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/" class>The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago</a></li><li><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/" class>The advice in this post is still the project&#39;s advice and the post can no longer be followed: four of its nine links into kubernetes.io are broken, nothing in the pinned tree redirects any of them, two of the dead paths survive nowhere in the whole checkout except inside this post, and the pin&#39;s own removal reference still says in the future tense that the object at the centre of it will be removed</a></li><li><a href="/k8s-academy/blogwalk/2018/07-health-checking-grpc/" class>The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost</a></li><li><a href="/k8s-academy/blogwalk/2018/08-volume-snapshot-alpha/" class>The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create</a></li><li><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/" class>The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2018/03-announcing-kustomize.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm</h1></div><div class="prose"><p><a id="announcing-kustomize"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2018/05/29/announcing-kustomize/">Introducing kustomize; Template-free Configuration Customization for Kubernetes</a>,
+2018-05-29, by Jeff Regan and Phil Wittrock, both then at Google. It names no Kubernetes release,
+because the thing it announces does not ship in one: kustomize is a client-side program, and at the
+time of writing it was not part of kubectl.</p>
+<p><strong>As written</strong> — an argument in three moves and four code fences, announcing a tool by first
+describing the problem it refuses to solve with templates.</p>
+<p>The scenario is concrete: <em>“Somewhere on the internet you find someone’s Kubernetes configuration
+for a content management system … Then, in some corner of your own company you find a configuration
+for a database to back that CMS.”</em> You want both, with your own labels, your own CPU and memory
+values, your own replica count, and <em>“multiple variants of the entire configuration: a small
+variant (in terms of computing resources used) devoted to testing and experimentation, and a much
+larger variant devoted to serving outside users in production.”</em></p>
+<p>Then the framing that gives the post its title. Copying is one answer and a bad one: <em>“As with code,
+severing the connection to the source material makes it difficult to benefit from ongoing
+improvements to the source material.”</em> Templating is the other, and the post’s objection to it is
+worth having in full, because it is the claim the pinned tree can be read against:</p>
+<blockquote>
+<p>Another approach to reuse is to express the source material as a parameterized template. A tool
+processes the template—executing any embedded scripting and replacing parameters with desired
+values—to generate the configuration. Reuse comes from using different sets of values with the
+same template. The challenge here is that the templates and value files are not specifications of
+Kubernetes API resources. They are, necessarily, a new thing, a new language, that wraps the
+Kubernetes API.</p>
+</blockquote>
+<p>And the cost of that new language: <em>“almost every specification that you can include in a YAML file
+becomes a parameter that needs a value. As a result, the value sets get large … This defeats one of
+the goals of reuse—keeping the differences between the variants small in size and easy to understand
+in the absence of a full resource declaration.”</em></p>
+<p>The alternative is a file. <em>“Compare that to <strong>kustomize</strong>, where the tool’s behavior is determined
+by declarative specifications expressed in a file called <code>kustomization.yaml</code>. The <strong>kustomize</strong>
+program reads the file and the Kubernetes API resource files it references, then emits complete
+resources to standard output. This text output can be further processed by other tools, or streamed
+directly to <strong>kubectl</strong> for application to a cluster.”</em></p>
+<p>The first fence is the smallest possible kustomization file:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>   commonLabels:</span></span>
+<span class="line"><span>     app: hello</span></span>
+<span class="line"><span>   resources:</span></span>
+<span class="line"><span>   - deployment.yaml</span></span>
+<span class="line"><span>   - configMap.yaml</span></span>
+<span class="line"><span>   - service.yaml</span></span></code></pre>
+<p>Run <code>kustomize build</code> beside it and <em>“emits a YAML stream that includes the three given resources,
+and adds a common label <code>app: hello</code> to each resource.”</em> The post adds that <em>“you can use a
+<em>commonAnnotations</em> field to add an annotation to all resources, and a <em>namePrefix</em> field to add a
+common prefix to all resource names”</em>, and calls this <em>“trivial yet common customization … just the
+beginning.”</em></p>
+<p>The second move is bases and overlays: <em>“The base declares things that the variants share in common
+(both resources and a common customization of those resources), and the overlays declare the
+differences.”</em> The layout is drawn as a tree:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>   someapp/</span></span>
+<span class="line"><span>   ├── base/</span></span>
+<span class="line"><span>   │   ├── kustomization.yaml</span></span>
+<span class="line"><span>   │   ├── deployment.yaml</span></span>
+<span class="line"><span>   │   ├── configMap.yaml</span></span>
+<span class="line"><span>   │   └── service.yaml</span></span>
+<span class="line"><span>   └── overlays/</span></span>
+<span class="line"><span>      ├── production/</span></span>
+<span class="line"><span>      │   └── kustomization.yaml</span></span>
+<span class="line"><span>      │   ├── replica_count.yaml</span></span>
+<span class="line"><span>      └── staging/</span></span>
+<span class="line"><span>          ├── kustomization.yaml</span></span>
+<span class="line"><span>          └── cpu_count.yaml</span></span></code></pre>
+<p>with the production overlay’s kustomization file given as:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>   commonLabels:</span></span>
+<span class="line"><span>    env: production</span></span>
+<span class="line"><span>   bases:</span></span>
+<span class="line"><span>   - ../../base</span></span>
+<span class="line"><span>   patches:</span></span>
+<span class="line"><span>   - replica_count.yaml</span></span></code></pre>
+<p>and the patch itself as a partial Deployment carrying nothing but <code>replicas: 100</code>. The post’s
+defence of that shape is the sentence its whole argument rests on: <em>“The patch, being a partial
+deployment spec, has a clear context and purpose and can be validated even if it’s read in isolation
+from the remaining configuration. It’s not just a context free <em>{parameter name, value}</em> tuple.”</em></p>
+<p>It closes on the same claim, widened: <em>“With <strong>kustomize</strong>, you can manage an arbitrary number of
+distinctly customized Kubernetes configurations using only Kubernetes API resource files. Every
+artifact that <strong>kustomize</strong> uses is plain YAML and can be validated and processed as such.”</em> Then
+three invitations: try the hello world example, join the mailing list, open an issue.</p>
+<p><strong>As it runs now</strong> — the tool is inside kubectl, and the shape of both its input and its output has
+moved under the post’s feet.</p>
+<p><em>There are two kustomizes, and the pinned tree says so twice.</em>
+<code>kustomization.md:9-13</code> opens with <em>“<a href="%E2%80%A6">Kustomize</a> is a standalone tool to customize Kubernetes
+objects through a kustomization file. Since 1.14, kubectl also supports the management of Kubernetes
+objects using a kustomization file.”</em> And <code>management.md:79-82</code> files it as an external tool:
+<em>“Kustomize traverses a Kubernetes manifest to add, remove or update configuration options. It is
+available both as a standalone binary and as a native feature of kubectl.”</em> So the post’s <code>kustomize build</code> and the pin’s <code>kubectl kustomize</code> are two programs with two release cadences, and nothing in
+the pinned tree states which version of the first is compiled into the second. <code>kubectl version</code>
+does not report one; the only handle a learner has on the vendored build’s identity is its own flag
+list.</p>
+<p><em>The post’s smallest kustomization file is still the shape the docs use, including what it leaves
+out.</em> No pinned example of a kustomization file carries an <code>apiVersion</code> or a <code>kind</code>:
+<code>kustomize.config.k8s.io</code> has zero occurrences in the whole pinned tree. Every example is a bare
+mapping of fields, exactly as the post prints it.</p>
+<p><em>The post’s first field is documented in one place and used in none.</em> <code>commonLabels</code> appears exactly
+once in the pinned tree outside this post: as a row in the Kustomize Feature List at
+<code>kustomization.md:1026</code>, typed <code>map[string]string</code>, described as <em>“labels to add to all resources and
+selectors”</em>. It appears in no example. What the examples use instead is a different field with a
+different shape — <code>kustomization.md:433-436</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>labels:</span></span>
+<span class="line"><span>  - pairs:</span></span>
+<span class="line"><span>      app: bingo</span></span>
+<span class="line"><span>    includeSelectors: true</span></span></code></pre>
+<p>That is a list of objects. The same page’s feature list types <code>labels</code> as <code>map[string]string</code>
+(<code>:1032</code>) and describes it as <em>“Add labels without automatically injecting corresponding
+selectors”</em> — which is the opposite of what <code>includeSelectors: true</code> asks for. One page, one field,
+two incompatible descriptions and a worked example that matches neither. Cite both and say they
+disagree; the exercise settles it by building the file.</p>
+<p><em>The post’s second field survives in prose and has been dropped from every example.</em> <code>bases:</code>
+occurs exactly once in the whole pinned English tree, and that occurrence is this post. The
+documentation still describes the concept in the post’s words — an overlay is <em>“a directory with a
+<code>kustomization.yaml</code> that refers to other kustomization directories as its <code>bases</code>”</em>, and <em>“may
+refer to multiple <code>bases</code>”</em> (<code>kustomization.md:867-870</code>) — while every code example in that same
+section writes <code>resources: - ../base</code> instead (<code>:929-939</code>). The field name is in the prose, in the
+feature list at <code>:1024</code>, and in none of the code. Whether the vendored build still accepts it is a
+question for the cluster, not the page.</p>
+<p><em>And the post’s third field is the one that broke, in the least visible way available.</em> <code>patches</code> is
+still a field and still means patches. At the pin it is <em>“a list of patches applied in the order
+they are specified”</em>, and each entry is an object: <em>“The patch target selects resources by <code>group</code>,
+<code>version</code>, <code>kind</code>, <code>name</code>, <code>namespace</code>, <code>labelSelector</code> and <code>annotationSelector</code>”</em>
+(<code>kustomization.md:535-540</code>). The worked form is <code>:597-601</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>patches:</span></span>
+<span class="line"><span>  - path: increase_replicas.yaml</span></span>
+<span class="line"><span>  - path: set_memory.yaml</span></span></code></pre>
+<p>The post writes <code>patches:</code> with a list of bare filenames. Same field, same meaning, and a type that
+went from string to object under one name. That is a harder failure to spot than a removed field: a
+removed field gives you an unknown-field error naming the thing you should look up, whereas this
+one reports a type mismatch on a field that is still perfectly current.</p>
+<p><em>The feature list that would settle any of this is missing the two fields the page itself uses.</em> The
+Kustomize Feature List at <code>kustomization.md:1022-1040</code> has seventeen rows: <code>bases</code>,
+<code>commonAnnotations</code>, <code>commonLabels</code>, <code>configMapGenerator</code>, <code>configurations</code>, <code>crds</code>,
+<code>generatorOptions</code>, <code>images</code>, <code>labels</code>, <code>namePrefix</code>, <code>nameSuffix</code>, <code>patchesJson6902</code>,
+<code>patchesStrategicMerge</code>, <code>replacements</code>, <code>resources</code>, <code>secretGenerator</code>, <code>vars</code>. Neither <code>patches</code>
+nor <code>namespace</code> is among them, and the page uses both — <code>namespace: my-namespace</code> at <code>:430</code>,
+<code>patches</code> at <code>:599</code>. It lists <code>patchesStrategicMerge</code> (<code>:1036</code>) and <code>patchesJson6902</code> (<code>:1035</code>), the
+two fields whose
+work the page’s own Customizing section says is now done through <code>patches</code>. It lists <code>vars</code> (<code>:1040</code>) and
+<code>replacements</code> (<code>:1037</code>) side by side with no note that the second exists to replace the first. The one table
+in the pinned tree that inventories this file’s vocabulary describes a vocabulary the same page has
+stopped writing in.</p>
+<p><em>The post’s own starting example is still what kubectl offers, at its 2018 tag.</em> The post’s last
+paragraph says <em>“To get started, try the [hello world] example”</em>, linking
+<code>kubernetes-sigs/kustomize/blob/master/examples/helloWorld</code>. The pinned, auto-generated help for
+<code>kubectl kustomize</code> offers the same example, at a version (<code>kubectl_kustomize/_index.md:43</code>):</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>  # Build from github</span></span>
+<span class="line"><span>  kubectl kustomize https://github.com/kubernetes-sigs/kustomize.git/examples/helloWorld?ref=v1.0.6</span></span></code></pre>
+<p><code>ref=v1.0.6</code> is a tag contemporaneous with this post. It is embedded in the binary’s help text, so
+it is printable from the lab node, and it has outlived every field name the post used.</p>
+<p><em>The template-free tool has thirteen flags of its own and five of them are for Helm.</em>
+<code>kubectl_kustomize/_index.md:56-147</code> lists <code>--as-current-user</code>, <code>--enable-alpha-plugins</code>,
+<code>--enable-helm</code>, <code>-e/--env</code>, <code>--helm-api-versions</code>, <code>--helm-command</code> (default <code>"helm"</code>),
+<code>--helm-debug</code>, <code>--helm-kube-version</code>, <code>--load-restrictor</code> (default
+<code>"LoadRestrictionsRootOnly"</code>), <code>--mount</code>, <code>--network</code>, <code>--network-name</code>, and <code>-o/--output</code>. The
+post’s argument against templating is untouched as an argument — it is about what a template <em>is</em>,
+and nothing in the pinned tree contradicts it. What the flag list records is a concession about
+where configuration comes from: the tool defined against a template engine will now shell out to
+that engine, by name, as a documented option. And <code>management.md:71-82</code> puts the two of them
+adjacent, Helm first, under one heading for external tools.</p>
+<p><em>The closing claim — that everything is plain YAML for the API — now has four documented
+exceptions.</em> <code>kubectl kustomize</code>’s synopsis calls its output <em>“a set of KRM resources”</em>
+(<code>kubectl_kustomize/_index.md:27</code>), not Kubernetes API objects, and the pinned labels-and-annotations
+reference carries four annotations whose specification is the Kubernetes Resource Model Functions
+Specification and whose named consumer is this tool: <code>config.kubernetes.io/local-config</code> (<code>:321</code>),
+the reserved prefix <code>internal.config.kubernetes.io/*</code> (<code>:462</code>), <code>internal.config.kubernetes.io/path</code>
+(<code>:479</code>) and <code>internal.config.kubernetes.io/index</code> (<code>:497</code>). The first exists to say that an object
+is not for the cluster: <em>“This annotation is used in manifests to mark an object as local
+configuration that should not be submitted to the Kubernetes API … For example, Kustomize removes
+objects with this annotation from its final build output”</em> (<code>:329-340</code>). The other three are
+bookkeeping the orchestrator writes on the way in and strips on the way out — a file path and a
+document index, <em>“not persisted to the manifests on the filesystem”</em> (<code>:470-473</code>). The post says
+every artefact is plain YAML that can be validated and processed as such. Two of these annotations
+are documented as internal to a process, one marks YAML that must never reach the API server, and
+all four are in the Kubernetes reference rather than the tool’s.</p>
+<p><strong>The diff, and why</strong> — no feature gate governs any of this, so the diff has to be read from the
+tool and the prose rather than from a ladder.</p>
+<p><em>The post was wrong when published, in its picture rather than its code.</em> The directory tree at
+lines 163-177 is drawn with two defects. The production overlay’s children are given as
+<code>│   └── kustomization.yaml</code> followed by <code>│   ├── replica_count.yaml</code> — the last-child marker
+before the not-last-child marker, so the drawing closes the directory and then adds a file to it.
+And <code>overlays/</code> children are indented six columns where <code>base/</code> children are indented seven. The
+files are the right files in the right directories; the picture of them cannot be produced by any
+tree-drawing program. Unlike the unpasteable fences elsewhere in this year, this one costs you
+nothing if you read it and everything if you trust it, because the one thing a beginner needs from
+that fence is which file sits where.</p>
+<p><em>The post is still right about YAML tolerating its own formatting.</em> All four of the post’s YAML and tree
+fences indent every top-level line by three columns. That is a valid block mapping in YAML, so the fences can
+be copied with their leading whitespace intact and still parse — the opposite of the 2018 admission
+post, whose fence carried a line-number gutter. Where a fence in this year’s archive is unusable, it
+is worth checking which kind of unusable it is before retyping it.</p>
+<p><em>The post broke where a field kept its name.</em> <code>patches:</code> taking a list of strings is the failure,
+and the post’s overlay is the only artefact here that cannot be built. Everything else in the post
+either still works or fails loudly. This one fails on a field that is current, documented and
+correctly spelled.</p>
+<p><em>The post’s field names were retired and its concepts were not.</em> <code>bases</code> and <code>commonLabels</code> both
+survive in the pinned feature list, both have replacements the same page prefers, and neither
+replacement is announced anywhere in the pinned tree as a replacement. There is no deprecation
+guide for this file — <code>reference/using-api/deprecation-guide.md</code> covers API versions, and a
+kustomization file is not an API object, so nothing in the tree is obliged to record when its
+vocabulary changes. This is the shape a client-side tool’s history takes: no gate, no served-until
+release, no removal note. The pinned page is the only record, and it disagrees with itself.</p>
+<p><em>And the argument was won, then quietly qualified.</em> Nothing in the pin contradicts the post’s case
+against templates. What the pin adds is <code>--enable-helm</code>, <code>--helm-command</code>, and a place in the docs
+next to Helm rather than opposite it. The tool’s premise held; its boundary did not.</p>
+<p><strong>No gate</strong> — kustomize is client-side, so no feature gate has ever governed it: of the 488 gate
+files in the pinned tree, none names kustomize or the Kubernetes Resource Model, and exactly one so
+much as mentions kubectl. The instruments this exercise reads instead are the vendored build’s own
+help text (<code>kubectl kustomize --help</code>, whose pinned form is
+<code>reference/kubectl/generated/kubectl_kustomize/_index.md</code>), the Kustomize Feature List at
+<code>tasks/manage-kubernetes-objects/kustomization.md:1022-1040</code>, and the exit status and stderr of
+<code>kubectl kustomize</code> itself. Where a gate would have given a release number, this exercise can only
+give a behaviour, so it measures it.</p>
+<p>That one gate is worth having, because it is about the post’s closing promise rather than about the
+tool. <code>ServerSideFieldValidation</code>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.23 – v1.24</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.25 – v1.26</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.27 – v1.31</td>
+</tr>
+</tbody>
+</table>
+<p>The file declares <code>removed: true</code>, and its body is the only place in 488 gate files where kubectl
+appears: <em>“Enables server-side field validation. This means the validation of resource schema is
+performed at the API server side rather than the client side (for example, the <code>kubectl create</code> or
+<code>kubectl apply</code> command line).”</em> The post says every artefact kustomize uses <em>“can be validated and
+processed as such”</em>. Between v1.23 and v1.27 the place that validation happens moved off the machine
+holding the files and onto the API server — so the claim survived and the thing doing the checking
+changed hands. That is checkable from the lab node, and step 13 checks it.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>: one node at <code>10.10.10.180</code>. Almost
+everything here happens before a request is sent: <code>kubectl kustomize</code> reads files and writes YAML to
+stdout, and needs no cluster at all. The single node exists for the four steps that apply the output
+and read it back. Bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, then
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline</a>, then
+<code>ssh zain@10.10.10.180</code>.</p>
+<p>Say plainly what this cannot show. The standalone <code>kustomize</code> binary is not part of a Kubernetes
+install, so unless you fetch it yourself only one of the two kustomizes is on this node — and the
+exercise is honest about which findings are therefore about kubectl’s copy rather than about
+kustomize.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Read the vendored build’s own account of itself.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl kustomize --help</span></span>
+<span class="line"><span>kubectl kustomize --help | grep -ci helm</span></span>
+<span class="line"><span>kubectl version --client</span></span></code></pre>
+<p>Count the flags that are not inherited from kubectl’s global set. Find the example that builds
+from GitHub and read the <code>ref=</code> on the end of it. Note whether <code>kubectl version</code> tells you which
+kustomize this is.</p>
+</li>
+<li>
+<p>Build the post’s first example, verbatim, three-space indentation and all.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>mkdir -p ~/kz/hello &#x26;&#x26; cd ~/kz/hello</span></span>
+<span class="line"><span>cat > kustomization.yaml &#x3C;&#x3C;'YAML'</span></span>
+<span class="line"><span>commonLabels:</span></span>
+<span class="line"><span>  app: hello</span></span>
+<span class="line"><span>resources:</span></span>
+<span class="line"><span>- deployment.yaml</span></span>
+<span class="line"><span>- configMap.yaml</span></span>
+<span class="line"><span>- service.yaml</span></span>
+<span class="line"><span>YAML</span></span></code></pre>
+<p>Write the three resources it names — any valid Deployment, ConfigMap and Service, all called
+<code>hello</code> — then:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl kustomize . ; echo "exit=$?"</span></span>
+<span class="line"><span>kubectl kustomize . 2>/dev/null | grep -c 'app: hello'</span></span></code></pre>
+<p>Note whether <code>commonLabels</code> is accepted, whether anything is printed on stderr, and how many
+places the label lands — in particular whether it reaches the Deployment’s <code>spec.selector</code> and
+the Service’s <code>spec.selector</code>.</p>
+</li>
+<li>
+<p>Now write the same intent in the field the pinned page’s example uses.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>cd ~/kz &#x26;&#x26; cp -r hello labels &#x26;&#x26; cd labels</span></span>
+<span class="line"><span>cat > kustomization.yaml &#x3C;&#x3C;'YAML'</span></span>
+<span class="line"><span>labels:</span></span>
+<span class="line"><span>  - pairs:</span></span>
+<span class="line"><span>      app: hello</span></span>
+<span class="line"><span>    includeSelectors: true</span></span>
+<span class="line"><span>resources:</span></span>
+<span class="line"><span>- deployment.yaml</span></span>
+<span class="line"><span>- configMap.yaml</span></span>
+<span class="line"><span>- service.yaml</span></span>
+<span class="line"><span>YAML</span></span>
+<span class="line"><span>kubectl kustomize . > /tmp/new.yaml; echo "exit=$?"</span></span>
+<span class="line"><span>kubectl kustomize ../hello > /tmp/old.yaml</span></span>
+<span class="line"><span>diff /tmp/old.yaml /tmp/new.yaml &#x26;&#x26; echo IDENTICAL</span></span></code></pre>
+<p>Then set <code>includeSelectors: false</code> and diff again. One of these two runs tells you what
+<code>commonLabels</code> means in terms the feature list at <code>kustomization.md:1032</code> gets wrong.</p>
+</li>
+<li>
+<p>Build the post’s tree, exactly as the post draws it — which requires deciding what the drawing
+means.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>cd ~/kz</span></span>
+<span class="line"><span>mkdir -p someapp/base someapp/overlays/production someapp/overlays/staging</span></span></code></pre>
+<p>Put the three resources and a <code>kustomization.yaml</code> in <code>base/</code>, then write the production overlay
+the post gives:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>cat > someapp/overlays/production/kustomization.yaml &#x3C;&#x3C;'YAML'</span></span>
+<span class="line"><span>commonLabels:</span></span>
+<span class="line"><span> env: production</span></span>
+<span class="line"><span>bases:</span></span>
+<span class="line"><span>- ../../base</span></span>
+<span class="line"><span>patches:</span></span>
+<span class="line"><span>- replica_count.yaml</span></span>
+<span class="line"><span>YAML</span></span>
+<span class="line"><span>cat > someapp/overlays/production/replica_count.yaml &#x3C;&#x3C;'YAML'</span></span>
+<span class="line"><span>apiVersion: apps/v1</span></span>
+<span class="line"><span>kind: Deployment</span></span>
+<span class="line"><span>metadata:</span></span>
+<span class="line"><span>  name: the-deployment</span></span>
+<span class="line"><span>spec:</span></span>
+<span class="line"><span>  replicas: 100</span></span>
+<span class="line"><span>YAML</span></span></code></pre>
+<p>Give the base Deployment the name <code>the-deployment</code>, so the patch has something to match.</p>
+</li>
+<li>
+<p>Run the post’s own command and read the failure.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl kustomize someapp/overlays/production; echo "exit=$?"</span></span></code></pre>
+<p>Write down which field the error names and which one it does not. Before changing anything, say
+which of the overlay’s three fields you expect to be the problem.</p>
+</li>
+<li>
+<p>Fix one field at a time, so you learn which changes were actually required.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>cd ~/kz/someapp/overlays/production</span></span>
+<span class="line"><span>sed -i 's/^   - replica_count.yaml/   - path: replica_count.yaml/' kustomization.yaml</span></span>
+<span class="line"><span>kubectl kustomize .; echo "exit=$?"</span></span>
+<span class="line"><span>sed -i 's/^   bases:/   resources:/' kustomization.yaml</span></span>
+<span class="line"><span>kubectl kustomize .; echo "exit=$?"</span></span></code></pre>
+<p>Two edits, two builds. Report which single edit was sufficient, and whether the second changed
+the output at all.</p>
+</li>
+<li>
+<p>Check the load restriction the post could not have met or broken.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl kustomize . --load-restrictor LoadRestrictionsNone; echo "exit=$?"</span></span>
+<span class="line"><span>kubectl kustomize . --load-restrictor LoadRestrictionsRootOnly; echo "exit=$?"</span></span></code></pre>
+<p>The overlay reaches out of its own directory with <code>../../base</code>. Find out whether the default
+restriction minds, and if it does, what the message says.</p>
+</li>
+<li>
+<p>Now use the cluster. Apply the fixed overlay through the four subcommands that take <code>-k</code>.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl apply -k .</span></span>
+<span class="line"><span>kubectl get -k . -o custom-columns=KIND:.kind,NAME:.metadata.name,REPLICAS:.spec.replicas</span></span>
+<span class="line"><span>kubectl diff -k . ; echo "diff exit=$?"</span></span></code></pre>
+<p>Then edit <code>replica_count.yaml</code> to <code>replicas: 3</code>, run <code>kubectl diff -k .</code> again, and read what it
+prints before applying. This is the post’s <em>“streamed directly to kubectl”</em> sentence, ten years
+on and with four verbs instead of a pipe.</p>
+</li>
+<li>
+<p>Mark one of the base resources as not-for-the-cluster and rebuild.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>cd ~/kz/someapp/base</span></span>
+<span class="line"><span>kubectl annotate --local -f configMap.yaml --dry-run=client \</span></span>
+<span class="line"><span>  config.kubernetes.io/local-config=true -o yaml > configMap.yaml.new</span></span>
+<span class="line"><span>mv configMap.yaml.new configMap.yaml</span></span>
+<span class="line"><span>cd ../overlays/production</span></span>
+<span class="line"><span>kubectl kustomize . | grep -c 'kind: ConfigMap'</span></span>
+<span class="line"><span>kubectl kustomize . | grep -c 'local-config'</span></span></code></pre>
+<p><code>labels-annotations-taints/_index.md:339-340</code> says Kustomize <em>“removes objects with this
+annotation from its final build output”</em>. Confirm it, then say what that does to the post’s claim
+that every artefact is plain YAML for the API.</p>
+</li>
+<li>
+<p>Look for the internal annotations the same reference reserves.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl kustomize . | grep -c 'internal.config.kubernetes.io'</span></span>
+<span class="line"><span>kubectl kustomize . --output /tmp/out &#x26;&#x26; grep -rc 'internal.config' /tmp/out</span></span></code></pre>
+<p><code>:470-473</code> says these are set on the way in and removed on the way out. A count of zero is the
+documented behaviour, not an absence of the feature.</p>
+</li>
+<li>
+<p>Try the post’s own starting point, at the tag kubectl still recommends. This one needs outbound
+network from the node; skip it if the lab has none.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl kustomize 'https://github.com/kubernetes-sigs/kustomize.git/examples/helloWorld?ref=v1.0.6'; echo "exit=$?"</span></span></code></pre>
+<p>Whatever happens, it is a fact about the pinned help text at
+<code>kubectl_kustomize/_index.md:43</code> as much as about the example.</p>
+</li>
+<li>
+<p>If — and only if — you fetch the standalone binary yourself, run the second kustomize on the
+same directory and compare.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kustomize version</span></span>
+<span class="line"><span>kustomize build ~/kz/someapp/overlays/production > /tmp/standalone.yaml</span></span>
+<span class="line"><span>kubectl kustomize ~/kz/someapp/overlays/production > /tmp/vendored.yaml</span></span>
+<span class="line"><span>diff /tmp/standalone.yaml /tmp/vendored.yaml &#x26;&#x26; echo IDENTICAL</span></span></code></pre>
+<p>Also run both against the <em>unfixed</em> overlay from step 4 and compare the two error messages. Two
+programs, one file format, and the difference between them is the whole of this exercise’s
+title.</p>
+</li>
+<li>
+<p>Find out where the validation the post promises is now performed.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>cd ~/kz/someapp/overlays/production</span></span>
+<span class="line"><span>kubectl kustomize . | kubectl apply --dry-run=client -f - --validate=strict; echo "client exit=$?"</span></span>
+<span class="line"><span>kubectl kustomize . | kubectl apply --dry-run=server -f - ; echo "server exit=$?"</span></span></code></pre>
+<p>Then break the patch on purpose — add <code>replicasss: 3</code> beside <code>replicas:</code> in
+<code>replica_count.yaml</code> — rebuild, and send it through both dry runs again. One of the two tells you
+about the typo, and which one is the subject of the <code>ServerSideFieldValidation</code> ladder above.
+Undo the typo before moving on.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 — thirteen flags before the inherited block, of which <code>--enable-helm</code>, <code>--helm-api-versions</code>,
+<code>--helm-command</code>, <code>--helm-debug</code> and <code>--helm-kube-version</code> are five; <code>grep -ci helm</code> should return
+at least five. The GitHub example ends <code>?ref=v1.0.6</code>. <code>kubectl version --client</code> prints a client
+version and no kustomize version, so the vendored build stays anonymous.</p>
+<p>Step 2 — the build succeeds. <code>commonLabels</code> is still accepted by the vendored kustomize, and the
+label lands on more places than the objects’ <code>metadata.labels</code>: expect it in the Deployment’s
+<code>spec.selector.matchLabels</code> and <code>spec.template.metadata.labels</code> and in the Service’s
+<code>spec.selector</code> too, because the feature list’s own description of the field is <em>“labels to add to
+all resources and selectors”</em>. Whether anything is printed on stderr is the part worth recording
+rather than predicting; a deprecated field may warn, and the pinned tree gives no indication either
+way.</p>
+<p>Step 3 — <code>includeSelectors: true</code> should reproduce <code>commonLabels</code> exactly, so the first <code>diff</code>
+prints nothing and you see <code>IDENTICAL</code>. With <code>includeSelectors: false</code> the selectors keep the
+original label and only <code>metadata.labels</code> changes — which is the behaviour the feature list at
+<code>:1032</code> ascribes to <code>labels</code> unconditionally. So the table is right about the field’s default and
+wrong about its type, and the page’s example is right about both.</p>
+<p>Step 4 — nothing to expect but a decision: the post’s tree draws <code>replica_count.yaml</code> inside
+<code>production/</code> after closing the directory, and the only reading that produces a buildable tree is
+the one where it is a sibling of the overlay’s <code>kustomization.yaml</code>.</p>
+<p>Step 5 — a failure, exit non-zero, and the message is about <code>patches</code>, not about <code>bases</code> or
+<code>commonLabels</code>. Expect a type or unmarshalling error along the lines of a string being found where
+an object was wanted. Note that <code>bases</code> is not mentioned: it is the field with no examples in the
+whole pinned tree, and it is not the field that stops the build.</p>
+<p>Step 6 — the first edit alone is sufficient; the build succeeds after <code>- path:</code> and before <code>bases:</code>
+becomes <code>resources:</code>. The second edit changes the output not at all — same objects, same labels,
+same replica count — which is why the post’s overlay reads as though it should still work. One of
+its three fields is a synonym that still resolves, one is current, and one changed type.</p>
+<p>Step 7 — record both. The overlay’s <code>../../base</code> is above the directory named on the command line,
+so <code>LoadRestrictionsRootOnly</code> is the interesting one; if it refuses, the message names the flag and
+the path, and <code>LoadRestrictionsNone</code> accepts what the post wrote. Either answer is a fact about a
+restriction that did not exist when the post was published, applied by default to the example the
+post prints.</p>
+<p>Step 8 — <code>apply -k</code> creates the objects, <code>get -k</code> lists them with <code>replicas: 100</code>, and the first
+<code>kubectl diff -k</code> prints nothing and exits 0 because the cluster already matches. After the edit to
+<code>replicas: 3</code>, <code>diff -k</code> prints a unified diff of the Deployment showing <code>-  replicas: 100</code> and
+<code>+  replicas: 3</code>, and exits 1 — a non-zero exit meaning <em>there is a difference</em>, not <em>there was an
+error</em>.</p>
+<p>Step 9 — the ConfigMap count drops to zero and the <code>local-config</code> count is zero as well. The object
+is not in the output at all, so it is not in what <code>apply -k</code> would send. This is a documented,
+Kubernetes-reference-blessed way for a file in a kustomization to be YAML that is deliberately not
+for the API server.</p>
+<p>Step 10 — zero in both. The annotations exist during the build and are stripped before output, which
+is precisely why the post’s <em>“every artifact … is plain YAML”</em> claim is both still true of the files
+on disk and no longer true of the process that reads them.</p>
+<p>Step 11 — whatever it returns, the interesting half is the tag. A network-isolated lab gives a
+resolution or timeout error; a connected one either builds a 2018 example or fails on a repository
+that has moved. The pinned help text recommends it either way.</p>
+<p>Step 12 — for the fixed overlay, expect the two outputs to be identical or to differ only in field
+ordering, since both are building a file that uses only current fields. For the unfixed overlay the
+two error messages are the measurement: a standalone build several major versions ahead of kubectl’s
+copy is where the post’s <code>bases</code> and <code>commonLabels</code> are most likely to be refused rather than
+accepted, and that difference — same file, two programs, two answers — is the reason this exercise
+does not state which kustomize the post’s fields work in.</p>
+<p>Step 13 — the clean build passes both. With <code>replicasss</code> added, expect <code>--dry-run=server</code> to reject
+it, naming the unknown field, because the schema lives on the API server; <code>kubectl kustomize</code> itself
+builds it happily, since it is not schema-aware about a field it was told to patch in. Whether
+<code>--dry-run=client --validate=strict</code> also catches it is the measurement: <code>ServerSideFieldValidation</code>
+went stable at v1.27 and its file is marked removed, so on a v1.37 cluster the client is no longer
+the component the post’s <em>“can be validated”</em> sentence describes.</p>
+<p><strong>Read on</strong> — three questions the pinned tree can answer, and one it cannot.</p>
+<ol>
+<li>The Kustomize Feature List at <code>kustomization.md:1022-1040</code> omits <code>patches</code> and <code>namespace</code> while
+listing <code>patchesStrategicMerge</code>, <code>patchesJson6902</code> and <code>vars</code>. Compare it against the fields the
+same page’s own examples use — <code>:430</code>, <code>:433</code>, <code>:599</code>, <code>:675</code>, <code>:936</code> — and ask what a reader who
+trusts only the table would write.</li>
+<li><code>kubectl kustomize</code>’s synopsis at <code>kubectl_kustomize/_index.md:27</code> calls its output <em>“a set of
+KRM resources”</em> and its flags include <code>--enable-alpha-plugins</code>, <code>--mount</code>, <code>--network</code> and
+<code>--as-current-user</code> (<code>:56-140</code>). Read those four against
+<code>labels-annotations-taints/_index.md:462-478</code> and ask what a program that runs containers to
+transform manifests is, in the post’s own terms — a tool, or a new language.</li>
+<li><code>management.md:71-82</code> puts Helm and Kustomize in adjacent subsections under one heading. Read the
+post’s objection to templating against both entries and ask which of its two claims — that
+templates are a new language, and that value sets grow without bound — the pinned tree gives you
+any way to test.</li>
+<li>The unanswerable one. This post’s <code>bases</code> and <code>commonLabels</code> were superseded, and the pinned tree
+contains no record of when or why: there is no deprecation guide for a kustomization file, no
+feature gate to carry a stage, and no removed-in release to cite, because none of it is an API
+object. The prose at <code>:867-870</code> still teaches the post’s vocabulary while the examples beneath it
+have quietly changed. What cannot be recovered from the archive is whether a reader was ever told
+— whether the field was announced as replaced, or simply stopped appearing. Every other exercise
+in this year can date its diff to a release. This one can date nothing, and that is the finding:
+the parts of Kubernetes that live outside the API have no ladder, so their history is only as
+good as the page someone remembered to edit.</li>
+</ol>
+<p>Sibling exercises worth reading first, all backward. The case this post argues against has its own
+post from two years earlier
+(<a href="/k8s-academy/blogwalk/2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes/"><code>../2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes.md</code></a>),
+and reading the two together is the only way to see that the pinned docs now list them as
+neighbours. The problem both are answering was stated plainly in 2016
+(<a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/"><code>../2016/05-configuration-management-with-containers.md</code></a>).
+And the program that ended up carrying this tool inside it was already the subject of a post in 2015
+(<a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/"><code>../2015/09-some-things-you-didnt-know-about-kubectl.md</code></a>),
+written when <code>kubectl kustomize</code> was six years away.</p>
+<p><strong>Teardown</strong> — the cluster holds only what <code>apply -k</code> put there, and the rest is files:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl delete -k ~/kz/someapp/overlays/production --ignore-not-found</span></span>
+<span class="line"><span>kubectl get all -l env=production</span></span>
+<span class="line"><span>rm -rf ~/kz /tmp/old.yaml /tmp/new.yaml /tmp/out /tmp/standalone.yaml /tmp/vendored.yaml</span></span></code></pre>
+<p>The <code>get all</code> is worth running after the delete rather than before: the overlay’s <code>commonLabels</code>
+gave every object <code>env: production</code>, so one label selector confirms the whole build is gone. Then
+<a href="/k8s-academy/strands/lab-topologies/#teardown">tear the topology down</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

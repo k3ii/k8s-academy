@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>6. Chaos drill 0.C1 — OOMKilled while the host barely notices · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/00/" style="color:inherit">Phase 0 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/00/01-uts-namespace/" class data-key="lab-done-00-1"><span class="n">1</span><span>One flag, one thing hidden</span></a></li><li><a href="/k8s-academy/labs/00/02-pid-namespace-and-proc/" class data-key="lab-done-00-2"><span class="n">2</span><span>ps lies until you remount /proc</span></a></li><li><a href="/k8s-academy/labs/00/03-namespaces-are-inodes/" class data-key="lab-done-00-3"><span class="n">3</span><span>A namespace is a file you can point at</span></a></li><li><a href="/k8s-academy/labs/00/04-kill-pid-1/" class data-key="lab-done-00-4"><span class="n">4</span><span>Kill PID 1 and take the namespace with it</span></a></li><li><a href="/k8s-academy/labs/00/05-move-a-process-into-a-cgroup/" class data-key="lab-done-00-5"><span class="n">5</span><span>Membership is a write to a file</span></a></li><li><a href="/k8s-academy/labs/00/06-oom-inside-a-wall/" class="on" data-key="lab-done-00-6"><span class="n">6</span><span>Chaos drill 0.C1 — OOMKilled while the host barely notices</span></a></li><li><a href="/k8s-academy/labs/00/07-cpu-max-throttles/" class data-key="lab-done-00-7"><span class="n">7</span><span>CPU limits throttle; they never kill</span></a></li><li><a href="/k8s-academy/labs/00/08-exhaust-the-pid-limit/" class data-key="lab-done-00-8"><span class="n">8</span><span>Chaos drill 0.C3 — fork-bomb a wall you built</span></a></li><li><a href="/k8s-academy/labs/00/09-link-address-route/" class data-key="lab-done-00-9"><span class="n">9</span><span>Three things must be true before a ping crosses</span></a></li><li><a href="/k8s-academy/labs/00/10-a-bridge-for-three/" class data-key="lab-done-00-10"><span class="n">10</span><span>A bridge is what replaces N² cables</span></a></li><li><a href="/k8s-academy/labs/00/11-masquerade-out/" class data-key="lab-done-00-11"><span class="n">11</span><span>The namespace reaches the internet through one NAT rule</span></a></li><li><a href="/k8s-academy/labs/00/12-cut-a-link-then-slow-it/" class data-key="lab-done-00-12"><span class="n">12</span><span>Chaos drill 0.C2 — sever a link, then merely delay it</span></a></li><li><a href="/k8s-academy/labs/00/13-overlayfs-by-hand/" class data-key="lab-done-00-13"><span class="n">13</span><span>Predict which layer a write lands in</span></a></li><li><a href="/k8s-academy/labs/00/14-pivot-root-vs-chroot/" class data-key="lab-done-00-14"><span class="n">14</span><span>The old root has to become unreachable, not just unused</span></a></li><li><a href="/k8s-academy/labs/00/15-mount-propagation/" class data-key="lab-done-00-15"><span class="n">15</span><span>Predict whether a mount crosses the namespace boundary</span></a></li><li><a href="/k8s-academy/labs/00/16-fill-the-upper-layer/" class data-key="lab-done-00-16"><span class="n">16</span><span>Chaos drill 0.C4 — the writable layer fills</span></a></li><li><a href="/k8s-academy/labs/00/17-drop-a-capability/" class data-key="lab-done-00-17"><span class="n">17</span><span>Drop one capability, lose one syscall</span></a></li><li><a href="/k8s-academy/labs/00/18-seccomp-one-syscall/" class data-key="lab-done-00-18"><span class="n">18</span><span>A filter that kills on a syscall, not on a permission</span></a></li><li><a href="/k8s-academy/labs/00/19-the-privileged-delta/" class data-key="lab-done-00-19"><span class="n">19</span><span>Find one operation that only the privileged version can do</span></a></li><li><a href="/k8s-academy/labs/00/20-container-from-scratch/" class data-key="lab-done-00-20"><span class="n">20</span><span>A container with no container runtime</span></a></li><li><a href="/k8s-academy/labs/00/21-docker-flags-to-primitives/" class data-key="lab-done-00-21"><span class="n">21</span><span>Every container flag, mapped to the primitive it sets</span></a></li><li><a href="/k8s-academy/labs/00/22-find-your-container-in-config-json/" class data-key="lab-done-00-22"><span class="n">22</span><span>Find your script inside the OCI runtime spec</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 0.6</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/00/06-oom-inside-a-wall.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Chaos drill 0.C1 — OOMKilled while the host barely notices</h1></div><div class="prose"><p><a id="oom-inside-a-wall"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> how to drive a process to an OOMKill with <code>memory.max</code> alone, which counter in <code>memory.events</code> proves it, and why the host’s <code>free -m</code> hardly moves.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#bare"><code>bare</code></a> is still up, and you are root (<code>sudo -i</code>). You need the no-internal-processes rule from <a href="/k8s-academy/labs/00/05-move-a-process-into-a-cgroup/">lab 5</a>.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Every eviction conversation from <a href="/k8s-academy/phases/06-kubelet-node/">P6</a> onward rests on this lab.</strong> The guest has 2048MB, and the limit you’re about to set is 50MB, so the host has no reason to notice. The process dies against a wall you built, not against a real shortage. Then you swap <code>memory.max</code> for <code>memory.high</code> and watch the same process slow down instead of dying. That pair is the mechanism under Kubernetes’ request-versus-limit distinction.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-build-a-parent-and-a-leaf-and-delegate-memory">1. Build a parent and a leaf, and delegate memory<a class="hl" href="#1-build-a-parent-and-a-leaf-and-delegate-memory" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>First check that the root delegates <code>+memory</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/cgroup.subtree_control</span></span></code></pre>
+<p>systemd normally has it there already. If not, add it as in <a href="/k8s-academy/labs/00/05-move-a-process-into-a-cgroup/">lab 5</a>. Then:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/leaf</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> +memory</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/cgroup.subtree_control</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>both writes succeed, and <code>wall/leaf</code> now has a <code>memory.max</code> file.</p>
+</details>
+<p><strong>Why two directories:</strong> the no-internal-processes rule now bites for real. A cgroup that delegates a controller may not also hold processes. So the limit and the process need separate directories.</p>
+<h3 id="2-set-the-limit-on-the-parent">2. Set the limit on the parent<a class="hl" href="#2-set-the-limit-on-the-parent" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 50M</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/memory.max</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>cat /sys/fs/cgroup/wall/memory.max</code> reads <code>52428800</code>. The limit is on the <strong>parent</strong>. The process will sit in the leaf underneath it.</p>
+</details>
+<h3 id="3-record-a-baseline">3. Record a baseline<a class="hl" href="#3-record-a-baseline" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Before anything runs, write both of these down. You’ll compare against them later.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">free</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -m</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/memory.events</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>memory.events</code> lists its counters (<code>low</code>, <code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>), all at <code>0</code> in a fresh cgroup.</p>
+</details>
+<h3 id="4-move-a-dedicated-shell-into-the-leaf-then-allocate">4. Move a dedicated shell into the leaf, then allocate<a class="hl" href="#4-move-a-dedicated-shell-into-the-leaf-then-allocate" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Start a new shell and move <em>that</em>, not your login shell:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">bash</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> $$</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/leaf/cgroup.procs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "x = bytearray(200*1024*1024)"</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">    # or: tail /dev/zero</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the allocation is killed. The shell itself survives.</p>
+</details>
+<details class="admonition info">
+<summary>Why a dedicated shell, and why the leaf</summary>
+<ul>
+<li>Writing your PID into <code>wall</code> itself fails with <code>EBUSY</code>. You enabled a controller in its <code>subtree_control</code> in step 1, so it can no longer hold processes.</li>
+<li>Your login shell belongs to a systemd session scope (<code>cat /proc/$$/cgroup</code> shows <code>session-*.scope</code>), which systemd manages. A child shell in your own leaf is a cgroup systemd has no opinion about.</li>
+</ul>
+</details>
+<h3 id="5-find-the-evidence">5. Find the evidence<a class="hl" href="#5-find-the-evidence" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/memory.events</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">dmesg</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">dmesg</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'killed process'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">free</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -m</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li><code>oom_kill</code> went up by exactly one. <code>memory.events</code> is hierarchical, so the leaf’s kill shows up in <code>wall</code>.</li>
+<li><code>dmesg</code> names the process, its cgroup and the limit it hit. Look for <code>oom_memcg=/wall,task_memcg=/wall/leaf</code>.</li>
+<li><code>free -m</code> moved by a few tens of megabytes at most, compared with step 3.</li>
+</ul>
+<p><strong>Why:</strong> <code>oom_memcg</code> is the limit that killed, and <code>task_memcg</code> is the cgroup that held the process. They are different directories, which is the split you built in step 1. And 50MB was never a shortage for a 2048MB guest, so the host didn’t notice.</p>
+<h3 id="6-read-the-memory-counters-after-the-kill">6. Read the memory counters after the kill<a class="hl" href="#6-read-the-memory-counters-after-the-kill" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/memory.current</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/memory.peak</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>two numbers. <code>memory.current</code> is what the cgroup uses now. <code>memory.peak</code> is the highest it ever got, which is how close the process came to the limit before it died.</p>
+</details>
+<h3 id="7-swap-memorymax-for-memoryhigh">7. Swap <code>memory.max</code> for <code>memory.high</code><a class="hl" href="#7-swap-memorymax-for-memoryhigh" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> max</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/memory.max</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 50M</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/memory.high</span></span></code></pre>
+<p>Run the same allocation again from the dedicated shell, and watch what happens <em>differently</em>.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>nothing is killed. The process is throttled and the kernel reclaims memory from it. <code>high</code> goes up instead of <code>oom_kill</code>. The process crawls instead of dying.</p>
+</details>
+<p><strong>Why:</strong> <code>memory.high</code> is what makes “throttled but alive” a state that exists at all.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>The process died against a wall you built, not against a scarcity.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This is a <a href="/k8s-academy/phases/00-linux-primitives/#checklist">checklist item</a>, and <a href="/k8s-academy/phases/00-linux-primitives/#gate">the gate</a> names it explicitly. If you can’t produce it from memory, the phase is not finished.</p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The exact <code>memory.events</code> line before and after.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The <code>dmesg</code> line.</li>
+<li class="task-list-item"><input type="checkbox" disabled> One paragraph on why the host was unaffected.</li>
+</ul>
+<details class="admonition question">
+<summary>Check yourself</summary>
+<p>In the <code>dmesg</code> line, <code>oom_memcg</code> and <code>task_memcg</code> differ. Which one holds the limit, and which one held the process?</p>
+<details class="admonition success">
+<summary>Answer</summary>
+<p><code>oom_memcg=/wall</code> is the cgroup whose limit was hit. <code>task_memcg=/wall/leaf</code> is the cgroup the killed process lived in.</p>
+</details>
+</details>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><code>exit</code> the dedicated shell from step 4. Your login shell was never moved, so nothing of yours is left in the tree. Then remove the leaf first:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rmdir</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall/leaf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/wall</span></span></code></pre>
+<p><code>rmdir</code> fails while any process remains in a cgroup, and that is the check you want. Keep the guest up.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-00-6" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/00/05-move-a-process-into-a-cgroup/">← 5. Membership is a write to a file</a><a href="/k8s-academy/labs/00/07-cpu-max-throttles/">7. CPU limits throttle; they never kill →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

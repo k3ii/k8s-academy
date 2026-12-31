@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>1. A two-node cluster, stood up by hand · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/01/" style="color:inherit">Phase 1 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/01/01-provision-and-kubeadm-init/" class="on" data-key="lab-done-01-1"><span class="n">1</span><span>A two-node cluster, stood up by hand</span></a></li><li><a href="/k8s-academy/labs/01/02-what-kubeadm-generated/" class data-key="lab-done-01-2"><span class="n">2</span><span>The map of what kubeadm left on disk</span></a></li><li><a href="/k8s-academy/labs/01/03-static-pod-flags-vs-local-up/" class data-key="lab-done-01-3"><span class="n">3</span><span>Two control planes, one flag list</span></a></li><li><a href="/k8s-academy/labs/01/04-static-pod-blip/" class data-key="lab-done-01-4"><span class="n">4</span><span>Chaos drill 1.C4 — move the apiserver&#39;s manifest out of the directory</span></a></li><li><a href="/k8s-academy/labs/01/05-spec-status-ownership/" class data-key="lab-done-01-5"><span class="n">5</span><span>Who writes each half of an object</span></a></li><li><a href="/k8s-academy/labs/01/06-resourceversion-moves/" class data-key="lab-done-01-6"><span class="n">6</span><span>What a changed resourceVersion does and does not promise</span></a></li><li><a href="/k8s-academy/labs/01/07-stomp-the-status/" class data-key="lab-done-01-7"><span class="n">7</span><span>Write a lie into status and time the correction</span></a></li><li><a href="/k8s-academy/labs/01/08-rolling-update-predictions/" class data-key="lab-done-01-8"><span class="n">8</span><span>Predict the ReplicaSet counts at every step of a rollout</span></a></li><li><a href="/k8s-academy/labs/01/09-probes-three-kinds/" class data-key="lab-done-01-9"><span class="n">9</span><span>Three probes, three different consequences</span></a></li><li><a href="/k8s-academy/labs/01/10-config-as-env-and-volume/" class data-key="lab-done-01-10"><span class="n">10</span><span>The same ConfigMap, two ways in — and only one of them updates</span></a></li><li><a href="/k8s-academy/labs/01/11-drop-a-capability-in-a-manifest/" class data-key="lab-done-01-11"><span class="n">11</span><span>The P0 capability drop, as a manifest field</span></a></li><li><a href="/k8s-academy/labs/01/12-choose-the-workload-shape/" class data-key="lab-done-01-12"><span class="n">12</span><span>Five workload kinds, chosen by the property that forces the choice</span></a></li><li><a href="/k8s-academy/labs/01/13-delete-a-managed-pod/" class data-key="lab-done-01-13"><span class="n">13</span><span>Chaos drill 1.C1 — delete a pod that something is watching</span></a></li><li><a href="/k8s-academy/labs/01/14-four-ways-to-expose/" class data-key="lab-done-01-14"><span class="n">14</span><span>One Deployment, four exposures, four different components</span></a></li><li><a href="/k8s-academy/labs/01/15-endpointslice-drains/" class data-key="lab-done-01-15"><span class="n">15</span><span>Watch a readiness probe reach all the way to an endpoint list</span></a></li><li><a href="/k8s-academy/labs/01/16-dns-from-a-pod/" class data-key="lab-done-01-16"><span class="n">16</span><span>Why a short name costs extra DNS queries</span></a></li><li><a href="/k8s-academy/labs/01/17-break-the-endpoints/" class data-key="lab-done-01-17"><span class="n">17</span><span>Chaos drill 1.C2 — an empty endpoint list, diagnosed from describe alone</span></a></li><li><a href="/k8s-academy/labs/01/18-kustomize-base-and-overlays/" class data-key="lab-done-01-18"><span class="n">18</span><span>Two overlays over one base, with no templating language</span></a></li><li><a href="/k8s-academy/labs/01/19-author-a-helm-chart/" class data-key="lab-done-01-19"><span class="n">19</span><span>A chart with a subchart, a helper and a real conditional</span></a></li><li><a href="/k8s-academy/labs/01/20-helm-upgrade-and-release-state/" class data-key="lab-done-01-20"><span class="n">20</span><span>Find the release on the cluster and read it</span></a></li><li><a href="/k8s-academy/labs/01/21-helm-does-not-reconcile/" class data-key="lab-done-01-21"><span class="n">21</span><span>Delete something Helm created and watch nothing happen</span></a></li><li><a href="/k8s-academy/labs/01/22-botch-a-rollout-and-roll-back/" class data-key="lab-done-01-22"><span class="n">22</span><span>Chaos drill 1.C3 — wedge a rollout, then recover it</span></a></li><li><a href="/k8s-academy/labs/01/23-the-multi-service-app/" class data-key="lab-done-01-23"><span class="n">23</span><span>The capstone chart: three services, one helm install, reachable in a browser</span></a></li><li><a href="/k8s-academy/labs/01/24-the-incident-note/" class data-key="lab-done-01-24"><span class="n">24</span><span>The one-page incident note</span></a></li><li><a href="/k8s-academy/labs/01/25-the-go-primer-program/" class data-key="lab-done-01-25"><span class="n">25</span><span>One program that exercises every primer construct</span></a></li><li><a href="/k8s-academy/labs/01/26-ckad-drill-block/" class data-key="lab-done-01-26"><span class="n">26</span><span>The CKAD drill block, as a timed harness</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 1.1</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/01/01-provision-and-kubeadm-init.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>A two-node cluster, stood up by hand</h1></div><div class="prose"><p><a id="provision-and-kubeadm-init"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will build:</strong> a <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> cluster, made by hand with <code>kubeadm init</code>, <code>kubeadm join</code> and one CNI manifest. Both nodes reach <code>Ready</code>.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#bare"><code>bare</code></a> from Phase 0 is already gone. <a href="/k8s-academy/labs/00/22-find-your-container-in-config-json/">Lab 22 of Phase 0</a> destroyed it. This is the first lab in Phase 1, and the first one that costs RAM.</p>
+<p><strong>Keep it running:</strong> labs 2 to 23 all run on this cluster. Keep the full terminal transcript of steps 1 to 6, because <a href="/k8s-academy/labs/01/02-what-kubeadm-generated/">lab 2</a> needs it.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every later lab in this phase runs on this cluster, so you should know every piece of it. You install the runtime and <code>kubeadm</code> yourself, and you watch the node go from <code>NotReady</code> to <code>Ready</code>. That <code>NotReady</code> state is the most common “broken cluster” people meet, and it isn’t broken. You also see why the join line carries a CA hash: the cluster refuses a node that can’t prove which cluster it is talking to.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-provision-pair">1. Provision <code>pair</code><a class="hl" href="#1-provision-pair" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Follow <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a> with <code>topology=pair</code>. This page doesn’t repeat them. Two of them catch people on the first run:</p>
+<ul>
+<li><code>ssh hopper</code> is mandatory.</li>
+<li><code>just gate &#x3C;node></code> is not optional.</li>
+</ul>
+<details class="expect">
+<summary>Expect</summary>
+<p>two configured Debian guests, <code>.130</code> (control plane) and <code>.131</code> (worker).</p>
+</details>
+<h3 id="2-put-kubernetes-on-both-nodes-yourself">2. Put Kubernetes on both nodes yourself<a class="hl" href="#2-put-kubernetes-on-both-nodes-yourself" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><a href="/k8s-academy/strands/lab-topologies/#node-baseline">When the five steps finish, Kubernetes is not on the node</a>. There’s no container runtime and no <code>kubeadm</code>. Installing them is your job, not <code>factory</code>’s. This holds for every lab in this phase.</p>
+<p>Run <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the procedure in the strand</a> on <code>.130</code> and on <code>.131</code>, before anything below.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>on both nodes, <code>kubeadm version</code> prints a version and <code>sudo systemctl is-active containerd</code> prints <code>active</code>.</p>
+</details>
+<p>Three parts of that procedure are worth reading, not just pasting. Note which of the three you would have caught:</p>
+<ul>
+<li><strong>The containerd tarball fails loudly, and first.</strong> If you use <code>apt-get install -y containerd</code> instead, step 2 below prints a <code>RuntimeConfig</code> warning. One minor version later, step 2 refuses to run at all. Debian’s containerd is a dead end. <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">The strand has the whole story</a>.</li>
+<li><strong><code>SystemdCgroup = true</code> fails loudly, but late.</strong> Get it wrong and the kubelet reports the node as <code>NotReady</code>, naming the cgroup driver.</li>
+<li><strong>The CNI plugin directory used to fail silently. It no longer does.</strong> The old baseline pointed containerd at <code>/usr/lib/cni</code>, while the plugins sat in <code>/opt/cni/bin</code>. The node reached <code>Ready</code> before any pod could start. Upstream containerd and <code>kubernetes-cni</code> now agree on the directory, so you inherit the fix. Keep the lesson: a node’s own success signal can fire before the thing that matters works.</li>
+</ul>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-initialise-the-control-plane-on-130">1. Initialise the control plane on <code>.130</code><a class="hl" href="#1-initialise-the-control-plane-on-130" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Pull the images first, in their own command. Then run <code>init</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> images</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pull</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> init</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --pod-network-cidr=10.244.0.0/16</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --apiserver-advertise-address=10.10.10.130</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/kubeadm-init.log</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>init</code> completes and ends with instructions and a <code>kubeadm join</code> line.</p>
+</details>
+<p><strong>Why pull first:</strong> during the pull, <code>init</code> prints nothing between <code>This might take a minute or two</code> and the <code>[certs]</code> phase. Through a <code>tee</code>, that looks exactly like a hang, and you’ll want to press <code>Ctrl-C</code> while it’s working fine. <code>kubeadm</code> names the pull command itself, just before the silence starts.</p>
+<p><strong>Why <code>--pod-network-cidr</code> matters:</strong> Flannel reads the <code>podCIDR</code> field of the Node object. The controller-manager fills that field only because you passed this flag. With a wrong value, every pod stays in <code>ContainerCreating</code> forever, and the error names neither flag.</p>
+<h3 id="2-read-the-end-of-the-output-before-you-act-on-it">2. Read the end of the output before you act on it<a class="hl" href="#2-read-the-end-of-the-output-before-you-act-on-it" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Read the last twenty lines. <code>kubeadm</code> prints three things:</p>
+<ul>
+<li>the <code>mkdir -p $HOME/.kube</code> commands that give you a kubeconfig;</li>
+<li>a reminder to install a CNI;</li>
+<li>a <code>kubeadm join</code> line with a token and a CA cert hash.</li>
+</ul>
+<p>Run the kubeconfig commands it prints:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $HOME</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/.kube</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cp</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/admin.conf</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $HOME</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/.kube/config</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chown</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">id</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">id</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -g</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">) $HOME</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/.kube/config</span></span></code></pre>
+<p>Copy the join line somewhere safe.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>kubectl</code> now talks to the cluster.</p>
+</details>
+<p>⚠️ <strong>If you lose the join line, or it’s older than 24 hours</strong>, the token has expired. Run <code>kubeadm token create --print-join-command</code> for a new one.</p>
+<h3 id="3-look-at-the-node-before-any-cni">3. Look at the node before any CNI<a class="hl" href="#3-look-at-the-node-before-any-cni" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the node is <code>NotReady</code>. One condition in <code>describe node</code> says why. Write that message down word for word.</p>
+</details>
+<p><strong>Why:</strong> the cluster isn’t broken. It’s waiting for a network plugin.</p>
+<h3 id="4-install-flannel">4. Install Flannel<a class="hl" href="#4-install-flannel" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Flannel is one manifest:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the node flips to <code>Ready</code>.</p>
+</details>
+<h3 id="5-join-the-worker">5. Join the worker<a class="hl" href="#5-join-the-worker" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>On <code>.131</code>, run the join line from step 2 under <code>sudo</code>. Then go back to <code>.130</code> and watch:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the second node registers and reaches <code>Ready</code>.</p>
+</details>
+<h3 id="6-check-what-you-built">6. Check what you built<a class="hl" href="#6-check-what-you-built" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">WORKER</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '!node-role.kubernetes.io/control-plane'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $WORKER </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.podCIDR}{"\n"}'</span></span></code></pre>
+<p>On <code>.131</code>, look at the manifests directory:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>Five namespaces exist: the four every cluster starts with (<code>default</code>, <code>kube-node-lease</code>, <code>kube-public</code>, <code>kube-system</code>) and <code>kube-flannel</code>.</li>
+<li>The control-plane pods, CoreDNS and <code>kube-proxy</code> sit in <code>kube-system</code>. The Flannel pods, one per node, sit in <code>kube-flannel</code>, because its manifest brought its own namespace.</li>
+<li>The two nodes have <code>podCIDR</code> allocations that don’t overlap.</li>
+<li>The worker has no <code>/etc/kubernetes/manifests</code> content of its own.</li>
+</ul>
+<h3 id="7-break-a-join-on-purpose">7. Break a join on purpose<a class="hl" href="#7-break-a-join-on-purpose" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>On <code>.131</code>, run the join line again, unchanged.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>the join fails at <em>preflight</em>, before it contacts the cluster. The errors name <code>/etc/kubernetes/kubelet.conf</code> and <code>/etc/kubernetes/pki/ca.crt</code> (they already exist) and port <code>10250</code> (the kubelet already holds it).</p>
+</details>
+<p><strong>Why:</strong> <code>kubeadm</code> won’t join a node that is already joined. To reach discovery, you have to tell it to skip these checks.</p>
+<p>Now change one hex character of the <code>--discovery-token-ca-cert-hash</code> value, and add <code>--ignore-preflight-errors=all</code> to the line.</p>
+<p>⚠️ <strong>Change the hash first.</strong> With the checks ignored, a correct hash goes on to rewrite the kubelet’s config on a working node.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>the join now fails at <em>discovery</em>, before any TLS bootstrap. The message says the cluster CA in the <code>cluster-info</code> ConfigMap is invalid: <code>none of the public keys "sha256:…" are pinned</code>.</p>
+</details>
+<p><strong>Why:</strong> that refusal is the reason the hash is in the line. The cluster refused a node that couldn’t prove which cluster it was talking to. Nothing was written to the worker, so it stays <code>Ready</code>.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>A <code>NotReady</code> node before the CNI is installed is not a broken cluster. It is a cluster waiting for its network.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The <code>NotReady</code> condition message from step 3, word for word.</li>
+<li class="task-list-item"><input type="checkbox" disabled> One sentence on why the CNI satisfies that condition, and not the kubelet.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Which of the three install pitfalls in Setup you would have caught.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Nothing to delete: this lab only created the cluster. <strong>Keep the topology up.</strong> Labs 2 to 23 all run on it, and <a href="/k8s-academy/strands/lab-topologies/#teardown">each provision costs minutes</a>.</p>
+<details class="admonition info">
+<summary>Resource notes: why Flannel, not Cilium</summary>
+<p><a href="/k8s-academy/phases/01-operate-shallow/#m1-1">Module 1.1</a> offers either and calls the choice thin. On <code>pair</code> it isn’t, for two reasons:</p>
+<ul>
+<li>One Cilium agent per node costs more RAM than MetalLB and ingress-nginx together, and both of those arrive in <a href="/k8s-academy/labs/01/14-four-ways-to-expose/">lab 14</a>.</li>
+<li>Cilium’s main gain is the eBPF datapath. That’s a <a href="/k8s-academy/phases/07-networking/">Phase 7</a> subject, and Phase 1 shouldn’t go there.</li>
+</ul>
+<p>Flannel is the smallest thing that meets the CNI dependency. Nothing in Phase 1 reads the CNI, so this doesn’t weaken the plan.</p>
+</details></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-01-1" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/01/02-what-kubeadm-generated/">2. The map of what kubeadm left on disk →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

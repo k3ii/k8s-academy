@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>29. The capstone: a pod dies, and a Service stops sending it traffic — half cited, half owed · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/06/" style="color:inherit">Phase 6 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/06/01-the-sub-managers-named/" class data-key="lab-done-06-1"><span class="n">1</span><span>The kubelet has no main loop, so start with the list of things it is instead</span></a></li><li><a href="/k8s-academy/labs/06/02-one-pod-is-how-many-cri-calls/" class data-key="lab-done-06-2"><span class="n">2</span><span>Predict the CRI calls that start one pod, then count them</span></a></li><li><a href="/k8s-academy/labs/06/03-relist-and-the-threshold-it-checks/" class data-key="lab-done-06-3"><span class="n">3</span><span>The one loop in the kubelet that fits in your head, and the deadline it holds itself to</span></a></li><li><a href="/k8s-academy/labs/06/04-pleg-is-not-healthy/" class data-key="lab-done-06-4"><span class="n">4</span><span>Produce the error everybody has seen and nobody has caused on purpose</span></a></li><li><a href="/k8s-academy/labs/06/05-what-the-node-actually-runs-for-pleg/" class data-key="lab-done-06-5"><span class="n">5</span><span>Which PLEG is on this node, and why the polling loop never leaves</span></a></li><li><a href="/k8s-academy/labs/06/06-three-pods-three-classes/" class data-key="lab-done-06-6"><span class="n">6</span><span>Classify five pods from the algorithm, then let the API server mark your paper</span></a></li><li><a href="/k8s-academy/labs/06/07-oom-score-adj-from-the-formula/" class data-key="lab-done-06-7"><span class="n">7</span><span>Compute the number the kernel will use, then read it out of /proc</span></a></li><li><a href="/k8s-academy/labs/06/08-chaos-mesh-at-582mi/" class data-key="lab-done-06-8"><span class="n">8</span><span>Install the injector once, and read every capability it asks for</span></a></li><li><a href="/k8s-academy/labs/06/09-6c3-who-killed-the-pod/" class data-key="lab-done-06-9"><span class="n">9</span><span>6.C3 — Two OOM kills that look the same from kubectl and were done by different machines</span></a></li><li><a href="/k8s-academy/labs/06/10-the-signals-before-the-code/" class data-key="lab-done-06-10"><span class="n">10</span><span>Four signals, eight predictions, written before you open the kubelet</span></a></li><li><a href="/k8s-academy/labs/06/11-synchronize-and-the-ranking/" class data-key="lab-done-06-11"><span class="n">11</span><span>One function decides who dies, and the order is not the one people quote</span></a></li><li><a href="/k8s-academy/labs/06/12-an-eviction-you-configured/" class data-key="lab-done-06-12"><span class="n">12</span><span>Set the threshold yourself, cross it on purpose, read the decision back</span></a></li><li><a href="/k8s-academy/labs/06/13-faster-than-housekeeping/" class data-key="lab-done-06-13"><span class="n">13</span><span>The kubelet cannot react before its own timer here, because cgroup v2 has no eventfd to wake it</span></a></li><li><a href="/k8s-academy/labs/06/14-evicted-or-oomkilled/" class data-key="lab-done-06-14"><span class="n">14</span><span>The same node, the same pod spec, two different killers — decided by allocation speed</span></a></li><li><a href="/k8s-academy/labs/06/15-the-cgroup-tree-under-one-pod/" class data-key="lab-done-06-15"><span class="n">15</span><span>Walk from the node&#39;s root cgroup down to one container, naming every level</span></a></li><li><a href="/k8s-academy/labs/06/16-throttled-instead-of-killed/" class data-key="lab-done-06-16"><span class="n">16</span><span>Write one number into a cgroup by hand and turn an OOMKill into a slowdown</span></a></li><li><a href="/k8s-academy/labs/06/17-where-the-ram-went/" class data-key="lab-done-06-17"><span class="n">17</span><span>Account for every megabyte between 2048MB of RAM and what a pod may request</span></a></li><li><a href="/k8s-academy/labs/06/18-cpu-max-and-the-throttle-counter/" class data-key="lab-done-06-18"><span class="n">18</span><span>A CPU limit is a quota per period, and the counter that proves you set it too low</span></a></li><li><a href="/k8s-academy/labs/06/19-the-mirror-pod-that-will-not-die/" class data-key="lab-done-06-19"><span class="n">19</span><span>Delete a pod through the API and watch it come back with no controller anywhere</span></a></li><li><a href="/k8s-academy/labs/06/20-the-node-refuses-what-the-scheduler-allowed/" class data-key="lab-done-06-20"><span class="n">20</span><span>Bypass the scheduler entirely and meet the node&#39;s own admission check</span></a></li><li><a href="/k8s-academy/labs/06/21-two-heartbeats-two-frequencies/" class data-key="lab-done-06-21"><span class="n">21</span><span>Predict how long a dead node stays Ready, from four numbers you can read</span></a></li><li><a href="/k8s-academy/labs/06/22-6c2-the-kubelet-stops-the-pods-do-not/" class data-key="lab-done-06-22"><span class="n">22</span><span>6.C2 — Stop the kubelet under load and time everything that does not happen</span></a></li><li><a href="/k8s-academy/labs/06/23-6c1-the-node-vanishes/" class data-key="lab-done-06-23"><span class="n">23</span><span>6.C1 — Power off the machine and measure the two timers nobody notices until now</span></a></li><li><a href="/k8s-academy/labs/06/24-one-hundred-lines-of-select/" class data-key="lab-done-06-24"><span class="n">24</span><span>The whole kubelet, as one select over eight channels</span></a></li><li><a href="/k8s-academy/labs/06/25-the-stack-that-must-not-be-evicted/" class data-key="lab-done-06-25"><span class="n">25</span><span>Install the metrics stack on the node it is not measuring</span></a></li><li><a href="/k8s-academy/labs/06/26-the-metric-is-the-file/" class data-key="lab-done-06-26"><span class="n">26</span><span>node-exporter&#39;s &quot;available memory&quot; is not the number the kubelet evicts on</span></a></li><li><a href="/k8s-academy/labs/06/27-an-eviction-as-a-slope/" class data-key="lab-done-06-27"><span class="n">27</span><span>The same eviction you already caused, this time as four lines on one graph</span></a></li><li><a href="/k8s-academy/labs/06/28-6c4-disk-pressure-cascade/" class data-key="lab-done-06-28"><span class="n">28</span><span>6.C4 — Fill the disk and watch the kubelet try three things before it evicts anyone</span></a></li><li><a href="/k8s-academy/labs/06/29-the-capstone-trace/" class="on" data-key="lab-done-06-29"><span class="n">29</span><span>The capstone: a pod dies, and a Service stops sending it traffic — half cited, half owed</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 6.29</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/06/29-the-capstone-trace.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>The capstone: a pod dies, and a Service stops sending it traffic — half cited, half owed</h1></div><div class="prose"><p><a id="the-capstone-trace"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will build:</strong> <a href="/k8s-academy/strands/source-reading/#trace-pod-dies">corpus trace #2</a>, written up end to end: from a container exiting on the worker to its nftables rules disappearing on the other node. The Area 7 hops carry <code>file:line</code> a hostile reader could check. The far half carries live evidence, plus an explicit statement of which citations are owed to <a href="/k8s-academy/phases/07-networking/">P7</a>.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, continued for the last time. <strong>This lab destroys it.</strong> You need <a href="/k8s-academy/labs/06/03-relist-and-the-threshold-it-checks/">relist</a> for the first hop and <a href="/k8s-academy/labs/06/24-one-hundred-lines-of-select/"><code>syncLoopIteration</code></a> for the machinery around it.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><a href="/k8s-academy/phases/06-kubelet-node/#capstone">The phase’s capstone section</a> sets the split and the standard. This lab is how you produce the evidence. Every hop is directly observable, which is why this is the corpus’s best mid-curriculum trace. The trace proves the seam by observation now, and P7 comes back to cite the far end in source.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-create-a-service-with-two-endpoints">1. Create a Service with two endpoints<a class="hl" href="#1-create-a-service-with-two-endpoints" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Losing one of two endpoints is a change, not an outage:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=registry.k8s.io/e2e-test-images/agnhost:2.47</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --replicas=2</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /agnhost</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> netexec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --http-port=8080</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> expose</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --port=8080</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> endpointslice</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>two <code>Running</code> pods, both on <code>pair-worker</code> (the control plane’s taint keeps them off <code>pair-cp</code>), and an EndpointSlice listing both IPs. Pick one as the victim and note its IP.</p>
+</details>
+<h3 id="2-capture-the-before-on-the-control-plane">2. Capture the “before” on the control plane<a class="hl" href="#2-capture-the-before-on-the-control-plane" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>kube-proxy</code> programs the rules on every node. Read them on <code>.130</code>, the node not running the victim:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.130</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo nft list ruleset > /tmp/before.nft; grep -c . /tmp/before.nft; grep -n "&#x3C;victim pod IP>" /tmp/before.nft'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>a line count, and a few lines that mention the victim’s IP.</p>
+</details>
+<h3 id="3-start-the-live-captures">3. Start the live captures<a class="hl" href="#3-start-the-live-captures" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The pod’s <code>restartPolicy</code> is <code>Always</code>, so the kubelet restarts the killed container within seconds. A before/after dump taken a minute later would show no difference. Record the change as it happens:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> endpointslice</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --unbuffered</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{t: (now|todate), eps: [.endpoints[] | {a: .addresses[0], ready: .conditions.ready}]}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/eps.log</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.130</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo timeout 120 nft monitor'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/nft-monitor.log</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>both running in the background, and <code>/tmp/eps.log</code> already holding one line with two <code>ready: true</code> endpoints.</p>
+</details>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-kill-one-container-and-timestamp-it">1. Kill one container and timestamp it<a class="hl" href="#1-kill-one-container-and-timestamp-it" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo crictl ps --name web'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'date +%T.%N; sudo crictl stop --timeout 0 &#x3C;the victim container id>'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>a wall-clock time to the nanosecond, and the container gone from <code>crictl ps</code>, briefly.</p>
+</details>
+<h3 id="2-collect-the-evidence-in-this-order">2. Collect the evidence, in this order<a class="hl" href="#2-collect-the-evidence-in-this-order" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo journalctl -u kubelet -o short-precise --since "-2 min" | grep -i -e pleg -e "container died" -e status'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">victi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">m</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.containerStatuses[0].lastState}{"\n"}{.status.containerStatuses[0].restartCount}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/eps.log</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "&#x3C;victim pod IP>"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/nft-monitor.log</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.130</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo nft list ruleset > /tmp/after.nft; diff /tmp/before.nft /tmp/after.nft'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>A <code>lastState.terminated</code> and <code>restartCount: 1</code>: the pod died and the kubelet brought the container back.</li>
+<li>In <code>/tmp/eps.log</code>, the victim’s endpoint flips to <code>ready: false</code> and then back to <code>true</code>, a few seconds apart. The other endpoint never changes.</li>
+<li>In <code>/tmp/nft-monitor.log</code>, the rules naming the victim’s IP deleted, then added again. Everything else is untouched.</li>
+<li>In the final <code>diff</code>, no change to the lines naming the victim: its rules are back. Packet counters may differ.</li>
+</ul>
+<p><strong>Why:</strong> the whole path, from container exit to rule deletion, completes in a second or two. The small, specific change is the entire argument that a Service is a set of rules, not a process.</p>
+<h3 id="3-write-the-six-hops">3. Write the six hops<a class="hl" href="#3-write-the-six-hops" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Each hop owes you specific evidence:</p>
+<table>
+<thead>
+<tr>
+<th>Hop</th>
+<th>Evidence required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The container exits; the runtime records it</td>
+<td><code>crictl</code> state, and the timestamp</td>
+</tr>
+<tr>
+<td><code>relist</code> notices and emits <code>ContainerDied</code></td>
+<td><strong><code>file:line</code> in <code>pleg/generic.go</code></strong> for the emission, plus the kubelet log line</td>
+</tr>
+<tr>
+<td>The status manager writes the new pod status to the API server</td>
+<td><strong><code>file:line</code> in <code>status_manager.go</code></strong> for the version bookkeeping: the check that stops it writing a status older than one already sent</td>
+</tr>
+<tr>
+<td>The EndpointSlice reconciler marks the endpoint not ready</td>
+<td>the <code>ready</code> flip in <code>/tmp/eps.log</code>. <strong>Citation owed to P7.</strong></td>
+</tr>
+<tr>
+<td><code>kube-proxy</code>’s change tracker picks up the watch event</td>
+<td>the proxy’s log or metrics on <code>.130</code>. <strong>Citation owed to P7.</strong></td>
+</tr>
+<tr>
+<td><code>syncProxyRules</code> reprograms nftables</td>
+<td>the delete in <code>/tmp/nft-monitor.log</code>. <strong>Citation owed to P7.</strong></td>
+</tr>
+</tbody>
+</table>
+<details class="expect">
+<summary>Expect</summary>
+<p>six rows, each with a timestamp, two source citations, three pieces of live evidence.</p>
+</details>
+<p><strong>Why the status manager hop is worth the reading:</strong> its version check stops a slow status write from resurrecting a stale endpoint after a fast one has already removed it. It’s invisible from outside until it fails.</p>
+<h3 id="4-name-the-three-debts">4. Name the three debts<a class="hl" href="#4-name-the-three-debts" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<details class="expect">
+<summary>Expect</summary>
+<p>you can’t cite the last three hops honestly, <strong>and that’s the correct outcome.</strong> Write them as observed facts with the citation marked as owed. Name <code>kubelet-cri-networking.md</code> as the seam, and say in one line what P7 has to produce for each. A trace that admits its boundary is worth more than one that guesses across it. P7 opens by paying exactly these three debts.</p>
+</details>
+<h3 id="5-commit-the-write-up">5. Commit the write-up<a class="hl" href="#5-commit-the-write-up" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.125</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'cd ~/src/k8s-academy &#x26;&#x26; git add -A &#x26;&#x26; git commit -m "P6 capstone: trace #2" &#x26;&#x26; git push'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the push succeeds.</p>
+</details>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>A pod’s death reaches the Service through four components, and you can watch every hop. Citing them is a different job, and half of it belongs to P7.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The six-hop trace with timestamps.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Two source citations, three pieces of live evidence, three named debts.</li>
+<li class="task-list-item"><input type="checkbox" disabled> <a href="/k8s-academy/phases/06-kubelet-node/#gate">The phase’s gate</a> is whether this survives a hostile reader. Mark any claim you couldn’t re-produce on demand.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The phase ends here. Stop the background captures (<code>kill %1 %2</code>), then tear down <a href="/k8s-academy/strands/lab-topologies/#teardown">the standard way</a>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tofu</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> labs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> destroy</span></span></code></pre>
+<p><strong>The topology goes</strong>, and with it Chaos Mesh and the monitoring stack. Both are re-installed from their charts when a later phase wants them, which is why neither was ever uninstalled by hand.</p>
+<p>Confirm the phase left nothing behind:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hopper</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'qm list'</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                       # forge at 1536MB, nothing else running</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.125</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'free -m; df -h /'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>only <code>forge</code> in <code>qm list</code>. It’s untouched: there’s <a href="/k8s-academy/phases/06-kubelet-node/">no build artifact this phase</a>, so no resize was needed, and it goes into <a href="/k8s-academy/phases/07-networking/">P7</a> exactly as it arrived.</p>
+</details>
+<details class="admonition info">
+<summary>Resource notes</summary>
+<p>Two small pods and a few rule dumps. Nothing about the capstone is tight. The phase’s pressure was all in <a href="/k8s-academy/labs/06/25-the-stack-that-must-not-be-evicted/">module 6.6</a>, and it’s behind you.</p>
+</details></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-06-29" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/06/28-6c4-disk-pressure-cascade/">← 28. 6.C4 — Fill the disk and watch the kubelet try three things before it evicts anyone</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

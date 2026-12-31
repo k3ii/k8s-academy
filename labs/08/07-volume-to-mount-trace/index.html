@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>7. Follow one volume down to a mount line · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/08/" style="color:inherit">Phase 8 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/08/01-predict-the-bind/" class data-key="lab-done-08-1"><span class="n">1</span><span>Predict which PV a PVC will bind to</span></a></li><li><a href="/k8s-academy/labs/08/02-released-not-available/" class data-key="lab-done-08-2"><span class="n">2</span><span>A released PV does not return to the pool</span></a></li><li><a href="/k8s-academy/labs/08/03-rewrite-a-claimref/" class data-key="lab-done-08-3"><span class="n">3</span><span>Binding is reconciled state, not a transaction</span></a></li><li><a href="/k8s-academy/labs/08/04-delayed-binding-observed/" class data-key="lab-done-08-4"><span class="n">4</span><span>Delayed binding, observed delaying something</span></a></li><li><a href="/k8s-academy/labs/08/05-zone-mismatch-by-construction/" class data-key="lab-done-08-5"><span class="n">5</span><span>Build the failure that delayed binding prevents</span></a></li><li><a href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/" class data-key="lab-solved-08-06"><span class="n">6</span><span>Five Claims, All Pending</span><span class="kind-dot" title="Challenge"></span></a></li><li><a href="/k8s-academy/labs/08/07-volume-to-mount-trace/" class="on" data-key="lab-done-08-7"><span class="n">7</span><span>Follow one volume down to a mount line</span></a></li><li><a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/" class data-key="lab-done-08-8"><span class="n">8</span><span>Unmount a volume out from under a running pod</span></a></li><li><a href="/k8s-academy/labs/08/09-expansion-two-phase/" class data-key="lab-done-08-9"><span class="n">9</span><span>Expansion is two phases, and you can get stuck between them</span></a></li><li><a href="/k8s-academy/labs/08/10-snapshot-and-restore/" class data-key="lab-done-08-10"><span class="n">10</span><span>Snapshot a volume, destroy the source, restore from it</span></a></li><li><a href="/k8s-academy/labs/08/11-finalizer-deadlock/" class data-key="lab-done-08-11"><span class="n">11</span><span>A PVC that will not delete, cleared correctly</span></a></li><li><a href="/k8s-academy/labs/08/12-csi-driver-sanity/" class data-key="lab-done-08-12"><span class="n">12</span><span>A CSI driver that passes csi-sanity, with no Kubernetes anywhere</span></a></li><li><a href="/k8s-academy/labs/08/13-csi-driver-in-cluster/" class data-key="lab-done-08-13"><span class="n">13</span><span>Deploy the driver with its sidecars and provision a volume with it</span></a></li><li><a href="/k8s-academy/labs/08/14-chaos-slow-disk/" class data-key="lab-done-08-14"><span class="n">14</span><span>Chaos drill 8.C1 — a slow disk under a live workload</span></a></li><li><a href="/k8s-academy/labs/08/15-chaos-io-errors/" class data-key="lab-done-08-15"><span class="n">15</span><span>Chaos drill 8.C2 — I/O errors on a fraction of calls</span></a></li><li><a href="/k8s-academy/labs/08/16-chaos-detach-failure/" class data-key="lab-done-08-16"><span class="n">16</span><span>Chaos drill 8.C3 — make your own driver refuse to unstage</span></a></li><li><a href="/k8s-academy/labs/08/17-chaos-disk-fill/" class data-key="lab-done-08-17"><span class="n">17</span><span>Chaos drill 8.C5 — fill the disk</span></a></li><li><a href="/k8s-academy/labs/08/18-chaos-kubelet-restart/" class data-key="lab-done-08-18"><span class="n">18</span><span>Chaos drill 8.C6 — restart the kubelet with mounts held</span></a></li><li><a href="/k8s-academy/labs/08/19-chaos-node-loss/" class data-key="lab-done-08-19"><span class="n">19</span><span>Chaos drill 8.C4 — lose a node with a volume attached</span></a></li><li><a href="/k8s-academy/labs/08/20-cka-drill-block/" class data-key="lab-done-08-20"><span class="n">20</span><span>The CKA drill block, as a timed harness</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 8.7</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/08/07-volume-to-mount-trace.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Follow one volume down to a mount line</h1></div><div class="prose"><p><a id="volume-to-mount-trace"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> to follow one PVC down to a line in the node’s mount table, naming the component responsible at every hop, and to find the staging and publish paths for your own volume.</p>
+<p><strong>You will build:</strong> an arrow diagram from PVC to a <code>mount</code> line on the node. <strong>This diagram is a required input to <a href="/k8s-academy/phases/08-storage/#capstone">the capstone</a></strong>, <a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/">lab 8</a> breaks the mount it traces, and the checklist asks you to redraw it from memory in five minutes. You also install <code>csi-driver-host-path</code>, so that there is a CSI volume to trace.</p>
+<p><strong>Before you start:</strong> answer <a href="/k8s-academy/phases/08-storage/#m8-4">Module 8.4’s reading question</a> on the attach/detach reconcile period, and have module 8.1’s answer on which CSI call happens per node and which per pod. <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, continued from <a href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/">the Pending drill</a>.</p>
+<p><strong>Keep it running:</strong> <code>pair</code>, the driver, <code>trace-pvc</code> and both pods. <a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/">Lab 8</a> breaks this exact mount.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Everything in this phase ends in a mount. When a pod is stuck in <code>ContainerCreating</code>, or sees an empty directory, you need to know which component owns which path on the node, and which of them the API can see. Only the attach step has an API object. Stage and publish exist only on the node.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-install-csi-driver-host-path">1. Install <code>csi-driver-host-path</code><a class="hl" href="#1-install-csi-driver-host-path" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>local-path</code> is not a CSI driver: its PVs are plain <code>hostPath</code>, so there is no CSI path to trace. <code>csi-driver-host-path</code> is the canonical toy CSI driver. On <code>pair-cp</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> git</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> clone</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --depth</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --branch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> v1.19.0</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> https://github.com/kubernetes-csi/csi-driver-host-path.git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/csi-driver-host-path</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/csi-driver-host-path</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/kubernetes-1.35/hostpath/csi-hostpath-snapshotclass.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">deploy/kubernetes-1.35/deploy.sh</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> csidriver</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the script finishes after its StatefulSets are ready. <code>csi-hostpathplugin-0</code> is <code>Running</code>, 7/7, on <code>pair-worker</code>. <code>get csidriver</code> shows <code>hostpath.csi.k8s.io</code> with <code>ATTACHREQUIRED</code> <code>true</code>.</p>
+</details>
+<p><strong>Why remove the snapshot class file:</strong> the script applies every file in that directory, and a <code>VolumeSnapshotClass</code> needs the snapshot CRDs, which <a href="/k8s-academy/labs/08/10-snapshot-and-restore/">lab 10</a> installs. Without them the script stops at that file.</p>
+<p>⚠️ <strong>If the <code>csi-snapshotter</code> container logs errors about <code>VolumeSnapshotContent</code>,</strong> that is the same missing CRDs. It does not affect this lab.</p>
+<h3 id="2-create-a-storageclass-for-it">2. Create a StorageClass for it<a class="hl" href="#2-create-a-storageclass-for-it" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StorageClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: csi-hostpath-sc}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">provisioner: hostpath.csi.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">reclaimPolicy: Delete</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">volumeBindingMode: Immediate</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">allowVolumeExpansion: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>storageclass.storage.k8s.io/csi-hostpath-sc created</code>.</p>
+</details>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-deploy-a-pod-with-a-dynamically-provisioned-pvc">1. Deploy a pod with a dynamically provisioned PVC<a class="hl" href="#1-deploy-a-pod-with-a-dynamically-provisioned-pvc" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>On <code>pair-cp</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: trace-pvc}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteOnce]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: csi-hostpath-sc</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: {requests: {storage: 1Gi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: trace-a}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: app</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    image: busybox:1.37</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    command: [sh, -c, 'sleep infinity']</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    volumeMounts: [{name: data, mountPath: /data}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  volumes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: data</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    persistentVolumeClaim: {claimName: trace-pvc}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace-pvc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace-a</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace-a</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.uid}{"\n"}'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>trace-pvc</code> is <code>Bound</code> to a <code>pvc-&#x3C;uid></code> PV. <code>trace-a</code> is <code>Running</code> on <code>pair-worker</code>. Note the PV name and the pod UID.</p>
+</details>
+<h3 id="2-find-the-staging-and-publish-paths-on-the-worker">2. Find the staging and publish paths on the worker<a class="hl" href="#2-find-the-staging-and-publish-paths-on-the-worker" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">findmnt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -R</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -B2</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A2</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> csi</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -la</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/plugins/kubernetes.io/csi/hostpath.csi.k8s.io/</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">*</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">          # staging</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/pods/</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">*</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/volumes/kubernetes.io~csi/</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">*</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/mount</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                      # publish</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>One mount at <code>/var/lib/kubelet/pods/&#x3C;trace-a uid>/volumes/kubernetes.io~csi/&#x3C;pv>/mount</code>. Its source is the node’s root disk with <code>[/var/lib/csi-hostpath-data/&#x3C;volume-id>]</code>: a bind mount of the driver’s data directory.</li>
+<li>One staging directory, <code>/var/lib/kubelet/plugins/kubernetes.io/csi/hostpath.csi.k8s.io/&#x3C;hash>/</code>, holding <code>globalmount</code> and <code>vol_data.json</code>. <code>globalmount</code> is empty, and <code>findmnt</code> shows no mount on it.</li>
+</ul>
+<p><strong>Why the staging path holds no mount:</strong> the kubelet always creates it and calls <code>NodeStageVolume</code>, because the driver advertises <code>STAGE_UNSTAGE_VOLUME</code>. This driver’s stage step only records the path. A real block driver formats and mounts the device at <code>globalmount</code> once per node, and its publish step bind-mounts from there.</p>
+<h3 id="3-say-the-relationship-out-loud">3. Say the relationship out loud<a class="hl" href="#3-say-the-relationship-out-loud" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Before reading on, say what the two paths are to each other, in terms of <code>NodeStageVolume</code> and <code>NodePublishVolume</code>.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>staging is per volume per node, made once by <code>NodeStageVolume</code>. Publish is per pod, made by <code>NodePublishVolume</code>, and is the path the runtime bind-mounts into the container.</p>
+</details>
+<h3 id="4-add-a-second-pod-on-the-same-volume">4. Add a second pod on the same volume<a class="hl" href="#4-add-a-second-pod-on-the-same-volume" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>ReadWriteOnce</code> means one <em>node</em>, not one pod, so a second pod on the same node may share it. On <code>pair-cp</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: trace-b}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: app</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    image: busybox:1.37</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    command: [sh, -c, 'sleep infinity']</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    volumeMounts: [{name: data, mountPath: /data}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  volumes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: data</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    persistentVolumeClaim: {claimName: trace-pvc}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<p>Then on the worker:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">findmnt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -R</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> csi</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/plugins/kubernetes.io/csi/hostpath.csi.k8s.io/</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>trace-b</code> is <code>Running</code> on <code>pair-worker</code>. There are now two publish mounts, one under each pod’s UID, with the same source. There is still one staging directory.</p>
+</details>
+<h3 id="5-look-from-inside-the-container">5. Look from inside the container<a class="hl" href="#5-look-from-inside-the-container" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>On the worker (install <code>jq</code> first if it is missing):</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jq</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">pod</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -q</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> trace-a</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">cid</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -q</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --pod</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $pod)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">pid</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> inspect</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $cid </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> .info.pid</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nsenter</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -t</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $pid </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-m</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> findmnt</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /data</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>/data</code> with the same source as <code>trace-a</code>’s publish mount, <code>[/var/lib/csi-hostpath-data/&#x3C;volume-id>]</code>. Nothing in the container’s view mentions <code>globalmount</code>.</p>
+</details>
+<p><strong>Why:</strong> the runtime bind-mounts the publish path into the container’s mount namespace. The container sees the publish side and never the staging side.</p>
+<h3 id="6-find-the-one-record-the-api-keeps">6. Find the one record the API keeps<a class="hl" href="#6-find-the-one-record-the-api-keeps" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>On <code>pair-cp</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> volumeattachment</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>one <code>VolumeAttachment</code>, attacher <code>hostpath.csi.k8s.io</code>, your PV, node <code>pair-worker</code>, <code>ATTACHED</code> <code>true</code>. Still one, with two pods.</p>
+</details>
+<p><strong>Why:</strong> the attach/detach controller creates one <code>VolumeAttachment</code> per volume per node, because the <code>CSIDriver</code> says <code>attachRequired</code>. <code>csi-attacher</code> then marks it attached; this driver has no real attach step, so the sidecar does it without a <code>ControllerPublishVolume</code> call. Nothing in the API represents the stage or the publishes.</p>
+<h3 id="7-watch-the-kubelet-do-it">7. Watch the kubelet do it<a class="hl" href="#7-watch-the-kubelet-do-it" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>On the worker, keep a kubelet log open while you delete and re-create <code>trace-b</code> from <code>pair-cp</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> journalctl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'volume\|mount'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the publish mount for <code>trace-b</code> disappears and comes back. The kubelet’s log lines for it are few at kubeadm’s default verbosity; <code>findmnt</code> is the stronger evidence.</p>
+</details>
+<h3 id="8-draw-the-diagram">8. Draw the diagram<a class="hl" href="#8-draw-the-diagram" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Draw an arrow diagram from PVC to mount line. Name the component at every hop: PVC → PV controller hands off → <code>csi-provisioner</code> calls <code>CreateVolume</code> → PV → scheduler places the pod → attach/detach controller creates the <code>VolumeAttachment</code> → <code>csi-attacher</code> → kubelet volume manager → <code>NodeStageVolume</code> (<code>globalmount</code>) → <code>NodePublishVolume</code> (<code>pods/&#x3C;uid>/…/mount</code>) → runtime bind-mounts into the container. Write the literal paths from steps 2 and 4 next to the last three hops.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>one diagram with every hop named and your two real paths on it, kept for the capstone and <a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/">lab 8</a>.</p>
+</details>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>Attach is per node and visible in the API. Stage is per node, publish is per pod, and both exist only in the node’s mount table.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The diagram.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The literal staging and publish paths for your volume.</li>
+<li class="task-list-item"><input type="checkbox" disabled> One sentence on why <code>VolumeAttachment</code> stayed at one when you added a pod.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Nothing. Leave <code>pair</code>, the driver, <code>csi-hostpath-sc</code>, <code>trace-pvc</code>, <code>trace-a</code> and <code>trace-b</code> up. <a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/">Lab 8</a> breaks this exact mount.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-08-7" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/">← 6. Five Claims, All Pending</a><a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/">8. Unmount a volume out from under a running pod →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

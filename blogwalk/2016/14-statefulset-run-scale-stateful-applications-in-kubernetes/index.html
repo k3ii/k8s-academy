@@ -1,0 +1,642 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2016/" style="color:inherit">2016</a><span>15</span></div><ol><li><a href="/k8s-academy/blogwalk/2016/01-simple-leader-election-with-kubernetes/" class>The trick in this post is now an API kind, and the object it borrowed is deprecated</a></li><li><a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/" class>The label in this post is still served, the name is gone, and the spreading it calls automatic is not a guarantee</a></li><li><a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/" class>Nothing in this post&#39;s fences ran as printed, and the manifest they were meant to create is three kinds of dead</a></li><li><a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/" class>Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone</a></li><li><a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/" class>Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes</a></li><li><a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/" class>The annotation in this post still applies cleanly and has never done anything, and the architecture it describes is now on the API&#39;s own list of what it cannot do</a></li><li><a href="/k8s-academy/blogwalk/2016/07-autoscaling-in-kubernetes/" class>The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms</a></li><li><a href="/k8s-academy/blogwalk/2016/08-security-best-practices-kubernetes-deployment/" class>The project marked this post partly obsolete without saying which part, its one still-exact snippet is the one nobody should use, and its example manifest contradicts its own table</a></li><li><a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/" class>The three stages in this post are still exactly right, all five of its own links are dead, and the hole its join command left open was renamed rather than closed</a></li><li><a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/" class>This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them</a></li><li><a href="/k8s-academy/blogwalk/2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes/" class>The canonical location this post promoted is unreachable from every page of the current documentation, and what outlived it is a label set the same documentation says nothing reads</a></li><li><a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/" class>The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha</a></li><li><a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/" class>Both switches this post asks you to set have been removed</a></li><li><a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/" class="on">Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates</a></li><li><a href="/k8s-academy/blogwalk/2016/15-kubernetes-supports-openapi/" class>The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#statefulsetautodeletepvc">StatefulSetAutoDeletePVC</a></li><li class="d2"><a href="#maxunavailablestatefulset">MaxUnavailableStatefulSet</a></li><li class="d2"><a href="#statefulsetstartordinal">StatefulSetStartOrdinal</a></li><li class="d2"><a href="#statefulsetrecreatestrategy">StatefulSetRecreateStrategy</a></li><li class="d2"><a href="#stalecontrollerconsistencystatefulset">StaleControllerConsistencyStatefulSet</a></li><li class="d2"><a href="#statefulsetminreadyseconds">StatefulSetMinReadySeconds</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates</h1></div><div class="prose"><p><a id="statefulset-run-scale-stateful-applications-in-kubernetes"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2016/12/statefulset-run-scale-stateful-applications-in-kubernetes/">StatefulSet: Run and Scale Stateful Applications Easily in Kubernetes</a>,
+2016-12-20, Kubernetes v1.5 — Kenneth Owens and Eric Tune of Google, also part of the <em>Five Days of
+Kubernetes 1.5</em> series. The post announces a <strong>rename</strong> and a promotion in the same sentence, which
+is why it is the right place in this year to look at what a rename costs.</p>
+<p><strong>As written</strong> — the opening sentence is the whole subject:</p>
+<blockquote>
+<p>In the latest release, Kubernetes 1.5, we’ve moved the feature formerly known as PetSet into beta
+as StatefulSet. There were no major changes to the API Object, other than the community selected
+name, but we added the semantics of “at most one pod per index” for deployment of the Pods in the
+set.</p>
+</blockquote>
+<p>Four properties are claimed — <em>“ordered deployment, ordered termination, unique network names, and
+persistent stable storage”</em> — with an explicit disclaimer of completeness and a compatibility
+promise: <em>“we can extend the API in a backwards-compatible way as we progress toward an eventual GA
+release.”</em></p>
+<p>Then four questions a reader should ask before adopting it (remote versus local storage, whether
+scaling is a problem you actually have, whether predictable performance matters, whether you need
+specialised hardware), and one worked example: a three-server ZooKeeper ensemble, in a manifest the
+post links and quotes throughout. The manifest creates four objects:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>service "zk-headless" created</span></span>
+<span class="line"><span>configmap "zk-config" created</span></span>
+<span class="line"><span>poddisruptionbudget "zk-budget" created</span></span>
+<span class="line"><span>statefulset "zk" created</span></span></code></pre>
+<p>The demonstrations are the interesting part, because each one is a claim you can still test. Pods
+appear in order and each waits for its predecessor to be Ready. Hostnames carry ordinals — <code>zk-0</code>,
+<code>zk-1</code>, <code>zk-2</code> — and ZooKeeper’s <code>myid</code> files are <em>“populated by adding one to the ordinal extracted
+from the Pods’ hostnames”</em>. Each pod has a stable FQDN under the headless Service. Deleting the
+StatefulSet terminates pods in reverse ordinal order. And then the payoff:</p>
+<blockquote>
+<p>If you use the “zkCli.sh” script to get the value entered prior to deleting the StatefulSet, you
+will find that the ensemble still serves the data.</p>
+</blockquote>
+<p>The maintenance section prints the disruption budget:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl get poddisruptionbudget zk-budget</span></span>
+<span class="line"><span>NAME        MIN-AVAILABLE   ALLOWED-DISRUPTIONS   AGE</span></span>
+<span class="line"><span>zk-budget   2               1                     2h</span></span></code></pre>
+<p>and the anti-affinity rule that keeps two ensemble members off one node:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>{</span></span>
+<span class="line"><span>  "podAntiAffinity": {</span></span>
+<span class="line"><span>    "requiredDuringSchedulingRequiredDuringExecution": [{</span></span>
+<span class="line"><span>      "labelSelector": { "matchExpressions": [{</span></span>
+<span class="line"><span>        "key": "app", "operator": "In", "values": ["zk-headless"] }] },</span></span>
+<span class="line"><span>      "topologyKey": "kubernetes.io/hostname"</span></span>
+<span class="line"><span>    }]</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>The post closes with a backlog — <em>“support for rolling updates, better integration with node
+upgrades, and using fast local storage”</em> — a design principle, <em>“we avoided implementing
+StatefulSets in a way that relied on hidden mechanisms or inaccessible features. Anyone can write a
+controller that works similarly to StatefulSets. We call this ‘making it forkable’”</em> — and a
+forecast that per-application operators would arrive alongside it.</p>
+<p><strong>As it runs now</strong> — start with the rename, because the result is total. Grep the pin for <code>PetSet</code>,
+case-insensitively, across every page under <code>docs/</code>: <strong>zero occurrences</strong>. Not a deprecation note,
+not a migration page, not a glossary stub, not a redirect. The name the feature shipped under in
+v1.3 and v1.4 is absent from the corpus. So is the word the post coined for its design principle:
+<code>forkable</code> has zero occurrences too.</p>
+<p>What the corpus does record is the API version, and it records it as a removal rather than a
+rename:</p>
+<blockquote>
+<p>The <strong>apps/v1beta1</strong> and <strong>apps/v1beta2</strong> API versions of StatefulSet are no longer served as of
+v1.16. […] <code>spec.updateStrategy.type</code> now defaults to <code>RollingUpdate</code> (the default in
+<code>apps/v1beta1</code> was <code>OnDelete</code>)</p>
+<p>— <code>docs/reference/using-api/deprecation-guide.md:351-359</code></p>
+</blockquote>
+<p>That second clause is the post’s own backlog item arriving: <em>“support for rolling updates”</em> did not
+merely ship, it became the default, and the default change is filed as a migration hazard for
+anybody moving off the API version the post announced.</p>
+<p>Now the manifest. Every object in the post’s four-line creation output has been renamed or deleted,
+and the current example — <code>content/en/examples/application/zookeeper/zookeeper.yaml</code> — reads:</p>
+<table>
+<thead>
+<tr>
+<th>the post’s object</th>
+<th>at the pin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zk-headless</code>, one headless Service</td>
+<td><code>zk-hs</code> headless <strong>plus</strong> <code>zk-cs</code>, a second Service for clients</td>
+</tr>
+<tr>
+<td><code>zk-config</code>, a ConfigMap</td>
+<td>gone; configuration is <code>start-zookeeper</code> command-line arguments in the container’s <code>command</code></td>
+</tr>
+<tr>
+<td><code>zk-budget</code>, <code>minAvailable: 2</code></td>
+<td><code>zk-pdb</code>, <code>apiVersion: policy/v1</code>, <code>maxUnavailable: 1</code></td>
+</tr>
+<tr>
+<td><code>statefulset zk</code></td>
+<td><code>apps/v1</code>, with <code>updateStrategy: RollingUpdate</code> and <code>podManagementPolicy: OrderedReady</code> written out explicitly</td>
+</tr>
+</tbody>
+</table>
+<p><code>zk-headless</code> and <code>zk-config</code> have zero occurrences at the pin. <code>zk-budget</code> has <strong>one</strong>, and it is
+the finding this exercise is built on:</p>
+<blockquote>
+<p>You cannot drain the third node because evicting <code>zk-2</code> would violate <code>zk-budget</code>. However, the
+node will remain cordoned.</p>
+<p>— <code>docs/tutorials/stateful-application/zookeeper.md:1046</code></p>
+</blockquote>
+<p>Every other mention in that file — the overview at <code>:87</code>, the instruction at <code>:906</code>, the command
+<code>kubectl get pdb zk-pdb</code>, the sample output at <code>:917</code> — says <code>zk-pdb</code>. The manifest creates <code>zk-pdb</code>.
+One sentence, in the middle of the maintenance walkthrough, still names the object from the post.
+A reader following the tutorial and hitting that line has nothing to check it against, because the
+object it names does not exist in their cluster.</p>
+<p>The anti-affinity rule was wrong when the post published it, in a way worth being exact about. The
+field name the post prints, <code>requiredDuringSchedulingRequiredDuringExecution</code>, has <strong>zero</strong>
+occurrences at the pin, and so does the fragment <code>RequiredDuringExecution</code> on its own. What the
+current manifest uses is a different word in the second half:</p>
+<blockquote>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      affinity</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        podAntiAffinity</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">          requiredDuringSchedulingIgnoredDuringExecution</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">            - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">labelSelector</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                matchExpressions</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">                  - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">key</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"app"</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                    operator</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">In</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                    values</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">                    - </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">zk</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              topologyKey</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"kubernetes.io/hostname"</span></span></code></pre>
+<p>— <code>content/en/examples/application/zookeeper/zookeeper.yaml</code>, and explained at
+<code>docs/tutorials/stateful-application/zookeeper.md:868-880</code></p>
+</blockquote>
+<p>Two differences, not one. <code>Required</code> became <code>Ignored</code> — the scheduler enforces the rule when
+placing a pod and does not evict a pod whose placement later stops satisfying it. And the selector’s
+value changed from <code>zk-headless</code> to <code>zk</code>, because the post was matching on the <em>Service</em> name while
+the pods are labelled <code>app: zk</code>. The post’s rule, transcribed literally into a v1.5 cluster, would
+have selected nothing even if the field name had been accepted.</p>
+<p>Two of the post’s sample outputs also date the tutorial precisely. <code>zookeeper.md:538</code> prints a
+ZooKeeper log line stamped <code>2016-12-06</code>, and <code>:1058</code> prints a ZNode <code>ctime</code> of
+<code>Wed Dec 07 00:08:59 UTC 2016</code>. Both predate the post itself. The prose around them has been
+revised repeatedly — <code>policy/v1</code>, <code>apps/v1</code>, the new Service, the corrected affinity field — and the
+captured output has not been regenerated since the fortnight before publication.</p>
+<p>The disruption budget’s own sample shows the change of idiom:</p>
+<blockquote>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>NAME      MIN-AVAILABLE   MAX-UNAVAILABLE   ALLOWED-DISRUPTIONS   AGE</span></span>
+<span class="line"><span>zk-pdb    N/A             1                 1</span></span></code></pre>
+<p>— <code>docs/tutorials/stateful-application/zookeeper.md:916-918</code></p>
+</blockquote>
+<p>The post set <code>minAvailable: 2</code> and read the guarantee off the left-hand column. The pin sets
+<code>maxUnavailable: 1</code> and that column now reads <code>N/A</code>. Both express “one member may be down at a
+time” for a three-member ensemble, and they diverge the moment you change <code>replicas</code> — which is the
+substantive difference, not a cosmetic one. Note also that the header has four columns and the row
+has three values.</p>
+<p>Finally, the post’s forecast about operators. <code>operator</code> as the post means it is now the pattern
+documented at <code>docs/concepts/extend-kubernetes/operator/</code>, built on CustomResourceDefinitions rather
+than on the <em>“forkable”</em> argument the post made — the post’s claim was that anyone could write a
+controller <em>like</em> StatefulSet by reading its source; what shipped was a mechanism for registering
+your own kinds, which is a stronger answer to the same question and does not require the reading.</p>
+<p><strong>The diff, and why</strong> — the post is right about almost everything it claims and wrong about almost
+everything it prints, and both facts follow from what a rename actually is.</p>
+<p>Take the erasure first, because it looks like carelessness and is not. <code>PetSet</code> appearing zero times
+is a <em>decision</em>: the project chose not to carry the old name forward in prose at all. Compare what
+it did carry forward — <code>apps/v1beta1</code>, in a deprecation guide, with the default-value change spelled
+out, because an <em>API version</em> is something a stored object can be written in and a client can
+request. A <strong>kind name</strong> in a pre-1.0-style beta group is not. There was no conversion to write,
+because there was nothing to convert <em>to</em> while remaining the same object: <code>PetSet</code> and
+<code>StatefulSet</code> were different resources in the same group, and the migration was delete-and-recreate,
+performed by whoever ran the cluster in 2016, once. Ten years later there is nobody left to inform.
+So the documentation is not hiding the rename; it has finished with it. This is the honest shape of
+a successful rename — no migration note, no compatibility shim, and no evidence.</p>
+<p>The post’s own sentence, read carefully, already says so: <em>“There were no major changes to the API
+Object, other than the community selected name.”</em> The name was the change. The reason there is
+nothing to migrate is that the only thing that moved is the thing no stored object can preserve.</p>
+<p>Now hold that against <code>zk-budget</code> surviving in one line of the tutorial. Same feature, same
+documentation, a rename two orders of magnitude smaller — one object in one example — and it was not
+completed. This is the failure mode that actually bites readers, and it is worth naming as a general
+property rather than as a typo: <strong>a rename is only as complete as the mechanism that enforces it.</strong>
+The <code>PetSet</code> rename was enforced by the API server, which will not serve a kind that does not exist;
+every stale reference broke loudly and immediately in 2016 and was fixed. The <code>zk-budget</code> rename was
+enforced by nothing — prose does not fail to compile — so one sentence kept the old name and has
+kept it through every subsequent revision of the surrounding page. The corpus’s most reliable text
+is the text something checks.</p>
+<p>The same reading explains the affinity block. <code>requiredDuringSchedulingRequiredDuringExecution</code> was
+never a field the API server accepted; it was the name of a <em>planned</em> enforcement mode that appeared
+in design discussion and never shipped, and the post printed it inside a JSON blob in an annotation,
+where nothing validated it. An annotation’s value is an opaque string. A wrong field name in
+<code>spec.affinity</code> is rejected at admission; a wrong field name inside an annotation is stored
+faithfully and ignored. So the post’s manifest could carry a non-existent field and a selector
+matching a label nothing had, and still apply cleanly. That is not a mistake the post’s authors
+were careless to make — it is the mistake the mechanism of the day made available, and it is exactly
+why affinity was promoted out of annotations into typed fields. <a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/">10</a>
+watched the same promotion happen to storage classes and found the annotation still outranking its
+replacement; here the annotation form is simply gone, and the field is checked.</p>
+<p>What survives untouched, then, is the part of the post that was never printed: the four semantic
+properties. Ordered deployment, ordered termination, ordinal-stable hostnames, and storage that
+outlives the pod are all still true, all still the reason to reach for a StatefulSet, and all still
+described in almost the post’s words. Its four adoption questions have aged best of anything in this
+year’s fifteen posts — <em>“Is scaling your storage application a problem that you actually have?”</em>
+needs no revision at all. The prose was right; the YAML was a snapshot. That asymmetry is the
+recurring lesson of this whole walk, and this post is the cleanest instance of it in 2016.</p>
+<p>The ladders below are where the four properties have since been qualified, and every one of them
+adds an “unless”.</p>
+<p><strong>The ladder</strong> — four gates, each amending one of the post’s four claims, plus two that arrived at
+the pin itself.</p>
+<p>The post’s <em>“persistent stable storage”</em> survives the StatefulSet’s deletion — that is the
+demonstration the post ends its ZooKeeper walk on. This gate makes that conditional:</p>
+<h2 id="statefulsetautodeletepvc">StatefulSetAutoDeletePVC<a class="hl" href="#statefulsetautodeletepvc" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.23 – v1.26</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.27 – v1.31</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.32 –</td>
+</tr>
+</tbody>
+</table>
+<p>Stable and on. It does not change the default behaviour — it adds
+<code>spec.persistentVolumeClaimRetentionPolicy</code>, whose <code>whenDeleted</code> and <code>whenScaled</code> fields both
+default to <code>Retain</code>. So the post’s demonstration still works, and now works <em>because a field says
+so</em> rather than because there was no alternative. A reader who sets <code>whenDeleted: Delete</code> gets the
+opposite of the post’s closing paragraph, from the same manifest.</p>
+<p>The post’s <em>“ordered deployment”</em> during an update:</p>
+<h2 id="maxunavailablestatefulset">MaxUnavailableStatefulSet<a class="hl" href="#maxunavailablestatefulset" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.24 – v1.34</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.35.0 – v1.35.3</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.35.4 – v1.36</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p>Read the version strings, because this ladder is the only one in this year’s fifteen exercises that
+uses <strong>patch-level</strong> granularity. Eleven releases at alpha, then beta defaulting on at v1.35.0 —
+and off again at v1.35.<strong>4</strong>, a patch release, then on again at v1.37. Something shipped enabled,
+was disabled four patches later, and was re-enabled a release after that. Whatever the reason, the
+observable consequence for a reader is sharp: two clusters both running “v1.35” can disagree about
+whether this feature is on, and the minor version does not tell them apart.</p>
+<p>The post’s <em>ordinals</em>, on which its entire ZooKeeper identity scheme rests — <code>myid</code> is the ordinal
+plus one:</p>
+<h2 id="statefulsetstartordinal">StatefulSetStartOrdinal<a class="hl" href="#statefulsetstartordinal" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.26 – v1.26</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.27 – v1.30</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.31 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>spec.ordinals.start</code> moves the first ordinal off zero. The post’s arithmetic — <em>“populated by
+adding one to the ordinal extracted from the Pods’ hostnames”</em> — is unchanged in the tutorial and
+silently assumes a start of <code>0</code>. It is correct at the default and wrong at any other value, and
+nothing in the tutorial says which assumption it is making.</p>
+<p>Two gates arrived at or just before the pinned release and are worth transcribing because a reader
+checking this post’s claims today is checking them against these:</p>
+<h2 id="statefulsetrecreatestrategy">StatefulSetRecreateStrategy<a class="hl" href="#statefulsetrecreatestrategy" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<h2 id="stalecontrollerconsistencystatefulset">StaleControllerConsistencyStatefulSet<a class="hl" href="#stalecontrollerconsistencystatefulset" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.36 –</td>
+</tr>
+</tbody>
+</table>
+<p>The first is one release old and off. The second enters the ladder at <strong>beta</strong> with no alpha stage —
+the same unusual shape <a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/">13</a> found in
+<code>StreamingProxyRedirects</code>.</p>
+<p>One gate from the same family has been through the whole ladder and out:</p>
+<h2 id="statefulsetminreadyseconds">StatefulSetMinReadySeconds<a class="hl" href="#statefulsetminreadyseconds" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.22 – v1.22</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.23 – v1.24</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.25 – v1.26</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code> at file level. The field it gated, <code>spec.minReadySeconds</code>, is permanent; the gate is
+gone. This is the ordinary end state, and it is the one none of the post’s four properties has a gate
+for — because they were never gated at all.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#workhorse"><code>workhorse</code></a>, fresh. Three nodes: a
+control plane and two workers, which is what the anti-affinity and drain steps need. Bring all three
+guests up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=workhorse</code>, install Kubernetes on each with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, bring the
+cluster up as usual, and confirm three nodes with two of them schedulable before starting.</p>
+<p>The post’s ZooKeeper ensemble is deliberately <strong>not</strong> what runs here. It needs three schedulable
+nodes for its anti-affinity rule and four for the maintenance walk the tutorial describes, which is
+past what this curriculum provisions; and quorum behaviour is ZooKeeper’s subject, not the
+StatefulSet’s. What runs instead is a two-replica StatefulSet of <code>agnhost</code> containers with local
+PersistentVolumes, which exhibits all four of the post’s claimed properties and nothing else. Where
+a step cannot show you something on two workers, it says so.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Establish the erasure, so the rest of the exercise has a baseline:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> petset</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> petset</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset.spec.ordinals</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset.spec.persistentVolumeClaimRetentionPolicy</span></span></code></pre>
+<p>One kind, three short names, and two fields the post did not have. The <code>explain</code> output for the
+two new fields is the API server’s own account of the two gates above; read what it says the
+defaults are before step 7 relies on them.</p>
+</li>
+<li>
+<p>Provide storage the post’s demonstration needs, one volume per worker. On each worker:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /mnt/sts</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> chmod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 777</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /mnt/sts</span></span></code></pre>
+<p>then from the control plane, with <code>W1</code> and <code>W2</code> set to your two worker names:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StorageClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: local-sts</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">provisioner: kubernetes.io/no-provisioner</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">volumeBindingMode: WaitForFirstConsumer</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> n </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W1 $W2; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolume</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: pv-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$n</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  capacity: { storage: 1Gi }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  persistentVolumeReclaimPolicy: Retain</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: local-sts</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  local: { path: /mnt/sts }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nodeAffinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    required:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      nodeSelectorTerms:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - matchExpressions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            - { key: kubernetes.io/hostname, operator: In, values: ["</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"] }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>Create the StatefulSet, carrying the post’s anti-affinity rule with both of its errors corrected,
+and watch the ordering claim:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Service</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: sts-hs, labels: { app: sts } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  clusterIP: None</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: { app: sts }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ports: [{ port: 8080, name: http }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StatefulSet</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: sts }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  serviceName: sts-hs</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  replicas: 2</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  podManagementPolicy: OrderedReady</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: { matchLabels: { app: sts } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: { labels: { app: sts } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      affinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        podAntiAffinity:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          requiredDuringSchedulingIgnoredDuringExecution:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            - labelSelector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                matchExpressions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                  - { key: app, operator: In, values: ["sts"] }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              topologyKey: kubernetes.io/hostname</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          image: registry.k8s.io/e2e-test-images/agnhost:2.53</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          args: ["netexec", "--http-port=8080"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          readinessProbe:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            httpGet: { path: /healthz, port: 8080 }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            initialDelaySeconds: 5</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          volumeMounts: [{ name: data, mountPath: /data }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  volumeClaimTemplates:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - metadata: { name: data }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        accessModes: ["ReadWriteOnce"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        storageClassName: local-sts</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: { requests: { storage: 1Gi } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=sts</span></span></code></pre>
+<p>Compare what scrolls past with the post’s <code>kubectl get -w -l app=zk</code> transcript. <code>sts-1</code> must not
+appear before <code>sts-0</code> is Ready. Say which field in the manifest above is making that true, and
+what the pin says happens if you change it.</p>
+</li>
+<li>
+<p>Check the post’s <em>“unique network names”</em> claim against the two mechanisms that produce it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 0</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hostname</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 0</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hostname</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dnsprobe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -it</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=registry.k8s.io/e2e-test-images/agnhost:2.53</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nslookup</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts-hs.default.svc.cluster.local</span></span></code></pre>
+<p>The FQDNs should match the post’s shape exactly, ten years on. The last command is the one the
+post does not run: it asks the headless Service for its membership. Report how many A records
+come back and in what order, and say which of the post’s four properties that ordering is <em>not</em>
+a guarantee of.</p>
+</li>
+<li>
+<p>Prove the ordinal is the identity, by writing it to disk the way the post’s <code>myid</code> files work:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 0</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'echo $((${HOSTNAME##*-}+1)) > /data/myid'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 0</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "myid sts-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /data/myid</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<p>That arithmetic is the post’s, verbatim in intent. Now read <code>kubectl explain statefulset.spec.ordinals.start</code> again and state what this loop would write if <code>start</code> were <code>1</code>,
+and whether the tutorial’s version of it says anything about that.</p>
+</li>
+<li>
+<p>Test the post’s <em>“at most one pod per index”</em> semantics — the thing v1.5 actually added — by
+trying to violate it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts-0</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=false</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span></span></code></pre>
+<p>The replacement takes the same name, the same PVC and the same node. Explain why it must take the
+same node here, in terms of the PV you created in step 2 rather than in terms of the StatefulSet,
+and say which of the two would have pinned it if the other had not.</p>
+</li>
+<li>
+<p>Run the post’s closing demonstration, and then run it again with the field that reverses it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts-0</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'echo hello-from-the-post > /data/hello'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=sts</span></span></code></pre>
+<p>The PVCs survive. Re-create the StatefulSet from step 3 and read the file back:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts-0</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /data/hello</span></span></code></pre>
+<p>That is the post’s <em>“the ensemble still serves the data”</em>, reproduced. Now make the same manifest
+behave the opposite way:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec":{"persistentVolumeClaimRetentionPolicy":{"whenDeleted":"Delete","whenScaled":"Retain"}}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.persistentVolumeClaimRetentionPolicy}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.ownerReferences[*].kind}{"\n"}{end}'</span></span></code></pre>
+<p>Do not delete it yet. The <code>ownerReferences</code> on the PVCs are the whole mechanism; say what changed
+on them and what will therefore happen when the StatefulSet goes. Then decide whether the post’s
+final paragraph is still a property of StatefulSets or now a property of one field’s default.</p>
+</li>
+<li>
+<p>Reproduce the post’s maintenance scenario as far as two workers allow, and find where it stops:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: policy/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PodDisruptionBudget</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: sts-pdb }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  maxUnavailable: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: { matchLabels: { app: sts } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pdb</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts-pdb</span></span></code></pre>
+<p>Compare that output’s columns against the post’s <code>MIN-AVAILABLE 2 / ALLOWED-DISRUPTIONS 1</code> and
+against the pin’s <code>N/A / 1 / 1</code> at <code>zookeeper.md:917</code>. Then drain one worker and try the other:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> drain</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W1 </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--ignore-daemonsets</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --delete-emptydir-data</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> drain</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W2 </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--ignore-daemonsets</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --delete-emptydir-data</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=60s</span></span></code></pre>
+<p>The second drain fails, with the message the tutorial quotes. Note carefully that with two
+replicas on two workers the <em>first</em> drain also cannot fully succeed in the way the post’s does —
+say why, and what a third schedulable node would have changed.</p>
+</li>
+<li>
+<p>Uncordon and settle, then look at the two errors in the post’s affinity block by reintroducing
+them deliberately — the second one first, because it fails quietly:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> uncordon</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W1 $W2</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=json</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'[{"op":"replace",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "path":"/spec/template/spec/affinity/podAntiAffinity/requiredDuringSchedulingIgnoredDuringExecution/0/labelSelector/matchExpressions/0/values",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "value":["sts-hs"]}]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset/sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=180s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<p>That is the post’s selector — matching the Service’s name instead of the pods’ label. The
+StatefulSet accepts it and the rule now constrains nothing. Confirm from the node column that the
+pods are no longer being kept apart by it, then say what would still be keeping them apart in
+this particular cluster.</p>
+</li>
+<li>
+<p>Now the first error, which fails loudly, and that difference is the exercise’s point:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=json</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'[{"op":"move",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "from":"/spec/template/spec/affinity/podAntiAffinity/requiredDuringSchedulingIgnoredDuringExecution",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "path":"/spec/template/spec/affinity/podAntiAffinity/requiredDuringSchedulingRequiredDuringExecution"}]'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> annotate</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  'scheduler.alpha.kubernetes.io/affinity={"podAntiAffinity":{"requiredDuringSchedulingRequiredDuringExecution":[{"topologyKey":"kubernetes.io/hostname"}]}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.annotations}{"\n"}'</span></span></code></pre>
+<p>The patch is refused and names the field. The annotation is accepted, stored verbatim, and does
+nothing at all. Put the two results side by side and state the general rule they demonstrate
+about where a wrong name is caught — then apply that rule to <code>zk-budget</code> surviving in one line of
+the pin’s tutorial.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> statefulset</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=sts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=sts</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pdb</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sts-pdb</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -ci</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> petset</span></span></code></pre>
+<p>Two pods with ordinal names on two different workers, two bound PVCs, a budget allowing one
+disruption, and a zero from the last command. Every property the post claims should be visible in
+that output; nothing the post <em>prints</em> should be.</p>
+<p>By the end you should be able to say which of the post’s four promises are still enforced by the
+controller, which are now defaults of a field you can change, and why the project owed nobody a
+migration note for <code>PetSet</code> while owing its own tutorial a one-line fix it has not made.</p>
+<p><strong>Read on</strong> — the pin’s
+<a href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/">StatefulSet concept page</a>
+has a <em>Limitations</em> section the post’s disclaimer (<em>“we don’t claim that the feature is 100%
+complete”</em>) grew into. Read it and answer: which single limitation on that list would have made the
+post’s ZooKeeper example impossible to write as a StatefulSet at all if it had not been solved, and
+is it listed as solved or as still standing?</p>
+<p><strong>Teardown</strong> — <code>kubectl delete statefulset sts; kubectl delete svc sts-hs; kubectl delete pdb sts-pdb; kubectl delete pvc -l app=sts; kubectl delete pv pv-$W1 pv-$W2; kubectl delete sc local-sts</code> — and note which of those deletions blocks on another, since step 7 changed the ownership
+that decides it. Then <a href="/k8s-academy/strands/lab-topologies/#teardown">the teardown step</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

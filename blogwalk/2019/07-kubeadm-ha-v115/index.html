@@ -1,0 +1,520 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The commands staged under kubeadm alpha moved up so completely that the staging area is now an empty page that five other pages link to, the config format this post releases cannot be read by the migration command it recommends, and the CA rotation it forecasts never landed · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2019/" style="color:inherit">2019</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2019/01-apiserver-dry-run-and-kubectl-diff/" class>Three of this post&#39;s four commands have to be retyped, the gate it tells you to switch on is absent from the server because the feature can no longer be switched off, and the one thing it offers as optional advice is now a required field with two of its four values withdrawn</a></li><li><a href="/k8s-academy/blogwalk/2019/02-runc-cve-2019-5736/" class>The per-Pod mitigation in this post is still the pinned docs&#39; own first security example and is no longer sufficient, the rule name in its global one survives in one line of the whole tree, and the project&#39;s answer was to make the post&#39;s premise false and then stop checking</a></li><li><a href="/k8s-academy/blogwalk/2019/03-raw-block-volume-support-to-beta/" class>Both of this post&#39;s manifests were wrong on the day it was published and only one of them has since become loud, the capability its single gotcha tells you to grant appears nowhere in the pinned docs, and one page still calls this feature beta seven years after it went stable</a></li><li><a href="/k8s-academy/blogwalk/2019/04-kube-proxy-subtleties-debugging-an-intermittent-connection-resets/" class>Kubernetes shipped one of this post&#39;s two mitigations, later found that it caused other problems, and now offers the other as a flag in the mode that will replace today&#39;s default, while the conntrack state the entire argument turns on is named exactly once in the pinned docs</a></li><li><a href="/k8s-academy/blogwalk/2019/05-pid-limiting/" class>This post became a documentation page that replaced all three of its numbers and links back to it through a path the pinned tree does not serve, both features it announces reached stable and then lost their gates, and the fork bomb it describes still works on a fresh cluster</a></li><li><a href="/k8s-academy/blogwalk/2019/06-crd-structural-schema/" class>Every plan this post makes for apiextensions.k8s.io/v1 was carried out, and the pin now states its three rules as four with one banned keyword traded for another, names the condition reporting violations once in the tree, and misnames the extension that replaces the opt-out</a></li><li><a href="/k8s-academy/blogwalk/2019/07-kubeadm-ha-v115/" class="on">The commands staged under kubeadm alpha moved up so completely that the staging area is now an empty page that five other pages link to, the config format this post releases cannot be read by the migration command it recommends, and the CA rotation it forecasts never landed</a></li><li><a href="/k8s-academy/blogwalk/2019/08-api-deprecations-in-1-16/" class>This post was absorbed into a reference page so completely that its opening two sentences are that page&#39;s overview and its only heading is that page&#39;s only heading, and of the three migration targets it names, one was deleted and one was unserved by the release it forecasts</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2019/07-kubeadm-ha-v115.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The commands staged under kubeadm alpha moved up so completely that the staging area is now an empty page that five other pages link to, the config format this post releases cannot be read by the migration command it recommends, and the CA rotation it forecasts never landed</h1></div><div class="prose"><p><a id="kubeadm-ha-v115"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2019/06/24/kubeadm-ha-v115/">Automated High Availability in kubeadm v1.15: Batteries Included But
+Swappable</a>, 24 June 2019, by Lucas Käldström
+(Weaveworks) and Fabrizio Pandini (independent). 214 lines, 15,271 bytes. No <code>slug:</code>, so the URL is
+the filename; no <code>k8s</code> field either, and the version is in the title. <code>:10-12</code> carries an editor’s
+note recording that Käldström was writing as SIG Cluster Lifecycle co-chair and both authors as
+<code>kubeadm</code> subproject owners.</p>
+<p>This is a release note with a roadmap bolted on, and the roadmap is what has aged. Three things are
+announced — HA to beta, certificate management, a new config format — and each one is followed by a
+sentence about what comes next. Seven years later two of those sentences came true so thoroughly
+that the thing they described is gone, one was quietly dropped, and one is still exactly where the
+post left it.</p>
+<p><strong>As written</strong> — scope, then three announcements, then a plan, then a logo.</p>
+<p><code>:14-24</code> is the frame: kubeadm bootstraps “minimum viable clusters that are fully compliant with
+Certified Kubernetes guidelines”, has been under SIG Cluster Lifecycle since 2016, went GA at the
+end of 2018, and the team is “now focused on the stability of the core feature set”. <code>:26-48</code>
+defines the scope by exclusion: kubeadm’s reach is “limited to the local machine’s filesystem and
+the Kubernetes API”; <code>kubeadm init</code> makes control plane nodes and <code>kubeadm join</code> joins workers;
+infrastructure provisioning, third-party networking, non-critical add-ons and cloud provider
+integrations are all out of scope and belong to other projects, Cluster API among them.</p>
+<p><code>:54-97</code> is the headline. <code>:56</code> announces that “automated support for High Availability clusters is
+graduating to Beta in kubeadm v1.15”, and the workflow is the familiar one “with the only difference
+that you have to pass the <code>--control-plane</code> flag to <code>kubeadm join</code>” (<code>:60</code>). <code>:62-64</code> links a
+three-minute asciinema screencast. <code>:69-85</code> is the recipe in three steps: set up an external load
+balancer, which “is out of scope of kubeadm” though “The community will provide a set of reference
+implementations for this task” (<code>:69-71</code>); run <code>kubeadm init</code> “with small modifications” — create a
+config file, set <code>controlPlaneEndpoint</code> in it, and run <code>sudo kubeadm init --config=kubeadm-config.yaml --upload-certs</code> (<code>:72-75</code>); then run <code>kubeadm join --control-plane</code>
+whenever you like (<code>:76-85</code>). <code>:87-95</code> names the four mechanisms that make it work: automated
+certificate transfer via <code>--upload-certs</code>, “an explicit opt-in feature”; a dynamically-growing
+stacked etcd cluster; concurrent joining in any order; and an upgrade flow where <code>kubeadm upgrade apply</code> on the first node is followed by <code>kubeadm upgrade node</code> on the rest. <code>:97</code> adds that a new
+test suite exists to keep it stable.</p>
+<p><code>:100-128</code> is certificate management. <code>kubeadm upgrade</code> now rotates all certificates automatically
+(<code>:104</code>); <code>--certificate-renewal=false</code> opts out, after which you renew by hand with <code>kubeadm alpha certs renew</code> (<code>:106</code>); and a new <code>kubeadm alpha certs check-expiration</code> reports expiry, with ten
+rows of sample output at <code>:116-125</code> under a four-column header at <code>:115</code>: <code>CERTIFICATE</code>, <code>EXPIRES</code>,
+<code>RESIDUAL TIME</code>, <code>EXTERNALLY MANAGED</code>. <code>:128</code> is the forecast, and it is two forecasts in one
+sentence: “more work around certificate management in kubeadm in the next releases, with the
+introduction of ECDSA keys and with improved support for CA key rotation”, followed by “the commands
+staged under <code>kubeadm alpha</code> are expected to move top-level soon”.</p>
+<p><code>:131-151</code> is the config format, and it is the section with an argument rather than a changelog.
+Flags do not scale: hard to maintain past thirty of them, hard to upgrade, limited to key-value, and
+imperative where the rest of Kubernetes is declarative (<code>:136-139</code>), and the problem is general —
+“some components have 150+ flags” (<code>:141</code>) — so kubeadm is “pioneering the ComponentConfig effort”
+with a declarative versioned file. <code>:149</code> releases <strong>v1beta2</strong>, promises that v1beta1 “will still
+continue to work for several releases”, and names <code>kubeadm config migrate</code> as the way across. <code>:151</code>
+looks forward to graduating the schema “to General Availability <code>v1</code>” during the course of the year.</p>
+<p><code>:153-166</code> is the 2019 plan: GA for the config format, HA to stable, better automatic certificate
+rotation, and then four improvement areas — Windows nodes joining a kubeadm cluster with end-to-end
+tests, better upstream CI signal for HA and upgrades, consolidated artifact building, and “Utilize
+Kustomize to allow for advanced, layered and declarative configuration”. <code>:166</code> is careful: “We make
+no guarantees that these deliverables will ship this year though, as this is a community effort.”
+<code>:169-176</code> announces that kubeadm has a logo, chosen from nineteen options by a public poll with 386
+answers. <code>:178-214</code> is contributing links and thanks.</p>
+<p><strong>As it runs now</strong> — the mechanism the post announces is intact. Almost every sentence it writes
+about the <em>future</em> has either landed so hard that the thing it describes is now an empty room, or
+never landed at all. This is a post to score rather than to correct.</p>
+<p><strong>The forecast that came true too completely.</strong> <code>:128</code> says “the commands staged under <code>kubeadm alpha</code> are expected to move top-level soon”. They moved. <code>kubeadm alpha certs</code> has <strong>zero hits in
+the whole pinned documentation tree</strong>; <code>kubeadm certs renew</code> has twenty, across seventeen files.
+What is left behind is stranger than a redirect: <code>kubeadm-alpha.md</code> still exists, nineteen lines
+long, still carrying a caution that “<code>kubeadm alpha</code> provides a preview of a set of features made
+available for gathering feedback from the community. Please try it out and give us feedback!”
+(<code>kubeadm-alpha.md:7-9</code>) — and then, at <code>:12</code>, the whole body of the page: “Currently there are no
+experimental commands under <code>kubeadm alpha</code>.” Five other pages still link to it as the place “to try
+experimental functionality” (<code>kubeadm-init-phase.md:178</code>, <code>kubeadm-join-phase.md:80</code>,
+<code>kubeadm-reset-phase.md:49</code>, <code>kubeadm-upgrade-phase.md:43</code>) or “to preview a set of features”
+(<code>reference/setup-tools/kubeadm/_index.md:33</code>). The staging area outlived everything that was ever
+staged in it.</p>
+<p><strong>The post’s own sample output has a successor, and it is older than the post’s.</strong> <code>:114-126</code> pastes
+ten rows of <code>kubeadm alpha certs check-expiration</code> under four columns, every row expiring <code>May 15, 2020</code> with <code>364d</code> residual. The pin’s equivalent is <code>kubeadm-certs.md:150-167</code>: same command without
+the <code>alpha</code>, the same ten certificate names in the same order, a fifth column <code>CERTIFICATE AUTHORITY</code> inserted before <code>EXTERNALLY MANAGED</code>, a second table beneath listing <code>ca</code>, <code>etcd-ca</code> and
+<code>front-proxy-ca</code> expiring <code>Dec 28, 2029</code> with <code>9y</code> residual — and <code>EXTERNALLY MANAGED</code> rendered <code>no</code>
+rather than the post’s <code>false</code>. Its rows expire <code>Dec 30, 2020</code>, also at <code>364d</code>, so by their own
+residual times the blog’s paste was taken around May 2019 and the documentation’s around December
+2019 — seven months newer, and six and a half years old at this pin. Both of them are also
+incomplete in the same way: <code>reference/setup-tools/kubeadm/kubeadm-certs.md:19-38</code> lists twelve
+renewal tabs — an <code>all</code> and eleven named certificates — and the eleventh certificate is
+<code>super-admin.conf</code> (<code>:37</code>), which appears in neither sample output.</p>
+<p><strong>The config format this post releases cannot be read by the command this post recommends.</strong> <code>:149</code>
+announces v1beta2 and names <code>kubeadm config migrate</code> as the migration path. Both halves are now
+false together. <code>kubeadm.k8s.io/v1beta2</code> has <strong>zero hits</strong> in the pinned tree;
+<code>reference/config-api/</code> holds only <code>kubeadm-config.v1beta3.md</code> and <code>kubeadm-config.v1beta4.md</code>. And
+the migration chain is written down, twice: <code>kubeadm-config.v1beta4.md:67-70</code> records that v1.15
+migrates v1beta1 to v1beta2, v1.22 dropped v1beta1 and migrates v1beta2 to v1beta3, “kubeadm v1.27.x
+and newer no longer support v1beta2 and older APIs”, and v1.31 migrates v1beta3 to v1beta4. Against
+that, <code>implementation-details.md:90-92</code>: “The kubeadm tool only supports migrating from deprecated
+configuration formats to the current format.” v1beta2 is not deprecated at this pin, it is
+unsupported, so a v1beta2 file written on the day this post was published now has no automated route
+forward at all. The window in which the post’s advice worked ran from v1.22 to v1.26 — five releases
+— and it shut at v1.27, ten releases before this pin.</p>
+<p><strong>And the page describing that command disagrees with itself about how many formats it can read.</strong>
+<code>generated/kubeadm_config/kubeadm_config_migrate.md:19-21</code> states the supported set as a one-item
+list: “In this version of kubeadm, the following API versions are supported:” followed by ”-
+kubeadm.k8s.io/v1beta4”. Two lines later, <code>:23</code>: “Further, kubeadm can only write out config of
+version “kubeadm.k8s.io/v1beta4”, but read both types.” Both of what? One list, one item. Either the
+list is short by a row and v1beta3 is still readable, or the sentence is a leftover from when it was
+true and v1beta3 is not. Nothing else on the page settles it, and neither does
+<code>kubeadm-config.v1beta4.md:70</code>, which says only that v1.31 and newer “can be used to migrate from
+v1beta3 to v1beta4” without saying whether v1.37 still is. A command settles it, so one is in <em>Do</em>.</p>
+<p><strong>The GA the post expects “During the course of the year” has not arrived in twenty-two of them.</strong>
+<code>:151</code> looks forward “to graduate the schema to General Availability <code>v1</code>”, and <code>:157</code> repeats it as
+the first 2019 deliverable, <code>kubeadm.k8s.io/v1</code>. Searching the pin for that exact string returns
+eleven files and fifty-eight hits — which is exactly the sum of the twelve <code>v1beta3</code> hits and the
+forty-six <code>v1beta4</code> hits, because every one of them is a prefix match. There is no
+<code>kubeadm.k8s.io/v1</code>. The newest format is <code>v1beta4</code>, still being extended:
+<code>kubeadm-config.v1beta4.md</code> records <code>httpEndpoints</code> added in v1.35 (<code>:11-21</code>), <code>ECDSA-P384</code> added to
+<code>encryptionAlgorithm</code> in v1.34 (<code>:22-25</code>), and <code>UpgradeConfiguration.plan.EtcdUpgrade</code> in v1.33
+(<code>:26-30</code>). That growth has outrun the reference page that documents its commands:
+<code>generated/kubeadm_config/</code> holds <code>kubeadm_config_print_reset-defaults.md</code> and
+<code>kubeadm_config_print_upgrade-defaults.md</code>, and <code>kubeadm-config.md:40-66</code> includes neither, so two
+generated pages sit in the tree with nothing rendering them. Both sentences that promise GA also
+have a stray trailing backtick in the published post (<code>:151</code>, <code>:157</code>), which is a small thing but a
+durable one: the post is served with the typo.</p>
+<p><strong>The graduation to stable was never announced, because the page that would announce it has no
+maturity label.</strong> <code>:56</code> graduates HA to Beta and <code>:157</code> plans “graduating this super-easy High
+Availability flow to stable”. The pin’s HA page,
+<code>setup/production-environment/tools/kubeadm/high-availability.md</code>, is 448 lines and says neither.
+Grep it for maturity words and you get three hits, none of them about HA: <code>apiVersion: kubeadm.k8s.io/v1beta4</code> at <code>:302</code>, <code>kubernetesVersion: stable</code> at <code>:304</code>, and a link to the
+config-api reference at <code>:180</code>. There is no sentence anywhere on that page saying HA is beta, or
+stable, or anything. This is the diff case where nothing broke and nothing was fixed: the feature
+simply stopped being described in maturity terms at all, and no reader arriving today could tell
+that its status was ever a question.</p>
+<p><strong>The three-step recipe is now a two-step recipe.</strong> <code>:72-75</code> requires a config file, because
+<code>controlPlaneEndpoint</code> was a field before it was a flag: create <code>kubeadm-config.yaml</code>, set the
+field, then <code>sudo kubeadm init --config=kubeadm-config.yaml --upload-certs</code>. The pin at
+<code>high-availability.md:166</code> does it in one line with no file at all: <code>sudo kubeadm init --control-plane-endpoint "LOAD_BALANCER_DNS:LOAD_BALANCER_PORT" --upload-certs</code>. The post’s path
+still works, but taking it now costs something the post could not have warned about —
+<code>high-availability.md:179-183</code> notes that “The <code>kubeadm init</code> flags <code>--config</code> and
+<code>--certificate-key</code> cannot be mixed”, so a config-file user has to set <code>certificateKey</code> inside the
+file under both <code>InitConfiguration</code> and <code>JoinConfiguration: controlPlane</code>. The post’s own <code>--config</code>
+invocation is on the far side of that prohibition.</p>
+<p><strong>Two places spell the field as if it were a type.</strong> The field is <code>controlPlaneEndpoint</code>, lower
+camel, and the post gets it right at <code>:73</code>. The pin has it right in four files and nineteen places —
+and capitalised in exactly two places, one of them backticked as if it were code:
+<code>high-availability.md:140</code> (“the address of kubeadm’s <code>ControlPlaneEndpoint</code>”) and the heading at
+<code>create-cluster-kubeadm.md:182</code>, “Considerations about apiserver-advertise-address and
+ControlPlaneEndpoint”. Both are reachable by someone following this post’s recipe, and neither
+string is a thing you can put in a YAML file.</p>
+<p><strong>The reference implementations were provided, and not here.</strong> <code>:70</code> promises that “The community
+will provide a set of reference implementations for this task though”, naming HAproxy and Envoy at
+<code>:71</code> as candidates. Grep the pinned documentation tree for <code>haproxy</code>, <code>keepalived</code> or “reference
+implementation” and nothing about kubeadm HA comes back. What <code>high-availability.md:118-143</code> gives
+instead is one generic worked shape — a TCP forwarding load balancer, health-checked on <code>:6443</code>, no
+software named, prefaced by a note that “There are many configurations for load balancers. The
+following example is only one option” (<code>:120-123</code>) — and, at <code>:142</code>, a link out of the documentation
+entirely to <code>git.k8s.io/kubeadm/docs/ha-considerations.md#options-for-software-load-balancing</code>.
+There is a document with that name in the kubeadm repository, but it is outside the pin, so from
+inside the pinned tree the promise cannot be checked at all — only observed to have moved somewhere
+the reader has to leave to find.</p>
+<p><strong>Of the four things <code>:128</code> and <code>:153-164</code> promise, two landed and two did not.</strong> ECDSA keys landed
+twice over: first as the kubeadm feature gate <code>PublicKeysECDSA</code>, alpha in v1.19 and removed in v1.37
+(<code>kubeadm-init.md:164-177</code>), then as the <code>encryptionAlgorithm</code> field, whose values are “<code>RSA-2048</code>
+(default), <code>RSA-3072</code>, <code>RSA-4096</code> or <code>ECDSA-P256</code>” (<code>kubeadm-certs.md:53-62</code>) — and the gate’s own
+description now ends “This feature gate is deprecated in favor of the <code>encryptionAlgorithm</code>
+functionality available in kubeadm v1beta4” (<code>kubeadm-init.md:204-210</code>), so the promised feature
+outlived the mechanism that delivered it. Windows nodes landed: <code>adding-windows-nodes.md</code> and
+<code>upgrading-windows-nodes.md</code> sit beside their Linux equivalents. “Improved support for CA key
+rotation” did not: <code>kubeadm-certs.md:311</code> is one flat sentence, “Kubeadm does not support rotation
+or replacement of CA certificates out of the box”, pointing at a manual procedure elsewhere. And
+Kustomize did not: <code>:164</code> plans to “Utilize Kustomize to allow for advanced, layered and declarative
+configuration”, and <code>kustomize</code> has <strong>zero hits, case-insensitive, in both
+<code>reference/setup-tools/kubeadm/</code> and <code>setup/production-environment/tools/kubeadm/</code></strong>. What arrived
+in its place is <code>--patches</code> (<code>kubeadm-init.md:198</code>) and a <code>patches.directory</code> config field.</p>
+<p><strong>The post’s first link is dead.</strong> <code>:14</code> sends the reader to
+<code>https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/</code>. There is no
+<code>setup/independent/</code> in the pinned tree — <code>setup/</code> holds <code>_index.md</code>, <code>best-practices/</code>,
+<code>learning-environment/</code> and <code>production-environment/</code>, and the page is now
+<code>setup/production-environment/tools/kubeadm/create-cluster-kubeadm.md</code>. The post’s other deep link,
+the <code>#config-file</code> anchor at <code>:73</code>, still resolves: <code>kubeadm-init.md:112</code> is <code>### Using kubeadm init with a configuration file {#config-file}</code>.</p>
+<p><strong>What is still exactly right.</strong> Every mechanical claim. <code>--upload-certs</code> still uploads a shared
+certificate set as an opt-in (<code>high-availability.md:173-177</code>), the <code>--certificate-key</code> it prints is
+still required by <code>kubeadm join --control-plane</code> (<code>:197</code>, <code>:259</code>), and the join phase that consumes
+it is still called <code>control-plane-prepare/download-certs</code>
+(<code>generated/kubeadm_join/_index.md:66-76</code>). The upgrade order at <code>:95</code> — <code>kubeadm upgrade apply</code>
+first, then <code>kubeadm upgrade node</code> — is unchanged and appears in nineteen files. The scope statement
+at <code>:26-48</code> has aged better than anything else in the post: kubeadm is still bounded by “the local
+machine’s filesystem and the Kubernetes API”, the load balancer is still not its problem, and
+Cluster API is still where the layer above lives. The post also documents something it presents as a
+footnote and the pin now presents as a security boundary: <code>:89</code>’s automated certificate transfer is
+time-limited, and <code>high-availability.md:199-200</code> and <code>:351</code> both say so — “uploaded-certs will be
+deleted in two hours”, “the decryption key from <code>--certificate-key</code> expires after two hours, by
+default”.</p>
+<p><strong>What this exercise does not cover, and where it lives.</strong> The upgrade verbs (<code>kubeadm upgrade plan</code>, <code>apply</code>, <code>node</code>), the <code>kubeadm init|join|reset|upgrade phase</code> subcommands, the
+<code>kubeadm-config</code> ConfigMap and the unconditional flags kubeadm writes belong to <a href="/k8s-academy/blogwalk/2017/05-kubeadm-v18-released/">the kubeadm GA
+exercise</a>, which is also the one exercise in this tree that
+deliberately installs an older minor. Both of kubeadm’s feature-gate tables, including the
+<code>PublicKeysECDSA</code> row cited above, are transcribed in full by <a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/">the kubeadm-arrival
+exercise</a>; this exercise cites two rows and
+leaves the tables there. Kustomize itself — what it is, how it composes — belongs to <a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/">the kustomize
+exercise</a>; the only Kustomize question here is whether kubeadm
+ever adopted it.</p>
+<p><strong>The diff, and why</strong> — five of the seven cases at once, and the interesting thing is that they are
+all statements about the same three paragraphs. A release note ages by being superseded. A roadmap
+ages by being scored.</p>
+<p><strong>Retired by being agreed with.</strong> <code>:128</code>’s closing clause — the <code>kubeadm alpha</code> commands “are
+expected to move top-level soon” — is the most completely fulfilled sentence in the post, and
+fulfilling it is what made the sentence unusable. <code>kubeadm alpha certs renew</code> and <code>kubeadm alpha certs check-expiration</code>, the two commands the post teaches, are both gone as written; their
+replacements differ from them by exactly one word. A reader who takes the post literally types a
+command that does not exist, and the reason it does not exist is that the post’s own prediction came
+true. What remains is a nineteen-line page whose body is a sentence saying there is nothing here,
+with five other pages pointing at it — a mitigation that outlived the thing it mitigated.</p>
+<p><strong>The post broke.</strong> Not the mechanism, the artifacts. The v1beta2 format the post <em>releases</em> is
+unreadable by the pinned tool, and the escape hatch the post names in the same breath — <code>kubeadm config migrate</code> — is documented twice over as working only from <em>deprecated</em> formats
+(<code>implementation-details.md:90-92</code>, <code>kubeadm-config.md:31-32</code>), which v1beta2 stopped being at
+v1.27. The window in which the post’s advice worked was v1.22 to v1.26. It has been shut for ten
+releases. A config file written on 24 June 2019 by following this post is now a file with no
+supported path forward, and nothing in the pin says so in those words; you have to read three pages
+and subtract.</p>
+<p><strong>A plan the project abandoned.</strong> Three of the five forward-looking items this exercise checks never
+landed, and each failed differently. GA <code>kubeadm.k8s.io/v1</code> was expected “During the course of the
+year” and is still at the fourth beta revision, with <code>v1beta4</code> gaining fields as recently as v1.35 —
+this is not a stalled API, it is an API that stopped wanting to be v1. CA key rotation was expected
+“in the next releases” and is now a one-line refusal (<code>kubeadm-certs.md:311</code>). Kustomize was to be
+“utilized” and was instead replaced, before adoption, by <code>--patches</code> — a narrower answer to the same
+question. Against those, two items did land: ECDSA keys, and Windows nodes with their own
+adding-and-upgrading pages. Scoring a roadmap is the only honest way to read this section, and the
+score is two out of five, with <code>kubeadm alpha</code> graduating so hard it counts as neither.</p>
+<p><strong>Overtaken by stasis.</strong> <code>:56</code> says Beta and <code>:157</code> plans stable. The pinned HA page says nothing:
+448 lines with no maturity statement of any kind. Nobody wrote “this is now stable”, and nobody
+wrote “this is still beta” either. The status question was not answered, it was dropped, and the
+result is that this post is the most recent document in the pinned corpus that says what maturity
+kubeadm HA has — while being seven years out of date and wrong to trust.</p>
+<p><strong>Still right.</strong> The whole of <code>:26-48</code>. The scope statement — local filesystem plus the Kubernetes
+API, workers via <code>kubeadm join</code>, provisioning and networking and cloud integration out of scope,
+Cluster API above — is unchanged in substance and almost unchanged in wording. The mechanics of
+<code>:87-95</code> are also intact down to the flag names. The post is at its most durable exactly where it
+describes a boundary rather than a version.</p>
+<p><strong>No gate</strong> — none of the 488 gate files in the pinned tree names a kubeadm feature, because
+kubeadm’s gates are not Kubernetes’ gates: they are declared in the kubeadm configuration and
+documented in their own tables on <code>kubeadm-init.md</code>, not in
+<code>content/en/docs/reference/command-line-tools-reference/feature-gates/</code>. Two of those rows bear on
+this post — <code>PublicKeysECDSA</code>, alpha in v1.19 and removed in v1.37, and <code>EtcdLearnerMode</code>, which
+made the post’s <code>:91</code> growing-etcd claim safer than it was by creating each new member “as a
+learner” and promoting it “to a voting member only after the etcd data are fully aligned”
+(<code>kubeadm-init.md:186-188</code>), beta in v1.29 and removed in v1.33 — and both tables are transcribed in
+full by <a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/">the kubeadm-arrival exercise</a>. So
+there is no ladder here to climb. What this exercise reads instead is the tool’s own help text and
+exit status: <code>kubeadm alpha</code>, <code>kubeadm certs renew --help</code>, <code>kubeadm config print init-defaults</code>,
+and <code>kubeadm config migrate</code> fed files it should and should not accept. Where a gate would have
+supplied a release number, the binary supplies a behaviour, and the behaviour is measured.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control-plane node at
+<code>10.10.10.130</code> and a worker at <code>10.10.10.131</code>, brought up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision
+steps</a>. The second machine is the point. This post is
+about joining a <em>second control plane node</em>, and the only honest way to look at that flow without
+building a real HA cluster is to stand on a machine that is not already a control plane and try. The
+<code>pair</code> cluster is also, by construction, the wrong cluster for the attempt: it was initialised
+without <code>controlPlaneEndpoint</code>, which is precisely the condition the post’s second step exists to
+avoid. So the attempt fails, and the failure is the reading.</p>
+<p>What the topology cannot show is the thing the post announces. There is no load balancer, so there
+is no stable endpoint to put in the field; there is one etcd member, so nothing grows; and there is
+no quorum to lose. Every claim in <code>:87-95</code> about <em>three</em> control planes behaving well together is
+out of reach here, and this exercise does not pretend otherwise — it reads the boundary around that
+flow, not the flow. Everything except step 9 runs on the control-plane host; step 9 runs on the
+worker, reached over <code>ssh zain@10.10.10.131</code>.</p>
+<p>Nine steps on the <code>pair</code> cluster. Steps 1 to 7 read the tool and touch nothing. Step 8 creates one
+Secret in <code>kube-system</code>, which <em>Teardown</em> removes. Step 9 runs <code>kubeadm join</code> with <code>--dry-run</code>,
+documented as “Don’t apply any changes; just output what would be done”
+(<code>generated/kubeadm_join/_index.md:164-167</code>), which is what makes it safe to point a control-plane
+join at a node that is already a member of the cluster.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Ask the binary for the staging area the post says its commands are leaving. Both of the post’s
+certificate commands are spelled with <code>alpha</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> short</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> alpha</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> alpha</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -20</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> alpha</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> check-expiration</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>Now the command as the pin spells it, and the one row both sample outputs leave out:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> check-expiration</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> check-expiration</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> check-expiration</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> super-admin.conf</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> check-expiration</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ' no$\|false$'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span></code></pre>
+<p>Compare the header line against the post’s four columns at <code>:115</code> and against the pin’s five at
+<code>kubeadm-certs.md:151</code>, and compare the row count against the post’s ten.</p>
+</li>
+<li>
+<p>Count the renewable targets against the eleven listed at
+<code>reference/setup-tools/kubeadm/kubeadm-certs.md:19-38</code>, and the subcommands against the four
+subcommand sections on that page:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/Available Commands/,/^$/p'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> renew</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/Available Commands/,/^$/p'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> renew</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/Available Commands/,/^$/p'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^  [a-z]'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span></code></pre>
+</li>
+<li>
+<p>Ask which config version the tool writes by default, and whether the two generated reference
+pages that nothing includes correspond to commands that exist:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> print</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> init-defaults</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apiVersion</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> print</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/Available Commands/,/^$/p'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> print</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> upgrade-defaults</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "upgrade-defaults exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> print</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> reset-defaults</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "reset-defaults exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>Write the post’s own step 2 — a config file carrying <code>controlPlaneEndpoint</code> — in the format this
+post releases, and hand it to the command this post recommends. No version field is set, so
+nothing that happens can be blamed on an old <code>kubernetesVersion</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/v1beta2.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: kubeadm.k8s.io/v1beta2</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ClusterConfiguration</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">controlPlaneEndpoint: "lb.blogwalk.example:6443"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> migrate</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --old-config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/v1beta2.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validate</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/v1beta2.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>Change one digit and ask again. This settles the contradiction on
+<code>generated/kubeadm_config/kubeadm_config_migrate.md</code> between the one-item supported list at
+<code>:19-21</code> and “read both types” at <code>:23</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's|v1beta2|v1beta3|'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/v1beta2.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/v1beta3.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> migrate</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --old-config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/v1beta3.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> migrate</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --old-config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/v1beta3.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'apiVersion\|controlPlaneEndpoint'</span></span></code></pre>
+</li>
+<li>
+<p>Ask whether the capitalisation at <code>high-availability.md:140</code> and <code>create-cluster-kubeadm.md:182</code>
+is a typo that costs nothing or a typo that costs a cluster. The file is valid v1beta4 in every
+other respect:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/capital.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: kubeadm.k8s.io/v1beta4</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ClusterConfiguration</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">ControlPlaneEndpoint: "lb.blogwalk.example:6443"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validate</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/capital.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> migrate</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --old-config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/capital.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> controlplaneendpoint</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>Make the post’s <code>:89</code> “automated certificate transfer” visible as an object, and find out where
+the two hours at <code>high-availability.md:199-200</code> and <code>:351</code> are actually written down. The flags
+are <code>--certificate-key</code> and <code>--upload-certs</code>
+(<code>generated/kubeadm_init/kubeadm_init_phase_upload-certs.md:34</code>, <code>:76</code>):</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">KEY</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certificate-key</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$KEY</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> init</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> phase</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> upload-certs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --upload-certs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --certificate-key</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$KEY</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> secret</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm-certs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">import json,sys</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">s=json.load(sys.stdin)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("keys:", sorted(s["data"]))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("owners:", [(o["kind"], o["name"]) for o in s["metadata"].get("ownerReferences", [])])'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> secrets</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --field-selector</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> type=bootstrap.kubernetes.io/token</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">import base64, json, sys</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">for i in json.load(sys.stdin)["items"]:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    d = i["data"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    exp = base64.b64decode(d.get("expiration", "")).decode() or "-"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    print(i["metadata"]["name"], exp)'</span></span></code></pre>
+</li>
+<li>
+<p>Attempt the post’s third step. On the control-plane node, mint a join command; then take it to
+the worker, add the two flags the post says are the only difference, and add <code>--dry-run</code> so that
+nothing is written:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># on 10.10.10.130</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> token</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --print-join-command</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm-config</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import json,sys; print(json.load(sys.stdin)["data"]["ClusterConfiguration"])'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> controlplaneendpoint</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># on 10.10.10.131, with TOKEN, HASH and KEY pasted from above</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> join</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 10.10.10.130:6443</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --token</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> TOKEN</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --discovery-token-ca-cert-hash</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sha256:HASH</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --control-plane</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --certificate-key</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> KEY</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --dry-run</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-preflight-errors=all</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -30</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<ol>
+<li>
+<p><code>kubeadm version -o short</code> reports the newest minor, v1.37. The open part is <code>kubeadm alpha</code>
+itself: the pin ships a reference page for it, so the question is whether the <em>binary</em> still
+ships the subcommand. Record which of the two you get — a help screen listing no available
+commands, or <code>unknown command "alpha"</code>. Either way the fourth line fails, and that is the point:
+both certificate commands the post teaches are spelled with a word that no longer selects
+anything.</p>
+</li>
+<li>
+<p>Real output this time. Compare three things against <code>:115-125</code>. The header: the post has four
+columns, the pin’s paste at <code>kubeadm-certs.md:151</code> has five, and yours will match one of them.
+<code>EXTERNALLY MANAGED</code> renders <code>no</code> in the pin and <code>false</code> in the post — record which your binary
+prints, because the post’s spelling of that value is the sort of thing that gets copied into a
+parser. And the row count: the post lists ten certificates, the reference page at
+<code>reference/setup-tools/kubeadm/kubeadm-certs.md:19-38</code> names eleven renewable certificates, and
+the eleventh is <code>super-admin.conf</code>. Record whether it appears in your output. If it does, both
+sample outputs in the pinned corpus are missing a row that the live tool prints.</p>
+</li>
+<li>
+<p><code>kubeadm certs</code> should offer four subcommands, matching the four subcommand sections on the
+reference page: <code>renew</code> (<code>:19</code>), <code>certificate-key</code> (<code>:40</code>), <code>check-expiration</code> (<code>:51</code>),
+<code>generate-csr</code> (<code>:61</code>). The count from <code>renew --help</code> is the number to write down — the reference
+page offers twelve tabs, an <code>all</code> plus eleven named certificates. If your count differs, the
+reference page and the binary disagree, and the binary wins.</p>
+</li>
+<li>
+<p><code>apiVersion: kubeadm.k8s.io/v1beta4</code>, twenty-two releases after the post expected <code>v1</code>. The two
+exit codes are the interesting part. If both are zero, then <code>kubeadm config print upgrade-defaults</code> and <code>reset-defaults</code> are real commands and <code>kubeadm-config.md:40-66</code> simply
+forgot to include the two generated pages that document them. If they are non-zero, the generated
+pages describe commands the tool no longer has. Record which; the pin is defective either way,
+but not in the same way.</p>
+</li>
+<li>
+<p>This is the step the whole exercise exists for, and it should fail twice. The post’s own
+configuration file, in the format the post announces, fed to the migration command the post
+recommends. Record the exact message, and specifically whether it names <code>v1beta2</code> or only says
+the kind is unregistered — a message that names the version tells the reader what happened, and a
+message about an unregistered kind does not. <code>kubeadm config validate</code> should refuse the same
+file for the same reason.</p>
+</li>
+<li>
+<p>One character apart, and this is the open one. If migrate succeeds and prints <code>apiVersion: kubeadm.k8s.io/v1beta4</code> with the endpoint carried across, then “read both types”
+(<code>kubeadm_config_migrate.md:23</code>) is the true half and the one-item supported list at <code>:19-21</code> is
+short by a row. If it fails the same way step 5 did, the list is right and the sentence is a
+leftover. Record which half of that page is stale — and note that the reader has just been asked
+to settle a documentation contradiction with a two-line shell command, which is the whole
+argument for running these at all.</p>
+</li>
+<li>
+<p>Three outcomes are possible and they are not equally cheap. <code>kubeadm config validate</code> may reject
+<code>ControlPlaneEndpoint</code> as an unknown field, in which case the two capitalised occurrences in the
+pin are harmless typos. It may accept the file and silently drop the field, in which case a
+reader who copied the casing from <code>high-availability.md:140</code> gets a cluster with no stable
+endpoint and no warning — and finds out at the first control-plane join, which is step 9. Or it
+may treat it as an alias, which would be a surprise. Record which, and record whether <code>migrate</code>
+echoes the field back.</p>
+</li>
+<li>
+<p><code>wc -c</code> should print 65: sixty-four hex characters and a newline, matching “an AES key of size 32
+bytes” at <code>high-availability.md:225</code>. The upload prints the key back unless
+<code>--skip-certificate-key-print</code> is passed. The Secret’s data keys are the encrypted certificate
+filenames; the <code>ownerReferences</code> list is where the two hours live, and it should name a Secret of
+the form <code>bootstrap-token-&#x3C;id></code>. The last command prints every bootstrap token with its
+<code>expiration</code>, so subtract: the owning token should expire about two hours out, which is the
+mechanism behind “uploaded-certs will be deleted in two hours” (<code>high-availability.md:199-200</code>).
+Record the actual delta. The post says at <code>:89</code> only that the transfer is automated and opt-in;
+it never mentions that what it opts you into is a two-hour window.</p>
+</li>
+<li>
+<p>The join must fail; the question is on which check. The cluster has no <code>controlPlaneEndpoint</code> —
+the <code>grep</code> on the ConfigMap should exit non-zero, proving it — and adding a control plane to a
+cluster without a stable endpoint is the thing the post’s second step exists to prevent. Because
+<code>--ignore-preflight-errors=all</code> clears the file-availability complaints about a node that is
+already joined, what remains should be that check. Record the sentence verbatim, and record
+whether it names <code>controlPlaneEndpoint</code>, <code>--control-plane-endpoint</code>, or neither. If some other
+check fires first, record that instead and say so: the order in which kubeadm’s preflight checks
+run is not written down anywhere this exercise could find in the pin, so whatever fires first is
+a measurement and not a contradiction.</p>
+</li>
+</ol>
+<p><strong>Read on</strong> — four questions the pin can answer and one it cannot.</p>
+<ol>
+<li>
+<p>Score the rest of the roadmap yourself. <code>:159-164</code> names four improvement areas, and this
+exercise checks two of them: Windows nodes (<code>:161</code>) landed, Kustomize (<code>:164</code>) did not. The other
+two are “Improve the upstream CI signal, mainly for HA and upgrades” (<code>:162</code>) and “Consolidate
+how Kubernetes artifacts are built and installed” (<code>:163</code>). For each, find the pinned page that
+delivers it or establish that no such page exists; <code>tasks/administer-cluster/kubeadm/</code> and
+<code>setup/production-environment/tools/kubeadm/</code> are the places to start, and the absence of a page
+is as much of an answer as its presence.</p>
+</li>
+<li>
+<p><code>kubeadm-init.md:164-177</code> lists eight removed kubeadm feature gates. Read the descriptions at
+<code>:179-240</code> and sort them: which concern <code>kubeadm init</code>, and which concern <code>kubeadm join</code>? The
+answer says something about where the work went after this post — the HA join flow kept getting
+gates for years after it was declared beta.</p>
+</li>
+<li>
+<p><code>kubeadm-certs.md:311</code> refuses CA rotation and points at
+<code>tasks/tls/manual-rotation-of-ca-certificates/</code>. Read that page and count what kubeadm would have
+had to automate to keep the promise at <code>:128</code>. Then read <code>kubeadm-certs.md:294-307</code>, on renewal
+with an external CA, and note <code>:301</code>: “A CA, however, cannot be produced as a CSR.” That sentence
+is most of the reason the promise was not kept.</p>
+</li>
+<li>
+<p>Both config-api pages are marked <code>auto_generated: true</code>, and both carry the same migration list.
+<code>kubeadm-config.v1beta3.md:33</code> ends it with a comma — “kubeadm v1.27.x and newer no longer
+support v1beta2 and older APIs,” — and <code>kubeadm-config.v1beta4.md:69</code> ends the same sentence with
+a full stop. Work out which page is generated from the current source and which is the fossil,
+then decide whether a generated page can be said to have a typo at all.</p>
+</li>
+</ol>
+<p>What the pin cannot answer is why the HA page has no maturity sentence. Either kubeadm HA was
+declared stable and nobody wrote it into
+<code>setup/production-environment/tools/kubeadm/high-availability.md</code>, or it was never declared and the
+beta label from <code>:56</code> simply stopped being repeated until it was forgotten. The pinned tree contains
+no statement either way, which means this blog post — seven years old, and wrong about almost
+everything it predicts — is the most recent document in the corpus that says what maturity this
+feature has. That is the failure mode worth carrying away: a feature can lose its status not by
+being demoted but by nobody mentioning it again.</p>
+<p><strong>Teardown</strong> — one Secret, one token and three files. Run on the control-plane node:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> secret</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm-certs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> token</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> list</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> token</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> TOKEN</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/v1beta2.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/v1beta3.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/capital.yaml</span></span></code></pre>
+<p>Nothing on the worker needs undoing: step 9 ran with <code>--dry-run</code>, so <code>ls /etc/kubernetes/</code> there
+should show the same two kubeconfig files and the same empty <code>manifests</code> directory as before.
+Nothing about the cluster’s own configuration was changed either — no <code>controlPlaneEndpoint</code> was
+added, no certificate was renewed, and the <code>kubeadm-config</code> ConfigMap was only read. The cluster is
+a two-node cluster with one control plane at the end of this exercise exactly as it was at the
+start, which is the honest end state for a post about a flow this topology cannot host.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

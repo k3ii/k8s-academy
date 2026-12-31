@@ -1,0 +1,550 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>This post became a documentation page that replaced all three of its numbers and links back to it through a path the pinned tree does not serve, both features it announces reached stable and then lost their gates, and the fork bomb it describes still works on a fresh cluster · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2019/" style="color:inherit">2019</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2019/01-apiserver-dry-run-and-kubectl-diff/" class>Three of this post&#39;s four commands have to be retyped, the gate it tells you to switch on is absent from the server because the feature can no longer be switched off, and the one thing it offers as optional advice is now a required field with two of its four values withdrawn</a></li><li><a href="/k8s-academy/blogwalk/2019/02-runc-cve-2019-5736/" class>The per-Pod mitigation in this post is still the pinned docs&#39; own first security example and is no longer sufficient, the rule name in its global one survives in one line of the whole tree, and the project&#39;s answer was to make the post&#39;s premise false and then stop checking</a></li><li><a href="/k8s-academy/blogwalk/2019/03-raw-block-volume-support-to-beta/" class>Both of this post&#39;s manifests were wrong on the day it was published and only one of them has since become loud, the capability its single gotcha tells you to grant appears nowhere in the pinned docs, and one page still calls this feature beta seven years after it went stable</a></li><li><a href="/k8s-academy/blogwalk/2019/04-kube-proxy-subtleties-debugging-an-intermittent-connection-resets/" class>Kubernetes shipped one of this post&#39;s two mitigations, later found that it caused other problems, and now offers the other as a flag in the mode that will replace today&#39;s default, while the conntrack state the entire argument turns on is named exactly once in the pinned docs</a></li><li><a href="/k8s-academy/blogwalk/2019/05-pid-limiting/" class="on">This post became a documentation page that replaced all three of its numbers and links back to it through a path the pinned tree does not serve, both features it announces reached stable and then lost their gates, and the fork bomb it describes still works on a fresh cluster</a></li><li><a href="/k8s-academy/blogwalk/2019/06-crd-structural-schema/" class>Every plan this post makes for apiextensions.k8s.io/v1 was carried out, and the pin now states its three rules as four with one banned keyword traded for another, names the condition reporting violations once in the tree, and misnames the extension that replaces the opt-out</a></li><li><a href="/k8s-academy/blogwalk/2019/07-kubeadm-ha-v115/" class>The commands staged under kubeadm alpha moved up so completely that the staging area is now an empty page that five other pages link to, the config format this post releases cannot be read by the migration command it recommends, and the CA rotation it forecasts never landed</a></li><li><a href="/k8s-academy/blogwalk/2019/08-api-deprecations-in-1-16/" class>This post was absorbed into a reference page so completely that its opening two sentences are that page&#39;s overview and its only heading is that page&#39;s only heading, and of the three migration targets it names, one was deleted and one was unserved by the release it forecasts</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2019/05-pid-limiting.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">This post became a documentation page that replaced all three of its numbers and links back to it through a path the pinned tree does not serve, both features it announces reached stable and then lost their gates, and the fork bomb it describes still works on a fresh cluster</h1></div><div class="prose"><p><a id="pid-limiting"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2019/04/15/pid-limiting/">Process ID Limiting for Stability Improvements in Kubernetes 1.14</a>,
+15 April 2019, by Derek Carr (Red Hat). 32 lines, 3,458 bytes. Frontmatter carries a title, a date
+and an author, and nothing else — no <code>k8s</code> version. The version is in the title.</p>
+<p>This is the shortest post the year sends to <code>walk</code>. It has no commands, no YAML, no output and no
+code fences at all: four short prose sections, one release link and a bio. Everything a reader
+could run has to be built from the pinned tree rather than lifted from the post. That is the
+opposite of the usual problem, and it makes this exercise a reading of what the project did with
+the post afterwards — which turns out to be more than it did with almost any other. The prose was
+moved into the documentation tree, kept nearly word for word, and had every number in it replaced.</p>
+<p><strong>As written</strong> — a metaphor, a failure mode, a fix, and a forecast.</p>
+<p>The opener at <code>:8</code> is about cookies: someone who “grabs a half dozen fresh baked chocolate chip
+chunk morsels and skitters off like Cookie Monster.” <code>:10</code> turns it into the resource: “With each
+Pod and Node, there comes a finite number of possible process IDs (PIDs) for all applications to
+share,” rare for one process to take them all, but “some users were experiencing resource
+starvation due to this type of behavior. So in Kubernetes 1.14, we introduced an enhancement to
+mitigate the risk of a single pod monopolizing all of the PIDs available.”</p>
+<p><code>:12-16</code>, under <em>Can You Spare Some PIDs?</em>, is the failure mode. <code>:14</code> locates it in clusters
+“where testing is taking place,” so “some wildly non-production-ready activity is happening.”
+<code>:16</code> describes the shape: “something akin to a fork bomb taking place inside a node,” resources
+eroding under “some zombie-like process that continually spawns children,” other workloads getting
+“bumped in favor of this inflating balloon of wasted processing power.” Two consequences, one
+inside the Pod and one across the cluster: other processes “on the same pod being starved of their
+needed PIDs,” and a node failing so that “a replica of that pod is scheduled to a new machine where
+the process repeats across your entire cluster.”</p>
+<p><code>:18-22</code>, under <em>Fixing the Problem</em>, is the announcement, and it announces two things. The first,
+at <code>:20</code>: “in Kubernetes 1.14, we have added a feature that allows for the configuration of a
+kubelet to limit the number of PIDs a given pod can consume.” Then the worked example, which is the
+only arithmetic in the post: “If that machine supports 32,768 PIDs and 100 pods, one can give each
+pod a budget of 300 PIDs to prevent total exhaustion of PIDs.” Overcommit is allowed “with some
+additional risks.” The claim: “Either way, no one pod can bring the whole machine down. This will
+generally prevent against simple fork bombs from taking over your cluster.”</p>
+<p>The second, at <code>:22</code>, is scoped smaller and stated as unfinished. Limiting one Pod “does not ensure
+if all pods on the machine can protect the node, and the node agents themselves from falling over,”
+so the release also carries “a feature in this release in alpha form that provides isolation of
+PIDs from end user workloads on a pod from the node agents (kubelet, runtime, etc.).” The admin can
+“reserve a specific number of PIDs—similar to how one reserves CPU or memory today—and ensure
+they are never consumed by pods on that machine.” And then the forecast, which is the sentence this
+exercise is built around: “Once that graduates from alpha, to beta, then stable in future releases
+of Kubernetes, we’ll have protection against an easily starved Linux resource.”</p>
+<p><code>:24</code> links the v1.14.0 release tag. <code>:26-28</code> points at SIG Node. <code>:30-31</code> is the author bio. There
+is nothing else. No flag is named, no configuration key is named, no default is stated, and neither
+feature is given a name a reader could search for.</p>
+<p><strong>As it runs now</strong> — the post is still in the tree twice: once as a blog post, and once as the
+documentation page it was turned into. Reading the two side by side is most of the work here,
+because the second one is where the numbers, the keys and the caveats live, and it disagrees with
+the rest of the pin about two of them.</p>
+<p><strong>The post is now a documentation page.</strong> <code>concepts/policy/pid-limiting.md</code> is 111 lines and opens
+at <code>:11</code> with <code>{{&#x3C; feature-state for_k8s_version="v1.20" state="stable" >}}</code>. Two of its paragraphs
+are this post’s two announcement paragraphs, lightly edited. Post <code>:20</code> becomes <code>:37-44</code>; post
+<code>:22</code>’s first sentence becomes <code>:46-48</code>. The page then adds what the post left out — where the
+setting lives, what the reservation flag is called, how eviction relates to it — and closes at
+<code>:108-109</code> with “For historical context, read [Process ID Limiting for Stability Improvements in
+Kubernetes 1.14]”. The post was not summarised and it was not superseded: it was rewritten into the
+documentation tree and is now cited from there as its own history.</p>
+<p><strong>Every number in the post’s worked example was replaced, and the post’s node capacity became a
+warning.</strong> The post at <code>:20</code> reasons from 32,768 PIDs, 100 pods and a 300-PID budget. The page at
+<code>:37-44</code> reasons from the same shape and none of the same figures: “if your node’s host OS is set to
+use a maximum of <code>262144</code> PIDs and expect to host less than <code>250</code> Pods, one can give each Pod a
+budget of <code>1000</code> PIDs.” A factor of eight on the node, two and a half on the pods, more than three
+on the budget. The post’s own starting figure has not vanished, though — it moved up the page and
+changed sides. <code>:32-35</code> is a note: “On certain Linux installations, the operating system sets the
+PIDs limit to a low default, such as <code>32768</code>. Consider raising the value of
+<code>/proc/sys/kernel/pid_max</code>.” The number the post used to demonstrate that the arithmetic works is
+now the number you are told to fix.</p>
+<p><strong>The page’s link back to the post is not a path the pinned tree serves.</strong> <code>:109</code> points at
+<code>/blog/2019/04/15/process-id-limiting-for-stability-improvements-in-kubernetes-1.14/</code>. The post
+file is <code>2019/pid-limiting.md</code> and its frontmatter has no <code>slug:</code>, so the path built from the
+filename is <code>/blog/2019/04/15/pid-limiting/</code> — which is what this exercise’s <em>Post</em> line above uses,
+and what the manifest records. Searched across the whole checkout, the long string occurs exactly
+once: on the line that links it. Whether the live site papers over it with a redirect is not
+something the pin can tell you; what the pin can tell you is that nothing in the tree renders there.</p>
+<p><strong>Both features climbed exactly the ladder the post hoped for, and then both gates were deleted.</strong>
+The forecast at <code>:22</code> — alpha, then beta, then stable — is not a hope that went unmet or a plan that
+was quietly dropped. It happened, on that order, and the gate files record it release by release
+before declaring themselves removed. The tables are in <em>The ladder</em> below.</p>
+<p><strong>The feature the post says was “added” in v1.14 had been in the tree since v1.10.</strong>
+<code>SupportPodPidsLimit</code> reads <code>alpha</code> with <code>defaultValue: false</code> from v1.10 to v1.13 — four releases
+before this post. What v1.14 did was flip it on: the same gate’s next row is <code>beta</code> with
+<code>defaultValue: true</code>. “We have added a feature” at <code>:20</code> is the sentence a release announcement
+writes when a gate defaults to true, and it is not what happened in the tree. The other half of the
+post is precise where this half is loose: <code>:22</code> says the node-level feature is arriving “in this
+release in alpha form”, and <code>SupportNodePidsLimit</code> is indeed <code>alpha</code> for exactly v1.14.</p>
+<p><strong>At the pin, the Pod-level limit is off.</strong> <code>kubelet-config.v1beta1.md:1121-1125</code> gives
+<code>podPidsLimit int64</code>, “podPidsLimit is the maximum number of PIDs in any pod”, <strong>Default: -1</strong>, and
+the worked sample configuration at <code>kubelet-config-file.md:234</code> writes <code>"podPidsLimit": -1</code>
+explicitly. <code>kubelet.md:683-684</code> says the same for the flag: <code>--pod-max-pids int  Default: -1</code>, and
+“If -1, the kubelet defaults to the node allocatable pid capacity.” So a cluster brought up by
+<code>kubeadm</code> and left alone gives every Pod the whole node’s PID budget, which is the state the post
+opens by describing. The feature is stable, ungated, documented, and not in effect until someone
+sets a number.</p>
+<p><strong><code>pid.available</code> is an eviction signal that is in nobody’s defaults, and the pin cannot agree on
+how many defaults there are.</strong> <code>node-pressure-eviction.md:80</code> defines it as
+<code>node.stats.rlimit.maxpid</code> minus <code>node.stats.rlimit.curproc</code>, and <code>:282</code> maps it to the
+<code>PIDPressure</code> node condition, which <code>node-status.md:50</code> describes as “<code>True</code> if pressure exists on
+the processes.” The default thresholds are where it stops. <code>node-pressure-eviction.md:234-241</code>
+lists six of them — <code>memory.available</code>, <code>nodefs.available</code>, <code>imagefs.available</code>,
+<code>nodefs.inodesFree</code>, <code>imagefs.inodesFree</code>, and a Windows-specific <code>memory.available</code> — and
+<code>kubelet-config.v1beta1.md:1239-1243</code> lists four, keeping <code>nodefs.inodesFree</code> but dropping
+<code>imagefs.inodesFree</code> and the Windows figure. Neither list contains <code>pid.available</code>. The concept
+page is candid about what that leaves you at <code>:93-95</code>: “even with the hard eviction policy, if the
+number of PIDs growing very fast, node can still get into unstable state by hitting the node PIDs
+limit. Eviction signal value is calculated periodically and
+does NOT enforce the limit.” Two lists that disagree about their own length is the kind of question
+<code>configz</code> settles in one command, and <em>Do</em> asks it.</p>
+<p><strong>The pin also disagrees with itself about whether <code>pid</code> is a reservable resource at all.</strong> Three
+places say it is. <code>pid-limiting.md:69-71</code>: use “the parameter <code>pid=&#x3C;number></code> in the
+<code>--system-reserved</code> and <code>--kube-reserved</code> command line options to the kubelet.”
+<code>reserve-compute-resources.md:82-84</code> and <code>:113-115</code>, once for each half: “In addition to <code>cpu</code>,
+<code>memory</code>, and <code>ephemeral-storage</code>, <code>pid</code> may be specified to reserve the specified number of process
+IDs.” And <code>SupportNodePidsLimit</code>’s own gate body says it too. One place says it is not.
+<code>kubelet-config.v1beta1.md:1454</code>, on <code>systemReserved</code>: “Currently only cpu and memory are
+supported.” <code>:1465</code>, on <code>kubeReserved</code>: “Currently cpu, memory and local storage for root file
+system are supported.” The config API reference is the schema the kubelet parses, so this is not a
+tie; but it is also a doc comment, and a doc comment can be stale in either direction. The kubelet
+answers it, and <em>Do</em> makes it answer.</p>
+<p><strong>Two of the pin’s keys are capitalised as if they were Go fields.</strong> <code>pid-limiting.md:82</code> tells you
+to “set <code>PodPidsLimit</code> in the kubelet configuration file”. The key in the file is <code>podPidsLimit</code>
+(<code>kubelet-config.v1beta1.md:1121</code>). The same drift sits eight lines from the eviction-defaults list
+that this exercise already reads: <code>node-pressure-eviction.md:248</code> writes “the kubelet config
+MergeDefaultEvictionSettings”, where <code>kubelet-config.v1beta1.md:1299</code> has
+<code>mergeDefaultEvictionSettings</code>. Both pages are prose pages naming a YAML key, and both reached for
+the exported Go identifier instead. This matters more here than a typo usually does, because the
+kubelet does not reject unknown keys the way a schema-validated API object would; <em>Do</em> checks what
+happens when you paste the page’s spelling.</p>
+<p><strong>The same sentence recommends a deprecated flag first.</strong> <code>pid-limiting.md:81-83</code> offers two ways
+to set the limit and puts the flag ahead of the file: “you can specify the command line parameter
+<code>--pod-max-pids</code> to the kubelet, or set <code>PodPidsLimit</code> in the kubelet configuration file.”
+<code>kubelet.md:683-684</code> carries the standard appended sentence on that flag: “(DEPRECATED: This
+parameter should be set via the config file specified by the Kubelet’s —config flag.” So one
+sentence gets both of its two halves wrong in two different ways — the recommended option is
+deprecated and the alternative is misspelled.</p>
+<p><strong>The reservation example is written in the flag’s notation inside the config file’s map.</strong>
+<code>reserve-compute-resources.md:74</code>, under a bullet labelled <strong>KubeletConfiguration Setting</strong>, gives
+<code>kubeReserved: {}</code> with “Example value <code>{cpu: 100m, memory: 100Mi, ephemeral-storage: 1Gi, pid=1000}</code>”, and <code>:104</code> repeats it verbatim for <code>systemReserved</code>. Three entries use <code>:</code> and the
+fourth uses <code>=</code>. The <code>=</code> form is not invented: it is the flag’s form, which <code>kubelet.md:494</code> and
+<code>:858</code> both declare as <code>&#x3C;comma-separated 'key=value' pairs></code>, and which the config API’s own doc
+comment reaches for as well at <code>:1452</code> (“a set of ResourceName=ResourceQuantity (e.g.
+cpu=200m,memory=150G)”). What has happened is that the flag’s notation leaked into a YAML map
+literal, twice, on the page whose whole subject is node reservation.</p>
+<p><strong>And the node condition the second feature drives is not implemented on Windows.</strong>
+<code>windows/intro.md:157</code>, in a list of what a Windows kubelet does not do: “The <code>PIDPressure</code>
+Condition is not implemented.” The line above it, <code>:151</code>, adds that “Eviction by using
+<code>--enforce-node-allocable</code> is not implemented” — with the flag misspelled, missing its <code>t</code>. The
+post’s second feature is a Linux resource protected by a Linux mechanism, which <code>:22</code> says outright
+when it calls it “an easily starved Linux resource,” and seven years on the other node platform
+still reports nothing about it.</p>
+<p><strong>What this exercise does not cover, and where it lives</strong> — how a kubelet’s configuration is
+changed at all belongs to <a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/">the dynamic kubelet configuration
+exercise</a>: <code>--config</code>, the <code>--config-dir</code> drop-in
+directory and the flag that has to be added by hand to turn it on, the pin’s two contradictory
+statements about drop-in ordering, and the census of how many kubelet flags carry the same
+<code>DEPRECATED</code> sentence. This exercise borrows that scaffolding rather than rebuilding it, and <em>Do</em>
+says where to get it if you have not done that exercise yet. Node allocatable as a whole — what
+<code>capacity</code> minus reservations minus eviction thresholds actually produces, and the
+<code>enforceNodeAllocatable</code> cgroup machinery at <code>reserve-compute-resources.md:86-88</code> and <code>:117-119</code> —
+is read here only where <code>pid</code> is involved. The cgroup interface the limit is finally written to,
+and the difference between the v1 and v2 hierarchies, is a subject a later year’s post owns; this
+exercise reads <code>pids.max</code> from inside a container without explaining where that file comes from.</p>
+<p><strong>The diff, and why</strong> — four of the seven cases, and one of them in its purest form yet.</p>
+<p><strong>Retired by being agreed with.</strong> This is the case the post’s last sentence sets up and the pin
+closes. <code>:22</code> says: “Once that graduates from alpha, to beta, then stable in future releases of
+Kubernetes, we’ll have protection against an easily starved Linux resource.” The gate file for that
+feature records <code>alpha</code> at v1.14, <code>beta</code> at v1.15, <code>stable</code> at v1.20, and then <code>removed: true</code> — the
+forecast, in order, with no detour, followed by the deletion of the switch that made it optional.
+Other exercises in this archive read gates that stalled, reversed, or outlived their features. This
+one reads a gate that did exactly what was predicted and was thrown away for it. The post is
+not wrong and it is not still needed; it has been agreed with, and the agreement is why nothing
+in the current tree needs the post to explain it.</p>
+<p><strong>Still right.</strong> The diagnosis at <code>:14-16</code> did not need editing to become documentation. The pin’s
+page carries it forward at <code>:37-48</code> and adds nothing to the mechanism, only to the numbers. And the
+weaker claim at <code>:22</code> — that limiting a Pod protects other Pods but not the node — is still the
+pin’s own framing, split across two headings (<code>## Pod PID limits</code>, <code>## Node PID limits</code>) that exist
+because the distinction the post drew is the distinction the feature still has.</p>
+<p><strong>Wrong when it was published.</strong> “In Kubernetes 1.14, we have added a feature” at <code>:20</code> describes
+something that had been in the tree, behind a gate, since v1.10. Nothing was added in v1.14 except
+a default. This is the ordinary shape of the mistake in release-announcement posts, and it is worth
+naming because the same post gets the other half right in the very next paragraph: <code>:22</code> says
+“in this release in alpha form” about a feature whose gate really does start at v1.14.</p>
+<p><strong>Overtaken by stasis.</strong> Three things have not moved and one of them is the post’s whole subject.
+<code>podPidsLimit</code> still defaults to <code>-1</code>, so the fork bomb at <code>:16</code> still runs to the node’s limit on a
+cluster nobody has configured. <code>pid.available</code> is still absent from every default eviction
+threshold list the pin publishes, so the second line of defence is also off until asked for. And
+<code>PIDPressure</code> is still unimplemented on Windows nodes. The features shipped, graduated and lost
+their gates; the defaults they would need in order to matter never changed. That is the reading this
+exercise is for, and it is not visible from either the post or the page — only from a cluster.</p>
+<p><strong>The ladder</strong> — two gates, one per feature, both removed. Neither is transcribed anywhere else in
+the archive.</p>
+<p><code>SupportPodPidsLimit</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.10 – v1.13</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.14 – v1.19</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.20 – v1.23</td>
+</tr>
+</tbody>
+</table>
+<p><code>SupportNodePidsLimit</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.14 – v1.14</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.15 – v1.19</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.20 – v1.23</td>
+</tr>
+</tbody>
+</table>
+<p>Both files declare <code>removed: true</code> and carry the heading <code># Removed from Kubernetes</code>. Neither
+declares <code>former_titles</code>. Neither declares <code>lockToDefault</code> on any stage, which is why the <code>locked</code>
+column is empty rather than <code>false</code>. Both also carry <code>_build: list: never</code> and <code>render: false</code>,
+so neither page is published at all: they exist in the tree as a record and nowhere on the site.</p>
+<p>Four readings.</p>
+<p><strong>The post sits on a different rung of each ladder, in the same release.</strong> v1.14 is <code>beta</code> and
+default-<code>true</code> for <code>SupportPodPidsLimit</code> and <code>alpha</code> and default-<code>false</code> for
+<code>SupportNodePidsLimit</code>. The post says as much at <code>:20</code> and <code>:22</code> without naming either gate, and
+the two sentences are doing different jobs: one announces a default, the other announces an
+experiment. A reader in 2019 with only the post to go on could act on the first and not the second,
+and the post gives them no name to switch the second on with.</p>
+<p><strong>The node-level gate had the shortest possible alpha.</strong> <code>fromVersion: 1.14</code>, <code>toVersion: 1.14</code>:
+one release. The Pod-level gate had four. The feature that the post presents as the tentative one,
+the one whose graduation it hopes for, is the one that graduated fastest.</p>
+<p><strong>The ladders converge and then run four more releases.</strong> Both reach <code>stable</code> at v1.20 and both
+sit there through v1.23 before the files declare themselves removed. Four releases of a stable,
+default-<code>true</code>, <code>lockToDefault</code>-less gate is four releases in which the switch existed and turning
+it off was possible but pointless. The gate outlived the decision by a full year.</p>
+<p><strong>And what the gates gated is not what you now set.</strong> Neither gate name appears in any command a
+reader would run at the pin: the controls are <code>podPidsLimit</code> in the kubelet’s configuration file and
+<code>pid</code> inside <code>kubeReserved</code> or <code>systemReserved</code>. The gate is the thing that got removed; the
+setting is the thing that stayed, and the setting is off by default. <em>Do</em> asks the kubelet about
+both gate names first, precisely so the reader sees that the answer is nothing, and then goes to
+the settings.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control-plane node at
+<code>10.10.10.130</code> and a worker at <code>10.10.10.131</code>, brought up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision
+steps</a>. Two nodes are not a convenience here, they are
+the subject. <code>pid-limiting.md:61-65</code> carries a caution — “the limit that applies to a Pod may be
+different depending on where the Pod is scheduled. To make things simple, it’s easiest if all Nodes
+use the same PID resource limits and reservations” — and that is a claim about a cluster with more
+than one node, which a single-node topology cannot show. The limit is set on the worker only, so
+the same Pod manifest lands under a limit on one node and no limit on the other, which is exactly
+what the caution says will happen. Everything is driven from the control-plane host; the worker is
+reached over <code>ssh zain@10.10.10.131</code> for the kubelet’s own files.</p>
+<p>What the topology cannot show is a real fork bomb. On a 2048MB worker, a process that spawns
+children without bound will take the node’s memory before it takes the node’s PIDs, and a node that
+has to be power-cycled has stopped being an instrument. So the spawning in <em>Do</em> is bounded: a fixed
+count of backgrounded <code>sleep</code> processes, chosen to sit above the limit that gets set and far below
+anything the kernel would notice. That means the exercise demonstrates the enforcement boundary and
+not the failure the post opens with. The starvation at <code>:16</code> — a node degrading, workloads getting
+bumped, a replica rescheduling and repeating it elsewhere — stays a description you read rather than
+a thing you watch, and it is worth being clear that the two are different. What you can watch is
+the moment <code>fork</code> starts returning an error, which is the mechanism the whole feature consists of.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Get the two numbers the post’s arithmetic needs, from your own nodes rather than from the page.
+<code>pid_max</code> is the node’s whole supply; <code>allocatable.pods</code> is the divisor:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /proc/sys/kernel/pid_max</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'cat /proc/sys/kernel/pid_max'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns='NODE:.metadata.name,CAP:.status.capacity.pods,ALLOC:.status.allocatable.pods'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'p=int(open("/proc/sys/kernel/pid_max").read()); print("pid_max", p, "| post divisor 100 ->", p//100, "| page divisor 250 ->", p//250)'</span></span></code></pre>
+</li>
+<li>
+<p>Ask both kubelets whether either gate the post announces still exists. Two names, and the
+effective feature-gate map for comparison:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --feature-gates=SupportPodPidsLimit=true</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --feature-gates=SupportNodePidsLimit=true</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/k8s-worker/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print("featureGates:", json.load(sys.stdin)["kubeletconfig"].get("featureGates"))'</span></span></code></pre>
+</li>
+<li>
+<p>Read the effective Pod limit on both nodes, and check whether the flag the page recommends first
+is set on either:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> N </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-cp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-worker</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "== </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; c=json.load(sys.stdin)["kubeletconfig"]; print("  podPidsLimit:", c.get("podPidsLimit")); print("  kubeReserved:", c.get("kubeReserved")); print("  systemReserved:", c.get("systemReserved"))'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> args=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -C</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ' '</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '--pod-max-pids'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "--pod-max-pids is not set"</span></span></code></pre>
+</li>
+<li>
+<p>Establish the baseline the post describes: a Pod on the worker with no limit on it. Read the
+cgroup’s own view of its ceiling from inside the container, then start more processes than any
+limit you are about to set:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'{"spec":{"nodeName":"k8s-worker"}}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --command</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 3600</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/pidtest</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=90s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'cat /sys/fs/cgroup/pids.max 2>/dev/null || cat /sys/fs/cgroup/pids/pids.max'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'i=0; while [ $i -lt 150 ]; do sleep 300 &#x26; i=$((i+1)); done; sleep 2; echo asked=150; cat /sys/fs/cgroup/pids.current'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -6</span></span></code></pre>
+</li>
+<li>
+<p>Set the Pod limit on the worker only, through the drop-in directory. If the second command
+reports that <code>--config-dir</code> is unset, <a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/">the dynamic kubelet configuration
+exercise</a> puts the flag in place; this exercise
+assumes it is already there and only checks:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo mkdir -p /etc/kubernetes/kubelet.conf.d &#x26;&#x26; \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\npodPidsLimit: 100\n" \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  | sudo tee /etc/kubernetes/kubelet.conf.d/20-pids.conf'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo grep -o -- "--config-dir=[^ ]*" /var/lib/kubelet/kubeadm-flags.env || echo "--config-dir is not set"'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/k8s-worker/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print("podPidsLimit:", json.load(sys.stdin)["kubeletconfig"]["podPidsLimit"])'</span></span></code></pre>
+</li>
+<li>
+<p>Run the same Pod again on the same node and watch the ceiling arrive. The Pod manifest has not
+changed; nothing about the Pod asked for this:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'{"spec":{"nodeName":"k8s-worker"}}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --command</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 3600</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/pidtest</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=90s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'cat /sys/fs/cgroup/pids.max 2>/dev/null || cat /sys/fs/cgroup/pids/pids.max'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'i=0; while [ $i -lt 150 ]; do sleep 300 &#x26; i=$((i+1)); done; sleep 2; echo asked=150; cat /sys/fs/cgroup/pids.current'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -6</span></span></code></pre>
+</li>
+<li>
+<p>Now the caution at <code>pid-limiting.md:61-65</code>, which is the reason this is a two-node exercise. Put
+the identical Pod on the control plane and read the same file:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest-cp</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'{"spec":{"nodeName":"k8s-cp","tolerations":[{"operator":"Exists"}]}}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --command</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 3600</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/pidtest-cp</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=90s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest-cp</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'cat /sys/fs/cgroup/pids.max 2>/dev/null || cat /sys/fs/cgroup/pids/pids.max'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns='POD:.metadata.name,NODE:.spec.nodeName'</span></span></code></pre>
+</li>
+<li>
+<p>Settle the capitalisation. Write the key as <code>pid-limiting.md:82</code> instructs it, <code>PodPidsLimit</code>,
+into a second drop-in that sorts after the first, and find out whether the kubelet reads it,
+ignores it, or refuses to start:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nPodPidsLimit: 50\n" \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  | sudo tee /etc/kubernetes/kubelet.conf.d/30-capital.conf'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo journalctl -u kubelet --no-pager -n 15 | tail -15'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/k8s-worker/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print("podPidsLimit:", json.load(sys.stdin)["kubeletconfig"]["podPidsLimit"])'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo rm -f /etc/kubernetes/kubelet.conf.d/30-capital.conf &#x26;&#x26; sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet'</span></span></code></pre>
+</li>
+<li>
+<p>Count the default hard eviction thresholds, since the pin gives two different lists, and look for
+<code>pid.available</code> in the answer. Then read the condition it would drive:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/k8s-worker/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; e=json.load(sys.stdin)["kubeletconfig"].get("evictionHard") or {}; [print("  ", k, "=", e[k]) for k in sorted(e)]; print("count:", len(e), "| pid.available present:", "pid.available" in e)'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-worker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; [print(c["type"], c["status"], c["reason"]) for c in json.load(sys.stdin)["status"]["conditions"]]'</span></span></code></pre>
+</li>
+<li>
+<p>The reservation half, and the one place the pin contradicts itself about the schema. Try the
+page’s example notation first, literally, then the notation YAML requires. A bad drop-in can
+stop the kubelet, so the last command in each block is the one that tells you:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nkubeReserved:\n  cpu: 100m\n  memory: 100Mi\n  pid=1000\n" | sudo tee /etc/kubernetes/kubelet.conf.d/40-reserve.conf'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet; sudo journalctl -u kubelet --no-pager -n 8 | tail -8'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nkubeReserved:\n  cpu: \"100m\"\n  memory: \"100Mi\"\n  pid: \"1000\"\n" | sudo tee /etc/kubernetes/kubelet.conf.d/40-reserve.conf'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet; sudo journalctl -u kubelet --no-pager -n 8 | tail -8'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-worker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; s=json.load(sys.stdin)["status"]; print("capacity:", s["capacity"]); print("allocatable:", s["allocatable"])'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/k8s-worker/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print("kubeReserved:", json.load(sys.stdin)["kubeletconfig"].get("kubeReserved"))'</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 is the only place the post’s arithmetic can be checked, and the number that matters is your
+own <code>pid_max</code>. Record it. If it reads <code>32768</code>, the note at <code>pid-limiting.md:32-35</code> is describing
+your node and not a hypothetical one, and the post’s own worked example is your cluster’s real
+budget. If it reads in the millions, as most current distributions ship it, then the page’s <code>262144</code>
+is the conservative figure and the divisor is what constrains you rather than the supply. Either way
+the divisor is yours to compare against theirs: whatever <code>allocatable.pods</code> reports on an untouched
+node, it is neither the post’s 100 nor the page’s 250.</p>
+<p>Step 2 should fail twice. Both gates are <code>removed: true</code> at the pin, so the kubelet should reject
+each name before it prints any help at all. Record the exact wording, because it names the gate back
+to you and that is the clearest evidence available that the switch the post’s second feature waited
+on no longer exists. The <code>featureGates</code> map from <code>configz</code> is the other half of the same answer: it
+carries whatever your cluster set explicitly, and neither of these two names can be among them.</p>
+<p>Step 3 should report <code>podPidsLimit: -1</code> on both nodes, <code>kubeReserved</code> and <code>systemReserved</code> empty,
+and no <code>--pod-max-pids</code> on either command line. That is a cluster in the state the post opens by
+describing: the feature is stable and ungated, and nothing is limited. <code>kubelet.md:683-684</code> says
+<code>-1</code> means “the kubelet defaults to the node allocatable pid capacity”, so this is not the same as
+“no limit” in principle — which is what step 4 checks.</p>
+<p>Step 4 is the step whose answer is not predictable from the documentation, and it is the one worth
+recording most carefully. <code>pids.max</code> inside an unlimited Pod either reads <code>max</code>, meaning the cgroup
+carries no ceiling at all, or reads a number, meaning the kubelet has written the node’s allocatable
+PID capacity into it as <code>kubelet.md:683-684</code> claims. Those are two different clusters. Whichever you
+get, 150 backgrounded <code>sleep</code> processes are far below either, so <code>pids.current</code> should come back at
+roughly 153 and no fork should fail.</p>
+<p>Step 5 should report <code>podPidsLimit: 100</code> from <code>configz</code> and an active kubelet. If <code>--config-dir</code>
+turns out not to be set, the drop-in you just wrote is inert and every reading after this point will
+be the same as before it — which is a real outcome and not a mistake, but you will want the flag in
+place before continuing.</p>
+<p>Step 6 is the enforcement boundary. <code>pids.max</code> should now read <code>100</code>, from a Pod whose manifest is
+byte-identical to step 4’s: the limit came from the node, which is the whole point of
+<code>pid-limiting.md:55-59</code> (“rather than defining a Pod’s resource limit in the <code>.spec</code> for a Pod, you
+configure the limit as a setting on the kubelet”). Asking for 150 processes inside a ceiling of 100
+should fail partway, <code>pids.current</code> should stop at <code>100</code>, and the shell should print a fork failure
+for each attempt past it. Record what busybox says; that message is the entire user-visible surface
+of the feature, and <code>pid-limiting.md:97-98</code> describes it in the abstract — “workload will start
+experiencing failures when trying to get a new PID” — without ever showing it.</p>
+<p>Step 7 should show the unlimited value from step 4 on the control-plane Pod while the worker’s Pod
+sits at <code>100</code>. Two Pods, one manifest apart from their node, two different ceilings. That is
+<code>pid-limiting.md:61-65</code> reproduced, and it is also the reason the same page’s advice is to keep
+every node the same: there is no field on the Pod that records which ceiling it got, and nothing in
+<code>kubectl describe pod</code> will tell you either.</p>
+<p>Step 8 has three possible answers and the pin does not say which. <code>configz</code> may report <code>100</code>,
+meaning the kubelet parsed the file and silently ignored a key it did not recognise; or <code>50</code>,
+meaning it is more permissive about case than the config API suggests; or the kubelet may refuse to
+start, meaning the drop-in is rejected as invalid and <code>systemctl is-active</code> reports a failure with
+the reason in the journal. Record which. If it is the first, then <code>pid-limiting.md:82</code>’s spelling
+is a silent no-op, and a reader who follows that page exactly gets a cluster that looks configured
+and is not — which is the most expensive of the three outcomes and the least visible.</p>
+<p>Step 9 answers the disagreement about the default thresholds directly: the count is either four, as
+<code>kubelet-config.v1beta1.md:1239-1243</code> says, or six, as <code>node-pressure-eviction.md:234-241</code> says, or
+zero if your kubelet was handed an explicit <code>evictionHard</code>. <code>pid.available</code> should be absent in
+every case. The node’s conditions should show <code>PIDPressure</code> present and <code>False</code> — the signal is
+wired all the way through to a condition the scheduler can taint on, and it is not being watched
+against any threshold. <code>PIDPressure</code> reading <code>False</code> because nothing is configured looks exactly
+like <code>PIDPressure</code> reading <code>False</code> because everything is fine.</p>
+<p>Step 10’s first block should stop the kubelet. <code>pid=1000</code> on its own line inside a block mapping is
+not valid YAML, so the drop-in cannot be parsed at all, and <code>systemctl is-active</code> should report
+something other than <code>active</code> with a parse error in the journal. That is
+<code>reserve-compute-resources.md:74</code> and <code>:104</code> tried literally, and it is the one defect in this
+exercise that costs a reader a node rather than a misunderstanding. The second block is the schema
+question: if the kubelet comes back up with <code>kubeReserved</code> carrying a <code>pid</code> key in <code>configz</code>, then
+<code>pid-limiting.md:69-71</code> is right and <code>kubelet-config.v1beta1.md:1454</code> is a stale doc comment; if it
+rejects the key, the doc comment is the truth and three pages of the pin are wrong. Then look at the
+Node’s <code>capacity</code> and <code>allocatable</code>: neither map has a <code>pid</code> entry for a reservation to subtract
+from, so whatever the kubelet does with the number, it does not surface it the way <code>cpu</code> and
+<code>memory</code> reservations surface. The reservation is real inside the kubelet and invisible from the
+API, which is why the post’s <code>:22</code> promise — “ensure they are never consumed by pods on that
+machine” — has no <code>kubectl</code> command that confirms it.
+<strong>Read on</strong> — four questions the pinned tree can answer, and one it cannot.</p>
+<ol>
+<li>
+<p><code>pid-limiting.md:11</code> marks the page <code>stable</code> at v1.20, which is the release both gates reached
+<code>stable</code>. Read <code>:37-44</code> against post <code>:20</code> clause by clause. Three numbers change and one
+comparison flips direction (“less than <code>250</code> Pods” where the post says “100 pods”), but the
+sentence to look at is the last one: the post says the feature “will generally prevent against
+simple fork bombs from taking over your cluster” and the page says it “helps to prevent simple
+fork bombs from affecting operation of an entire cluster”. Then do the same for post <code>:22</code>
+against <code>:46-48</code>, where one sentence became three. Decide which of the two rewrites weakened a
+claim and which only split one.</p>
+</li>
+<li>
+<p><code>reserve-compute-resources.md:96-100</code> says the kubelet “<strong>does not</strong> create
+<code>kubeReservedCgroup</code>” and “will fail to start if an invalid cgroup is specified”, and <code>:86-88</code>
+tells you to set <code>kubeReservedCgroup</code> and add <code>kube-reserved</code> to <code>enforceNodeAllocatable</code> in
+order to enforce the reservation rather than merely declare it. Work out from those three
+passages what a reader who wants the <code>pid</code> reservation <em>enforced</em>, rather than merely accounted,
+has to build first — and note that nothing on the page says the reservation does anything at all
+without it.</p>
+</li>
+<li>
+<p><code>node-pressure-eviction.md:243-250</code> says the default hard eviction thresholds “will only be set
+if none of the parameters is changed”, and that changing one sets the others to zero unless
+<code>mergeDefaultEvictionSettings</code> is true. Decide what that means for a reader who wants to add a
+<code>pid.available</code> threshold to a <code>kubeadm</code> cluster: how many values they now have to write, and
+which page tells them what those values should be.</p>
+</li>
+<li>
+<p><code>windows/intro.md:157</code> says <code>PIDPressure</code> is not implemented and <code>:151</code> says eviction by
+<code>--enforce-node-allocable</code> is not implemented, spelling the flag without its <code>t</code>.
+<code>kubelet.md:277</code> has the real name. Check whether the misspelling appears anywhere else in the
+tree, and whether the working name appears anywhere on the Windows page.</p>
+</li>
+<li>
+<p>The unanswerable one. The pinned tree does not say why <code>podPidsLimit</code> still defaults to <code>-1</code>
+seven years after the feature reached stable, when the whole argument of the post is that the
+unlimited default is the problem. The gate went to <code>stable</code> and then away, the page went to
+<code>stable</code>, and the hazard the post opens with stayed exactly where it was. Whether that is a
+compatibility promise, an admission that no single number is right for every node, or simply
+nobody’s ticket, the tree does not record. The page at <code>:63-64</code> gives the only hint — “it’s
+easiest if all Nodes use the same PID resource limits” — which is advice to an administrator,
+not a reason for a default.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong> — undo the node’s files before the objects, because a worker whose kubelet will not
+start is a worker that cannot delete a Pod for you. A cluster left with <code>podPidsLimit: 100</code> on one
+node and not the other is not broken, but it is not what the next exercise expects either, and the
+difference is invisible from <code>kubectl</code>.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo rm -f /etc/kubernetes/kubelet.conf.d/20-pids.conf /etc/kubernetes/kubelet.conf.d/30-capital.conf /etc/kubernetes/kubelet.conf.d/40-reserve.conf'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/k8s-worker/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; c=json.load(sys.stdin)["kubeletconfig"]; print("podPidsLimit:", c.get("podPidsLimit"), "| kubeReserved:", c.get("kubeReserved"))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pidtest-cp</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns='NODE:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status'</span></span></code></pre>
+<p>The <code>--config-dir</code> flag in <code>/var/lib/kubelet/kubeadm-flags.env</code> is left in place: it was not added
+by this exercise, it points at a directory that is now empty, and an empty drop-in directory changes
+nothing. If the kubelet does not come back after the first two commands, the drop-in directory is
+the only thing this exercise touched on the node, so an empty directory and a restart is the whole
+recovery.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

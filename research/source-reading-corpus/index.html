@@ -1,0 +1,1547 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Source-Reading Corpus: k/k Packages, KEPs and Design Docs per Depth Area · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Research</span><span>10</span></div><ol><li><a href="/k8s-academy/research/blog-era-translation/" class>Then → Now: translating a kubernetes.io blog post to the pin</a></li><li><a href="/k8s-academy/research/build-footprints/" class>Build footprints</a></li><li><a href="/k8s-academy/research/cert-exams/" class>Kubernetes Certification Exams: CKAD, CKA, CKS</a></li><li><a href="/k8s-academy/research/chaos-tooling/" class>Chaos Tooling: Chaos Mesh vs Litmus on a Cramped Lab</a></li><li><a href="/k8s-academy/research/ecosystem-picks/" class>Ecosystem either/or picks, CNCF maturity tiers, and resource footprints</a></li><li><a href="/k8s-academy/research/kubecon-talks/" class>KubeCon / CNCF deep technical talk corpus, per depth area</a></li><li><a href="/k8s-academy/research/lab-topologies/" class>Lab topologies, provisioning and teardown</a></li><li><a href="/k8s-academy/research/platform-engineering-footprints/" class>Platform-engineering stack footprints</a></li><li><a href="/k8s-academy/research/rust-extension-points/" class>Rust vs Kubernetes: which extension points can Rust actually build?</a></li><li><a href="/k8s-academy/research/source-reading-corpus/" class="on">Source-Reading Corpus: k/k Packages, KEPs and Design Docs per Depth Area</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#how-to-read-the-difficulty-markers">How to read the difficulty markers</a></li><li class="d2"><a href="#area-0-foundational-reading">Area 0 — Foundational reading</a></li><li class="d3"><a href="#the-four-staging-readmes-actually-worth-reading">The four staging READMEs actually worth reading</a></li><li class="d2"><a href="#area-1-etcd">Area 1 — etcd</a></li><li class="d2"><a href="#area-2-api-machinery">Area 2 — API machinery</a></li><li class="d2"><a href="#area-3-scheduler">Area 3 — Scheduler</a></li><li class="d2"><a href="#area-4-controllers">Area 4 — Controllers</a></li><li class="d2"><a href="#area-5-networking">Area 5 — Networking</a></li><li class="d2"><a href="#area-6-storage">Area 6 — Storage</a></li><li class="d2"><a href="#area-7-kubelet">Area 7 — kubelet</a></li><li class="d2"><a href="#cross-area-synthesis-three-end-to-end-traces">Cross-area synthesis: three end-to-end traces</a></li><li class="d2"><a href="#verification-notes-and-caveats">Verification notes and caveats</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Research</b><a href="https://github.com/k3ii/k8s-academy/blob/main/research/source-reading-corpus.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Source-Reading Corpus: k/k Packages, KEPs and Design Docs per Depth Area</h1></div><div class="prose"><p>Resolves <a href="https://github.com/k3ii/k8s-academy/issues/3">k3ii/k8s-academy#3</a>. Parent map: #1.</p>
+<p>Verified <strong>2026-08-17</strong> against <code>kubernetes/kubernetes@master</code> (tree pushed 2026-08-17T12:50Z, <code>CHANGELOG-1.37</code> in development), <code>kubernetes/enhancements@master</code>, <code>kubernetes/community@main</code>, <code>kubernetes/design-proposals-archive@main</code>, <code>etcd-io/etcd@main</code> (k/k vendors <code>go.etcd.io/etcd/*</code> <strong>v3.7.0</strong>), <code>etcd-io/raft@main</code>, <code>containernetworking/cni@main</code>, <code>container-storage-interface/spec@master</code>, <code>kubernetes-sigs/gateway-api@main</code>, <code>cilium/cilium@main</code>.</p>
+<p>Every path below was checked to exist <strong>today</strong> via the git-tree API. All <strong>69 KEP numbers, titles and statuses</strong> were read out of each KEP’s own <code>kep.yaml</code> — none are cited from memory. Byte sizes are quoted where they drive the difficulty rating; a 156 KB file is hostile no matter how simple the concept.</p>
+<hr>
+<h2 id="how-to-read-the-difficulty-markers">How to read the difficulty markers<a class="hl" href="#how-to-read-the-difficulty-markers" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The learner is a complete Kubernetes beginner and a solid programmer who will be <strong>reading Go, not writing it</strong>. That combination makes <em>file size and self-containment</em> matter more than language sophistication. Markers:</p>
+<table>
+<thead>
+<tr>
+<th>Marker</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[A] Approachable</strong></td>
+<td>Readable from Phase 1–2. Self-contained, well-commented, no prior k8s-internals vocabulary needed beyond “what is a Pod”.</td>
+</tr>
+<tr>
+<td><strong>[B] Grounded</strong></td>
+<td>Needs ~one phase of grounding: has run a cluster, knows the object model (GVK, spec/status, labels/selectors, resourceVersion).</td>
+</tr>
+<tr>
+<td><strong>[C] Deep</strong></td>
+<td>Needs two-plus phases. Assumes fluency with informers, the reconcile pattern, and the apiserver request path.</td>
+</tr>
+<tr>
+<td><strong>[D] Reference-only / hostile</strong></td>
+<td>Do <strong>not</strong> assign as linear reading. Grep it, or read a named function with a guide. Assigning these early is the single biggest way to stall the learner.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Three standing traps for this curriculum:</strong></p>
+<ol>
+<li><strong><code>staging/src/k8s.io/api/core/v1/types.go</code> is 471 KB.</strong> It is the canonical Pod/Service/PV type reference and its doc comments are excellent — but it is a lookup table, never a read. Always point at a <em>line range or type name</em>, never the file.</li>
+<li><strong>Most <code>staging/src/k8s.io/*/README.md</code> files are ~1.5 KB boilerplate</strong> (“this is a staging repo, do not file issues here”). Only four are worth reading; they are named in the Foundational section. Recommending “the staging READMEs” wholesale wastes the learner’s time.</li>
+<li><strong><code>apimachinery</code> is where beginners drown.</strong> <code>runtime.Scheme</code>, codec chains and the conversion/defaulting generators are genuinely necessary for control-plane mastery but are <em>terrible</em> first reading. They are deferred to [C] throughout, and the Foundational section gives the doc-first substitute.</li>
+</ol>
+<hr>
+<h2 id="area-0-foundational-reading">Area 0 — Foundational reading<a class="hl" href="#area-0-foundational-reading" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Read essentially all of this <em>before</em> opening Go source. This section is the cheapest leverage in the whole corpus, and most of it is prose, not code.</p>
+<p>Ordered approachable → hard:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Teaches</th>
+<th>Difficulty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Borg paper</strong> — “Large-scale cluster management at Google with Borg” (Verma et al., EuroSys 2015) · <a href="https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/">https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/</a></td>
+<td>Why Kubernetes is shaped the way it is: declarative specs, allocs→pods, priority/preemption, and the bin-packing economics that justify a scheduler at all. Read §2 (workload/priority), §5 (scalability), §8 (lessons → the k8s section).</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>architecture/architecture.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/architecture/architecture.md">https://github.com/kubernetes/design-proposals-archive/blob/main/architecture/architecture.md</a></td>
+<td>The original architecture design doc: control plane vs node components, the “level-triggered, edge-driven” reconciliation stance. Still the clearest single statement of the mental model.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>architecture/principles.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/architecture/principles.md">https://github.com/kubernetes/design-proposals-archive/blob/main/architecture/principles.md</a></td>
+<td>The design axioms (no hidden state, APIs are versioned, controllers are independent). Short. Explains <em>why</em> later source looks repetitive.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://kubernetes.io/docs/concepts/architecture/">https://kubernetes.io/docs/concepts/architecture/</a></td>
+<td>The maintained version of the above. Use as the current-facts cross-check against the two archived docs, which predate several renames.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>contributors/devel/sig-architecture/object-lifecycle.md</code> (4.7 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/object-lifecycle.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/object-lifecycle.md</a></td>
+<td>Creation → update → graceful deletion → finalizers → GC, in five pages. The correct primer before any controller source.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>contributors/devel/sig-api-machinery/controllers.md</code> (11.8 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-api-machinery/controllers.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-api-machinery/controllers.md</a></td>
+<td><em>The</em> “how to write a controller” doc. Level vs edge triggering, why you re-read from the cache, why you never trust the event payload. Highest value-per-byte document in the entire corpus.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>architecture/declarative-application-management.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/architecture/declarative-application-management.md">https://github.com/kubernetes/design-proposals-archive/blob/main/architecture/declarative-application-management.md</a></td>
+<td>Why <code>kubectl apply</code> and later server-side apply exist; the config-management problem statement.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>contributors/devel/sig-architecture/api-conventions.md</code> (<strong>115 KB</strong>) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/api-conventions.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/api-conventions.md</a></td>
+<td>The rulebook every k8s API obeys: spec/status split, TypeMeta/ObjectMeta/ListMeta, conditions, optional-vs-required, resourceVersion opacity, label selectors, verbs and subresources. <strong>Do not read cover to cover.</strong> Assign the sections <em>Types (Kinds)</em>, <em>Objects → Spec and Status</em>, <em>Typical status properties/Conditions</em>, <em>Resource Version</em>, and <em>Lists and Simple Kinds</em>.</td>
+<td><strong>[B]</strong> for the named sections, <strong>[D]</strong> as a whole</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>contributors/devel/sig-architecture/api_changes.md</code> (70 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/api_changes.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/api_changes.md</a></td>
+<td>Compatibility rules, alpha/beta/GA graduation, and the internal-vs-versioned type split with the generated conversion/defaulting machinery. Read the <em>“On compatibility”</em> and <em>“Adding new API types”</em> sections; this is the doc that makes <code>pkg/apis/**</code> legible.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>contributors/devel/sig-architecture/feature-gates.md</code> (31 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/feature-gates.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/feature-gates.md</a></td>
+<td>How every KEP actually lands in code. Makes <code>--feature-gates</code> and the <code>if utilfeature.DefaultFeatureGate.Enabled(...)</code> idiom (which is <em>everywhere</em> in the source) readable.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>contributors/devel/sig-architecture/staging.md</code> (2.6 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/staging.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/staging.md</a></td>
+<td>Why <code>staging/src/k8s.io/*</code> exists and how it publishes to <code>k8s.io/client-go</code> etc. Two pages that stop a lot of confusion about the repo layout.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>hack/local-up-cluster.sh</code> — <a href="https://github.com/kubernetes/kubernetes/blob/master/hack/local-up-cluster.sh">https://github.com/kubernetes/kubernetes/blob/master/hack/local-up-cluster.sh</a></td>
+<td>Not prose, but the most honest inventory of what a control plane actually <em>is</em>: read the flags it passes to each binary. Excellent Phase-1 companion to a from-source cluster on the homelab.</td>
+<td><strong>[B]</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-four-staging-readmes-actually-worth-reading">The four staging READMEs actually worth reading<a class="hl" href="#the-four-staging-readmes-actually-worth-reading" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Verified sizes; the other 29 are stubs.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Teaches</th>
+<th>Difficulty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>staging/src/k8s.io/cri-api/README.md</code> (15.7 KB)</td>
+<td>CRI’s scope, versioning and the runtime/image service split. The best CRI orientation in-tree.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td><code>staging/src/k8s.io/client-go/README.md</code> (9.8 KB)</td>
+<td>Client flavours (typed/dynamic/discovery), versioning-vs-k8s-release compatibility matrix.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td><code>staging/src/k8s.io/sample-controller/README.md</code> (7.8 KB) + <code>docs/controller-client-go.md</code> + <code>docs/images/client-go-controller-interaction.jpeg</code></td>
+<td>The canonical reflector→DeltaFIFO→indexer→workqueue diagram, with prose. Read <em>before</em> any <code>tools/cache</code> source.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td><code>staging/src/k8s.io/sample-apiserver/README.md</code> (8.1 KB)</td>
+<td>What an aggregated apiserver must implement — the concrete frame for the <code>kube-aggregator</code> section.</td>
+<td><strong>[C]</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note on <code>contributors/design-proposals/</code>:</strong> in <code>kubernetes/community</code> this is now a single <code>README.md</code> pointer — the real corpus was moved to the separate <strong><code>kubernetes/design-proposals-archive</code></strong> repo (334 files). That repo is underused and is cited throughout this document; several of its design docs (PLEG, kubelet eviction, volume-topology scheduling, garbage collection) remain the <em>only</em> narrative explanation of code that is otherwise comment-only.</p>
+<hr>
+<h2 id="area-1-etcd">Area 1 — etcd<a class="hl" href="#area-1-etcd" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The one area that needs <strong>no Kubernetes cluster at all</strong> — which matters given <code>factory</code>’s ~9.9 GB ceiling. A standalone single-node etcd plus <code>etcdctl</code> is enough for revisions, watches, compaction and defrag.</p>
+<p><strong>⭐ ENTRY POINT: <code>server/storage/mvcc/key_index.go</code></strong> (10.4 KB) — <a href="https://github.com/etcd-io/etcd/blob/main/server/storage/mvcc/key_index.go">https://github.com/etcd-io/etcd/blob/main/server/storage/mvcc/key_index.go</a>
+One small file, one data structure, and it <em>is</em> MVCC: generations, <code>revision{main,sub}</code>, tombstones, and what <code>compact()</code> physically removes. Read this and revisions stop being magic. It rewards reading before anything else in etcd because everything else in the store is built on it.</p>
+<p>Ordered approachable → hard:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Teaches</th>
+<th>Difficulty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="https://etcd.io/docs/v3.6/learning/data_model/">https://etcd.io/docs/v3.6/learning/data_model/</a></td>
+<td>Revisions, key-space, generations, compaction — the prose companion to <code>key_index.go</code>. (v3.6 URLs verified live; k/k vendors 3.7, whose docs are also published at <code>/docs/v3.7/</code>.)</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="https://etcd.io/docs/v3.6/learning/api/">https://etcd.io/docs/v3.6/learning/api/</a></td>
+<td>The gRPC surface Kubernetes actually uses: <code>Range</code>, <code>Txn</code>, <code>Watch</code>, <code>Lease</code>, and <code>WithRev</code>.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="https://etcd.io/docs/v3.6/learning/api_guarantees/">https://etcd.io/docs/v3.6/learning/api_guarantees/</a></td>
+<td>Linearizability vs serializability, atomicity, isolation. <strong>The</strong> doc for understanding what <code>resourceVersion</code> can and cannot promise upstream.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>server/storage/mvcc/key_index.go</code> (10.4 KB)</td>
+<td>⭐ Entry point — see above.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>server/storage/mvcc/revision.go</code> (3.5 KB) — <a href="https://github.com/etcd-io/etcd/blob/main/server/storage/mvcc/revision.go">https://github.com/etcd-io/etcd/blob/main/server/storage/mvcc/revision.go</a></td>
+<td>The <code>main</code>/<code>sub</code> revision encoding and its byte layout. Tiny; makes bbolt key dumps readable.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Raft paper</strong> — “In Search of an Understandable Consensus Algorithm (Extended Version)”, Ongaro &#x26; Ousterhout · <a href="https://raft.github.io/raft.pdf">https://raft.github.io/raft.pdf</a> (USENIX ATC’14 version: <a href="https://www.usenix.org/system/files/conference/atc14/atc14-paper-ongaro.pdf">https://www.usenix.org/system/files/conference/atc14/atc14-paper-ongaro.pdf</a>)</td>
+<td>Leader election, log replication, safety, membership changes. Figure 2 is the whole protocol. Non-negotiable before any consensus code.</td>
+<td><strong>[A]</strong> (long, but genuinely written to be understood)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>etcd-io/raft/design.md</code> (5.6 KB) — <a href="https://github.com/etcd-io/raft/blob/main/design.md">https://github.com/etcd-io/raft/blob/main/design.md</a></td>
+<td>How the <em>library</em> differs from the paper: it is a state machine, not a server — no disk, no network, no clock. Explains the <code>Ready()</code>/<code>Advance()</code> contract.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>etcd-io/raft/doc.go</code> (17 KB) — <a href="https://github.com/etcd-io/raft/blob/main/doc.go">https://github.com/etcd-io/raft/blob/main/doc.go</a></td>
+<td>The package doc: usage protocol, <code>MsgProp</code>/<code>MsgApp</code>, snapshotting, the strict ordering rules for persisting <code>Ready</code>. The best code-adjacent Raft explanation available.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>server/storage/mvcc/index.go</code> (6.8 KB) — <a href="https://github.com/etcd-io/etcd/blob/main/server/storage/mvcc/index.go">https://github.com/etcd-io/etcd/blob/main/server/storage/mvcc/index.go</a></td>
+<td>The in-memory B-tree keyIndex over <code>key_index.go</code>. Short; completes the read path.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>server/storage/mvcc/watcher_group.go</code> (7.0 KB) + <code>server/storage/mvcc/watcher.go</code> (6.1 KB)</td>
+<td>The watch-fanout data structures: synced vs unsynced watcher sets, and the interval tree for range watches. See also <code>pkg/adt/README.md</code> for the interval tree itself.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>server/storage/mvcc/watchable_store.go</code> (15.9 KB) — <a href="https://github.com/etcd-io/etcd/blob/main/server/storage/mvcc/watchable_store.go">https://github.com/etcd-io/etcd/blob/main/server/storage/mvcc/watchable_store.go</a></td>
+<td><strong>The watch mechanism.</strong> <code>syncWatchers</code>, the victim list, and how a slow watcher gets moved to unsynced and eventually gets <code>ErrCompacted</code>. This is the direct upstream cause of apiserver <code>"too old resource version"</code>.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>server/storage/mvcc/kvstore_compaction.go</code> (3.4 KB) + <code>server/storage/mvcc/kvstore.go</code> (14.9 KB)</td>
+<td>Compaction as a batched bbolt delete loop, and the store’s revision bookkeeping. Explains why compaction frees <em>revisions</em> but not <em>disk</em>.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="https://etcd.io/docs/v3.6/op-guide/maintenance/">https://etcd.io/docs/v3.6/op-guide/maintenance/</a></td>
+<td>Auto-compaction modes, <strong>defragmentation</strong> (why it is needed, why it blocks), space quota and the <code>NOSPACE</code> alarm. Pair with a lab that deliberately fills the quota.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="https://etcd.io/docs/v3.6/op-guide/recovery/">https://etcd.io/docs/v3.6/op-guide/recovery/</a> + <code>etcdutl/README.md</code></td>
+<td>Snapshot save/restore, <code>etcdutl snapshot status</code>, and disaster recovery of a quorum-lost cluster. Backup/restore lab anchor.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="https://etcd.io/docs/v3.6/op-guide/performance/">https://etcd.io/docs/v3.6/op-guide/performance/</a> + <a href="https://etcd.io/docs/v3.6/op-guide/hardware/">https://etcd.io/docs/v3.6/op-guide/hardware/</a></td>
+<td>fsync latency, <code>--heartbeat-interval</code>/<code>--election-timeout</code> derivation from RTT, disk/network sizing. Directly relevant: <code>factory</code> is a 35 W i5 with contended disk, so etcd <em>will</em> misbehave and the learner should be able to explain why.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>server/storage/backend/backend.go</code> (20.5 KB) + <code>batch_tx.go</code> (10.8 KB)</td>
+<td>The bbolt layer: batch transactions, commit intervals, and where <code>Defrag()</code> actually happens.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>17</td>
+<td><a href="https://etcd.io/docs/v3.6/learning/persistent-storage-files/">https://etcd.io/docs/v3.6/learning/persistent-storage-files/</a></td>
+<td>On-disk layout: WAL segments, snapshot files, <code>db</code>. Read along<code>tools/etcd-dump-db/README.md</code> and actually dump a db.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>server/etcdserver/raft.go</code> (12.8 KB) — <a href="https://github.com/etcd-io/etcd/blob/main/server/etcdserver/raft.go">https://github.com/etcd-io/etcd/blob/main/server/etcdserver/raft.go</a></td>
+<td>The glue: <code>raftNode.start()</code> consuming <code>Ready</code>, persisting to WAL, then applying. The cleanest place to see the library-vs-server boundary from the server side.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>Documentation/postmortems/v3.5-data-inconsistency.md</code> — <a href="https://github.com/etcd-io/etcd/blob/main/Documentation/postmortems/v3.5-data-inconsistency.md">https://github.com/etcd-io/etcd/blob/main/Documentation/postmortems/v3.5-data-inconsistency.md</a></td>
+<td>A real data-inconsistency incident, root-caused in public. Outstanding distributed-systems debugging reading and a natural chaos-drill/incident-report model.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>server/etcdserver/corrupt.go</code> (18.8 KB) + <code>server/storage/mvcc/hash.go</code></td>
+<td>The corruption detector the postmortem produced.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>server/etcdserver/server.go</code> (<strong>75.5 KB</strong>) — <a href="https://github.com/etcd-io/etcd/blob/main/server/etcdserver/server.go">https://github.com/etcd-io/etcd/blob/main/server/etcdserver/server.go</a></td>
+<td>The apply loop, linearizable-read barrier (<code>linearizableReadLoop</code>), lease and compaction scheduling. <strong>Reference-only</strong> — navigate to named functions.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>etcd-io/raft/raft.go</code> (<strong>84 KB</strong>) — <a href="https://github.com/etcd-io/raft/blob/main/raft.go">https://github.com/etcd-io/raft/blob/main/raft.go</a></td>
+<td>The actual protocol state machine. Worth <em>targeted</em> reading of <code>stepLeader</code>/<code>stepFollower</code>/<code>becomeLeader</code> after the paper, never linearly.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>etcd-io/raft/tla/</code> — <a href="https://github.com/etcd-io/raft/tree/main/tla">https://github.com/etcd-io/raft/tree/main/tla</a></td>
+<td>TLA+ specifications of the implementation. Optional, high reward for a distributed-systems-curious learner; skip unless the learner wants formal methods.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>24</td>
+<td><code>Documentation/etcd-internals/diagrams/*.png</code> — <a href="https://github.com/etcd-io/etcd/tree/main/Documentation/etcd-internals/diagrams">https://github.com/etcd-io/etcd/tree/main/Documentation/etcd-internals/diagrams</a></td>
+<td><code>write_workflow_leader.png</code>, <code>write_workflow_follower.png</code>, <code>consistent_read_workflow.png</code>, <code>etcd_internal_parts.png</code>. <strong>Note:</strong> the prose that used to accompany these has moved to the website; only the diagrams remain in-repo. Still the best single-picture summary of the write path.</td>
+<td><strong>[A]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="area-2-api-machinery">Area 2 — API machinery<a class="hl" href="#area-2-api-machinery" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The area with the highest ratio of <em>essential</em> to <em>readable</em>. Sequencing matters more here than anywhere else.</p>
+<p><strong>⭐ ENTRY POINT: <code>staging/src/k8s.io/apiserver/pkg/endpoints/handlers/create.go</code></strong> (10.4 KB) — <a href="https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/create.go">https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/create.go</a>
+It is short, and it <em>is</em> the kubectl→apiserver→etcd path in one readable function: decode the body → <code>admit</code> (mutating) → <code>Validate</code> → <code>admit</code> (validating) → <code>storage.Create</code>. Every abstraction the learner will later need is visible here as a single named call, which makes it the ideal index into the rest of the area.</p>
+<p>Ordered approachable → hard:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Teaches</th>
+<th>Difficulty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>contributors/devel/sig-architecture/api-conventions.md</code> — named sections (see Foundational #8)</td>
+<td>Prerequisite vocabulary. Do this first or the source is noise.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/endpoints/handlers/create.go</code> (10.4 KB)</td>
+<td>⭐ Entry point — the write path end to end.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/endpoints/handlers/get.go</code> (12.0 KB) + <code>watch.go</code></td>
+<td>The read path and the <code>WATCH</code> upgrade; where <code>resourceVersion</code> and <code>resourceVersionMatch</code> are honoured.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/endpoints/filters/</code> — read <code>requestinfo.go</code>, then <code>authentication.go</code> (6.8 KB), then <code>authorization.go</code></td>
+<td><strong>The handler chain, one small file at a time.</strong> <code>requestinfo.go</code> shows how a URL becomes <code>{verb, group, version, resource, namespace, name}</code>; the other two are the authn and authz links. Each file is small and single-purpose — ideal reading.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/admission/interfaces.go</code> (8.3 KB) + <code>chain.go</code> (2.2 KB)</td>
+<td>The <code>Interface</code>/<code>MutationInterface</code>/<code>ValidationInterface</code> split and the chain that runs them. <code>chain.go</code> is 2 KB and explains the whole ordering model: <strong>all mutating plugins run, then all validating plugins</strong> — never interleaved.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>KEP-492: Graduate Admission Webhooks to GA</strong> (<code>implemented</code>) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/492-admission-webhooks">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/492-admission-webhooks</a></td>
+<td>The normative statement of webhook semantics: ordering, <code>failurePolicy</code>, <code>reinvocationPolicy</code>, timeouts, and why mutating webhooks may be called more than once.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>plugin/pkg/admission/</code> — pick two: <code>limitranger/</code>, <code>serviceaccount/</code></td>
+<td>Real built-in admission plugins, small and comprehensible. Best proof that admission is “just a function”. 27 plugin dirs exist; <code>podtolerationrestriction/</code> and <code>noderestriction/</code> are good follow-ups.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/admission/plugin/webhook/mutating/</code> — <code>plugin.go</code>, <code>dispatcher.go</code>, <strong><code>reinvocationcontext.go</code></strong></td>
+<td>How mutating webhooks are actually dispatched, and the reinvocation bookkeeping that implements KEP-492’s ordering guarantees. <code>reinvocationcontext.go</code> is the file that makes webhook re-entry click.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/admission/plugin/webhook/validating/{plugin,dispatcher}.go</code> + <code>webhook/generic/webhook.go</code></td>
+<td>The validating counterpart and the shared machinery (matching, conversion, failure policy).</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>KEP-3716: Admission Webhook Match Conditions</strong> (<code>implemented</code>, v1.30) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3716-admission-webhook-match-conditions">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3716-admission-webhook-match-conditions</a></td>
+<td>CEL-based narrowing of webhook invocation; the modern way to avoid webhook blast radius.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>KEP-3488: CEL for Admission Control</strong> (<code>implemented</code>, v1.30) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3488-cel-admission-control">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3488-cel-admission-control</a></td>
+<td>ValidatingAdmissionPolicy — in-process, webhook-free validation. Now the default answer for policy, so it belongs in CKS-adjacent reading too.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>KEP-3962: Mutating Admission Policies</strong> (<code>implemented</code>, v1.36) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3962-mutating-admission-policies">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3962-mutating-admission-policies</a></td>
+<td>The mutating half of the CEL story. Recent — good example of a KEP the learner can watch graduate.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/registry/rest/{rest,create,update}.go</code></td>
+<td>The <code>RESTStorage</code> / <code>RESTCreateStrategy</code> / <code>RESTUpdateStrategy</code> interfaces — the seam between “generic apiserver” and “this specific resource”.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>pkg/registry/core/pod/strategy.go</code></td>
+<td>A concrete strategy: Pod’s defaulting, validation, status-subresource rules, and field/label selector conversion. Best example of the previous item.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/registry/generic/registry/store.go</code> (<strong>43.8 KB</strong>)</td>
+<td>The generic etcd-backed store — <code>Create</code>/<code>Update</code>/<code>Delete</code> with optimistic concurrency, plus finalizer and graceful-deletion handling. Long but genuinely central; read <code>Create</code>, <code>Update</code>, <code>Delete</code>.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/storage/interfaces.go</code> (21.1 KB)</td>
+<td>The storage contract the apiserver programs against, with the <strong>resourceVersion semantics documented in the comments</strong>. Read the comments on <code>GetOptions</code>/<code>ListOptions</code>/<code>Preconditions</code>.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>KEP-956: Watch Bookmark</strong> (<code>implemented</code>) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/956-watch-bookmark">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/956-watch-bookmark</a></td>
+<td>Why bookmarks exist: let a client advance its resourceVersion without receiving object churn, so reconnects don’t blow the watch cache window.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>KEP-365: Paginated API Lists</strong> (<code>implemented</code>, v1.29) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/365-paginated-lists">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/365-paginated-lists</a></td>
+<td><code>limit</code>/<code>continue</code>, and the consistency caveats of a chunked list. Pairs with <code>api-machinery/api-chunking.md</code> in the archive.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>KEP-1904: Efficient watch resumption after kube-apiserver reboot</strong> (<code>implemented</code>, v1.24) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/1904-efficient-watch-resumption">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/1904-efficient-watch-resumption</a></td>
+<td>How the watch cache is warmed from etcd on restart. Directly explains a class of post-restart <code>Unexpected watch close</code> behaviour.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>KEP-2340: Consistent Reads from Cache</strong> (<code>implementable</code>, v1.34) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/2340-Consistent-reads-from-cache">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/2340-Consistent-reads-from-cache</a></td>
+<td>Serving quorum-consistent reads from the watch cache using etcd progress notifications. The single best KEP for understanding the apiserver/etcd consistency contract.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/storage/cacher/watch_cache.go</code> (23.8 KB)</td>
+<td>The ring buffer behind every watch: <code>startIndex</code>/<code>endIndex</code>, capacity, and the exact origin of <code>"too old resource version"</code>.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/storage/cacher/{cacher.go (55.2 KB), cache_watcher.go, delegator.go}</code></td>
+<td>The full watch-cache implementation, per-watcher dispatch, and (in <code>delegator.go</code>) the KEP-2340 decision of cache-vs-etcd. <strong>Reference-heavy.</strong></td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/storage/etcd3/{store.go (43.8 KB), watcher.go, compact.go, lease_manager.go}</code></td>
+<td>Where Kubernetes finally talks etcd gRPC: key layout, <code>Txn</code>-based optimistic concurrency, watch translation, and the apiserver-side compactor. Read <code>compact.go</code> and <code>watcher.go</code> first — both are tractable.</td>
+<td><strong>[C]</strong>/<strong>[D]</strong></td>
+</tr>
+<tr>
+<td>24</td>
+<td><strong>KEP-3157: Allow informers for getting a stream of data instead of chunking</strong> (<code>implementable</code>, v1.37) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3157-watch-list">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3157-watch-list</a></td>
+<td>WatchList / streaming initial state — replaces the memory-spiking big LIST. Very relevant to a RAM-constrained homelab.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>25</td>
+<td><strong>KEP-1040: Priority and Fairness for API Server Requests</strong> (<code>implemented</code>, v1.30) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/1040-priority-and-fairness">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/1040-priority-and-fairness</a></td>
+<td>APF: FlowSchemas, PriorityLevelConfigurations, queuing and shuffle sharding. The correct mental model for apiserver overload.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>26</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/util/flowcontrol/{apf_filter.go, apf_controller.go}</code></td>
+<td>APF implementation. Good code; needs KEP-1040 first.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>27</td>
+<td><strong>KEP-95: Graduate CustomResourceDefinitions to GA</strong> (<code>implemented</code>, 1.16) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/95-custom-resource-definitions">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/95-custom-resource-definitions</a></td>
+<td>The CRD contract: structural schemas, pruning, defaulting, subresources, <code>spec.versions</code>.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>28</td>
+<td><strong>KEP-598: CustomResourceDefinition Conversion Webhook</strong> (<code>implemented</code>) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/598-crd-conversion-webhook">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/598-crd-conversion-webhook</a></td>
+<td>Multi-version CRDs, the storage version, and round-trip requirements.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>29</td>
+<td><strong>KEP-2876: CRD Validation Expression Language</strong> (<code>implemented</code>, v1.29) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/2876-crd-validation-expression-language">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/2876-crd-validation-expression-language</a></td>
+<td><code>x-kubernetes-validations</code> CEL rules — validation without a webhook.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>30</td>
+<td><code>staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/customresource_handler.go</code> (<strong>59.1 KB</strong>)</td>
+<td><strong>How CRDs are actually served:</strong> one handler that dynamically builds per-CRD RESTStorage, an unstructured-object codec, and tears it down on CRD change. This is the file that answers “how can a CRD behave like a built-in?” — but it is long and dense. Read <code>ServeHTTP</code> and <code>getOrCreateServingInfoFor</code>.</td>
+<td><strong>[D]</strong> (targeted <strong>[C]</strong>)</td>
+</tr>
+<tr>
+<td>31</td>
+<td><code>staging/src/k8s.io/kube-aggregator/pkg/apiserver/{apiserver.go, handler_proxy.go, handler_apis.go}</code></td>
+<td>API aggregation: <code>APIService</code> objects, and <code>handler_proxy.go</code> — a genuinely small, readable reverse proxy. Start with <code>handler_proxy.go</code>.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>32</td>
+<td><code>cmd/kube-apiserver/app/{server.go, aggregator.go}</code></td>
+<td>How the three servers are actually chained: <code>kube-apiserver</code> → <code>apiextensions-apiserver</code> → <code>kube-aggregator</code>, with the delegation and not-found handler wiring. Read <em>after</em> the three previous items; it is the payoff.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>33</td>
+<td><code>staging/src/k8s.io/apiserver/pkg/server/config.go</code> (52.7 KB) + <code>handler.go</code></td>
+<td>The authoritative construction of the handler chain (<code>DefaultBuildHandlerChain</code>). Skim <code>handler.go</code> for the chain order, treat <code>config.go</code> as reference.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>34</td>
+<td><strong>KEP-555: Apply</strong> (server-side apply) (<code>implemented</code>, v1.22) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/555-server-side-apply">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/555-server-side-apply</a></td>
+<td>Field management, <code>managedFields</code>, apply-vs-update conflict detection. Pair with <code>contributors/devel/sig-api-machinery/strategic-merge-patch.md</code> (12.3 KB) for the <em>old</em> model it replaces.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>35</td>
+<td><code>staging/src/k8s.io/apimachinery/pkg/runtime/{interfaces.go, scheme.go (32 KB), codec.go}</code></td>
+<td><code>runtime.Object</code>, <code>Scheme</code> as the GVK↔Go-type registry plus conversion/defaulting, and the codec/negotiation chain. <strong>Deliberately last.</strong> This is the “generics” trap named in the ticket — necessary for mastery, disastrous as early reading. Precede with <code>api_changes.md</code>.</td>
+<td><strong>[C]</strong>/<strong>[D]</strong></td>
+</tr>
+<tr>
+<td>36</td>
+<td>Authn/authz reading: <code>staging/src/k8s.io/apiserver/pkg/authentication/authenticator/interfaces.go</code>, <code>staging/src/k8s.io/apiserver/pkg/authorization/authorizer/interfaces.go</code>, then <code>plugin/pkg/auth/authorizer/rbac/rbac.go</code>, then <code>plugin/pkg/auth/authorizer/node/{node_authorizer.go, graph.go}</code></td>
+<td>The two interfaces are tiny and clarifying. <code>rbac.go</code> is a readable rule-matcher. The Node authorizer’s graph is the interesting one: why a kubelet may only read <em>its own</em> node’s secrets.</td>
+<td><strong>[B]</strong> for interfaces + rbac; <strong>[C]</strong> for node graph</td>
+</tr>
+<tr>
+<td>37</td>
+<td><strong>KEP-3331: Structured authentication config</strong> (<code>implemented</code>, v1.35) and <strong>KEP-3221: Structured Authorization Configuration</strong> (<code>implemented</code>, v1.32) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-auth/3331-structured-authentication-configuration">https://github.com/kubernetes/enhancements/tree/master/keps/sig-auth/3331-structured-authentication-configuration</a> · <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-auth/3221-structured-authorization-configuration">https://github.com/kubernetes/enhancements/tree/master/keps/sig-auth/3221-structured-authorization-configuration</a></td>
+<td>The current, file-based way authn/authz is configured (multiple JWT issuers; ordered authorizer chains with CEL). Supersedes the flag-soup most material still teaches.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>38</td>
+<td><strong>KEP-1205: Bound Service Account Tokens</strong> (<code>implemented</code>, v1.22) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-auth/1205-bound-service-account-tokens">https://github.com/kubernetes/enhancements/tree/master/keps/sig-auth/1205-bound-service-account-tokens</a></td>
+<td>Audience-and-time-bound projected tokens replacing forever-secrets. Core CKS material with a real mechanism behind it.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>39</td>
+<td>Archive cross-reads: <code>api-machinery/apiserver-watch.md</code>, <code>api-machinery/api-chunking.md</code>, <code>api-machinery/aggregated-api-servers.md</code>, <code>api-machinery/protobuf.md</code>, <code>api-machinery/admission_control.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/tree/main/api-machinery">https://github.com/kubernetes/design-proposals-archive/tree/main/api-machinery</a></td>
+<td>Original design narratives for the watch cache, chunking, aggregation and protobuf serialization. Often the <em>only</em> prose explanation; <code>apiserver-watch.md</code> is the best possible primer for item 21.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>40</td>
+<td><code>staging/src/k8s.io/kubectl/pkg/cmd/apply/apply.go</code></td>
+<td>The client end of the path: how <code>kubectl apply</code> builds a request. Good bookend to the entry point.</td>
+<td><strong>[B]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="area-3-scheduler">Area 3 — Scheduler<a class="hl" href="#area-3-scheduler" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The best-documented area in the tree, and the one where SIG-provided reading genuinely removes the need to reverse-engineer. Read the three <code>contributors/devel/sig-scheduling/</code> docs first — they were written for exactly this purpose and most people never find them.</p>
+<p><strong>⭐ ENTRY POINT: <code>pkg/scheduler/framework/interface.go</code></strong> (17.6 KB) — <a href="https://github.com/kubernetes/kubernetes/blob/master/pkg/scheduler/framework/interface.go">https://github.com/kubernetes/kubernetes/blob/master/pkg/scheduler/framework/interface.go</a>
+Every extension point — <code>PreFilterPlugin</code>, <code>FilterPlugin</code>, <code>PostFilterPlugin</code>, <code>PreScorePlugin</code>, <code>ScorePlugin</code>, <code>ReservePlugin</code>, <code>PermitPlugin</code>, <code>PreBindPlugin</code>, <code>BindPlugin</code>, <code>PostBindPlugin</code> — declared as a small Go interface with a doc comment explaining when it runs and what returning an error means. It is a table of contents for the whole scheduler, it teaches the architecture without any implementation noise, and a beginner can read it on day one of the scheduler phase.</p>
+<p>Ordered approachable → hard:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Teaches</th>
+<th>Difficulty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>contributors/devel/sig-scheduling/scheduling_code_hierarchy_overview.md</code> (21.9 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-scheduling/scheduling_code_hierarchy_overview.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-scheduling/scheduling_code_hierarchy_overview.md</a></td>
+<td><strong>A guided tour of <code>pkg/scheduler</code> written by the SIG</strong>, function by function, in call order. This is the single most underused document in the entire Kubernetes corpus. Read it with the source open.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>contributors/devel/sig-scheduling/scheduler_framework_plugins.md</code> (5.5 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-scheduling/scheduler_framework_plugins.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-scheduling/scheduler_framework_plugins.md</a></td>
+<td>Which in-tree plugins implement which extension points, in a table. The map for <code>framework/plugins/</code>.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>KEP-624: Scheduling Framework</strong> (<code>implemented</code>, v1.19) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/624-scheduling-framework">https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/624-scheduling-framework</a></td>
+<td><strong>The KEP that defines the framework.</strong> Extension points, the scheduling-cycle-vs-binding-cycle split, plugin lifecycle. Read alongside <code>interface.go</code>. Original narrative: <code>scheduling/scheduling-framework.md</code> in the archive.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>pkg/scheduler/framework/interface.go</code> (17.6 KB)</td>
+<td>⭐ Entry point — see above.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>pkg/scheduler/framework/plugins/registry.go</code> (4.8 KB)</td>
+<td>The default plugin set in one 4.8 KB file — the concrete answer to “what actually runs?”.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>pkg/scheduler/framework/plugins/noderesources/fit.go</code> (37.8 KB)</td>
+<td><strong><code>NodeResourcesFit</code></strong>: requests-vs-allocatable, <code>PreFilter</code> state passing, the insufficient-resource messages you see in real <code>FailedScheduling</code> events, and the scoring strategies. Concrete and high-value; skim the scoring half.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>pkg/scheduler/framework/plugins/nodename/</code>, <code>nodeunschedulable/</code>, <code>tainttoleration/</code></td>
+<td>Three tiny plugins (a few KB each). Read these to internalise the plugin shape before the big ones. Genuinely <strong>[A]</strong> once <code>interface.go</code> is done.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>pkg/scheduler/schedule_one.go</code> (54.5 KB)</td>
+<td><strong>The filter → score → reserve → permit → bind cycle as one narrative</strong>: <code>schedulingCycle</code>, <code>bindingCycle</code>, <code>findNodesThatFitPod</code>, <code>prioritizeNodes</code>, <code>assume</code>, and the async bind. Long, but it is <em>the</em> control flow. Read function by function, guided by doc #1.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>pkg/scheduler/framework/cycle_state.go</code></td>
+<td>How <code>PreFilter</code> hands state to <code>Filter</code> without globals. Small and clarifying.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>KEP-268: Promote Pod Priority and Preemption to GA</strong> (<code>implementable</code>) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/268-priority-preemption">https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/268-priority-preemption</a></td>
+<td><strong>The preemption KEP.</strong> PriorityClass, victim selection, <code>PodDisruptionBudget</code> respect, the nominated-node mechanism. Original design: <code>scheduling/pod-preemption.md</code> + <code>scheduling/pod-priority-api.md</code> in the archive.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>pkg/scheduler/framework/preemption/preemption.go</code> (23.2 KB)</td>
+<td>The reusable preemption algorithm: candidate nodes → simulate removal → pick victims → <code>PostFilter</code> returns a nominated node. Readable and well-structured.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>pkg/scheduler/framework/plugins/defaultpreemption/default_preemption.go</code></td>
+<td>The default policy plugged into the above (<code>selectVictimsOnNode</code>, PDB accounting).</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>KEP-4832: Asynchronous Preemption</strong> (<code>implementable</code>, v1.33) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/4832-async-preemption">https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/4832-async-preemption</a></td>
+<td>Why victim deletion moved off the scheduling thread. Read with <code>pkg/scheduler/framework/preemption/executor.go</code>.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>contributors/devel/sig-scheduling/scheduler_queues.md</code> (7.2 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-scheduling/scheduler_queues.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-scheduling/scheduler_queues.md</a></td>
+<td><strong>activeQ / backoffQ / unschedulablePods explained in seven pages</strong>, including the flush timings. Mandatory before the queue source.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td><strong>KEP-4247: Per-plugin callback functions for efficient requeueing in the scheduling queue</strong> (<code>implemented</code>, v1.34) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/4247-queueinghint">https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/4247-queueinghint</a></td>
+<td>QueueingHint: how a cluster event decides whether an unschedulable pod is worth retrying. The modern heart of scheduler throughput.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>pkg/scheduler/backend/queue/{backoff_queue.go, unschedulable_entities.go, active_queue.go}</code></td>
+<td><strong>Path note:</strong> the queue now lives under <code>pkg/scheduler/backend/queue/</code> — older material citing <code>pkg/scheduler/internal/queue/</code> is stale. Read <code>backoff_queue.go</code> for the exponential backoff, then the others.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>pkg/scheduler/backend/queue/scheduling_queue.go</code> (<strong>101.6 KB</strong>)</td>
+<td>The full priority queue with QueueingHint integration. <strong>Reference-only</strong> — the largest file in the scheduler. Use doc #14 plus targeted function reads.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>pkg/scheduler/eventhandlers.go</code></td>
+<td>Which informer events feed the queue — closes the loop between the controllers area and the scheduler.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>KEP-3521: Pod Scheduling Readiness</strong> (<code>implemented</code>, v1.30) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/3521-pod-scheduling-readiness">https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/3521-pod-scheduling-readiness</a></td>
+<td><code>schedulingGates</code> — pods that are deliberately not schedulable yet. Small, clean KEP; good gateway to the queue’s PreEnqueue stage.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>KEP-1451: Multi Scheduling Profiles</strong> (<code>implementable</code>, v1.19) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/1451-multi-scheduling-profiles">https://github.com/kubernetes/enhancements/tree/master/keps/sig-scheduling/1451-multi-scheduling-profiles</a></td>
+<td>One scheduler binary, several named profiles via <code>schedulerName</code>. Read with <code>pkg/scheduler/profile/</code>.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>pkg/scheduler/framework/types.go</code> (<strong>64.3 KB</strong>)</td>
+<td><code>NodeInfo</code>, <code>PodInfo</code>, <code>QueuedPodInfo</code>, resource accounting. <strong>Reference-only</strong>, but look up <code>NodeInfo</code> specifically — it is the scheduler’s cached view of a node.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>pkg/scheduler/framework/plugins/interpodaffinity/</code>, <code>podtopologyspread/</code></td>
+<td>The genuinely hard plugins. Optional; assign only if the learner is enjoying this. Backing KEPs: <strong>KEP-895: Pod Topology Spread</strong> (<code>implemented</code>) and <strong>KEP-3022: Tuning the number of domains in PodTopologySpread</strong> (<code>implemented</code>).</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>contributors/devel/sig-scheduling/scheduler_benchmarking.md</code> (3.6 KB)</td>
+<td>How to run the scheduler’s own perf tests — a ready-made lab on a RAM-constrained node.</td>
+<td><strong>[B]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="area-4-controllers">Area 4 — Controllers<a class="hl" href="#area-4-controllers" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The area with the best on-ramp in the entire corpus, provided the learner reads <code>sample-controller</code> <strong>before</strong> <code>client-go/tools/cache</code>. Doing it the other way round is the specific failure mode the ticket warns about: <code>reflector.go</code> (55 KB) and <code>shared_informer.go</code> (58 KB) are miserable cold, and delightful once the pattern is known.</p>
+<p><strong>⭐ ENTRY POINT: <code>staging/src/k8s.io/sample-controller/controller.go</code></strong> (16.9 KB) — <a href="https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/sample-controller/controller.go">https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/sample-controller/controller.go</a>
+A complete, working, heavily-commented controller in one file: informer setup, event handlers that enqueue <em>keys</em> (not objects), the worker loop, <code>syncHandler</code>, owner references, and status update. It is the Rosetta Stone for every other controller in the tree — and it maps directly onto the learner’s Rust <code>kube-rs</code> build track, since the same five moving parts must be wired by hand there.</p>
+<p>Ordered approachable → hard:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Teaches</th>
+<th>Difficulty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>contributors/devel/sig-api-machinery/controllers.md</code> (11.8 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-api-machinery/controllers.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-api-machinery/controllers.md</a></td>
+<td>Level-triggered reconciliation, why you re-read from the cache instead of trusting the event, idempotency, and the rate-limiting rules. <strong>Read first, always.</strong></td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>staging/src/k8s.io/sample-controller/README.md</code> + <code>docs/controller-client-go.md</code> + the <code>client-go-controller-interaction.jpeg</code> diagram</td>
+<td>The reflector→DeltaFIFO→indexer→workqueue picture with prose. Ten minutes that saves ten hours.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>staging/src/k8s.io/sample-controller/controller.go</code> (16.9 KB)</td>
+<td>⭐ Entry point — see above.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>staging/src/k8s.io/client-go/util/workqueue/queue.go</code> (9.5 KB)</td>
+<td>The workqueue: <code>Add</code>/<code>Get</code>/<code>Done</code>, and the dirty/processing sets that give de-duplication and single-worker-per-key. Small and elegant — the best <em>first</em> piece of <code>client-go</code> source.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>staging/src/k8s.io/client-go/util/workqueue/{delaying_queue.go, rate_limiting_queue.go, default_rate_limiters.go}</code></td>
+<td><code>AddAfter</code>, exponential per-item backoff, and the overall bucket limiter. Explains hot-loop symptoms in a broken controller.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>staging/src/k8s.io/client-go/tools/cache/store.go</code> (13.9 KB) + <code>thread_safe_store.go</code></td>
+<td><code>Store</code>/<code>Indexer</code>, keys as <code>namespace/name</code>, and how indices work. Prerequisite vocabulary for the informer.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>staging/src/k8s.io/client-go/tools/cache/delta_fifo.go</code> (28.3 KB)</td>
+<td><strong>DeltaFIFO</strong>: why the queue holds <em>deltas per key</em>, what <code>Replace</code> does on a re-list, and how <code>Sync</code> deltas differ from <code>Added</code>. The conceptual crux of the informer.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>staging/src/k8s.io/client-go/tools/cache/reflector.go</code> (55 KB)</td>
+<td><strong>The reflector</strong>: <code>ListAndWatch</code>, resourceVersion bookkeeping, <code>ErrResourceExpired</code>/410 handling, re-list on watch failure, and the WatchList path (KEP-3157). Read <code>ListAndWatch</code> and <code>watchHandler</code>; skip the rest. This is the file that connects the controllers area back to API machinery.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>staging/src/k8s.io/client-go/tools/cache/shared_informer.go</code> (58.2 KB)</td>
+<td><strong>The shared informer cache</strong>: one watch shared by many handlers, <code>HasSynced</code>, resync semantics, and the per-listener delivery buffers. Read <code>Run</code>, <code>HandleDeltas</code>, and the <code>processorListener</code> comments.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>staging/src/k8s.io/client-go/tools/cache/controller.go</code> (38 KB)</td>
+<td>The <code>Config</code>/<code>controller</code> that glues reflector+DeltaFIFO+process-loop, and <code>NewInformer</code>. Read after #7–9; it is the assembly.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>pkg/controller/replicaset/replica_set.go</code> (38.3 KB)</td>
+<td><strong>The most readable exemplar controller in-tree.</strong> Diff-driven reconcile (count actual vs desired), <code>manageReplicas</code>, adopt/orphan via owner refs, and the <code>expectations</code> mechanism. Start here, not with Deployment.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>pkg/controller/controller_utils.go</code> (56.6 KB)</td>
+<td>Where <code>ControllerExpectations</code> lives — the mechanism that stops a controller over-creating while its cache is stale. Read the <code>Expectations</code> types and their comments only; the rest is grab-bag.</td>
+<td><strong>[C]</strong> (targeted)</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>pkg/controller/deployment/{deployment_controller.go (24.1 KB), sync.go, rolling.go, rollback.go, progress.go}</code></td>
+<td><strong>Deployment</strong>, split into readable files: <code>sync.go</code> for ReplicaSet selection/creation, <code>rolling.go</code> for maxSurge/maxUnavailable arithmetic, <code>progress.go</code> for <code>progressDeadlineSeconds</code>. A controller that manages another controller’s objects.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>pkg/controller/nodelifecycle/node_lifecycle_controller.go</code> (55.4 KB)</td>
+<td><strong>Node lifecycle</strong>: heartbeat/lease observation, <code>NodeReady</code> transitions, taint-based eviction and the rate limiters that implement zone-aware eviction. The controller behind “why did my pods not get evicted for 5 minutes?” — an excellent chaos-drill anchor.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>cmd/kube-controller-manager/names/controller_names.go</code> + <code>cmd/kube-controller-manager/app/{controllermanager.go, core.go, apps.go}</code></td>
+<td><strong><code>controller_names.go</code> is a one-file inventory of every controller in the control plane</strong> — a great orientation artefact. Then <code>controllermanager.go</code> shows the shared informer factory, one-goroutine-per-controller startup, and leader election.</td>
+<td><strong>[B]</strong> for names; <strong>[C]</strong> for the app</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>staging/src/k8s.io/client-go/tools/leaderelection/leaderelection.go</code> (21.5 KB)</td>
+<td><strong>Leader election</strong>: <code>LeaseLock</code>, renew deadline vs lease duration, and the <code>OnStoppedLeading</code> contract. Self-contained, well-commented, and directly demonstrable in the homelab with a multi-replica controller.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>KEP-4355: Coordinated Leader Election</strong> (<code>implementable</code>, v1.33) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/4355-coordinated-leader-election">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/4355-coordinated-leader-election</a></td>
+<td><code>LeaseCandidate</code> and coordinated leader selection for skew-aware upgrades. The modern extension of #16.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>api-machinery/controller-ref.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/api-machinery/controller-ref.md">https://github.com/kubernetes/design-proposals-archive/blob/main/api-machinery/controller-ref.md</a></td>
+<td><strong>The <code>ControllerRef</code> design doc.</strong> Explains adoption/orphaning and why exactly one owner may have <code>controller: true</code>. The prose behind the ReplicaSet adoption code.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>api-machinery/garbage-collection.md</code> + <code>api-machinery/synchronous-garbage-collection.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/tree/main/api-machinery">https://github.com/kubernetes/design-proposals-archive/tree/main/api-machinery</a></td>
+<td><strong>Owner refs, cascading deletion, <code>Orphan</code>/<code>Background</code>/<code>Foreground</code> propagation policies, and the <code>foregroundDeletion</code> finalizer.</strong> Read before the GC source.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>pkg/controller/garbagecollector/{graph.go, graph_builder.go, garbagecollector.go (32.6 KB)}</code></td>
+<td>The GC’s owner-reference <strong>graph</strong>: built from every resource discovered at runtime, with <code>attemptToDelete</code>/<code>attemptToOrphan</code> workers. <code>graph.go</code> is small — start there. Explains stuck deletions and finalizer deadlocks.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>pkg/controller/namespace/</code> + <strong>KEP-5080: Ordered Namespace Deletion</strong> — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/5080-ordered-namespace-deletion">https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/5080-ordered-namespace-deletion</a></td>
+<td>The <code>kubernetes</code> finalizer and why namespaces get stuck in <code>Terminating</code> — the single most-encountered real-world finalizer problem.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>pkg/controller/{job,statefulset,daemon}/</code></td>
+<td>Progressively harder exemplars. Optional; <code>job/</code> is the most instructive (indexed jobs, backoff limits, pod-failure policy).</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>contributors/devel/sig-api-machinery/generating-clientset.md</code> (4.9 KB) + <code>staging/src/k8s.io/code-generator/README.md</code></td>
+<td>How typed clients, listers and informers are generated. Only matters if the learner writes a Go controller — <strong>and the build track is Rust, so this is optional.</strong> Read it to understand <code>pkg/generated/</code> directories, not to use it.</td>
+<td><strong>[C]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="area-5-networking">Area 5 — Networking<a class="hl" href="#area-5-networking" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The area where the <em>specs</em> are more readable than the code. <code>pkg/proxy/*/proxier.go</code> are 61–71 KB rule-generation machines; the CNI spec is 40-odd pages of clear prose. Lead with specs and API types.</p>
+<p><strong>⭐ ENTRY POINT: <code>staging/src/k8s.io/api/discovery/v1/types.go</code></strong> (11 KB) — <a href="https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/api/discovery/v1/types.go">https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/api/discovery/v1/types.go</a>
+The EndpointSlice API in one small, thoroughly-commented file: <code>Endpoint</code>, <code>EndpointConditions{Ready,Serving,Terminating}</code>, <code>EndpointHints</code>, <code>ports</code>, and the <code>addressType</code> split. It is the data structure that <em>everything</em> in Kubernetes service networking consumes — kube-proxy, Cilium, every ingress controller — so understanding it first makes the dataplane code legible instead of arbitrary. Small enough to read in one sitting on day one.</p>
+<p>Ordered approachable → hard:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Teaches</th>
+<th>Difficulty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>CNI spec</strong> — <code>SPEC.md</code> — <a href="https://github.com/containernetworking/cni/blob/main/SPEC.md">https://github.com/containernetworking/cni/blob/main/SPEC.md</a></td>
+<td><strong>The CNI specification itself.</strong> Operations (<code>ADD</code>/<code>DEL</code>/<code>CHECK</code>/<code>GC</code>/<code>STATUS</code>), the JSON config format, plugin chaining, the result type, and how the runtime invokes plugins as executables with env vars. Very readable prose; no Kubernetes knowledge needed.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>CONVENTIONS.md</code> — <a href="https://github.com/containernetworking/cni/blob/main/CONVENTIONS.md">https://github.com/containernetworking/cni/blob/main/CONVENTIONS.md</a></td>
+<td>Conventions layered on the spec (IPAM, port mappings, bandwidth) — where “real” plugin config comes from.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>network/networking.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/network/networking.md">https://github.com/kubernetes/design-proposals-archive/blob/main/network/networking.md</a></td>
+<td>The original Kubernetes networking model: IP-per-pod, no NAT between pods, the four communication paths. The axioms every CNI must satisfy.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>staging/src/k8s.io/api/discovery/v1/types.go</code> (11 KB)</td>
+<td>⭐ Entry point — see above.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>KEP-752: EndpointSlice API</strong> (<code>implemented</code>, v1.22) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/0752-endpointslices">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/0752-endpointslices</a></td>
+<td><strong>The KEP that introduced EndpointSlice.</strong> Why <code>Endpoints</code> did not scale (one object per service, full rewrite on every pod change), the slicing strategy, and the dual-write migration. (Directory is <code>0752-</code>; the KEP is 752.)</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>KEP-4974: Deprecate v1.Endpoints and Associated Controllers</strong> (<code>implementable</code>, v1.37) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/4974-deprecate-endpoints">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/4974-deprecate-endpoints</a></td>
+<td>The end state of the migration — current as of today, so the learner learns the <em>right</em> API first.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>staging/src/k8s.io/api/core/v1/types.go</code> — <strong><code>ServiceSpec</code>/<code>ServiceStatus</code> types only</strong></td>
+<td>ClusterIP/NodePort/LoadBalancer/ExternalName, <code>externalTrafficPolicy</code>, <code>internalTrafficPolicy</code>, <code>sessionAffinity</code>, <code>ipFamilies</code>. <strong>The file is 471 KB — navigate by type name, never read linearly.</strong></td>
+<td><strong>[A]</strong> (as targeted lookup)</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>staging/src/k8s.io/endpointslice/reconciler.go</code> (27.9 KB)</td>
+<td>The EndpointSlice <strong>reconciler</strong>, moved to staging by <strong>KEP-3685: Move EndpointSlice Reconciler into Staging</strong> (<code>implemented</code>) so other projects can reuse it: pod→endpoint mapping, slice packing, and the churn-minimising placement heuristic. The most readable substantial piece of networking code in the tree.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>pkg/controller/endpointslice/endpointslice_controller.go</code></td>
+<td>The controller that drives the reconciler off Service/Pod/Node informers.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>pkg/proxy/{serviceport.go, endpoint.go, servicechangetracker.go, endpointschangetracker.go, endpointslicecache.go, topology.go}</code></td>
+<td><strong>Read these small backend-agnostic files before any <code>proxier.go</code>.</strong> They define kube-proxy’s internal model: what a “service port” and “endpoint” are, how changes are accumulated between syncs, and (in <code>topology.go</code>) how topology hints filter endpoints. This is the correct on-ramp and it is routinely skipped.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>KEP-3866: Add an nftables-based kube-proxy backend</strong> (<code>implemented</code>, v1.33) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/3866-nftables-proxy">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/3866-nftables-proxy</a></td>
+<td>The nftables backend, and — more usefully — a <strong>clear-eyed account of iptables mode’s scaling problems</strong> that motivated it.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>KEP-5343: Make nftables the default kube-proxy backend</strong> (<code>provisional</code>, v1.37) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/5343-nftables-to-default">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/5343-nftables-to-default</a></td>
+<td>Current direction of travel. <strong>Teach nftables as first-class, not a footnote.</strong></td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>KEP-265: IPVS Load Balancing Mode in Kubernetes</strong> (<code>implemented</code>, v1.11) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/265-ipvs-based-load-balancing">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/265-ipvs-based-load-balancing</a></td>
+<td>IPVS mode: real-server/virtual-server model, schedulers (rr/lc/dh…), and the ipset use that avoids iptables rule explosion.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>KEP-5495: Deprecate ipvs mode in kube-proxy</strong> (<code>implementable</code>, v1.37) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/5495-deprecate-ipvs-mode-in-kube-proxy">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/5495-deprecate-ipvs-mode-in-kube-proxy</a></td>
+<td><strong>Important currency note:</strong> IPVS is on its way out. The ticket asks for iptables <em>and</em> IPVS; teach IPVS as comparative/historical, with nftables as the future.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>pkg/proxy/iptables/proxier.go</code> (<strong>61.2 KB</strong>)</td>
+<td>iptables mode: the <code>KUBE-SERVICES</code>/<code>KUBE-SVC-*</code>/<code>KUBE-SEP-*</code> chain structure and <code>iptables-restore</code> batching. <strong>Read <code>syncProxyRules</code> only</strong>, with a live <code>iptables-save</code> dump beside it — that pairing turns a hostile file into a great lab.</td>
+<td><strong>[D]</strong> (targeted <strong>[C]</strong>)</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>pkg/proxy/nftables/proxier.go</code> (<strong>69.9 KB</strong>)</td>
+<td>Same job, nftables: verdict maps instead of chain-per-service. Compare <code>syncProxyRules</code> with #15 — the comparison is the lesson.</td>
+<td><strong>[D]</strong> (targeted <strong>[C]</strong>)</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>pkg/proxy/ipvs/{proxier.go (70.8 KB), ipset.go, graceful_termination.go}</code></td>
+<td>IPVS implementation. <code>graceful_termination.go</code> is the interesting small file — connection draining for terminating endpoints.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>KEP-2433: Topology Aware Hints</strong> (<code>implementable</code>, v1.33) and <strong>KEP-536: Topology-aware service routing</strong> (<strong>status: <code>replaced</code></strong>) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/2433-topology-aware-hints">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/2433-topology-aware-hints</a> · <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/536-topology-aware-routing">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/536-topology-aware-routing</a></td>
+<td>Zone-aware routing. <strong>Cite 2433, not 536</strong> — 536 is formally marked <code>replaced</code>. Good example of reading KEP status metadata rather than trusting a search hit.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>KEP-4444: Traffic Distribution for Services</strong> (<code>implemented</code>, v1.33) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/4444-service-traffic-distribution">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/4444-service-traffic-distribution</a></td>
+<td><code>spec.trafficDistribution</code> — the current, simpler successor to topology hints.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>staging/src/k8s.io/api/networking/v1/types.go</code> (37.7 KB) — <strong><code>NetworkPolicy</code> types</strong></td>
+<td><strong>NetworkPolicy semantics from the types and their comments</strong>: the default-allow→default-deny flip on selection, ingress/egress rule <em>union</em>, <code>podSelector</code>+<code>namespaceSelector</code> AND-vs-OR (the classic mistake), <code>ipBlock</code>/<code>except</code>, and policy types. The comments here are the normative semantics.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>network/network-policy.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/network/network-policy.md">https://github.com/kubernetes/design-proposals-archive/blob/main/network/network-policy.md</a></td>
+<td>The original NetworkPolicy design doc — the <em>intent</em> behind the semantics above. Note that <strong>k8s ships no NetworkPolicy enforcer</strong>; enforcement is the CNI’s job, which is the bridge to Cilium.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>22</td>
+<td><strong>KEP-2091: Add support for AdminNetworkPolicy resources</strong> (<code>implementable</code>, v1.24) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/2091-admin-network-policy">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/2091-admin-network-policy</a></td>
+<td><code>AdminNetworkPolicy</code>/<code>BaselineAdminNetworkPolicy</code>: cluster-scoped, explicitly-ordered Allow/Deny/Pass — fixing NetworkPolicy’s inability to express a real deny. Strong CKS material.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>pkg/registry/core/service/ipallocator/{ipallocator.go, bitmap.go, cidrallocator.go}</code> + <code>pkg/registry/core/service/storage/{storage.go, alloc.go}</code></td>
+<td><strong>How ClusterIPs and NodePorts are actually allocated</strong> — bitmap allocator, the repair controller, and the allocate-then-create transaction. Small files, satisfying, and rarely taught.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>24</td>
+<td><strong>KEP-1880: Multiple Service CIDRs</strong> (<code>implemented</code>, v1.33) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/1880-multiple-service-cidrs">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/1880-multiple-service-cidrs</a></td>
+<td><code>ServiceCIDR</code>/<code>IPAddress</code> objects replacing the static <code>--service-cluster-ip-range</code> bitmap. Read with <code>pkg/controller/servicecidrs/</code>.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>25</td>
+<td><strong>KEP-1453: Graduate Ingress API to GA</strong> (<code>implemented</code>, v1.19) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/1453-ingress-api">https://github.com/kubernetes/enhancements/tree/master/keps/sig-network/1453-ingress-api</a></td>
+<td>Ingress’s final shape — and, read carefully, an honest list of its limitations (no cross-namespace, no L4, annotation sprawl) that motivated Gateway API.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>26</td>
+<td><strong>Gateway API</strong> — <a href="https://gateway-api.sigs.k8s.io/">https://gateway-api.sigs.k8s.io/</a> ; types in <code>apis/v1/</code> of <code>kubernetes-sigs/gateway-api</code>; docs source at <code>site/content/en/docs/concepts/</code></td>
+<td>The role-oriented model: <code>GatewayClass</code> (infra provider) → <code>Gateway</code> (cluster operator) → <code>HTTPRoute</code> (app developer), with cross-namespace <code>ReferenceGrant</code>. Note: <strong>it is an out-of-tree CRD API</strong>, not in k/k.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>27</td>
+<td><strong>GEP-713: Metaresources and Policy Attachment</strong> (status: Memorandum) — <a href="https://github.com/kubernetes-sigs/gateway-api/blob/main/geps/gep-713/index.md">https://github.com/kubernetes-sigs/gateway-api/blob/main/geps/gep-713/index.md</a> ; <strong>GEP-2648: Direct Policy Attachment</strong>; <strong>GEP-2649: Inherited Policy Attachment</strong>; <strong>GEP-1364: Status and Conditions Update</strong> (Standard); <strong>GEP-1016: GRPCRoute</strong> (Standard)</td>
+<td>Gateway API’s answer to annotation sprawl, and (GEP-1364) how status/conditions work across multiple implementations. GEP-713 is the conceptually important one.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>28</td>
+<td><strong>Cilium eBPF datapath docs</strong> — <code>Documentation/network/ebpf/lifeofapacket.rst</code> — <a href="https://github.com/cilium/cilium/blob/main/Documentation/network/ebpf/lifeofapacket.rst">https://github.com/cilium/cilium/blob/main/Documentation/network/ebpf/lifeofapacket.rst</a></td>
+<td><strong>“Life of a Packet”</strong> — the single best document for understanding an eBPF dataplane: which hooks (XDP, tc ingress/egress, socket) a packet traverses and where policy is enforced. Read with <code>intro.rst</code>, <code>maps.rst</code>, and <code>iptables.rst</code> (which explicitly contrasts with kube-proxy).</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>29</td>
+<td><code>Documentation/reference-guides/bpf/architecture.rst</code> + <code>progtypes.rst</code> — <a href="https://github.com/cilium/cilium/tree/main/Documentation/reference-guides/bpf">https://github.com/cilium/cilium/tree/main/Documentation/reference-guides/bpf</a></td>
+<td>The eBPF primer: program types, maps, verifier, tail calls, JIT. Genuine prerequisite for the learner’s <strong>Aya/Rust</strong> eBPF build-track work, and readable without Cilium context.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>30</td>
+<td><code>network/external-lb-source-ip-preservation.md</code> + <code>network/service-external-name.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/tree/main/network">https://github.com/kubernetes/design-proposals-archive/tree/main/network</a></td>
+<td>Why <code>externalTrafficPolicy: Local</code> exists and what it costs. Directly relevant: <code>factory</code>’s NAT’d bridge with no physical port makes LoadBalancer/source-IP behaviour a lab in itself.</td>
+<td><strong>[B]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="area-6-storage">Area 6 — Storage<a class="hl" href="#area-6-storage" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Read the <strong>CSI spec first</strong>. It is a clean gRPC contract document and it makes the entire in-tree volume subsystem — which is otherwise sprawling, historically layered, and full of in-tree-plugin vestiges — suddenly coherent.</p>
+<p><strong>⭐ ENTRY POINT: <code>container-storage-interface/spec/spec.md</code></strong> — <a href="https://github.com/container-storage-interface/spec/blob/master/spec.md">https://github.com/container-storage-interface/spec/blob/master/spec.md</a>
+The CSI specification: the Identity/Controller/Node service split, and the five-call lifecycle <code>CreateVolume</code> → <code>ControllerPublishVolume</code> (attach) → <code>NodeStageVolume</code> (mount once per node) → <code>NodePublishVolume</code> (bind-mount per pod) and their unwinds. Once the learner can name which component makes which call, every k8s storage component has an obvious job. Read with <code>csi.proto</code> beside it. For the <strong>in-tree</strong> entry point, use <code>pkg/controller/volume/persistentvolume/index.go</code> (6.8 KB) — the PVC→PV matching predicate, small and immediately intelligible.</p>
+<p>Ordered approachable → hard:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Teaches</th>
+<th>Difficulty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>spec.md</code> + <code>csi.proto</code> — <a href="https://github.com/container-storage-interface/spec">https://github.com/container-storage-interface/spec</a></td>
+<td>⭐ Entry point — the CSI spec. Also read <code>lib/README.md</code> for how the Go bindings are generated.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>storage/persistent-storage.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/storage/persistent-storage.md">https://github.com/kubernetes/design-proposals-archive/blob/main/storage/persistent-storage.md</a></td>
+<td>The original PV/PVC design: why storage is two objects, the claim/bind lifecycle, and reclaim policies. Short and clarifying.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>storage/volume-provisioning.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/storage/volume-provisioning.md">https://github.com/kubernetes/design-proposals-archive/blob/main/storage/volume-provisioning.md</a></td>
+<td>Dynamic provisioning and the StorageClass concept.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>pkg/controller/volume/persistentvolume/index.go</code> (6.8 KB)</td>
+<td>⭐ In-tree entry point: <code>findBestMatchForClaim</code> — the actual PVC→PV matching rules (access modes, capacity, selector, class, volume mode). Small, self-contained, and the single most useful storage file for a beginner.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>staging/src/k8s.io/api/storage/v1/types.go</code> (42.9 KB) — <strong>types only</strong></td>
+<td><code>StorageClass</code> (incl. <code>volumeBindingMode</code>, <code>allowedTopologies</code>), <code>VolumeAttachment</code>, <code>CSIDriver</code> (incl. <code>attachRequired</code>, <code>podInfoOnMount</code>), <code>CSINode</code>. Navigate by type name; the comments are the reference.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>CSI sidecars</strong> — <code>kubernetes-csi/external-provisioner</code> <code>doc/design.md</code> — <a href="https://github.com/kubernetes-csi/external-provisioner/blob/master/doc/design.md">https://github.com/kubernetes-csi/external-provisioner/blob/master/doc/design.md</a> ; plus <a href="https://kubernetes-csi.github.io/docs/">https://kubernetes-csi.github.io/docs/</a></td>
+<td><strong><code>csi-provisioner</code></strong>: watches PVCs, calls <code>CreateVolume</code>, creates the PV. The sidecar pattern — Kubernetes controllers translating k8s objects into CSI RPCs — is the key architectural idea. The <code>kubernetes-csi/docs</code> site covers <code>external-attacher</code>, <code>external-resizer</code>, <code>external-snapshotter</code>, <code>node-driver-registrar</code> and <code>livenessprobe</code> with the same framing.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>storage/container-storage-interface.md</code> + <code>storage/container-storage-interface-skip-attach.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/tree/main/storage">https://github.com/kubernetes/design-proposals-archive/tree/main/storage</a></td>
+<td>How CSI was grafted onto Kubernetes, and why <code>CSIDriver.attachRequired</code> exists.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>pkg/controller/volume/persistentvolume/pv_controller_base.go</code> (31.7 KB)</td>
+<td>The controller skeleton: informers, the two sync loops (claim worker, volume worker), and periodic resync. Read <em>before</em> the big one.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>pkg/controller/volume/persistentvolume/pv_controller.go</code> (<strong>92.8 KB</strong>)</td>
+<td><strong>PV/PVC binding</strong>, the state machine at the heart of storage: <code>syncClaim</code>/<code>syncVolume</code>, <code>Pending</code>→<code>Bound</code>→<code>Released</code>, the bidirectional <code>claimRef</code>/<code>volumeName</code> binding, provisioning, and deletion/recycling. <strong>Reference-only as a whole</strong> — assign <code>syncClaim</code>, <code>syncVolume</code>, <code>bind</code>, and <code>provisionClaim</code>.</td>
+<td><strong>[D]</strong> (targeted <strong>[C]</strong>)</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>KEP-557: CSI Volume Topology</strong> (<code>implemented</code>) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/557-csi-topology">https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/557-csi-topology</a></td>
+<td>Topology-constrained volumes: <code>nodeAffinity</code> on PVs, <code>allowedTopologies</code> on StorageClasses.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>storage/volume-topology-scheduling.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/storage/volume-topology-scheduling.md">https://github.com/kubernetes/design-proposals-archive/blob/main/storage/volume-topology-scheduling.md</a></td>
+<td><strong>The <code>WaitForFirstConsumer</code> design doc.</strong> Why binding must be <em>delayed</em> until the pod is scheduled (otherwise you bind a volume in zone A and schedule the pod in zone B), and how scheduler and PV controller share responsibility. <strong>Essential</strong> — the code below is nearly unreadable without it.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>pkg/scheduler/framework/plugins/volumebinding/volume_binding.go</code> (24.8 KB)</td>
+<td><strong>Where <code>WaitForFirstConsumer</code> actually lives — in the scheduler, not the PV controller.</strong> <code>PreFilter</code>/<code>Filter</code>/<code>Reserve</code>/<code>PreBind</code> implementing delayed binding. <strong>Path note:</strong> this moved from <code>pkg/controller/volume/scheduling/</code>, which no longer exists — older material citing that path is stale.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>pkg/scheduler/framework/plugins/volumebinding/{binder.go (42.6 KB), assume_cache.go}</code></td>
+<td><code>FindPodVolumes</code>/<code>AssumePodVolumes</code>/<code>BindPodVolumes</code>, and the assume cache that lets the scheduler act on not-yet-persisted binds.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>KEP-1472: Storage Capacity Constraints for Pod Scheduling</strong> (<code>implemented</code>, v1.24) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/1472-storage-capacity-tracking">https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/1472-storage-capacity-tracking</a></td>
+<td><code>CSIStorageCapacity</code> — letting the scheduler avoid nodes whose backing storage is full.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>pkg/controller/volume/attachdetach/attach_detach_controller.go</code> (33.3 KB) + <code>attachdetach/reconciler/</code></td>
+<td><strong>The attach/detach controller</strong> and its desired-state/actual-state-of-world pattern. That <code>desiredStateOfWorld</code>/<code>actualStateOfWorld</code> idiom recurs in the kubelet volume manager, so learn it here where it is smaller. Also read <code>--attach-detach-reconcile-sync-period</code> implications for stuck detaches.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>pkg/kubelet/volumemanager/volume_manager.go</code> (26.5 KB) + <code>volumemanager/reconciler/</code> + <code>volumemanager/populator/</code></td>
+<td><strong>The kubelet volume manager</strong>: the node-side half — mount/unmount, <code>WaitForAttach</code>, and the same DSW/ASW pattern. <code>populator/</code> shows how the pod list becomes desired state.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>KEP-3756: Robust VolumeManager reconstruction after kubelet restart</strong> (<code>implemented</code>, v1.30) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/3756-volume-reconstruction">https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/3756-volume-reconstruction</a></td>
+<td>How the kubelet rediscovers mounts it made before restarting. A great “why is this hard?” read and a natural chaos drill (kill kubelet with volumes mounted).</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>pkg/volume/csi/{csi_plugin.go (33.3 KB), csi_attacher.go, csi_mounter.go, csi_client.go}</code></td>
+<td>The kubelet-side CSI client: <code>csi_client.go</code> maps directly onto the spec RPCs read in #1; <code>csi_mounter.go</code> implements Node{Stage,Publish}Volume. Read <code>csi_client.go</code> first.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>KEP-284: Growing Persistent Volume size</strong> (<code>implementable</code>, v1.24) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/284-enable-volume-expansion">https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/284-enable-volume-expansion</a></td>
+<td><strong>Volume expansion</strong>: the controller-then-node two-phase resize and the <code>FileSystemResizePending</code> condition.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>KEP-556: Support for CSI volume resizing</strong> (<code>implementable</code>) and <strong>KEP-1790: Recover from volume expansion failure</strong> (<code>implemented</code>) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/556-csi-volume-resizing">https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/556-csi-volume-resizing</a> · <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/1790-recover-resize-failure">https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/1790-recover-resize-failure</a></td>
+<td>The CSI expansion RPCs, and how to undo an expansion you cannot fulfil (a wonderfully instructive failure mode). Code: <code>pkg/controller/volume/expand/expand_controller.go</code>, <code>pkg/volume/csi/expander.go</code>.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>21</td>
+<td><strong>KEP-177: CSI Snapshot</strong> (<code>implemented</code>, v1.20) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/177-volume-snapshot">https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/177-volume-snapshot</a></td>
+<td><strong>Snapshots</strong>: <code>VolumeSnapshot</code>/<code>VolumeSnapshotContent</code>/<code>VolumeSnapshotClass</code> — the same two-object pattern as PVC/PV, plus pre-provisioned vs dynamic. Note snapshots are <strong>CRDs + <code>external-snapshotter</code>, out of tree</strong>. Also <code>storage/csi-snapshot.md</code> in the archive.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>22</td>
+<td><strong>KEP-3476: Volume Group Snapshot</strong> — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/3476-volume-group-snapshot">https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/3476-volume-group-snapshot</a></td>
+<td>Crash-consistent multi-volume snapshots. Optional.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>23</td>
+<td><strong>KEP-625: In-tree Storage Plugin to CSI Migration</strong> (<code>implementable</code>, v1.25) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/625-csi-migration">https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/625-csi-migration</a></td>
+<td>Why <code>pkg/volume/</code> still contains legacy plugin scaffolding and how in-tree specs are translated to CSI. <strong>Read this to know what to ignore in <code>pkg/volume/</code></strong> — otherwise the learner wastes time on dead code. Code: <code>staging/src/k8s.io/csi-translation-lib/</code>.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>24</td>
+<td><strong>KEP-596: Ephemeral Inline CSI Volumes</strong> (<code>implemented</code>, v1.25) and <strong>KEP-1698: generic ephemeral inline volumes</strong> (<code>implemented</code>, v1.23)</td>
+<td>The two flavours of pod-lifetime volumes, and why generic ephemeral won. Code: <code>pkg/controller/volume/ephemeral/controller.go</code> (small and readable).</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>25</td>
+<td><strong>KEP-1710: Skip SELinux relabeling of volumes</strong> (<code>implemented</code>) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/1710-selinux-relabeling">https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/1710-selinux-relabeling</a> — and <code>pkg/controller/volume/selinuxwarning/</code></td>
+<td>Mount-time SELinux labelling instead of a recursive relabel — a real performance/security intersection. CKS-adjacent.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>26</td>
+<td><code>pkg/controller/volume/{pvprotection,pvcprotection}/</code></td>
+<td>The <code>kubernetes.io/pvc-protection</code> finalizer that stops you deleting a PVC in use. Tiny packages; excellent concrete finalizer example.</td>
+<td><strong>[B]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="area-7-kubelet">Area 7 — kubelet<a class="hl" href="#area-7-kubelet" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>The hardest area to read, and the one where the curriculum must change approach.</strong> <code>pkg/kubelet/kubelet.go</code> is <strong>156 KB</strong>, <code>kuberuntime_manager.go</code> is <strong>107 KB</strong>, <code>pod_workers.go</code> is <strong>78 KB</strong>. There is no readable “main loop” file. The corpus therefore leads with the SIG doc plus the archived design proposals — which, for the kubelet specifically, are unusually good and are the <em>only</em> narrative descriptions of PLEG, eviction and the cgroup hierarchy — and then enters code through the small, self-contained sub-managers.</p>
+<p><strong>⭐ ENTRY POINT: <code>pkg/kubelet/pleg/generic.go</code></strong> (20.8 KB) — <a href="https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/pleg/generic.go">https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/pleg/generic.go</a>
+The Pod Lifecycle Event Generator: one file, one loop (<code>relist</code>), one clear idea — periodically poll the container runtime, diff against the last known state, and emit <code>ContainerStarted</code>/<code>ContainerDied</code> events so the kubelet does not have to poll per pod. It is the beating heart of the kubelet reduced to a comprehensible size, it explains the <code>PLEG is not healthy</code> error every operator eventually meets, and it is preceded by a 2.7 KB interface file (<code>pleg/pleg.go</code>) that frames it perfectly.</p>
+<p>Ordered approachable → hard:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Teaches</th>
+<th>Difficulty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>contributors/devel/sig-node/kubelet.md</code> (9.6 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-node/kubelet.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-node/kubelet.md</a></td>
+<td>SIG-Node’s own orientation to kubelet architecture and its sub-managers. The map. Read first.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>contributors/devel/sig-node/container-runtime-interface.md</code> (6.4 KB) — <a href="https://github.com/kubernetes/community/blob/main/contributors/devel/sig-node/container-runtime-interface.md">https://github.com/kubernetes/community/blob/main/contributors/devel/sig-node/container-runtime-interface.md</a></td>
+<td><strong>CRI</strong>: the RuntimeService/ImageService split, sandbox (pause) vs container, and the versioning policy. Short and clear.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>staging/src/k8s.io/cri-api/README.md</code> (15.7 KB) + <code>staging/src/k8s.io/cri-api/pkg/apis/runtime/v1/api.proto</code></td>
+<td><strong>The CRI contract as a protobuf file</strong> — <code>RunPodSandbox</code>, <code>CreateContainer</code>, <code>StartContainer</code>, <code>ListPodSandbox</code>, <code>ImageFsInfo</code>. Reading the proto is far easier than reading the Go that consumes it, and it makes <code>crictl</code> output legible.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>node/pod-lifecycle-event-generator.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/node/pod-lifecycle-event-generator.md">https://github.com/kubernetes/design-proposals-archive/blob/main/node/pod-lifecycle-event-generator.md</a></td>
+<td><strong>The PLEG design doc.</strong> Why per-pod polling did not scale and what relist replaced. The prose for the entry point.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>pkg/kubelet/pleg/pleg.go</code> (2.7 KB) then <code>pkg/kubelet/pleg/generic.go</code> (20.8 KB)</td>
+<td>⭐ Entry point — see above.</td>
+<td><strong>[A]</strong>/<strong>[B]</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>KEP-3386: Kubelet Evented PLEG for Better Performance</strong> (<code>implementable</code>, v1.36) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/3386-kubelet-evented-pleg">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/3386-kubelet-evented-pleg</a></td>
+<td>Runtime-pushed CRI events replacing polling, with relist kept as a safety net. Read with <code>pkg/kubelet/pleg/evented.go</code>. Perfect follow-on to #5.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>node/resource-qos.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/node/resource-qos.md">https://github.com/kubernetes/design-proposals-archive/blob/main/node/resource-qos.md</a></td>
+<td><strong>The QoS design doc</strong>: how requests/limits produce Guaranteed / Burstable / BestEffort, and the eviction and OOM-score consequences.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>pkg/apis/core/v1/helper/qos/qos.go</code> (4.6 KB)</td>
+<td><strong>The QoS classification algorithm in 4.6 KB.</strong> <code>GetPodQOS</code> — read it and QoS is permanently demystified. Ideal early-phase file.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>pkg/kubelet/qos/policy.go</code></td>
+<td>OOM score adjustment per QoS class — the mechanism by which the kernel, not Kubernetes, kills your BestEffort pod first. Tiny. Directly relevant to <code>factory</code>’s deliberate memory pressure.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>node/kubelet-eviction.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/node/kubelet-eviction.md">https://github.com/kubernetes/design-proposals-archive/blob/main/node/kubelet-eviction.md</a></td>
+<td><strong>The eviction design doc</strong>: signals (<code>memory.available</code>, <code>nodefs.available</code>, <code>imagefs.available</code>, <code>pid.available</code>), hard vs soft thresholds, grace periods, <code>evictionMinimumReclaim</code>, and the victim-ranking rules. Read before the code.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>pkg/kubelet/eviction/{types.go (7.3 KB), eviction_manager.go (27.4 KB)}</code></td>
+<td>The <strong>eviction manager</strong>: <code>synchronize()</code>, threshold evaluation, and pod ranking. <code>types.go</code> first — it names every concept. Well-structured code; genuinely readable after #10.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>pkg/kubelet/eviction/{helpers.go (56.8 KB), defaults_linux.go}</code></td>
+<td>The threshold parsing/ranking helpers and — in <code>defaults_linux.go</code> — <strong>the actual default eviction thresholds</strong>. Look up the defaults; treat <code>helpers.go</code> as reference.</td>
+<td><strong>[D]</strong> (targeted <strong>[C]</strong>)</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>pkg/kubelet/eviction/memory_threshold_notifier.go</code> + <code>threshold_notifier_linux.go</code></td>
+<td>cgroup memory pressure notification via <code>eventfd</code> — how the kubelet reacts faster than its housekeeping interval. Small and satisfying.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>KEP-4205: Expose PSI Metrics</strong> (<code>implemented</code>, v1.36) and <strong>KEP-5394: PSI based Node Conditions</strong> (<code>implementable</code>) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4205-psi-metric">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4205-psi-metric</a> · <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/5394-psi-node-conditions">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/5394-psi-node-conditions</a></td>
+<td>Pressure Stall Information as a first-class node signal. Very relevant to a deliberately-contended homelab.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>node/pod-resource-management.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/node/pod-resource-management.md">https://github.com/kubernetes/design-proposals-archive/blob/main/node/pod-resource-management.md</a></td>
+<td><strong>The cgroup hierarchy design</strong>: <code>kubepods</code> → QoS-class cgroup → pod cgroup → container, and how <code>cgroupsPerQOS</code> enforces class-level limits. The prose behind the next item.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>pkg/kubelet/cm/{cgroup_manager_linux.go (16.4 KB), qos_container_manager_linux.go}</code></td>
+<td><strong>cgroups v2 in practice</strong>: libcontainer cgroup manager use, unified-vs-v1 handling, and QoS cgroup construction. Pair with reading <code>/sys/fs/cgroup/kubepods.slice/</code> on a live node — that pairing is the lab.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>KEP-2254: cgroups v2</strong> (<code>implementable</code>, v1.25) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/2254-cgroup-v2">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/2254-cgroup-v2</a></td>
+<td>The v2 migration: unified hierarchy, <code>memory.max</code>/<code>memory.high</code>, <code>cpu.max</code>, and the conversion of v1 settings.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>KEP-4569: Move cgroup v1 in maintenance mode</strong> (<code>implemented</code>, v1.31) and <strong>KEP-5573: Remove cgroup v1 support</strong> (<code>implementable</code>, v1.35) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4569-cgroup-v1-maintenance-mode">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4569-cgroup-v1-maintenance-mode</a> · <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/5573-remove-cgroup-v1">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/5573-remove-cgroup-v1</a></td>
+<td><strong>Currency: teach cgroups v2 only.</strong> Debian 13 “trixie” is v2-by-default anyway, so the homelab is already on the right side of this.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>KEP-2570: Memory QoS</strong> (<code>implementable</code>, v1.37) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/2570-memory-qos">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/2570-memory-qos</a></td>
+<td><code>memory.min</code>/<code>memory.high</code> throttling instead of straight OOM-kill — a v2-only capability.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>node/node-allocatable.md</code> — <a href="https://github.com/kubernetes/design-proposals-archive/blob/main/node/node-allocatable.md">https://github.com/kubernetes/design-proposals-archive/blob/main/node/node-allocatable.md</a></td>
+<td><code>capacity</code> − <code>kube-reserved</code> − <code>system-reserved</code> − <code>eviction-hard</code> = <code>allocatable</code>. <strong>Directly load-bearing for a 9.9 GB host</strong>: explains where the RAM went. Code: <code>pkg/kubelet/cm/node_container_manager_linux.go</code>.</td>
+<td><strong>[A]</strong></td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>pkg/kubelet/config/{sources.go, file.go (6.4 KB), config.go}</code></td>
+<td><strong>Static pods</strong> and pod-source merging: three sources (file, http, apiserver) reconciled into one stream, and why a static pod has a mirror pod. <code>file.go</code> is 6.4 KB — a great small read, and the mechanism every kubeadm control plane depends on.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>pkg/kubelet/lifecycle/{interfaces.go, predicate.go}</code></td>
+<td><strong>Node-level admission</strong>: the kubelet’s own last-chance check (<code>GeneralPredicates</code>, resource fit) after the scheduler already decided. The origin of <code>OutOfmemory</code>/<code>OutOfcpu</code> pod failures and the reason a pod can be rejected <em>by the node</em>. Small; conceptually important.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>pkg/kubelet/status/status_manager.go</code></td>
+<td>How pod status reaches the apiserver, with version bookkeeping to avoid stale overwrites. The write side of “what <code>kubectl get pod</code> shows you”.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>24</td>
+<td><code>pkg/kubelet/prober/{prober_manager.go, worker.go}</code></td>
+<td>Liveness/readiness/startup probes as per-container goroutines. <code>worker.go</code> holds the success/failure-threshold state machine. Readable and immediately practical.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>25</td>
+<td><code>pkg/kubelet/kubelet_node_status.go</code> + <code>pkg/kubelet/util/nodelease.go</code> + <code>staging/src/k8s.io/component-helpers/apimachinery/lease/controller.go</code> (11.2 KB)</td>
+<td><strong>Node status and heartbeats/leases.</strong> Read the <code>lease/controller.go</code> file first — it is small and shows the modern cheap heartbeat; then see in <code>kubelet_node_status.go</code> how full status updates became infrequent.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>26</td>
+<td><strong>KEP-589: Efficient Node Heartbeat</strong> (<code>implemented</code>) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/589-efficient-node-heartbeats">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/589-efficient-node-heartbeats</a></td>
+<td><strong>Why <code>Lease</code> objects exist</strong>: full NodeStatus writes every 10 s were an etcd write-amplification disaster. Explains the <code>node-status-update-frequency</code> vs lease-duration split and, with the nodelifecycle controller, the true node-failure detection latency.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>27</td>
+<td><code>pkg/kubelet/pod_workers.go</code> (<strong>78.2 KB</strong>)</td>
+<td>The per-pod goroutine that serialises sync/terminate/terminated transitions. Conceptually vital, physically hostile. <strong>Read only the type comments at the top</strong> — they are an excellent summary — then move on.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>28</td>
+<td><code>pkg/kubelet/kuberuntime/{kuberuntime_manager.go (107.2 KB), kuberuntime_sandbox.go, kuberuntime_container.go}</code></td>
+<td>Where pod spec becomes CRI calls: <code>computePodActions</code> (the diff that decides what to create/kill) is the function worth reading. <strong>Reference-only otherwise.</strong></td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>29</td>
+<td><code>pkg/kubelet/kubelet.go</code> (<strong>155.9 KB</strong>)</td>
+<td>The kubelet itself: <code>syncLoop</code>/<code>syncLoopIteration</code> and <code>HandlePodAdditions</code>. <strong>Never assign linearly.</strong> Read <code>syncLoopIteration</code> alone — ~100 lines that show the channel-multiplexing core — and get the rest from doc #1.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>30</td>
+<td><strong>KEP-753: Sidecar Containers</strong> (<code>implemented</code>, v1.33) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/753-sidecar-containers">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/753-sidecar-containers</a></td>
+<td>Restartable init containers: startup/shutdown ordering guarantees. A well-written KEP about a subtle lifecycle change.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>31</td>
+<td><strong>KEP-1287: In-place Update of Pod Resources</strong> (<code>implemented</code>, v1.35) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/1287-in-place-update-pod-resources">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/1287-in-place-update-pod-resources</a></td>
+<td>Resizing without restart: <code>resizePolicy</code>, <code>status.resources</code>, and the resize conditions. Recently GA-ish and highly relevant on a RAM-tight host. Code: <code>plugin/pkg/admission/podresize/</code>.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>32</td>
+<td><strong>KEP-2000: Graceful Node Shutdown</strong> (<code>implementable</code>, v1.21) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/2000-graceful-node-shutdown">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/2000-graceful-node-shutdown</a></td>
+<td>systemd inhibitor locks and priority-ordered pod termination on shutdown. Natural chaos-drill pairing with a Proxmox guest reboot.</td>
+<td><strong>[C]</strong></td>
+</tr>
+<tr>
+<td>33</td>
+<td><strong>KEP-2221: Removing dockershim from kubelet</strong> (<code>implemented</code>, v1.24) — <a href="https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/2221-remove-dockershim">https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/2221-remove-dockershim</a> and <strong>KEP-2040: Kubelet CRI support</strong> (<code>implementable</code>, v1.23)</td>
+<td>The historical context that explains why so much online kubelet material is wrong, and why containerd/CRI-O are the only options now.</td>
+<td><strong>[B]</strong></td>
+</tr>
+<tr>
+<td>34</td>
+<td><code>pkg/kubelet/cm/cpumanager/{cpu_manager.go, policy_static.go}</code> + <strong>KEP-3570: CPU Manager</strong> (<code>implemented</code>) and <strong>KEP-693: Node Topology Manager</strong> (<code>implemented</code>)</td>
+<td>CPU pinning and NUMA alignment. Optional — mostly irrelevant on a 6-core i5, but <code>policy_static.go</code> is a clean read if the learner is curious.</td>
+<td><strong>[D]</strong></td>
+</tr>
+<tr>
+<td>35</td>
+<td><code>contributors/devel/sig-node/kubelet-cri-networking.md</code> (3.4 KB)</td>
+<td>How the kubelet delegates pod networking to CRI, which delegates to CNI — the seam between Areas 5 and 7. Short and clarifying.</td>
+<td><strong>[B]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="cross-area-synthesis-three-end-to-end-traces">Cross-area synthesis: three end-to-end traces<a class="hl" href="#cross-area-synthesis-three-end-to-end-traces" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The corpus above is organised by subsystem, but mastery is about the seams. Three traces, each stitching several areas, that make good phase capstones:</p>
+<ol>
+<li><strong><code>kubectl run nginx</code> → running container.</strong> <code>kubectl/pkg/cmd/…</code> → <code>endpoints/filters/*</code> → <code>handlers/create.go</code> → admission chain → <code>registry/generic/registry/store.go</code> → <code>storage/etcd3/store.go</code> → etcd <code>Txn</code> → watch cache → scheduler informer → <code>schedule_one.go</code> → Binding → kubelet <code>config/apiserver.go</code> → <code>pod_workers.go</code> → <code>kuberuntime_manager.computePodActions</code> → CRI → CNI. Areas 1+2+3+7+5. <strong>Assign only after all areas have been entered</strong>, but state the trace early as the thing being built toward.</li>
+<li><strong>A pod dies and a Service stops sending it traffic.</strong> PLEG relist → status manager → apiserver → EndpointSlice reconciler → kube-proxy <code>endpointschangetracker</code> → <code>syncProxyRules</code>. Areas 7+4+5. Shorter, and a superb ~Phase-mid exercise because every hop is observable with <code>kubectl</code> and <code>nft list ruleset</code>.</li>
+<li><strong>A PVC gets bound and mounted.</strong> PVC created → <code>pv_controller.syncClaim</code> (or delayed by <code>volumebinding</code> plugin) → <code>csi-provisioner</code> <code>CreateVolume</code> → attach/detach controller → <code>VolumeAttachment</code> → kubelet volume manager → <code>NodeStageVolume</code>/<code>NodePublishVolume</code>. Areas 6+3+4.</li>
+</ol>
+<h2 id="verification-notes-and-caveats">Verification notes and caveats<a class="hl" href="#verification-notes-and-caveats" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Path refactors that invalidate most existing third-party material</strong> — worth stating explicitly in the curriculum so the learner does not trust stale blog posts:</p>
+<ul>
+<li>Scheduler queue: <code>pkg/scheduler/internal/queue/</code> → <strong><code>pkg/scheduler/backend/queue/</code></strong>.</li>
+<li>Scheduler framework: <code>pkg/scheduler/framework/v1alpha1/</code> → <strong><code>pkg/scheduler/framework/</code></strong> (no version segment).</li>
+<li>Delayed volume binding: <code>pkg/controller/volume/scheduling/</code> <strong>no longer exists</strong> → <strong><code>pkg/scheduler/framework/plugins/volumebinding/</code></strong>.</li>
+<li>Watch cache: <code>apiserver/pkg/storage/cacher.go</code> → <strong><code>apiserver/pkg/storage/cacher/</code></strong> (a package, split across <code>cacher.go</code>, <code>watch_cache.go</code>, <code>delegator.go</code>).</li>
+<li>etcd: <code>mvcc/</code> → <strong><code>server/storage/mvcc/</code></strong>; the Raft library was extracted from <code>etcd-io/etcd</code> to its own repo <strong><code>etcd-io/raft</code></strong>.</li>
+<li><code>contributors/devel/</code> and the API conventions doc are in <strong><code>kubernetes/community</code></strong>, <em>not</em> <code>kubernetes/kubernetes</code> — a very common miscitation. <code>contributors/design-proposals/</code> in that repo is now a stub README; the real corpus is the separate <strong><code>kubernetes/design-proposals-archive</code></strong> repo.</li>
+<li>kube-proxy has <strong>three</strong> backends now (<code>iptables</code>, <code>ipvs</code>, <code>nftables</code>); <code>pkg/proxy/userspace</code> is gone.</li>
+</ul>
+<p><strong>Could not fully verify:</strong></p>
+<ul>
+<li><strong>Gateway API GEP statuses.</strong> GEP-713 (Memorandum), GEP-1364 (Standard) and GEP-1016 (Standard) were read from source; GEP-2648/2649 titles were confirmed but their <code>status</code> fields were not cleanly extracted from <code>metadata.yaml</code>. Treat those two statuses as unconfirmed. Titles are exact.</li>
+<li><strong><code>kubernetes-csi/docs</code></strong> (the CSI sidecar documentation site) was confirmed to exist as a repo but its individual page paths were not enumerated; cite the site root <a href="https://kubernetes-csi.github.io/docs/">https://kubernetes-csi.github.io/docs/</a> rather than deep links.</li>
+<li><strong>etcd doc version.</strong> k/k <code>master</code> vendors <code>go.etcd.io/etcd/* v3.7.0</code>, and the website has both <code>v3.7</code> and <code>v3.6</code> doc trees. Live <code>200</code> responses were confirmed for the <strong>v3.6</strong> URLs used above; the v3.7 equivalents exist in the website repo but were not individually curl-checked. Prefer v3.7 URLs if the learner is on etcd 3.7, and expect these URLs to shift as versions roll.</li>
+<li><strong>Cilium docs are <code>.rst</code></strong> rendered at docs.cilium.io; the in-repo paths were verified but the rendered URLs were not. Read them on GitHub or at docs.cilium.io/en/stable/network/ebpf/.</li>
+<li>KEP <code>status:</code> fields (<code>implemented</code>/<code>implementable</code>/<code>provisional</code>/<code>replaced</code>) are as recorded in each <code>kep.yaml</code> today and lag reality slightly — e.g. KEP-268 preemption is long since GA but its <code>kep.yaml</code> still reads <code>implementable</code>. Trust the <em>content</em>, not the status field, for maturity.</li>
+</ul></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

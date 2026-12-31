@@ -1,0 +1,1050 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Certification · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/strands/" style="color:inherit">Strands</a><span>7</span></div><ol><li><a href="/k8s-academy/strands/build-mechanics/" class>Build mechanics</a></li><li><a href="/k8s-academy/strands/certs/" class="on">Certification</a></li><li><a href="/k8s-academy/strands/chaos/" class>Chaos</a></li><li><a href="/k8s-academy/strands/lab-topologies/" class>Lab topologies</a></li><li><a href="/k8s-academy/strands/source-archaeology/" class>Source archaeology</a></li><li><a href="/k8s-academy/strands/source-reading/" class>Source reading</a></li><li><a href="/k8s-academy/strands/talks/" class>Talks</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#which-phase-sits-which-exam">Which phase sits which exam</a></li><li class="d2"><a href="#three-standing-rules-for-this-strand">Three standing rules for this strand</a></li><li class="d2"><a href="#0-version-state-at-a-glance">0. Version state at a glance</a></li><li class="d2"><a href="#1-ckad-certified-kubernetes-application-developer">1. CKAD — Certified Kubernetes Application Developer</a></li><li class="d3"><a href="#domains-and-weights">Domains and weights</a></li><li class="d3"><a href="#competencies-per-domain-verbatim-from-the-pdf">Competencies per domain (verbatim from the PDF)</a></li><li class="d3"><a href="#recent-changes-ckad">Recent changes (CKAD)</a></li><li class="d2"><a href="#2-cka-certified-kubernetes-administrator">2. CKA — Certified Kubernetes Administrator</a></li><li class="d3"><a href="#domains-and-weights_1">Domains and weights</a></li><li class="d3"><a href="#competencies-per-domain-verbatim-from-the-pdf_1">Competencies per domain (verbatim from the PDF)</a></li><li class="d3"><a href="#recent-changes-cka-this-is-the-important-one">Recent changes (CKA) — this is the important one</a></li><li class="d2"><a href="#3-cks-certified-kubernetes-security-specialist">3. CKS — Certified Kubernetes Security Specialist</a></li><li class="d3"><a href="#domains-and-weights_2">Domains and weights</a></li><li class="d3"><a href="#competencies-per-domain-verbatim-from-the-pdf_2">Competencies per domain (verbatim from the PDF)</a></li><li class="d3"><a href="#recent-changes-cks">Recent changes (CKS)</a></li><li class="d2"><a href="#4-exam-mechanics-all-three">4. Exam mechanics (all three)</a></li><li class="d3"><a href="#allowed-documentation">Allowed documentation</a></li><li class="d3"><a href="#tab-policy-whats-documented-vs-whats-folklore">Tab policy — what’s documented vs. what’s folklore</a></li><li class="d2"><a href="#5-tooling-reality">5. Tooling reality</a></li><li class="d2"><a href="#6-cka-cks-prerequisite-the-constraint-on-cert-ordering">6. CKA → CKS prerequisite (the constraint on cert ordering)</a></li><li class="d3"><a href="#and-it-now-runs-the-other-way-too-the-care-program">And it now runs the other way too — the CARE program</a></li><li class="d3"><a href="#consequence-for-the-curriculum">Consequence for the curriculum</a></li><li class="d2"><a href="#7-what-ships-with-an-exam-voucher">7. What ships with an exam voucher</a></li><li class="d2"><a href="#8-practice-resources-with-honest-quality-notes">8. Practice resources, with honest quality notes</a></li><li class="d3"><a href="#the-currency-litmus-test">The currency litmus test</a></li><li class="d3"><a href="#tier-1-use-these">Tier 1 — use these</a></li><li class="d3"><a href="#tier-2-good-with-caveats">Tier 2 — good, with caveats</a></li><li class="d3"><a href="#tier-3-avoid">Tier 3 — avoid</a></li><li class="d3"><a href="#notable-gap">Notable gap</a></li><li class="d2"><a href="#9-speed-tactics-to-drill">9. Speed tactics to drill</a></li><li class="d3"><a href="#tier-1-the-load-bearing-habits">Tier 1 — the load-bearing habits</a></li><li class="d3"><a href="#tier-2-extraction-and-inspection">Tier 2 — extraction and inspection</a></li><li class="d3"><a href="#tier-3-editing-and-environment-discipline">Tier 3 — editing and environment discipline</a></li><li class="d2"><a href="#10-open-items-not-verified-from-a-primary-source">10. Open items / not verified from a primary source</a></li><li class="d3"><a href="#research-method-note">Research method note</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Strand</b><a href="https://github.com/k3ii/k8s-academy/blob/main/strands/certs.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Certification</h1></div><div class="prose"><p>This document covers CKAD, CKA and CKS. It gives you five things: the verified domain
+weights, the exam mechanics, what changed recently, which practice resources are current,
+and which speed tactics are worth drilling.</p>
+<p>It derives from <a href="/k8s-academy/research/cert-exams/"><code>../research/cert-exams.md</code></a>, research date
+2026-08-17. Every domain weight here was read out of the current curriculum PDF in
+<a href="https://github.com/cncf/curriculum"><code>cncf/curriculum</code></a>. No weight came from memory, and no
+weight came from a blog post. Facts that could not be confirmed from a primary source are
+marked <strong>[UNVERIFIED]</strong> inline. The unresolved ones are collected under
+<a href="#open-items">Open items</a>.</p>
+<h2 id="which-phase-sits-which-exam">Which phase sits which exam<a class="hl" href="#which-phase-sits-which-exam" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Exam</th>
+<th>Anchor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1 — operate shallow + Helm</td>
+<td><strong>CKAD</strong></td>
+<td><a href="#ckad">CKAD</a></td>
+</tr>
+<tr>
+<td>P8 — storage</td>
+<td><strong>CKA</strong></td>
+<td><a href="#cka">CKA</a></td>
+</tr>
+<tr>
+<td>P10 — security</td>
+<td><strong>CKS</strong></td>
+<td><a href="#cks">CKS</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>CKS last is optimal, and not merely convenient.</strong> CKA is a hard prerequisite for CKS,
+but the CKA need not be <em>active</em>. And under the CARE programme, passing CKS reinstates an
+expired CKA. So the ordering that falls out of the spine is also the ordering that buys the
+most validity. See <a href="#ordering">Cert ordering</a>.</p>
+<p><a id="rules"></a></p>
+<h2 id="three-standing-rules-for-this-strand">Three standing rules for this strand<a class="hl" href="#three-standing-rules-for-this-strand" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ol>
+<li><strong>Cert results are never a gate.</strong> A phase does not wait on an exam booking. The exam
+is external validation of work that is already done, and a failed sitting extends
+nothing.</li>
+<li><strong>Exam drilling and internals depth are different activities.</strong> Drilling optimises speed
+and correctness under time pressure. Everything else optimises for understanding. So a
+cert block in a phase file carries no source reading. It also says what <em>not</em> to drill,
+as well as what to drill.</li>
+<li><strong>Do not bill etcd depth as CKA prep.</strong> CKA v1.32 <strong>removed <code>etcd backup and restore</code>
+from the curriculum</strong>. See <a href="#cka-changes">Recent changes (CKA)</a>. P2 spends a month on
+etcd because that is where control-plane mastery lives. It does not spend a month on etcd
+because the exam asks. Saying otherwise would be a lie, and the learner discovers that
+lie at the worst moment.</li>
+</ol>
+<hr>
+<p><a id="versions"></a></p>
+<h2 id="0-version-state-at-a-glance">0. Version state at a glance<a class="hl" href="#0-version-state-at-a-glance" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Cert</th>
+<th>Current curriculum version</th>
+<th>Published</th>
+<th>Exam environment k8s version</th>
+<th>Duration</th>
+<th>Pass mark</th>
+<th>Validity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CKAD</td>
+<td><strong>v1.37</strong></td>
+<td>2026-10-01</td>
+<td>v1.37 (v1.38 expected)</td>
+<td>2 h</td>
+<td><strong>66%</strong></td>
+<td>2 years</td>
+</tr>
+<tr>
+<td>CKA</td>
+<td><strong>v1.37</strong></td>
+<td>2026-10-15</td>
+<td>v1.37 (v1.38 expected)</td>
+<td>2 h</td>
+<td><strong>66%</strong></td>
+<td>2 years</td>
+</tr>
+<tr>
+<td>CKS</td>
+<td><strong>v1.37</strong></td>
+<td>2026-11-03</td>
+<td>v1.37 (v1.38 expected)</td>
+<td>2 h</td>
+<td><strong>67%</strong></td>
+<td>2 years</td>
+</tr>
+</tbody>
+</table>
+<p>Sources: <a href="https://github.com/cncf/curriculum"><code>cncf/curriculum</code></a> (file listing + git log),
+<a href="https://docs.linuxfoundation.org/tc-docs/certification/faq-cka-ckad-cks">FAQ: CKA, CKAD &#x26; CKS</a>,
+<a href="https://docs.linuxfoundation.org/tc-docs/certification/tips-cka-and-ckad">Important Instructions: CKA and CKAD</a>,
+<a href="https://docs.linuxfoundation.org/tc-docs/certification/important-instructions-cks">Important Instructions: CKS</a>.</p>
+<p><strong>Re-checked 2026-12-21: all three at v1.37, and nothing but the label moved.</strong> CNCF published
+CKAD v1.37 on 2026-10-01, CKA on 2026-10-15 and CKS on 2026-11-03, which closes the CKS skew this
+section used to carry. Each new PDF is <strong>byte-identical</strong> (same git blob sha) to the one it
+replaced — CKA and CKAD to v1.35, CKS to v1.34 — so every domain, weight and competency below
+still holds. On 2026-12-10 the repo dropped versions from the file names; the current documents
+are <code>CKA_Curriculum.pdf</code>, <code>CKAD_Curriculum.pdf</code> and <code>CKS_Curriculum.pdf</code>, and the version lives
+only in the repo README. Kubernetes v1.38.0 was released 2026-12-16. LF says the exam environment
+tracks the newest minor “within approximately 4 to 8 weeks of the K8s release date”, so expect
+the environment on v1.38 around February 2027; the environment column is not verified directly.</p>
+<hr>
+<p><a id="ckad"></a></p>
+<h2 id="1-ckad-certified-kubernetes-application-developer">1. CKAD — Certified Kubernetes Application Developer<a class="hl" href="#1-ckad-certified-kubernetes-application-developer" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Curriculum v1.37</strong> (text identical to v1.35), primary source:
+<a href="https://github.com/cncf/curriculum/blob/master/CKAD_Curriculum.pdf">CKAD_Curriculum.pdf</a></p>
+<h3 id="domains-and-weights">Domains and weights<a class="hl" href="#domains-and-weights" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Weight</th>
+<th>Domain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>25%</td>
+<td>Application Environment, Configuration and Security</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>Application Design and Build</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>Application Deployment</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>Services and Networking</td>
+</tr>
+<tr>
+<td>15%</td>
+<td>Application Observability and Maintenance</td>
+</tr>
+</tbody>
+</table>
+<p>These weights sum to 100%. That was verified by reading the PDF text directly.</p>
+<h3 id="competencies-per-domain-verbatim-from-the-pdf">Competencies per domain (verbatim from the PDF)<a class="hl" href="#competencies-per-domain-verbatim-from-the-pdf" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Application Design and Build (20%)</strong></p>
+<ul>
+<li>Define, build and modify container images</li>
+<li>Choose and use the right workload resource (Deployment, DaemonSet, CronJob, etc.)</li>
+<li>Understand multi-container Pod design patterns (e.g. sidecar, init and others)</li>
+<li>Utilize persistent and ephemeral volumes</li>
+</ul>
+<p><strong>Application Deployment (20%)</strong></p>
+<ul>
+<li>Use Kubernetes primitives to implement common deployment strategies (e.g. blue/green or canary)</li>
+<li>Understand Deployments and how to perform rolling updates</li>
+<li>Use the Helm package manager to deploy existing packages</li>
+<li>Kustomize</li>
+</ul>
+<p><strong>Application Observability and Maintenance (15%)</strong></p>
+<ul>
+<li>Understand API depreciations <em>(sic — CNCF’s own typo for “deprecations”)</em></li>
+<li>Implement probes and health checks</li>
+<li>Use built-in CLI tools to monitor Kubernetes applications</li>
+<li>Utilize container logs</li>
+<li>Debugging in Kubernetes</li>
+</ul>
+<p><strong>Application Environment, Configuration and Security (25%)</strong></p>
+<ul>
+<li>Discover and use resources that extend Kubernetes (CRD, Operators)</li>
+<li>Understand authentication, authorization and admission control</li>
+<li>Understand requests, limits, quotas</li>
+<li>Define resource requirements</li>
+<li>Understand ConfigMaps</li>
+<li>Create &#x26; consume Secrets</li>
+<li>Understand ServiceAccounts</li>
+<li>Understand Application Security (SecurityContexts, Capabilities, etc.)</li>
+</ul>
+<p><strong>Services and Networking (20%)</strong></p>
+<ul>
+<li>Demonstrate basic understanding of NetworkPolicies</li>
+<li>Provide and troubleshoot access to applications via services</li>
+<li>Use Ingress rules to expose applications</li>
+</ul>
+<p><a id="ckad-changes"></a></p>
+<h3 id="recent-changes-ckad">Recent changes (CKAD)<a class="hl" href="#recent-changes-ckad" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>CKAD has been <strong>substantively stable</strong>. Here is what a diff of the PDFs shows.</p>
+<ul>
+<li><strong>v1.29 → v1.31:</strong> weights unchanged (20/20/15/25/20).</li>
+<li><strong>v1.32</strong> (Feb 2025): a layout rewrite plus typo corrections — “Development, DaemonSet”
+→ “<strong>Deployment</strong>, DaemonSet”; “Understand Application” → “Understand Application
+<strong>Security</strong>”. No topic added or removed, no weight moved.</li>
+<li><strong>v1.33</strong> (Jun 2025): fixed the typo “Kuztomize” → “<strong>Kustomize</strong>”. Nothing else.</li>
+<li><strong>v1.34 → v1.35:</strong> extracted text is <strong>byte-for-byte identical</strong>. Version bump only.</li>
+<li><strong>v1.35 → v1.37:</strong> same git blob — the file itself is unchanged. Version bump only.</li>
+</ul>
+<p><strong>Implication for the curriculum:</strong> CKAD is the low-risk checkpoint. There are no retired
+topics to avoid. Note one thing. Ingress is still the CKAD exposure primitive, and Gateway
+API is not. Gateway API is a <strong>CKA</strong> topic.</p>
+<hr>
+<p><a id="cka"></a></p>
+<h2 id="2-cka-certified-kubernetes-administrator">2. CKA — Certified Kubernetes Administrator<a class="hl" href="#2-cka-certified-kubernetes-administrator" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Curriculum v1.37</strong> (text identical to v1.35), primary source:
+<a href="https://github.com/cncf/curriculum/blob/master/CKA_Curriculum.pdf">CKA_Curriculum.pdf</a></p>
+<h3 id="domains-and-weights_1">Domains and weights<a class="hl" href="#domains-and-weights_1" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Weight</th>
+<th>Domain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30%</td>
+<td>Troubleshooting</td>
+</tr>
+<tr>
+<td>25%</td>
+<td>Cluster Architecture, Installation and Configuration</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>Servicing and Networking</td>
+</tr>
+<tr>
+<td>15%</td>
+<td>Workloads and Scheduling</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>Storage</td>
+</tr>
+</tbody>
+</table>
+<p>These weights sum to 100%. They are <strong>unchanged</strong> from v1.31 through v1.37, because the
+2025 revision moved <em>topics</em> and not percentages. This is the number that is most often
+misquoted, and it is verified here from the PDF.</p>
+<h3 id="competencies-per-domain-verbatim-from-the-pdf_1">Competencies per domain (verbatim from the PDF)<a class="hl" href="#competencies-per-domain-verbatim-from-the-pdf_1" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Cluster Architecture, Installation and Configuration (25%)</strong></p>
+<ul>
+<li>Manage role based access control (RBAC)</li>
+<li>Prepare underlying infrastructure for installing a Kubernetes cluster</li>
+<li>Create and manage Kubernetes clusters using kubeadm</li>
+<li>Manage the lifecycle of Kubernetes clusters</li>
+<li>Implement and configure a highly-available control plane</li>
+<li><strong>Use Helm and Kustomize to install cluster components</strong></li>
+<li><strong>Understand extension interfaces (CNI, CSI, CRI, etc.)</strong></li>
+<li><strong>Understand CRDs, install and configure operators</strong></li>
+</ul>
+<p><strong>Workloads and Scheduling (15%)</strong></p>
+<ul>
+<li>Understand application deployments and how to perform rolling update and rollbacks</li>
+<li>Use ConfigMaps and Secrets to configure applications</li>
+<li><strong>Configure workload autoscaling</strong></li>
+<li>Understand the primitives used to create robust, self-healing, application deployments</li>
+<li><strong>Configure Pod admission and scheduling (limits, node affinity, etc.)</strong></li>
+</ul>
+<p><strong>Servicing and Networking (20%)</strong></p>
+<ul>
+<li>Understand connectivity between Pods</li>
+<li><strong>Define and enforce Network Policies</strong></li>
+<li>Use ClusterIP, NodePort, LoadBalancer service types and endpoints</li>
+<li><strong>Use the Gateway API to manage Ingress traffic</strong></li>
+<li>Know how to use Ingress controllers and Ingress resources</li>
+<li>Understand and use CoreDNS</li>
+</ul>
+<p><strong>Storage (10%)</strong></p>
+<ul>
+<li><strong>Implement storage classes and dynamic volume provisioning</strong></li>
+<li>Configure volume types, access modes and reclaim policies</li>
+<li>Manage persistent volumes and persistent volume claims</li>
+</ul>
+<p><strong>Troubleshooting (30%)</strong></p>
+<ul>
+<li>Troubleshoot clusters and nodes</li>
+<li>Troubleshoot cluster components</li>
+<li>Monitor cluster and application resource usage</li>
+<li>Manage and evaluate container output streams</li>
+<li>Troubleshoot services and networking</li>
+</ul>
+<p><a id="cka-changes"></a></p>
+<h3 id="recent-changes-cka-this-is-the-important-one">Recent changes (CKA) — this is the important one<a class="hl" href="#recent-changes-cka-this-is-the-important-one" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The revision landed in <strong>CKA v1.32, committed 2025-02-17</strong>. The content is then
+<strong>byte-for-byte identical</strong> across v1.32, v1.33, v1.34 and v1.35, and v1.37 is the same file as v1.35, because the later
+bumps are version-label changes only. So “the new CKA” means the v1.32 revision, and that
+revision is now about two years old.</p>
+<p><strong>ADDED in v1.32:</strong></p>
+<ul>
+<li><strong>Use the Gateway API to manage Ingress traffic</strong> (Gateway API enters the CKA)</li>
+<li><strong>Use Helm and Kustomize to install cluster components</strong> (replaces the vague
+“Awareness of manifest management and common templating tools”)</li>
+<li><strong>Understand CRDs, install and configure operators</strong></li>
+<li><strong>Understand extension interfaces (CNI, CSI, CRI, etc.)</strong></li>
+<li><strong>Define and enforce Network Policies</strong> (previously CKS/CKAD territory on the CKA sheet)</li>
+<li><strong>Configure workload autoscaling</strong> (replaces “Know how to scale applications”)</li>
+<li><strong>Configure Pod admission and scheduling (limits, node affinity, etc.)</strong> (replaces
+“Understand how resource limits can affect Pod scheduling”)</li>
+<li><strong>Implement storage classes and dynamic volume provisioning</strong> (Storage moves from
+“understand” to “implement” — dynamic provisioning is now explicit)</li>
+<li><strong>Manage the lifecycle of Kubernetes clusters</strong> and <strong>Implement and configure a
+highly-available control plane</strong></li>
+</ul>
+<p><strong>REMOVED in v1.32 — do NOT drill these as CKA exam topics:</strong></p>
+<ul>
+<li><strong>“Implement etcd backup and restore”</strong> — it is gone from the curriculum entirely. This
+is the single biggest trap. It is the most-drilled classic CKA task in every older course
+and question bank, and it is no longer a listed CKA competency.
+<em>Caveat:</em> etcd depth is still enormously valuable for the internals goals of this
+curriculum, and <code>etcd.io/docs</code> remains an allowed-docs domain for CKS. So keep etcd
+internals in the internals track. Just do not bill that work as CKA exam prep.</li>
+<li><strong>“Choose an appropriate container network interface plugin”</strong> — generalised into
+“Understand extension interfaces (CNI, CSI, CRI, etc.)”.</li>
+<li><strong>“Understand host networking configuration on the cluster nodes”</strong> — dropped.</li>
+<li><strong>“Awareness of manifest management and common templating tools”</strong> — replaced by the
+explicit Helm + Kustomize requirement.</li>
+<li><strong>“Perform a version upgrade on a Kubernetes cluster using Kubeadm”</strong> — it is subsumed
+into the broader “Manage the lifecycle of Kubernetes clusters”. Upgrades are still in
+scope, and the wording just widened.</li>
+<li>Section renamed “Services &#x26; Networking” → “<strong>Servicing</strong> and Networking”.</li>
+</ul>
+<p><strong>Two corroborating signals, independent of the PDF diff:</strong></p>
+<ol>
+<li><code>https://gateway-api.sigs.k8s.io/</code> is on the allowed-documentation list for CKA, <strong>and for
+CKA only</strong>. That confirms that Gateway API is genuinely examinable, and not aspirational
+curriculum text. Likewise, <code>helm.sh/docs/</code> is allowed for CKA and for CKAD.</li>
+<li>LF published a dedicated CKA program-change notice for this revision:
+<a href="https://training.linuxfoundation.org/certified-kubernetes-administrator-cka-program-changes">CKA Program Changes</a>
+(Feb 2025), calling out the Gateway API and Helm/Kustomize additions.</li>
+</ol>
+<hr>
+<p><a id="cks"></a></p>
+<h2 id="3-cks-certified-kubernetes-security-specialist">3. CKS — Certified Kubernetes Security Specialist<a class="hl" href="#3-cks-certified-kubernetes-security-specialist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Curriculum v1.37</strong> (text identical to v1.34), primary source:
+<a href="https://github.com/cncf/curriculum/blob/master/CKS_Curriculum.pdf">CKS_Curriculum.pdf</a></p>
+<h3 id="domains-and-weights_2">Domains and weights<a class="hl" href="#domains-and-weights_2" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Weight</th>
+<th>Domain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20%</td>
+<td>Minimize Microservice Vulnerabilities</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>Supply Chain Security</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>Monitoring, Logging and Runtime Security</td>
+</tr>
+<tr>
+<td>15%</td>
+<td>Cluster Setup</td>
+</tr>
+<tr>
+<td>15%</td>
+<td>Cluster Hardening</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>System Hardening</td>
+</tr>
+</tbody>
+</table>
+<p>These weights sum to 100%.</p>
+<h3 id="competencies-per-domain-verbatim-from-the-pdf_2">Competencies per domain (verbatim from the PDF)<a class="hl" href="#competencies-per-domain-verbatim-from-the-pdf_2" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Cluster Setup (15%)</strong></p>
+<ul>
+<li>Use Network security policies to restrict cluster level access</li>
+<li>Use CIS benchmark to review the security configuration of Kubernetes components
+(etcd, kubelet, kubedns, kubeapi)</li>
+<li>Properly set up Ingress objects with TLS</li>
+<li>Protect node metadata and endpoints</li>
+<li>Verify platform binaries before deploying</li>
+</ul>
+<p><strong>Cluster Hardening (15%)</strong></p>
+<ul>
+<li>Use Role Based Access Controls to minimize exposure</li>
+<li>Exercise caution in using service accounts e.g. disable defaults, minimize permissions
+on newly created ones</li>
+<li>Restrict access to Kubernetes API</li>
+<li>Upgrade Kubernetes to avoid vulnerabilities</li>
+</ul>
+<p><strong>System Hardening (10%)</strong></p>
+<ul>
+<li>Minimize host OS footprint (reduce attack surface)</li>
+<li>Using least-privilege identity and access management</li>
+<li>Minimize external access to the network</li>
+<li>Appropriately use kernel hardening tools such as AppArmor, seccomp</li>
+</ul>
+<p><strong>Minimize Microservice Vulnerabilities (20%)</strong></p>
+<ul>
+<li>Use appropriate pod security standards</li>
+<li>Manage kubernetes secrets</li>
+<li>Understand and implement isolation techniques (multi-tenancy, sandboxed containers, etc.)</li>
+<li><strong>Implement Pod-to-Pod encryption (Cilium, Istio)</strong></li>
+</ul>
+<p><strong>Supply Chain Security (20%)</strong></p>
+<ul>
+<li>Minimize base image footprint</li>
+<li>Understand your supply chain (e.g. SBOM, CI/CD, artifact repositories)</li>
+<li>Secure your supply chain (permitted registries, sign and validate artifacts, etc.)</li>
+<li>Perform static analysis of user workloads and container images (e.g. Kubesec, KubeLinter)</li>
+</ul>
+<p><strong>Monitoring, Logging and Runtime Security (20%)</strong></p>
+<ul>
+<li>Perform behavioral analytics to detect malicious activities</li>
+<li>Detect threats within physical infrastructure, apps, networks, data, users and workloads</li>
+<li>Investigate and identify phases of attack and bad actors within the environment</li>
+<li>Ensure immutability of containers at runtime</li>
+<li>Use Kubernetes audit logs to monitor access</li>
+</ul>
+<p><a id="cks-changes"></a></p>
+<h3 id="recent-changes-cks">Recent changes (CKS)<a class="hl" href="#recent-changes-cks" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>The emphasis shift landed in v1.31, committed 2024-10-15:</strong></p>
+<ul>
+<li><strong>Cluster Setup 10% → 15%</strong> (weight up)</li>
+<li><strong>System Hardening 15% → 10%</strong> (weight down)</li>
+<li>“Setup appropriate OS level security domains” → <strong>“Use appropriate pod security
+standards”</strong> — the PSP-era framing is gone; Pod Security Standards / Pod Security
+Admission is the examinable mechanism now.</li>
+<li>“Use container runtime sandboxes in multi-tenant environments (e.g. gvisor, kata
+containers)” → generalised to <strong>“Understand and implement isolation techniques
+(multi-tenancy, sandboxed containers, etc.)”</strong>. gVisor and Kata are no longer named.</li>
+<li>“Implement pod to pod encryption by use of mTLS” → <strong>“Implement Pod-to-Pod encryption
+using Cilium”</strong> (Cilium named explicitly).</li>
+<li>“Properly set up Ingress objects with security control” → <strong>“…with TLS”</strong>.</li>
+<li>“Update Kubernetes frequently” → “Upgrade Kubernetes to avoid vulnerabilities”.</li>
+<li>“Minimize IAM roles” → “Using least-privilege identity and access management”.</li>
+<li>Supply-chain wording modernised to <strong>SBOM / artifact signing</strong> language.</li>
+<li><strong>REMOVED:</strong> “Minimize use of, and access to, GUI elements”. The old
+Kubernetes-Dashboard-hardening task is gone. Do not drill it.</li>
+<li><strong>REMOVED:</strong> “Scan images for known vulnerabilities” as a standalone line. It is folded
+into the static-analysis bullet.</li>
+</ul>
+<p><strong>Then in v1.33, committed 2025-07-03 — the only content change since:</strong></p>
+<ul>
+<li>“Implement Pod-to-Pod encryption using Cilium” → <strong>“Implement Pod-to-Pod encryption
+(Cilium, Istio)”</strong>. <strong>Istio added</strong> alongside Cilium.</li>
+</ul>
+<p><strong>v1.34 (2025-10-30) is byte-for-byte identical to v1.33</strong> — version label only. <strong>v1.37
+(2026-11-03) is the same file as v1.34</strong> — same git blob, label only.</p>
+<p><strong>Corroborating signal:</strong> both <code>https://docs.cilium.io/en/stable</code> and
+<code>https://istio.io/latest/docs/</code> are on the CKS allowed-documentation list. That matches the
+v1.33 change exactly. <code>https://falco.org/docs/</code> is allowed as well, which confirms that
+Falco is the expected behavioural-analytics tool. The curriculum text does not name it.</p>
+<hr>
+<p><a id="mechanics"></a></p>
+<h2 id="4-exam-mechanics-all-three">4. Exam mechanics (all three)<a class="hl" href="#4-exam-mechanics-all-three" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>CKAD</th>
+<th>CKA</th>
+<th>CKS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Duration</td>
+<td>2 hours</td>
+<td>2 hours</td>
+<td>2 hours</td>
+</tr>
+<tr>
+<td>Passing score</td>
+<td>66%</td>
+<td>66%</td>
+<td><strong>67%</strong></td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td>15–20</td>
+<td>15–20</td>
+<td>15–20</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>performance-based, remote desktop</td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Validity</td>
+<td>2 years</td>
+<td>2 years</td>
+<td>2 years</td>
+</tr>
+<tr>
+<td>Retakes included</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Eligibility window</td>
+<td>12 months</td>
+<td>12 months</td>
+<td>12 months</td>
+</tr>
+<tr>
+<td>Prerequisite</td>
+<td>none</td>
+<td>none</td>
+<td><strong>CKA (see §6)</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Task count:</strong> “The exams consist of 15-20 performance-based tasks.”
+(<a href="https://docs.linuxfoundation.org/tc-docs/certification/tips-cka-and-ckad">CKA/CKAD instructions</a>,
+<a href="https://docs.linuxfoundation.org/tc-docs/certification/important-instructions-cks">CKS instructions</a>)</li>
+<li><strong>Passing scores</strong> are per-exam and differ: CKA 66%, CKAD 66%, CKS <strong>67%</strong>
+(<a href="https://docs.linuxfoundation.org/tc-docs/certification/faq-cka-ckad-cks">FAQ</a>).</li>
+<li><strong>Delivery:</strong> the exam is online and proctored, via the <strong>PSI Bridge</strong> proctoring
+platform. It is a remote desktop, launched in the PSI Secure Browser. That desktop holds
+three things: a Linux terminal emulator, <strong>VSCodium</strong> as a graphical editor with an
+integrated terminal, and a Firefox browser that is locked to the allowed-docs domains.
+Installing VSCodium extensions is prohibited.
+(<a href="https://docs.linuxfoundation.org/tc-docs/certification/lf-handbook2">Candidate Handbook</a>,
+<a href="https://docs.linuxfoundation.org/tc-docs/certification/lf-handbook2/exam-user-interface/examui-performance-based-exams">ExamUI: Performance Based Exams</a>)</li>
+<li><strong>Validity was cut from 36 months to 24 months</strong>, effective <strong>2024-04-01 00:00 UTC</strong>:
+“36-month certification period will change to a 24-month certification period starting for
+exams taken April 1, 2024, 00:00 UTC.” Certs that were earned before then keep 36 months,
+because they “will remain active for 36 months from the achieved date”. <strong>CKS was
+explicitly unaffected</strong>, because it was always 24 months.
+(<a href="https://training.linuxfoundation.org/certification-policy-change-2024/">Certification Policy Change 2024</a>)</li>
+<li><strong>Recertification:</strong> retake and pass the same exam before expiry, which extends validity
+2 years from the new pass date.</li>
+<li><strong>Retake:</strong> you get one free retake per purchase. You must use it within 12 months of
+the original purchase. No primary page states a mandatory cooldown between attempts. So it
+is <strong>[UNVERIFIED]</strong> whether a waiting period exists at all.</li>
+</ul>
+<p><a id="allowed-docs"></a></p>
+<h3 id="allowed-documentation">Allowed documentation<a class="hl" href="#allowed-documentation" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Primary source:
+<a href="https://docs.linuxfoundation.org/tc-docs/certification/certification-resources-allowed">Resources Allowed: All LF Certification Programs</a></p>
+<p><strong>CKA and CKAD:</strong></p>
+<ul>
+<li><code>https://kubernetes.io/docs/</code></li>
+<li><code>https://kubernetes.io/blog/</code></li>
+<li><code>https://helm.sh/docs/</code></li>
+<li><code>https://gateway-api.sigs.k8s.io/</code> — <strong>CKA only</strong></li>
+</ul>
+<p><strong>CKS</strong> (a notably wider list):</p>
+<ul>
+<li><code>https://kubernetes.io/docs/</code></li>
+<li><code>https://kubernetes.io/blog/</code></li>
+<li><code>https://falco.org/docs/</code></li>
+<li><code>https://kubernetes-sigs.github.io/bom/cli-reference/</code></li>
+<li><code>https://etcd.io/docs/</code></li>
+<li><code>https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/</code></li>
+<li><code>https://docs.cilium.io/en/stable</code></li>
+<li><code>https://istio.io/latest/docs/</code></li>
+</ul>
+<p>Plus task-specific documentation surfaced in the exam’s Quick Reference box.</p>
+<p><strong>Search rule:</strong> you may use the search function on the allowed sites, “but you must not
+open external search results”. The same restriction applies to the search on Istio’s site.
+Prefer the English pages over the localised ones, because the English pages are the most
+current.</p>
+<p><a id="tab-policy"></a></p>
+<h3 id="tab-policy-whats-documented-vs-whats-folklore">Tab policy — what’s documented vs. what’s folklore<a class="hl" href="#tab-policy-whats-documented-vs-whats-folklore" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Here is what is <strong>verified</strong>. You browse the documentation in a <strong>Firefox browser inside
+the proctored remote desktop</strong>, and that browser is restricted to the allowed domains. The
+wording is “Firefox browser to access ‘Resources Allowed’”. The remote desktop presents
+<strong>“2 tabs presented as default”</strong>. One is the <strong>ReadMe</strong> tab, which holds “important
+instructions regarding the exam environment”. The other is the <strong>Remote Desktop</strong> tab, which
+is “the workstation configured with the necessary applications and tools”.
+(<a href="https://docs.linuxfoundation.org/tc-docs/certification/lf-handbook2/exam-user-interface/examui-performance-based-exams">ExamUI: Performance-Based Exams</a>)</p>
+<p>Here is what is <strong>not</strong> verified: the widely repeated rule that “you may have one
+additional browser tab open”. That rule is <strong>[UNVERIFIED]</strong>. No current primary page states
+it. No current primary page states a numeric limit on open applications or browser windows
+either. The rule appears to date from the era before PSI Bridge, when the exam ran in the
+candidate’s own browser rather than in a proctored remote desktop. The delivery model has
+clearly changed. But <strong>treat “the one-tab rule has been abolished” as an inference, and not
+as a documented fact.</strong> The operative constraint today is the <em>domain whitelist</em>, plus the
+no-external-search-results rule, and both of those are documented. Any course that still
+teaches “one extra tab” is describing an obsolete platform at minimum.</p>
+<hr>
+<p><a id="tooling"></a></p>
+<h2 id="5-tooling-reality">5. Tooling reality<a class="hl" href="#5-tooling-reality" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Everything in this section comes from the official instructions pages.
+(<a href="https://docs.linuxfoundation.org/tc-docs/certification/tips-cka-and-ckad">CKA/CKAD</a>,
+<a href="https://docs.linuxfoundation.org/tc-docs/certification/important-instructions-cks">CKS</a>).</p>
+<ul>
+<li><strong>The kubectl and Kubernetes version is v1.37</strong> for all three exams, as of 2026-12-21 (the
+curriculum label). v1.38 shipped 2026-12-16, so expect v1.38 by about February 2027. The LF
+policy reads: “The CKA, CKS and CKAD exam environment will be aligned with the most recent
+K8s minor version within approximately 4 to 8 weeks of the K8s release date.” So your lab
+clusters should track the newest minor version, and not a pinned old one.</li>
+<li><strong>Aliases and autocompletion are PRE-CONFIGURED, not something to set up.</strong> Verbatim:
+“All SSH hosts have the following additional command-line tools pre-installed and
+pre-configured: <strong>kubectl with <code>k</code> alias and Bash autocompletion</strong>, <strong><code>yq</code></strong> for YAML
+processing, <strong><code>curl</code></strong> and <strong><code>wget</code></strong> for testing web services, <strong><code>man</code></strong> and man pages.”
+<ul>
+<li><strong>Curriculum consequence:</strong> do <em>not</em> spend drill time on building an alias or <code>vimrc</code>
+bootstrap ritual. <code>k</code> and completion are already there. Drill <em>using</em> them. Drill <code>yq</code>
+as well, because it is provided, and it is the fastest way to mutate YAML
+non-interactively.</li>
+<li><strong>A trap worth drilling:</strong> “The base system (with hostname <code>base</code>) does <strong>not</strong> have any
+of the above tools pre-installed as all tasks on this exam must be completed on a
+designated SSH host.” So every task begins with an SSH to the right host.</li>
+</ul>
+</li>
+<li><strong>Host discipline.</strong> This is the CKS wording, and it is the general pattern: “Each task
+on this exam must be completed on a designated host”, and “You must <strong>return to the base
+node</strong> (with hostname <code>base</code>) after completing each task. <strong>Nested ssh is not
+supported.</strong>” This is the modern equivalent of the old context-switching discipline, and
+it is a genuine failure mode. Work that you do on the wrong host scores zero.</li>
+<li><strong>Multiple clusters, and <code>kubectl config use-context</code>.</strong> This is <strong>[UNVERIFIED]</strong> from
+primary sources. The official pages describe per-task <strong>designated SSH hosts</strong>, reached
+from <code>base</code>. They say nothing about multiple kubeconfig contexts. The claim that “each
+question tells you which context to switch to” appears in community write-ups only. So
+<strong>drill the ssh-to-designated-host discipline as the primary habit.</strong> Treat <code>use-context</code>
+as a cheap secondary habit, and not as a documented requirement.</li>
+<li><strong>Editors.</strong> <strong>VSCodium</strong> is explicitly documented. <strong>vim</strong> is strongly implied, because
+the instructions give the classic vim workaround: “For security reasons, the <strong>INSERT key
+is prohibited</strong> within the Remote Desktop. Candidates can <strong>Type <code>i</code></strong> to switch into
+insert mode… press <strong><code>Esc</code></strong> to get out of insert mode.” <strong>nano</strong> is <strong>[UNVERIFIED]</strong>,
+because no primary page mentions it. So plan for vim, and know that VSCodium exists.
+<ul>
+<li><strong>Drill the INSERT-key restriction explicitly.</strong> Muscle memory that reaches for the
+Insert key will silently fail under exam conditions.</li>
+</ul>
+</li>
+<li><strong>Copy and paste.</strong> In the Linux terminal it is <code>Ctrl+Shift+C</code> and <code>Ctrl+Shift+V</code>. In
+the other remote desktop applications it is <code>Ctrl+C</code> and <code>Ctrl+V</code>. Rehearse that, because
+the split convention costs time.</li>
+<li><strong>Use <code>Ctrl+Alt+W</code>, and never <code>Ctrl+W</code>.</strong> In the browser-hosted exam, <code>Ctrl+W</code> closes the
+tab. That is another documented habit-breaker, and it is worth drilling next to the INSERT
+key.</li>
+<li><strong>A handy prep trick.</strong> Append <strong><code>.md</code></strong> to any <code>docs.linuxfoundation.org</code> documentation
+URL, and you get a clean Markdown version of the page. That is useful while you study the
+official instructions. You do not need it in the exam.</li>
+<li><strong>VSCodium is available</strong>, from the Applications menu or the desktop icon. But
+<strong>“installing extensions in VSCodium is disabled and strictly prohibited during the
+exam”</strong>. So there is no YAML-linting extension to lean on. You get plain vim, or bare
+VSCodium.</li>
+<li>It is <strong>[UNVERIFIED]</strong> whether you may configure <em>additional</em> personal aliases or a custom
+<code>.vimrc</code>, beyond what ships pre-provisioned. No primary page addresses it.</li>
+</ul>
+<hr>
+<p><a id="ordering"></a></p>
+<h2 id="6-cka-cks-prerequisite-the-constraint-on-cert-ordering">6. CKA → CKS prerequisite (the constraint on cert ordering)<a class="hl" href="#6-cka-cks-prerequisite-the-constraint-on-cert-ordering" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>CKA is still a required prerequisite for CKS. But it does NOT have to be unexpired.</strong></p>
+<p>CNCF’s own CKS page states it explicitly, parenthetical included:</p>
+<blockquote>
+<p>“CKS candidates must have taken and passed the Certified Kubernetes Administrator (CKA)
+exam prior to attempting the CKS exam <strong>(but CKA doesn’t have to be active)</strong>.”
+— <a href="https://www.cncf.io/training/certification/cks/">cncf.io/training/certification/cks</a></p>
+</blockquote>
+<p>The LF product page carries the requirement without the parenthetical:</p>
+<blockquote>
+<p>“Certified Kubernetes Security Specialist (CKS) candidates must have taken and passed the
+Certified Kubernetes Administrator (CKA) exam prior to attempting the CKS exam.”
+— <a href="https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/">training.linuxfoundation.org CKS</a></p>
+</blockquote>
+<p>Both statements are official. The CNCF wording is the more specific one, and it answers the
+question directly. <strong>Passing the CKA at any point in the past satisfies the prerequisite, and
+expiry is irrelevant.</strong></p>
+<h3 id="and-it-now-runs-the-other-way-too-the-care-program">And it now runs the other way too — the CARE program<a class="hl" href="#and-it-now-runs-the-other-way-too-the-care-program" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Effective <strong>2026-06-18</strong>, passing <em>or</em> recertifying CKS <strong>automatically reinstates or
+extends</strong> the CKA:</p>
+<blockquote>
+<p>“Passing the Certified Kubernetes Security Specialist (CKS) exam or recertifying your CKS
+will automatically reinstate or extend your Certified Kubernetes Administrator (CKA)
+certification. This applies whether your CKA is still active or has already expired.”</p>
+</blockquote>
+<p>The CKA expiration date is realigned to the newly earned or renewed CKS. No conditions and
+no limits were stated.
+Sources: <a href="https://training.linuxfoundation.org/blog/expanding-care-passing-cks-can-now-extend-your-cka-certification/">LF blog</a>,
+<a href="https://www.cncf.io/blog/2026/06/17/expanding-care-passing-cks-can-now-extend-your-cka-certification/">CNCF blog, 2026-06-17</a>,
+<a href="https://training.linuxfoundation.org/care-program/">CARE Program</a>,
+<a href="https://docs.linuxfoundation.org/tc-docs/certification/faq-cka-ckad-cks">FAQ</a>.</p>
+<h3 id="consequence-for-the-curriculum">Consequence for the curriculum<a class="hl" href="#consequence-for-the-curriculum" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The staged ordering <strong>CKAD → CKA → CKS</strong> is confirmed valid, and it is the <em>only</em> legal
+ordering for CKS. Critically, <strong>there is no deadline pressure between CKA and CKS</strong>:</p>
+<ul>
+<li>The 2-year CKA clock does <strong>not</strong> constrain when CKS may be attempted.</li>
+<li>A slow, depth-first march through the security phases cannot invalidate the CKS
+eligibility earned by passing CKA.</li>
+<li>Better still, CKS-last is now the <em>optimal</em> order, both financially and
+administratively. Passing CKS refreshes the CKA for another 2 years, so the learner does
+not need to sit a CKA retake to stay current. <strong>That is a strong argument for keeping CKS
+as the final checkpoint, rather than resequencing.</strong></li>
+<li>The 12-month <em>voucher</em> eligibility window is the only real clock, and it starts at
+purchase. So the curriculum should say “buy the voucher when the relevant phases are
+nearly done”. It should not say “buy all three up front”.</li>
+</ul>
+<hr>
+<p><a id="vouchers"></a></p>
+<h2 id="7-what-ships-with-an-exam-voucher">7. What ships with an exam voucher<a class="hl" href="#7-what-ships-with-an-exam-voucher" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This section comes from the CKA, CKAD and CKS product pages, and from the FAQ.</p>
+<ul>
+<li><strong>Exam simulator by killer.sh — still bundled, unchanged.</strong> “Once enrolled you will
+receive access to an exam simulator, provided by <strong>Killer.sh</strong>… You will have <strong>two
+simulation attempts (36 hours of access for each attempt from the start of activation)</strong>.”
+The FAQ confirms: “Candidates will have two attempts (per exam registration). Each attempt
+grants 36 hours of access starting from the time of activation,” and names Killer.sh as the
+provider for CKA, CKAD <strong>and</strong> CKS.</li>
+<li>Each simulator session has <strong>17 questions</strong>, with “a different set of questions (17
+total) in each attempt”. Note that 17 is the count for the <em>simulator</em>. The real exam has
+15 to 20 tasks.</li>
+<li><strong>One retake</strong>, <strong>12-month eligibility window</strong>, PDF certificate and digital badge.</li>
+<li><strong>A carve-out worth knowing.</strong> The FAQ states: “Exam Simulator access is <strong>not</strong> included
+in CKA-SINGLE, CKAD-SINGLE, CKS-SINGLE Exam Registrations.” What exactly the <code>-SINGLE</code>
+SKUs are is <strong>[UNVERIFIED]</strong>. The most plausible reading is a reduced or retake-only
+registration, rather than the standard purchase. But the definition was not found on a
+primary page. So if the learner buys a non-standard or discounted SKU, confirm simulator
+inclusion before relying on it.</li>
+<li>No training course is bundled with a base exam voucher. The product pages list four
+things: exam delivery, the simulator, the retake, and the certificate with the badge.
+Nothing on that list is instructional. LF does sell separate exam-plus-training SKUs and
+multi-exam bundle SKUs. But that is <strong>[UNVERIFIED]</strong>, because the specific bundle products
+and their contents were not confirmed against a primary page in this pass. Check the LF
+catalogue at purchase time.</li>
+<li>The scheduling mechanics are <strong>[UNVERIFIED]</strong>. That covers the minimum lead time before
+you can sit an exam, and the forward scheduling window. Neither the FAQ nor the pages
+fetched addresses them. The only documented clock is the <strong>12-month eligibility window</strong>
+from purchase.</li>
+</ul>
+<p>Sources: <a href="https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/">CKA</a>,
+<a href="https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/">CKAD</a>,
+<a href="https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/">CKS</a>,
+<a href="https://docs.linuxfoundation.org/tc-docs/certification/faq-cka-ckad-cks">FAQ</a>.</p>
+<hr>
+<p><a id="practice"></a></p>
+<h2 id="8-practice-resources-with-honest-quality-notes">8. Practice resources, with honest quality notes<a class="hl" href="#8-practice-resources-with-honest-quality-notes" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The resources are ordered by usefulness to this curriculum. <strong>The quality notes are
+deliberately blunt.</strong> Several widely recommended resources are stale, and one has been
+discontinued outright.</p>
+<p><a id="currency-test"></a></p>
+<h3 id="the-currency-litmus-test">The currency litmus test<a class="hl" href="#the-currency-litmus-test" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Use this test to triage <em>any</em> resource, including the ones that are not listed here.</p>
+<blockquote>
+<p><strong>If it predates ~February 2025 and never mentions Gateway API, Helm/Kustomize as a CKA
+install competency, or CRDs/operators — it is describing the pre-v1.32 CKA and is stale.
+If its lab environment is pinned to Kubernetes ≤ v1.30, discount it further.</strong></p>
+</blockquote>
+<p>The exam environment is on <strong>v1.37</strong> as of 2026-12-21, and LF realigns within 4 to 8 weeks of each
+minor release. So a resource that is two minor versions behind is normal and tolerable. A
+resource that is five behind is not.</p>
+<h3 id="tier-1-use-these">Tier 1 — use these<a class="hl" href="#tier-1-use-these" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>killer.sh</strong> — <a href="https://killer.sh">https://killer.sh</a> · <strong>the single strongest resource, and you already own it.</strong></p>
+<ul>
+<li>Every standard voucher bundles it. You get 2 sessions of 36 hours, with 17 questions
+each. See §7.</li>
+<li><strong>Currency: good.</strong> The killer.sh FAQ states that its CKA, CKAD, CKS and CNPE environments
+are at <strong>Kubernetes 1.35</strong>. That matches the live exam version.
+(<a href="https://killer.sh/faq">killer.sh/faq</a>, vendor-stated)</li>
+<li><strong>On the claim that “it’s harder than the real exam”:</strong> that is <strong>community consensus,
+and not an official claim.</strong> The killer.sh FAQ explicitly <em>declines</em> to quantify difficulty,
+and it declines to map simulator scores onto real scores. It says only that the questions
+are “of the same type” as the real exam. So the claim is <strong>[UNVERIFIED]</strong> as a sourced
+fact. Treat the harder-than-real reputation as useful framing, in the sense of “train
+harder than the test”. But <strong>do not read a mediocre simulator score as a fail signal</strong>,
+because that inference is unsupported.</li>
+<li><strong>Curriculum consequence:</strong> a session lasts 36 hours once you activate it. So <strong>do not
+activate until the phase work is done.</strong> Schedule the activations deliberately. Use session
+1 as a diagnostic, about 2 weeks out. Use session 2 as a dress rehearsal, a few days out.</li>
+</ul>
+<p><strong><code>kubernetes.io/docs/tasks/</code></strong> — <a href="https://kubernetes.io/docs/tasks/">https://kubernetes.io/docs/tasks/</a> · <strong>not optional.</strong>
+This is the only general-purpose docs site that is permitted in the exam (§4). So navigation
+fluency is a direct speed multiplier, and not background reading. These are the
+highest-yield sections:</p>
+<ul>
+<li><code>/docs/tasks/debug/</code> is the <strong>most important single section</strong>, because Troubleshooting is
+30% of CKA.</li>
+<li><code>/docs/tasks/configure-pod-container/</code> covers limits, securityContexts, probes and volumes.
+It serves CKAD and CKS.</li>
+<li><code>/docs/tasks/run-application/</code> covers Deployments, rolling updates, StatefulSets and the
+HPA. It serves CKAD.</li>
+<li><code>/docs/tasks/access-application-cluster/</code> covers Services, port-forward and Ingress.</li>
+<li><code>/docs/tasks/administer-cluster/</code> covers certificates, quotas, and node and cluster
+lifecycle. It serves CKA and CKS.</li>
+<li><code>/docs/tasks/configmap-secret/</code> and <code>/docs/tasks/inject-data-application/</code> are CKAD
+staples.</li>
+<li><code>/docs/tasks/extend-kubernetes/</code> covers CRDs and admission webhooks. It is newly relevant,
+because v1.32 added CRDs and operators to CKA.</li>
+<li>The <strong><code>kubectl</code> Cheat Sheet</strong>, at <a href="https://kubernetes.io/docs/reference/kubectl/cheatsheet/">https://kubernetes.io/docs/reference/kubectl/cheatsheet/</a>,
+is the canonical source for nearly every speed tactic in §9. You can reach it in the exam.</li>
+</ul>
+<p><strong><code>dgkanatsios/CKAD-exercises</code></strong> — <a href="https://github.com/dgkanatsios/CKAD-exercises">https://github.com/dgkanatsios/CKAD-exercises</a></p>
+<ul>
+<li><strong>Actively maintained and current.</strong> It has 10.1k stars, and its last commit was
+<strong>2026-08-03</strong>, verified via the GitHub API, two weeks before this research. It is the best
+free CKAD question bank, full stop.</li>
+</ul>
+<p><strong><code>bmuschko/ckad-crash-course</code> / <code>cka-crash-course</code> / <code>cks-crash-course</code></strong></p>
+<ul>
+<li>All three are actively maintained. The GitHub API gives CKAD <strong>2026-05-19</strong>, CKA
+<strong>2026-04-01</strong> and CKS <strong>2025-11-18</strong>. Ben Muschko is a reliable maintainer. CKS is the
+least fresh of the three, and it is still well within tolerance.</li>
+</ul>
+<h3 id="tier-2-good-with-caveats">Tier 2 — good, with caveats<a class="hl" href="#tier-2-good-with-caveats" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>KodeKloud</strong> (Mumshad Mannambeth) — <strong>best structured beginner path, but FLAG the currency.</strong></p>
+<ul>
+<li>The pedagogy is genuinely strong. You get browser labs, so you need no local cluster.
+You also get practice tests woven through the lessons, Lightning Labs, and mock exams:
+3 for CKA, 2 for CKAD and 3 for CKS.</li>
+<li><strong>Currency flag.</strong> All three course pages state <strong>“Last Updated: May 26, 2025”</strong>, and the
+labs are being moved to <strong>Kubernetes v1.33</strong>. That is about 15 months old, and two minor
+versions behind the live exam as of today. The Helm and Kustomize sections were added
+around January 2025, so the post-v1.32 competency coverage is <em>plausibly</em> intact. But
+<strong>verify that at enrolment, rather than trusting this note.</strong> The content may have been
+updated without the headline date moving.</li>
+<li>It is a subscription model. A free tier exists, and full lab access is paid.</li>
+<li><strong>Curriculum consequence:</strong> it is valuable for the learner’s <em>first</em> exposure. But this
+curriculum already builds the foundations properly, from a homelab. So KodeKloud is
+optional reinforcement, and not the spine. Its main unique value is the browser labs, and
+that matters less here, because <code>factory</code> exists.</li>
+</ul>
+<p><strong>Killercoda</strong> — <a href="https://killercoda.com/cka">https://killercoda.com/cka</a> · <a href="https://killercoda.com/ckad">https://killercoda.com/ckad</a> ·
+<a href="https://killercoda.com/cks">https://killercoda.com/cks</a></p>
+<ul>
+<li><strong>IMPORTANT: the resource that the ticket named has been discontinued.</strong> The original
+free scenario sets by Kim Wüstkamp, at <code>killercoda.com/killer-shell-cka</code> and
+<code>killer-shell-ckad</code>, now show <em>“The Killer Shell CKA scenarios have been replaced with the
+CKA Scenario Course”</em>. <strong>Any roundup that still recommends <code>killer-shell-*</code> as the free
+go-to is pointing at a dead end.</strong></li>
+<li>A <strong>“Scenario Course”</strong> replaced them, at <code>killercoda.com/course/cka</code> and <code>/course/ckad</code>.
+It looks paid, and it offers “complex and supported scenarios with additional videos”. The
+pricing is <strong>[UNVERIFIED]</strong>.</li>
+<li>Free scenarios still exist, on the generic <code>/cka</code> and <code>/ckad</code> landing pages. But they are
+now a <strong>multi-author patchwork</strong>: “AcingTheCKA” by Chad M. Crowell, plus scenarios by
+Sachin H R and Alexis Carbillet, plus <code>cka-mock-practice</code> by Omkar Shelke. They carry <strong>no
+visible version metadata and no last-updated metadata</strong>. Quality and currency are therefore
+inconsistent, so <strong>spot-check each scenario, and do not trust the set.</strong></li>
+<li>The current CKS free-scenario coverage is <strong>[UNVERIFIED]</strong>. <code>killercoda.com/cks</code> did not
+render usable scenario content when it was fetched. It needs a manual check before the CKS
+phase cites it.</li>
+</ul>
+<p><strong><code>walidshaari/Kubernetes-Certified-Administrator</code></strong> — <a href="https://github.com/walidshaari/Kubernetes-Certified-Administrator">https://github.com/walidshaari/Kubernetes-Certified-Administrator</a></p>
+<ul>
+<li><strong>FLAG: stale.</strong> It has 4.4k stars, but its last commit was <strong>2025-01-05</strong>, verified via
+the GitHub API. That is about 19 months idle, and it <strong>predates the v1.32 CKA revision
+entirely.</strong> Its content references v1.31 as the standard. It is still usable as a topic
+index or a link farm. It is <strong>not a source of truth on the current CKA scope.</strong> Older blog
+roundups recommend it heavily, so flag it explicitly.</li>
+<li>The companion repo, <code>walidshaari/Certified-Kubernetes-Security-Specialist</code>, is healthier.
+Its last commit was <strong>2026-03-14</strong>.</li>
+</ul>
+<p><strong>Other exercise repos checked</strong>, through the GitHub API, for completeness:</p>
+<ul>
+<li><code>chadmcrowell/CKA-Exercises</code> — last commit 2025-10-08. It is reasonably fresh.</li>
+<li><code>David-VTUK/CKA-StudyGuide</code> — last commit 2025-03-15. It is borderline, because it
+post-dates v1.32 only narrowly.</li>
+<li><code>stretchcloud/cka-lab-practice</code> — <strong>last commit 2020-06-10. Six years dead. Avoid it.</strong></li>
+</ul>
+<p><strong>LF’s own free training: LFS158 “Introduction to Kubernetes”</strong> —
+<a href="https://training.linuxfoundation.org/training/introduction-to-kubernetes/">https://training.linuxfoundation.org/training/introduction-to-kubernetes/</a></p>
+<ul>
+<li>It is confirmed <strong>free</strong>, at $0. You get 17 chapters, 15 to 20 hours of work, hands-on
+labs, 90-day access, and a digital badge.</li>
+<li>It is genuinely useful as a zero-cost orientation, although Phase 1 of this curriculum
+goes deeper. Which k8s version it targets is <strong>[UNVERIFIED]</strong>.</li>
+<li>LF sells three paid companions: <strong>LFS258</strong> aligns to CKA, <strong>LFS259</strong> to CKAD, and
+<strong>LFS260</strong> to CKS.</li>
+</ul>
+<h3 id="tier-3-avoid">Tier 3 — avoid<a class="hl" href="#tier-3-avoid" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Exam dumps and braindump sites</strong>, meaning the ExamTopics-style aggregators and
+similar. <strong>There are two independent reasons to refuse them:</strong>
+<ol>
+<li><strong>They violate the LF Candidate/Confidentiality Agreement</strong>, which explicitly prohibits
+“using recollections of others or materials from previous administration of any Exam,
+a.k.a. braindump material”, with penalties up to <strong>score cancellation, permanent ban,
+and revocation of existing certifications</strong>.
+(<a href="https://docs.linuxfoundation.org/tc-docs/certification/lf-cert-agreement">LF Certification &#x26; Confidentiality Agreement</a>)</li>
+<li><strong>They do not even work.</strong> These are hands-on performance exams. Static question-and-
+answer pairs are a category error, and they are frequently wrong about how the tasks
+actually behave.</li>
+</ol>
+</li>
+<li><strong>Any “CKA crash course” on Udemy or YouTube that predates February 2025.</strong> Apply the
+litmus test above. This entry is <strong>[UNVERIFIED]</strong> at the level of specific course titles.
+They were not confirmable in this pass, because the search budget was exhausted and the
+review-aggregator pages blocked automated fetching. So no individual course is named here.
+Judge by the test, and not by the rating. A highly-rated 2023 course still teaches etcd
+backup and restore as a core CKA task, and it still teaches the obsolete one-tab rule.</li>
+<li><strong>Anything that teaches the “one additional browser tab” rule, or an alias-bootstrap
+ritual.</strong> Both describe an obsolete platform. See §4 and §5.</li>
+</ul>
+<h3 id="notable-gap">Notable gap<a class="hl" href="#notable-gap" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>There is <strong>no official LF-built simulator.</strong> The FAQ is explicit that the simulator is
+“provided by Killer.sh”. That is a bundled third-party partner product, and not an LF tool.
+So the bundled killer.sh sessions are effectively irreplaceable. That reinforces the advice
+above about not burning them early.</p>
+<hr>
+<p><a id="speed-tactics"></a></p>
+<h2 id="9-speed-tactics-to-drill">9. Speed tactics to drill<a class="hl" href="#9-speed-tactics-to-drill" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This section is kept deliberately <strong>separate from internals depth</strong>, per the standing
+preference in issue #1. This is a <em>timed correctness</em> skill, and it is drilled as one. Do the
+arithmetic: 15 to 20 tasks in 120 minutes is roughly <strong>6 minutes per task</strong>. And the pass
+marks of 66%, 66% and 67% mean that you can sacrifice roughly a third of the paper. So triage
+is itself a skill.</p>
+<h3 id="tier-1-the-load-bearing-habits">Tier 1 — the load-bearing habits<a class="hl" href="#tier-1-the-load-bearing-habits" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ol>
+<li><strong>Never write YAML from scratch.</strong> Generate a manifest first, and then edit it:
+<ul>
+<li><code>kubectl run nginx --image=nginx --dry-run=client -o yaml > pod.yaml</code></li>
+<li><code>kubectl create deployment web --image=nginx --replicas=3 --dry-run=client -o yaml</code></li>
+<li><code>kubectl create job</code>, <code>cronjob</code>, <code>configmap</code>, <code>secret</code>, <code>serviceaccount</code>, <code>role</code>,
+<code>rolebinding</code>, <code>clusterrole</code>, <code>clusterrolebinding</code>, <code>quota</code>, <code>ingress</code>, <code>service</code></li>
+<li><code>kubectl expose</code> for Services off an existing workload</li>
+</ul>
+</li>
+<li><strong>Export two variables.</strong> Set <code>export do='--dry-run=client -o yaml'</code>, so that every
+generator becomes <code>k run x --image=y $do</code>. Set <code>export now='--force --grace-period=0'</code> as
+well. The <code>k</code> alias and completion are already provisioned, as §5 explains. So these two
+variables are the one shell nicety that is worth adding yourself. <strong>Sourcing note:</strong> this
+idiom is <em>community convention</em>. The killer.sh study tips popularised it, and LF does
+<strong>not</strong> document it. The
+<a href="https://kubernetes.io/docs/reference/kubectl/cheatsheet/">kubectl Cheat Sheet</a> documents
+the analogous aliases officially: <code>kx</code> for context, <code>kn</code> for namespace, and <code>-A</code> as
+shorthand for <code>--all-namespaces</code>.</li>
+<li><strong>Know <code>--dry-run=client</code> against <code>--dry-run=server</code>.</strong> The server-side form validates
+against admission. That matters for the Pod Security Admission tasks on CKS.</li>
+<li><strong>Delete fast.</strong> Use <code>kubectl delete pod x --force --grace-period=0</code>, because terminating
+pods burn exam clock.</li>
+<li><strong>Use <code>kubectl explain &#x3C;res>.&#x3C;path> --recursive</code>.</strong> It is the fastest field lookup in the
+terminal, and it beats navigating kubernetes.io for a field name. Drill it until it
+replaces the reflex to open the docs browser.</li>
+<li><strong>Use <code>kubectl -h</code> and <code>kubectl &#x3C;verb> &#x3C;res> -h</code>.</strong> The examples block at the bottom of
+the help output is faster than the website for flag syntax.</li>
+</ol>
+<h3 id="tier-2-extraction-and-inspection">Tier 2 — extraction and inspection<a class="hl" href="#tier-2-extraction-and-inspection" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ol start="7">
+<li><strong>Use <code>-o jsonpath</code></strong> when a task demands an exact output format written to a file. For
+example, <code>kubectl get pods -o jsonpath='{.items[*].metadata.name}'</code>, or
+<code>{range .items[*]}{.metadata.name}{"\t"}{.status.podIP}{"\n"}{end}</code>.</li>
+<li><strong>Use <code>-o custom-columns=</code> and <code>--sort-by=</code>.</strong> For example,
+<code>--sort-by=.metadata.creationTimestamp</code>, or <code>--sort-by=.spec.nodeName</code>.</li>
+<li><strong>Use <code>yq</code>.</strong> The exam environment provides it. It is the fastest way to patch a field in
+an existing manifest, because it needs no editor round-trip.</li>
+<li><code>kubectl get &#x3C;res> -A --show-labels</code>, <code>-l key=value</code>, <code>-o wide</code>, <code>--field-selector</code></li>
+<li><strong>Build these debug reflexes.</strong> Run <code>kubectl describe</code>, and read the Events section
+first. Then <code>kubectl logs --previous</code>,
+<code>kubectl get events --sort-by=.metadata.creationTimestamp</code>, <code>kubectl exec -it</code>, and
+<code>kubectl debug</code> for ephemeral containers. Run
+<code>kubectl auth can-i --as=system:serviceaccount:ns:sa</code> on every RBAC task. Run
+<code>kubectl top nodes/pods</code> for the CKA “monitor resource usage” competency.</li>
+<li><strong>Verify connectivity</strong> with <code>kubectl cp</code> and <code>kubectl port-forward</code>.</li>
+</ol>
+<h3 id="tier-3-editing-and-environment-discipline">Tier 3 — editing and environment discipline<a class="hl" href="#tier-3-editing-and-environment-discipline" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ol start="13">
+<li><strong>Drive vim under exam conditions.</strong> Type <code>:set expandtab shiftwidth=2 tabstop=2</code>
+first, because YAML indentation is the number one self-inflicted failure. Type
+<code>:set paste</code> before you paste. Then <code>:set number</code>, visual-block indent with <code>Ctrl+V</code> and
+<code>></code>, <code>dd</code> and <code>p</code>, and <code>:wq</code>. <strong>Sourcing note:</strong> this is community convention, and LF
+does not document it. Whether you may create a persistent <code>.vimrc</code> in the exam is
+<strong>[UNVERIFIED]</strong>, so assume that you type these settings once per file.</li>
+<li><strong>The INSERT key is prohibited.</strong> Type <code>i</code> instead. Drill this, because the rule is
+documented and it breaks an ingrained habit. See §5.</li>
+<li><strong>Learn the split copy-and-paste convention.</strong> Use <code>Ctrl+Shift+C</code> and <code>Ctrl+Shift+V</code> in
+the terminal, and <code>Ctrl+C</code> and <code>Ctrl+V</code> everywhere else.</li>
+<li><strong>Keep host discipline.</strong> SSH to the designated host for every task, and <strong>return to
+<code>base</code> afterwards.</strong> Never nest an SSH session. Verify where you are before you mutate
+anything, with <code>hostname</code> and <code>kubectl config current-context</code>.</li>
+<li><strong>Keep namespace discipline.</strong> Always pass <code>-n</code>, or run
+<code>kubectl config set-context --current --namespace=x</code>. Silent wrong-namespace work is a
+top scoring loss.</li>
+<li><strong>Rehearse doc navigation.</strong> Find things by <em>searching within</em> <code>kubernetes.io/docs</code> only,
+because external search results are forbidden. See §4. Know the high-yield task pages
+cold, so that the docs stay a fallback and never become the primary path.</li>
+<li><strong>Triage the paper.</strong> Read every task first. Bank the cheap ones, and flag and skip the
+expensive ones. A third of the paper is expendable. Never let one hard task eat 20
+minutes.</li>
+</ol>
+<hr>
+<p><a id="open-items"></a></p>
+<h2 id="10-open-items-not-verified-from-a-primary-source">10. Open items / not verified from a primary source<a class="hl" href="#10-open-items-not-verified-from-a-primary-source" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul>
+<li>Whether the exam uses <strong>multiple kubeconfig contexts</strong>, which would require
+<code>use-context</code>. The official pages describe designated SSH hosts only. Community sources
+claim contexts.</li>
+<li>Whether <strong>nano</strong> is available in the exam terminal.</li>
+<li>Whether you may configure <strong>custom aliases or a personal <code>.vimrc</code></strong>, beyond the
+pre-provisioned <code>k</code> alias and completion.</li>
+<li>Whether any <strong>cooldown period</strong> applies between an exam attempt and its retake. Only the
+12-month outer window is documented.</li>
+<li>The exact definition of the <strong><code>CKA-SINGLE</code>, <code>CKAD-SINGLE</code> and <code>CKS-SINGLE</code></strong> SKUs, which
+exclude simulator access.</li>
+<li>The exact <strong>forward scheduling window</strong>, which is either 60 or 90 days.</li>
+<li>The exact date the exam environment moves to <strong>v1.38</strong>, released 2026-12-16. The curriculum
+label is v1.37 for all three, and the environment version is LF-stated policy, not observed.</li>
+<li>The claim that <strong>killer.sh is harder than the real exam</strong>. It is community consensus only,
+and killer.sh itself declines to quantify difficulty.</li>
+<li>The free-scenario coverage of <strong>Killercoda CKS</strong>, and the pricing of the Killercoda
+“Scenario Course” that replaced the <code>killer-shell-*</code> sets.</li>
+<li>Whether the <strong>KodeKloud</strong> content has moved past the stated v1.33 and May-2025 headline.</li>
+<li>Which Kubernetes version <strong>LFS158</strong> targets.</li>
+<li>The specific stale Udemy and YouTube courses. They were not confirmable in this pass, so
+the litmus test in §8 substitutes for a named list.</li>
+</ul>
+<h3 id="research-method-note">Research method note<a class="hl" href="#research-method-note" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The domain weights, the competency lists and the version history were established one way:
+by <strong>downloading the curriculum PDFs from <code>cncf/curriculum</code>, and diffing the extracted text</strong>
+across versions. They do not come from prose descriptions of those PDFs. The percentages were
+read off the PDFs, and each domain set was checked to sum to 100%. The mechanics came from the
+<code>training.linuxfoundation.org</code> product pages, and from the FAQ, instructions and handbook
+pages on <code>docs.linuxfoundation.org</code>. The repo maintenance status came from the <strong>GitHub API</strong>,
+by way of <code>pushed_at</code> and the latest commit, and not from README claims.</p>
+<p>There is one caveat on method. The session’s web-search budget was exhausted partway through.
+So the practice-resources sweep relied on direct URL fetches, rather than on discovery search.
+That biases §8 toward the resources that were already known by name. <strong>There may be newer good
+resources that this pass did not surface.</strong> Everything that §8 actually asserts was fetched or
+API-checked. So the risk here is omission, and not error.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

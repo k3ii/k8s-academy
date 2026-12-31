@@ -1,0 +1,481 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2015 — the census · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2015/" style="color:inherit">2015</a><span>10</span></div><ol><li><a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/" class>Every version in this post is dead, and every rename in it is still law</a></li><li><a href="/k8s-academy/blogwalk/2015/02-resource-usage-monitoring-kubernetes/" class>The pipeline in this post is gone; the sentence describing the kubelet&#39;s role is still exact</a></li><li><a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/" class>Both runtimes this post promises to support are gone, and the promise underneath them was kept</a></li><li><a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/" class>The manifest in this post never parsed, and the stack it describes is no longer shipped at all</a></li><li><a href="/k8s-academy/blogwalk/2015/05-the-distributed-system-toolkit-patterns/" class>Two of the three patterns are still patterns; one became a field</a></li><li><a href="/k8s-academy/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work/" class>Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process</a></li><li><a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/" class>Every line of this post still runs, and the sentence it quotes to justify itself is gone</a></li><li><a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/" class>The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters</a></li><li><a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/" class>Nine features, six fates, and the one command in the post that never ran at all</a></li><li><a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/" class>The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#census">Census</a></li><li class="d2"><a href="#exercises">Exercises</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2015/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">2015 — the census</h1></div><div class="prose"><p>44 posts, 2015-03-20 to 2015-12-22. Kubernetes 0.13 to 1.1; 1.0 shipped on 2015-07-21, four
+months into the blog’s life. <strong>Nothing here runs as written.</strong> v1beta3 arrives and is
+superseded by v1 inside a month, there is no RBAC, no Deployment, no kubeadm, no CRI, no
+Ingress, and <code>kubectl apply</code> does not exist yet.</p>
+<p>That is why 2015 was censused first — see <a href="/k8s-academy/blogwalk/">the method</a>. If the format survives
+this year it survives the staleness case entirely.</p>
+<p><strong>Yield: 10 <code>walk</code></strong>, inside the <a href="/k8s-academy/blogwalk/#the-budget">8–15 band</a>. 11 <code>read</code>, 2 <code>dated</code>,
+21 <code>skip</code>. The 21 rejects are 11 weekly-hangout notes, a launch party, a training-course ad, a
+UX-study recruitment, two video posts, a slide deck, two changelog dumps and three vendor
+availability announcements — a little under half the year, which is what a project’s first nine
+months of blogging looks like.</p>
+<p>Only 2 rows are <code>dated</code>, and both for the same reason: <em>One million requests per second</em> wants a
+cloud load balancer and hundreds of nodes, and <em>Raspberry Pi Part 1</em> is a bill of materials.
+Nothing else in the year fails on the lab ceiling. Two posts that were hands-on but whose
+technique is redundant or whose tool is abandoned — Sysdig and the Puppet module — are <code>read</code>,
+per <a href="/k8s-academy/blogwalk/#the-census">the verdict definitions</a>.</p>
+<p>Triage cost: 299KB of source, a 93KB first-screen digest, ~530 tokens a post.</p>
+<h2 id="census">Census<a class="hl" href="#census" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Verdicts and topics are defined in <a href="/k8s-academy/blogwalk/#the-census"><code>../README.md</code></a>. Every post has a
+row, and a row’s title always links the post — never the exercise file, so the row never
+changes once written. The <strong>Exercises</strong> table below is the progress record.</p>
+<table>
+<thead>
+<tr>
+<th>post</th>
+<th>date</th>
+<th>k8s</th>
+<th>verdict</th>
+<th>topic</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/03/welcome-to-kubernetes-blog/">Welcome to the Kubernetes Blog!</a></td>
+<td>03-20</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>A link roundup to nine posts on other sites, six of which 404.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/03/kubernetes-gathering-videos/">Kubernetes Gathering Videos</a></td>
+<td>03-23</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>A YouTube playlist embed, 301 characters long.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/03/Weekly-Kubernetes-Community-Hangout/">Hangout notes — March 27</a></td>
+<td>03-28</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Raw meeting notes. Carries the <code>kubectl exec</code> demo — SPDY over HTTP, entered via <code>nsenter</code> — but as minutes, not as a lesson.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/03/participate-in-kubernetes-user/">Participate in a Kubernetes User Experience Study</a></td>
+<td>03-31</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Recruitment ad; the study ran April 2015.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/04/Weekly-Kubernetes-Community-Hangout/">Hangout notes — April 3</a></td>
+<td>04-04</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Minutes. The cluster-federation design discussion that became Ubernetes, then KubeFed, then nothing.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/04/faster-than-speeding-latte/">Faster than a speeding Latte</a></td>
+<td>04-06</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>129 characters and a YouTube shortcode.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/04/weekly-kubernetes-community-hangout_11/">Hangout notes — April 10</a></td>
+<td>04-11</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Minutes. Contains the argument that produced the Deployment object — “treating rcs as pets vs. cattle” — in note form.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/04/introducing-kubernetes-v1beta3/">Introducing Kubernetes API Version v1beta3</a></td>
+<td>04-16</td>
+<td>0.15</td>
+<td><code>walk</code></td>
+<td><code>api</code></td>
+<td>Every version named in it is dead, including the one it calls the release candidate. The whole payload is why the API is versioned at all.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/04/kubernetes-release-0150/">Kubernetes Release: 0.15.0</a></td>
+<td>04-16</td>
+<td>0.15</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td>The changelog half of the row above: v1beta3 becomes the default API <em>and</em> the etcd storage version, so stored objects were rewritten on read.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/04/weekly-kubernetes-community-hangout_17/">Hangout notes — April 17</a></td>
+<td>04-17</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Minutes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/04/kubernetes-and-mesosphere-dcos/">Kubernetes and the Mesosphere DCOS</a></td>
+<td>04-22</td>
+<td>0.15</td>
+<td><code>read</code></td>
+<td><code>history</code></td>
+<td>The product is gone, but this is where “cloud native” gets defined in three bullets, three months before the CNCF existed.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/04/borg-predecessor-to-kubernetes/">Borg: The Predecessor to Kubernetes</a></td>
+<td>04-23</td>
+<td>0.15</td>
+<td><code>read</code></td>
+<td><code>history</code></td>
+<td>Four Kubernetes features traced to a Borg feature, by the people who wrote both. Nothing to run; it explains the shape of everything you do run.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/04/weekly-kubernetes-community-hangout_29/">Hangout notes — April 24</a></td>
+<td>04-30</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Minutes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/05/appc-support-for-kubernetes-through-rkt/">AppC Support for Kubernetes through RKT</a></td>
+<td>05-04</td>
+<td>0.15</td>
+<td><code>read</code></td>
+<td><code>history</code></td>
+<td>The rkt bet, stated as a bet. rkt was archived in 2020; read it for what “support two runtimes with in-tree code” cost, which is the pressure CRI answered.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/05/kubernetes-release-0160/">Kubernetes Release: 0.16.0</a></td>
+<td>05-11</td>
+<td>0.16</td>
+<td><code>read</code></td>
+<td><code>api</code></td>
+<td>One line in a changelog — “Cloning v1beta3 as v1 and exposing it in the apiserver” — is the moment <code>v1</code> exists.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/05/Weekly-Kubernetes-Community-Hangout/">Hangout notes — May 1</a></td>
+<td>05-11</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Minutes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/05/resource-usage-monitoring-kubernetes/">Resource Usage Monitoring in Kubernetes</a></td>
+<td>05-12</td>
+<td>0.16</td>
+<td><code>walk</code></td>
+<td><code>obs</code></td>
+<td>Heapster is archived and unpublished, cAdvisor’s port 4194 is gone, and the modern path is a different API with a different owner.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/05/kubernetes-release-0170/">Kubernetes Release: 0.17.0</a></td>
+<td>05-15</td>
+<td>0.17</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>55KB of PR titles — the largest post of the year and the emptiest. The v1beta3 conversion churn it records is already the payload of two rows above.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/05/docker-and-kubernetes-and-appc/">Docker and Kubernetes and AppC</a></td>
+<td>05-18</td>
+<td>0.17</td>
+<td><code>walk</code></td>
+<td><code>nodes</code></td>
+<td>“We intend to continue to support Docker indefinitely.” Indefinitely ended in v1.24, and the thing that replaced it is an interface, not a runtime.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/05/weekly-kubernetes-community-hangout_18/">Hangout notes — May 15</a></td>
+<td>05-18</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Minutes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/05/kubernetes-on-openstack/">Kubernetes on OpenStack</a></td>
+<td>05-19</td>
+<td>0.17</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>Availability announcement for a Murano app catalog entry; the catalog and the repo it points at are both gone.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/06/Weekly-Kubernetes-Community-Hangout/">Hangout notes — May 22</a></td>
+<td>06-02</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Minutes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/06/cluster-level-logging-with-kubernetes/">Cluster Level Logging with Kubernetes</a></td>
+<td>06-11</td>
+<td>pre-1.0</td>
+<td><code>walk</code></td>
+<td><code>obs</code></td>
+<td>A fluentd DaemonSet, Elasticsearch and Kibana shipped <em>with</em> the cluster. Kubernetes ships no logging at all now, and that was a decision.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/06/slides-cluster-management-with/">Slides: Cluster Management with Kubernetes</a></td>
+<td>06-26</td>
+<td>pre-1.0</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Two links to a Google Slides deck.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/06/the-distributed-system-toolkit-patterns/">The Distributed System ToolKit: Patterns for Composite Containers</a></td>
+<td>06-29</td>
+<td>pre-1.0</td>
+<td><code>walk</code></td>
+<td><code>api</code></td>
+<td>Sidecar, ambassador and adapter are still the three names everyone uses. The manifests are cosmetic; what changed is that one of the three became a field.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/07/how-did-quake-demo-from-dockercon-work/">How did the Quake demo from DockerCon Work?</a></td>
+<td>07-02</td>
+<td>pre-1.0</td>
+<td><code>walk</code></td>
+<td><code>nodes</code></td>
+<td>Checkpoint/restore, done outside Kubernetes with CRIU because nothing supported it. The kubelet has an endpoint for it now — still alpha, eleven years later.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/07/kubernetes-10-launch-party-at-oscon/">Kubernetes 1.0 Launch Event at OSCON</a></td>
+<td>07-02</td>
+<td>pre-1.0</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Party invitation. <code>kuberneteslaunch.com</code> no longer resolves.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/07/announcing-first-kubernetes-enterprise/">Announcing the First Kubernetes Enterprise Training Course</a></td>
+<td>07-08</td>
+<td>pre-1.0</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Course ad; the course ran on 2015-07-20.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/07/Weekly-Kubernetes-Community-Hangout/">Hangout notes — July 10</a></td>
+<td>07-13</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Minutes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/07/strong-simple-ssl-for-kubernetes/">Strong, Simple SSL for Kubernetes Services</a></td>
+<td>07-14</td>
+<td>pre-1.0</td>
+<td><code>walk</code></td>
+<td><code>security</code></td>
+<td>Neither strong nor simple now: an nginx sidecar terminating TLS from a hand-rolled secret, no rotation, no issuer, no expiry. Every layer of that has an owner today.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/07/weekly-kubernetes-community-hangout_23/">Hangout notes — July 17</a></td>
+<td>07-23</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Minutes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/07/the-growing-kubernetes-ecosystem/">The Growing Kubernetes Ecosystem</a></td>
+<td>07-24</td>
+<td>1.0</td>
+<td><code>read</code></td>
+<td><code>ecosystem</code></td>
+<td>A census of the ecosystem in the week 1.0 shipped. Read it as a survivorship list: count how many of the fifteen still exist under the same name.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/08/Weekly-Kubernetes-Community-Hangout/">Hangout notes — July 31</a></td>
+<td>08-04</td>
+<td>—</td>
+<td><code>skip</code></td>
+<td><code>meta</code></td>
+<td>Minutes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/08/using-kubernetes-namespaces-to-manage/">Using Kubernetes Namespaces to Manage Environments</a></td>
+<td>08-28</td>
+<td>1.0</td>
+<td><code>walk</code></td>
+<td><code>api</code></td>
+<td>Almost the only 2015 post whose commands still run. The advice is what expired: a namespace is not an isolation boundary, and nothing in the post would tell you.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/09/kubernetes-performance-measurements-and/">Kubernetes Performance Measurements and Roadmap</a></td>
+<td>09-10</td>
+<td>1.0</td>
+<td><code>read</code></td>
+<td><code>obs</code></td>
+<td>Two SLOs — 99% of API calls under 1s, 99% of pod startups under 5s — set in 2015 and still the scalability SLOs. The node target moved 100 → 5000; the promises did not.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/10/some-things-you-didnt-know-about-kubectl_28/">Some things you didn’t know about kubectl</a></td>
+<td>10-28</td>
+<td>1.0</td>
+<td><code>walk</code></td>
+<td><code>tooling</code></td>
+<td>Six features, one per section, and the fate of each is different: still there, renamed, silently ignored for three releases, or removed outright.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/11/kubernetes-as-foundation-for-cloud-native-paas/">Kubernetes as Foundation for Cloud Native PaaS</a></td>
+<td>11-03</td>
+<td>1.0</td>
+<td><code>skip</code></td>
+<td><code>ecosystem</code></td>
+<td>Four vendor quote blocks. Deis, Gondor and OpenShift v3’s PaaS framing all went elsewhere; no argument survives the quotes.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/11/kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/">Kubernetes 1.1 Performance upgrades, improved tooling and a growing community</a></td>
+<td>11-09</td>
+<td>1.1</td>
+<td><code>walk</code></td>
+<td><code>net</code></td>
+<td>Announces iptables kube-proxy as an <em>option</em> with an 80% tail-latency claim. It is still the default at v1.37, and nftables — GA since 1.33 — still is not.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/11/one-million-requests-per-second-dependable-and-dynamic-distributed-systems-at-scale/">One million requests per second</a></td>
+<td>11-11</td>
+<td>1.1</td>
+<td><code>dated</code></td>
+<td><code>net</code></td>
+<td>Was hands-on, but needs a cloud load balancer and hundreds of nodes. The rolling-update argument inside it is carried better by the 1.1 row above.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/11/monitoring-kubernetes-with-sysdig/">Monitoring Kubernetes with Sysdig</a></td>
+<td>11-19</td>
+<td>1.1</td>
+<td><code>read</code></td>
+<td><code>obs</code></td>
+<td><code>csysdig</code> still runs and the syscall-level view is worth seeing, but the product split into Falco and a SaaS and the cluster-side half of the lesson is the Heapster exercise’s. Redundant, not out of reach.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/11/creating-a-raspberry-pi-cluster-running-kubernetes-the-shopping-list-part-1/">Creating a Raspberry Pi cluster, the shopping list (Part 1)</a></td>
+<td>11-25</td>
+<td>1.1</td>
+<td><code>dated</code></td>
+<td><code>nodes</code></td>
+<td>A 2015 bill of materials — Pi 2 model B, 8GB SD cards. The hands-on half is Part 2.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/12/how-weave-built-a-multi-deployment-solution-for-scope-using-kubernetes/">How Weave built a multi-deployment solution for Scope using Kubernetes</a></td>
+<td>12-12</td>
+<td>1.1</td>
+<td><code>read</code></td>
+<td><code>ecosystem</code></td>
+<td>A real production architecture written up honestly, including what they rejected. The “three environments as near identical as possible” requirement is the GitOps argument, four years early.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/12/managing-kubernetes-pods-services-and-replication-controllers-with-puppet/">Managing Kubernetes Pods, Services and Replication Controllers with Puppet</a></td>
+<td>12-17</td>
+<td>1.1</td>
+<td><code>read</code></td>
+<td><code>tooling</code></td>
+<td>The module is abandoned and generated from Swagger that no longer exists. Worth one paragraph, not an exercise: a run-once config manager pointed at a level-triggered controller, which is the argument GitOps settled.</td>
+</tr>
+<tr>
+<td><a href="https://kubernetes.io/blog/2015/12/creating-raspberry-pi-cluster-running/">Creating a Raspberry Pi cluster, the installation (Part 2)</a></td>
+<td>12-22</td>
+<td>1.1</td>
+<td><code>read</code></td>
+<td><code>nodes</code></td>
+<td>Pre-kubeadm bring-up in full: <code>docker run</code> each control-plane component by hand, on ARM, with <code>--api-servers</code> on every kubelet. Read as the problem statement kubeadm was written against.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="exercises">Exercises<a class="hl" href="#exercises" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Ten <code>walk</code> verdicts, numbered in publication order. All ten are written. The rubric they are
+authored against was ratified in <a href="https://github.com/k3ii/k8s-academy/issues/57">#57</a>; the section
+order and the ladder they use were amended in
+<a href="https://github.com/k3ii/k8s-academy/issues/78">#78</a>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>exercise</th>
+<th>state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/">Every version in this post is dead, and every rename in it is still law</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="/k8s-academy/blogwalk/2015/02-resource-usage-monitoring-kubernetes/">The pipeline in this post is gone; the sentence describing the kubelet’s role is still exact</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/">Both runtimes this post promises to support are gone, and the promise underneath them was kept</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/">The manifest in this post never parsed, and the stack it describes is no longer shipped at all</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>05</td>
+<td><a href="/k8s-academy/blogwalk/2015/05-the-distributed-system-toolkit-patterns/">Two of the three patterns are still patterns; one became a field</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>06</td>
+<td><a href="/k8s-academy/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work/">Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>07</td>
+<td><a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/">Every line of this post still runs, and the sentence it quotes to justify itself is gone</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>08</td>
+<td><a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/">The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>09</td>
+<td><a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/">Nine features, six fates, and the one command in the post that never ran at all</a></td>
+<td>written</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/">The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on</a></td>
+<td>written</td>
+</tr>
+</tbody>
+</table></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

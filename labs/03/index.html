@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 3 · API machinery · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phases"><div class="panel__bar"><span>Phases</span><span>13</span></div><ol><li><a href="/k8s-academy/labs/00/" class><span class="n">0</span><span>Linux and container primitives</span></a></li><li><a href="/k8s-academy/labs/01/" class><span class="n">1</span><span>Operate a cluster (deliberately shallow)</span></a></li><li><a href="/k8s-academy/labs/02/" class><span class="n">2</span><span>etcd internals</span></a></li><li><a href="/k8s-academy/labs/03/" class="on"><span class="n">3</span><span>API machinery</span></a></li><li><a href="/k8s-academy/labs/04/" class><span class="n">4</span><span>Controllers &amp; reconciliation</span></a></li><li><a href="/k8s-academy/labs/05/" class><span class="n">5</span><span>Scheduler</span></a></li><li><a href="/k8s-academy/labs/06/" class><span class="n">6</span><span>kubelet, the node and observability</span></a></li><li><a href="/k8s-academy/labs/07/" class><span class="n">7</span><span>Networking, the L3/L4 datapath</span></a></li><li><a href="/k8s-academy/labs/08/" class><span class="n">8</span><span>Storage</span></a></li><li><a href="/k8s-academy/labs/09/" class><span class="n">9</span><span>Service mesh &amp; L7</span></a></li><li><a href="/k8s-academy/labs/10/" class><span class="n">10</span><span>Security &amp; supply chain + CKS</span></a></li><li><a href="/k8s-academy/labs/11/" class><span class="n">11</span><span>Synthesis</span></a></li><li><a href="/k8s-academy/labs/12/" class><span class="n">12</span><span>GitOps &amp; platform engineering</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Phase 3</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/03/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>API machinery</h1><div class="byline"><span class="chip">45 labs</span></div><div class="meter"><i id="meter"></i></div><div class="byline" id="meter-label">0 of 45 done</div></div><div class="prose"><p>45 hands-on labs, meant to be done in order. Most labs pick up where the previous one left off.</p>
+<div class="admonition tip">
+<p class="admonition-title">How each lab works</p>
+<p>Each lab starts with an <strong>At a glance</strong> box that lists what you’ll learn and what must already be running, followed by a short <strong>Why this matters</strong>. Next come numbered <strong>steps</strong>. Each step is followed by a collapsed ✅ <strong>Expect</strong>: run the step, predict the result, then open it to check before moving on, and the key results get a one-line <strong>Why</strong>. Each lab ends with a <strong>Takeaway</strong>, a <strong>Write down</strong> checklist for your notes, and a <strong>Clean up</strong> section.</p>
+<p>Background on why each module exists is in the <a href="/k8s-academy/phases/03-api-machinery/">Phase 3 reading</a>. These pages hold only what you type and what you should see.</p>
+</div>
+<h2 id="whats-running-when">What’s running when<a class="hl" href="#whats-running-when" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Labs</th>
+<th>Environment</th>
+<th>Memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–4</td>
+<td>Browser playground</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5–16</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#build-guest"><code>forge</code></a> only: your own etcd and apiserver</td>
+<td>2.5GB</td>
+</tr>
+<tr>
+<td>17–41</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> (comes up in lab 18) + <code>forge</code></td>
+<td>7.5GB peak</td>
+</tr>
+<tr>
+<td>42–44</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#k0s-light"><code>k0s-light</code></a> on a clean machine</td>
+<td>2.0GB</td>
+</tr>
+<tr>
+<td>45</td>
+<td><code>pair</code> again, for the capstone</td>
+<td>5.0GB</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">One change to the standard setup</p>
+<p>In <a href="/k8s-academy/labs/03/05-hand-start-an-apiserver/">lab 5</a>, <code>forge</code> goes from 1536MB to 2560MB so it can link <code>kube-apiserver</code>. It stays at 2560MB for the whole phase, and <a href="/k8s-academy/labs/03/45-the-capstone-trace/">lab 45</a> sets it back. The peak (lab 17 onwards) is 7.5GB, under the <a href="/k8s-academy/strands/lab-topologies/#ceiling">9.5GB ceiling</a>.</p>
+</div>
+<h2 id="module-30-kubernetes-the-very-hard-way">Module 3.0 — Kubernetes the very hard way<a class="hl" href="#module-30-kubernetes-the-very-hard-way" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 1–4 · Runs on: Browser playground · <a href="/k8s-academy/phases/03-api-machinery/#m3-0">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/03/01-hand-wire-the-control-plane/" data-key="lab-done-03-1"><span class="lab__n">1</span><span><span class="lab__t">A control plane with no installer under it</span><span class="lab__w">The hop table is the artifact; the cluster is ephemeral and that is fine.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/02-every-flag-located-in-source/" data-key="lab-done-03-2"><span class="lab__n">2</span><span><span class="lab__t">Every flag you passed, found being read</span><span class="lab__w">Creates the phase's k/k clone, and makes a flag a line of code rather than a string.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/03-local-up-cluster-as-inventory/" data-key="lab-done-03-3"><span class="lab__n">3</span><span><span class="lab__t">The honest inventory: what a control plane minimally is</span><span class="lab__w">Read, never run — every difference from your cluster is a shortcut or a requirement.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/04-mis-sign-a-client-cert/" data-key="lab-done-03-4"><span class="lab__n">4</span><span><span class="lab__t">A wrong client cert fails at a nameable place</span><span class="lab__w">Opens the running list of failures that look identical from the client.</span></span></a>
+</div>
+<h2 id="module-31-the-handler-chain-and-the-write-path">Module 3.1 — The handler chain and the write path<a class="hl" href="#module-31-the-handler-chain-and-the-write-path" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 5–12 · Runs on: <code>forge</code> only · <a href="/k8s-academy/phases/03-api-machinery/#m3-1">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/03/05-hand-start-an-apiserver/" data-key="lab-done-03-5"><span class="lab__n">5</span><span><span class="lab__t">An apiserver you built, started from flags, with nothing around it</span><span class="lab__w">The instrumentable apiserver the next seven exercises depend on — and the phase's footprint deviation.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/06-a-url-becomes-a-requestinfo/" data-key="lab-done-03-6"><span class="lab__n">6</span><span><span class="lab__t">Six URLs, predicted before they are parsed</span><span class="lab__w"><code>RequestInfo</code> is the input to authorization <i>and</i> APF, which is why it comes first.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/07-rejected-at-authorization-not-admission/" data-key="lab-done-03-7"><span class="lab__n">7</span><span><span class="lab__t">The same request, refused at two different stages</span><span class="lab__w">Proves admission never ran, rather than asserting it.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/08-the-order-of-calls-in-create-go/" data-key="lab-done-03-8"><span class="lab__n">8</span><span><span class="lab__t">Where validating admission is actually called from</span><span class="lab__w">The five log points that become the capstone trace's backbone.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/09-a-precondition-becomes-a-txn/" data-key="lab-done-03-9"><span class="lab__n">9</span><span><span class="lab__t">resourceVersion is etcd's mod_revision, wearing a different name</span><span class="lab__w">Where P2's transaction turns out to have been under a familiar field all along.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/10-one-object-read-out-of-etcd/" data-key="lab-done-03-10"><span class="lab__n">10</span><span><span class="lab__t">What is actually stored is not YAML, and not JSON either</span><span class="lab__w">The A/B against <code>--storage-media-type</code>, and the setup for P10's encryption at rest.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/11-the-node-authorizer-graph/" data-key="lab-done-03-11"><span class="lab__n">11</span><span><span class="lab__t">A kubelet may read exactly the secrets its own pods use</span><span class="lab__w">The one authorizer that is a graph traversal, built by hand with no scheduler present.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/12-what-a-strategy-decides/" data-key="lab-done-03-12"><span class="lab__n">12</span><span><span class="lab__t">The fields the generic path could not have known to drop</span><span class="lab__w">Kept, silently dropped, explicitly refused — three writes, three behaviours.</span></span></a>
+</div>
+<h2 id="module-32-admission">Module 3.2 — Admission<a class="hl" href="#module-32-admission" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 13–16 · Runs on: <code>forge</code> only · <a href="/k8s-academy/phases/03-api-machinery/#m3-2">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/03/13-toggle-a-built-in-plugin/" data-key="lab-done-03-13"><span class="lab__n">13</span><span><span class="lab__t">Defaults that appear and vanish with one flag</span><span class="lab__w">Built-in admission stops being invisible the moment you switch one off.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/14-the-line-that-orders-the-chain/" data-key="lab-done-03-14"><span class="lab__n">14</span><span><span class="lab__t">The two-method guarantee, cited and then watched</span><span class="lab__w"><code>chain.go</code> does not prove the ordering; finding the honest citation is the exercise.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/15-why-a-mutating-webhook-reruns/" data-key="lab-done-03-15"><span class="lab__n">15</span><span><span class="lab__t">Reinvocation, written as a claim before it is seen</span><span class="lab__w">A prediction table written from KEP-492, scored eight exercises later.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/16-a-policy-with-no-webhook/" data-key="lab-done-03-16"><span class="lab__n">16</span><span><span class="lab__t">A rejection with no network hop in it</span><span class="lab__w">The CEL half of the comparison, deliberately enforcing the same rule the webhook will.</span></span></a>
+</div>
+<h2 id="module-33-build-three-webhooks-and-a-plugin">Module 3.3 — Build: three webhooks and a plugin<a class="hl" href="#module-33-build-three-webhooks-and-a-plugin" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 17–26 · Runs on: <code>pair</code> + <code>forge</code> · <a href="/k8s-academy/phases/03-api-machinery/#m3-3">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/03/17-a-ca-and-a-serving-cert-by-hand/" data-key="lab-done-03-17"><span class="lab__n">17</span><span><span class="lab__t">A CA, a serving cert with the right SANs, and a caBundle</span><span class="lab__w">Every certificate mistake in the phase is made possible by having signed one yourself.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/18-the-webhook-the-apiserver-dials/" data-key="lab-done-03-18"><span class="lab__n">18</span><span><span class="lab__t">Stage 1: the apiserver calls a process you are still editing</span><span class="lab__w">Build artifact 1, and where <code>pair</code> is first provisioned.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/19-change-one-san/" data-key="lab-done-03-19"><span class="lab__n">19</span><span><span class="lab__t">One SAN wrong, recognised from the apiserver's log in two minutes</span><span class="lab__w">A timed, blind-picked drill — the checklist item, run as a drill rather than a claim.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/20-the-same-rejection-twice/" data-key="lab-done-03-20"><span class="lab__n">20</span><span><span class="lab__t">Identical semantics, two failure surfaces</span><span class="lab__w">Same rule, four measurable differences: the webhook-vs-VAP argument settled on evidence.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/21-the-webhook-behind-a-service/" data-key="lab-done-03-21"><span class="lab__n">21</span><span><span class="lab__t">Stage 2: what clientConfig.service actually costs</span><span class="lab__w">The ClusterRole is empty and that is the right answer.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/22-the-mutating-webhook-cert-manager-signs/" data-key="lab-done-03-22"><span class="lab__n">22</span><span><span class="lab__t">The second webhook, with the certificate handled for you</span><span class="lab__w">Build artifact 2, and the contrast with having done the certificates by hand.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/23-reinvocation-observed/" data-key="lab-done-03-23"><span class="lab__n">23</span><span><span class="lab__t">The webhook that has to run twice, and the pod that proves it</span><span class="lab__w">Scores exercise 15's prediction with a second webhook that makes reinvocation necessary.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/24-matchconditions-stop-the-call/" data-key="lab-done-03-24"><span class="lab__n">24</span><span><span class="lab__t">Narrowing that happens before the network call, not after it</span><span class="lab__w">Adds the <code>academy-build</code> self-exclusion — the escape hatch met before it is needed.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/25-a-kubectl-plugin/" data-key="lab-done-03-25"><span class="lab__n">25</span><span><span class="lab__t">A client binary, and why it never gets a stage 2</span><span class="lab__w">Build artifact 3; the only one that runs on your side of the API.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/26-3c1-corrupt-a-cabundle/" data-key="lab-done-03-26"><span class="lab__n">26</span><span><span class="lab__t">3.C1 — a flipped byte that blocks the write that would fix it</span><span class="lab__w">The drill this phase originates: the repair path runs through the break.</span></span></a>
+</div>
+<h2 id="module-34-crds-and-aggregation">Module 3.4 — CRDs and aggregation<a class="hl" href="#module-34-crds-and-aggregation" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 27–32 · Runs on: <code>pair</code> · <a href="/k8s-academy/phases/03-api-machinery/#m3-4">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/03/27-a-two-version-crd/" data-key="lab-done-03-27"><span class="lab__n">27</span><span><span class="lab__t">Two served versions, one stored, no webhook yet</span><span class="lab__w">Meets <code>conversion: None</code> pruning data, so the webhook is a fix rather than a feature.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/28-the-conversion-webhook/" data-key="lab-done-03-28"><span class="lab__n">28</span><span><span class="lab__t">The third webhook: a different request shape entirely</span><span class="lab__w">Build artifact 4; a list, not an object, and no allow/deny anywhere.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/29-a-round-trip-that-loses-nothing/" data-key="lab-done-03-29"><span class="lab__n">29</span><span><span class="lab__t">Prove the round trip, then break it on purpose</span><span class="lab__w">Data loss with no event, no condition and no error — the negative result is the finding.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/30-how-a-crd-gets-its-storage/" data-key="lab-done-03-30"><span class="lab__n">30</span><span><span class="lab__t">Where a CRD's REST storage comes from at runtime</span><span class="lab__w">The built-in path was compiled; this one is constructed, cached and keyed by UID.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/31-an-apiservice-routes-out-of-process/" data-key="lab-done-03-31"><span class="lab__n">31</span><span><span class="lab__t">A URL path served by a process that is not the apiserver</span><span class="lab__w">One broken <code>APIService</code> is a cluster-wide discovery fault; a broken CRD is not.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/32-3c2-garbage-from-the-conversion-webhook/" data-key="lab-done-03-32"><span class="lab__n">32</span><span><span class="lab__t">3.C2 — every read of one resource type fails</span><span class="lab__w">The deliberate contrast to 3.C1: survivable, because the repair path is not broken.</span></span></a>
+</div>
+<h2 id="module-35-watch-cache-consistency-and-apf">Module 3.5 — Watch cache, consistency and APF<a class="hl" href="#module-35-watch-cache-consistency-and-apf" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 33–41 · Runs on: <code>pair</code> · <a href="/k8s-academy/phases/03-api-machinery/#m3-5">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/03/33-overflow-the-ring/" data-key="lab-done-03-33"><span class="lab__n">33</span><span><span class="lab__t">too old resource version, produced on demand</span><span class="lab__w">Predict the ring capacity from the constants, then overflow it — twice, two ways.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/34-the-same-failure-two-layers/" data-key="lab-done-03-34"><span class="lab__n">34</span><span><span class="lab__t">Two too old errors, one status code, different causes</span><span class="lab__w">The watch cache and etcd word it differently. Only the code and reason match, so a client can't tell them apart.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/35-a-bookmark-advances-nothing-else/" data-key="lab-done-03-35"><span class="lab__n">35</span><span><span class="lab__t">A watch event that carries no object change</span><span class="lab__w">Two watches side by side; only one survives the churn.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/36-cache-or-etcd/" data-key="lab-done-03-36"><span class="lab__n">36</span><span><span class="lab__t">Which of your reads reached etcd</span><span class="lab__w">A seven-row prediction table scored against metrics, and KEP-2340's mechanism observed.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/37-managedfields-and-a-conflict/" data-key="lab-done-03-37"><span class="lab__n">37</span><span><span class="lab__t">Two owners, one field, one conflict</span><span class="lab__w">Three ways to resolve a <code>409</code>, each changing ownership differently.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/38-which-flowschema-caught-the-request/" data-key="lab-done-03-38"><span class="lab__n">38</span><span><span class="lab__t">Naming the FlowSchema and priority level for a request you sent</span><span class="lab__w">APF is predictable from the request alone, and the apiserver returns the answer in a header.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/39-3c3-starve-an-apf-priority-level/" data-key="lab-done-03-39"><span class="lab__n">39</span><span><span class="lab__t">3.C3 — one client, one priority level, everyone in it queued</span><span class="lab__w">The distinguisher decides fairness; concurrency shares decide capacity. Getting those the wrong way round is the outage.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/40-3c4-apiserver-down-controllers-up/" data-key="lab-done-03-40"><span class="lab__n">40</span><span><span class="lab__t">3.C4 — the apiserver stops; the controllers stop acting</span><span class="lab__w">Running pods keep running; the controllers lose their lease and stop acting. The evidence Phase 4 reasons from.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/41-3c5-an-expired-component-certificate/" data-key="lab-done-03-41"><span class="lab__n">41</span><span><span class="lab__t">3.C5 — x509 from the inside, and the order recovery has to happen in</span><span class="lab__w">Closes the look-alike list at three rows, and shows a dead controller-manager as a cluster that ignores your writes.</span></span></a>
+</div>
+<h2 id="module-36-the-single-binary-contrast-k0s">Module 3.6 — The single-binary contrast: k0s<a class="hl" href="#module-36-the-single-binary-contrast-k0s" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 42–44 · Runs on: <code>k0s-light</code> · <a href="/k8s-academy/phases/03-api-machinery/#m3-6">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/03/42-k0s-in-one-binary/" data-key="lab-done-03-42"><span class="lab__n">42</span><span><span class="lab__t">One binary, four components, no manifests you wrote</span><span class="lab__w">The seams are hidden, not gone — and <code>/var/lib/k0s/bin</code> proves it.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/43-kill-the-one-process/" data-key="lab-done-03-43"><span class="lab__n">43</span><span><span class="lab__t">Kill one process, lose four components</span><span class="lab__w">Same fault, three architectures, three blast radii.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/03/44-three-control-planes/" data-key="lab-done-03-44"><span class="lab__n">44</span><span><span class="lab__t">Three control planes, one comparison, written from your own notes</span><span class="lab__w">Objective 8's deliverable: what each makes easy, and what each makes invisible.</span></span></a>
+</div>
+<h2 id="capstone-one-kubectl-apply-end-to-end">Capstone — One <code>kubectl apply</code>, end to end<a class="hl" href="#capstone-one-kubectl-apply-end-to-end" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Lab 45 · Runs on: <code>pair</code> (re-provisioned)</p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/03/45-the-capstone-trace/" data-key="lab-done-03-45"><span class="lab__n">45</span><span><span class="lab__t">The capstone: one kubectl apply, cited end to end</span><span class="lab__w">Graded on whether the citations survive a hostile reader, not on whether the cluster serves.</span></span></a>
+</div>
+<details class="admonition info">
+<summary>Labs that differ from the usual pattern</summary>
+<ul>
+<li><strong>Labs 1, 3 and 4</strong> run in a browser playground. The map you draw is the result, not the cluster.</li>
+<li><strong>Lab 15</strong> is reading only. You write a prediction and score it in lab 23.</li>
+<li><strong>Lab 30</strong> is mostly source reading on <code>forge</code>. It touches the cluster for a single check.</li>
+<li><strong>Lab 31</strong> fakes an extension apiserver with four routes on an existing Deployment.</li>
+<li><strong>Lab 44</strong> creates nothing. The comparison table is the result.</li>
+</ul>
+</details></div></div></article></main><script>
+    (function () {
+      const cards = document.querySelectorAll(".lab[data-key]");
+      const seen = new Set(); let n = 0;
+      cards.forEach((c) => {
+        let on = false; try { on = !!localStorage.getItem(c.dataset.key); } catch (e) {}
+        c.classList.toggle("done", on);
+        if (on && !seen.has(c.dataset.key)) { seen.add(c.dataset.key); n++; }
+      });
+      const total = new Set([...cards].map((c) => c.dataset.key)).size || 1;
+      document.getElementById("meter").style.width = (100 * n / total) + "%";
+      document.getElementById("meter-label").textContent = n + " of " + total + " done";
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

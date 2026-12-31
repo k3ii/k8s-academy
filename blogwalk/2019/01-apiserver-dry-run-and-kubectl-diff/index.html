@@ -1,0 +1,604 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Three of this post&#39;s four commands have to be retyped, the gate it tells you to switch on is absent from the server because the feature can no longer be switched off, and the one thing it offers as optional advice is now a required field with two of its four values withdrawn · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2019/" style="color:inherit">2019</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2019/01-apiserver-dry-run-and-kubectl-diff/" class="on">Three of this post&#39;s four commands have to be retyped, the gate it tells you to switch on is absent from the server because the feature can no longer be switched off, and the one thing it offers as optional advice is now a required field with two of its four values withdrawn</a></li><li><a href="/k8s-academy/blogwalk/2019/02-runc-cve-2019-5736/" class>The per-Pod mitigation in this post is still the pinned docs&#39; own first security example and is no longer sufficient, the rule name in its global one survives in one line of the whole tree, and the project&#39;s answer was to make the post&#39;s premise false and then stop checking</a></li><li><a href="/k8s-academy/blogwalk/2019/03-raw-block-volume-support-to-beta/" class>Both of this post&#39;s manifests were wrong on the day it was published and only one of them has since become loud, the capability its single gotcha tells you to grant appears nowhere in the pinned docs, and one page still calls this feature beta seven years after it went stable</a></li><li><a href="/k8s-academy/blogwalk/2019/04-kube-proxy-subtleties-debugging-an-intermittent-connection-resets/" class>Kubernetes shipped one of this post&#39;s two mitigations, later found that it caused other problems, and now offers the other as a flag in the mode that will replace today&#39;s default, while the conntrack state the entire argument turns on is named exactly once in the pinned docs</a></li><li><a href="/k8s-academy/blogwalk/2019/05-pid-limiting/" class>This post became a documentation page that replaced all three of its numbers and links back to it through a path the pinned tree does not serve, both features it announces reached stable and then lost their gates, and the fork bomb it describes still works on a fresh cluster</a></li><li><a href="/k8s-academy/blogwalk/2019/06-crd-structural-schema/" class>Every plan this post makes for apiextensions.k8s.io/v1 was carried out, and the pin now states its three rules as four with one banned keyword traded for another, names the condition reporting violations once in the tree, and misnames the extension that replaces the opt-out</a></li><li><a href="/k8s-academy/blogwalk/2019/07-kubeadm-ha-v115/" class>The commands staged under kubeadm alpha moved up so completely that the staging area is now an empty page that five other pages link to, the config format this post releases cannot be read by the migration command it recommends, and the CA rotation it forecasts never landed</a></li><li><a href="/k8s-academy/blogwalk/2019/08-api-deprecations-in-1-16/" class>This post was absorbed into a reference page so completely that its opening two sentences are that page&#39;s overview and its only heading is that page&#39;s only heading, and of the three migration targets it names, one was deleted and one was unserved by the release it forecasts</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2019/01-apiserver-dry-run-and-kubectl-diff.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Three of this post&#39;s four commands have to be retyped, the gate it tells you to switch on is absent from the server because the feature can no longer be switched off, and the one thing it offers as optional advice is now a required field with two of its four values withdrawn</h1></div><div class="prose"><p><a id="apiserver-dry-run-and-kubectl-diff"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2019/01/14/apiserver-dry-run-and-kubectl-diff/">APIServer dry-run and kubectl
+diff</a>, 14 January 2019,
+by Antoine Pelisse (Google Cloud). 105 lines, 5,090 bytes. Kubernetes v1.13.</p>
+<p>It is the first walk of 2019 and the shortest route in the archive from a post to a diff: four
+commands, three of which have to be retyped and one of which is byte-for-byte still correct. The
+post also carries something no earlier walk does — an editor’s note added later by the project
+itself (<code>:99-105</code>), warning that the flag in the post’s own body was deprecated in v1.18. The
+exercise starts where that note stops, because the note repairs one command and leaves three.</p>
+<p><strong>As written</strong> — the post is an announcement from the Apply working group: Kubernetes 1.13 promoted
+server-side dry-run and <code>kubectl diff</code> to beta, and <em>“these two features are big improvements for
+the Kubernetes declarative model”</em> (<code>:14-15</code>).</p>
+<p>The Challenges section (<code>:17-35</code>) states two problems, and both are worth reading as claims rather
+than as background, because the exercise below tests them. The first (<code>:22-28</code>):</p>
+<blockquote>
+<p>While compilers and linters do a good job to detect errors in pull-requests for code, a good
+validation is missing for Kubernetes configuration files. The existing solution is to run
+<code>kubectl apply --dry-run</code>, but this runs a <em>local</em> dry-run that doesn’t talk to the server: it
+doesn’t have server validation and doesn’t go through validating admission controllers. As an
+example, Custom resource names are only validated on the server so a local dry-run won’t help.</p>
+</blockquote>
+<p>The second (<code>:29-35</code>) is about not being able to predict the stored object: defaulting sets fields
+to <em>“potentially unexpected values”</em>, mutating webhooks <em>“might set fields or clobber/change some
+values”</em>, and merges have surprising effects — <em>“it can be hard to know how lists are going to be
+ordered once merged.”</em></p>
+<p>APIServer dry-run (<code>:39-52</code>) is the answer to both, and the post links it at
+<code>/docs/reference/using-api/api-concepts/#dry-run</code>. Three properties (<code>:43-48</code>): individual requests
+can be marked dry-run, the API server <em>“guarantees that dry-run requests won’t be persisted to
+storage”</em>, and the request is otherwise processed as a normal one — defaulted, validated, through
+the validating chain and the mutating chain, and returned to the user unpersisted. Then the
+constraint at <code>:50-52</code>: <em>“dry-run requests are only processed if all admission controllers
+explicitly announce that they don’t have any dry-run side-effects.”</em></p>
+<p>How to enable it (<code>:54-63</code>) is two instructions. One for the cluster:</p>
+<blockquote>
+<p>Server-side dry-run is enabled through a feature-gate. Now that the feature is Beta in 1.13, it
+should be enabled by default, but still can be enabled/disabled using
+<code>kube-apiserver --feature-gates DryRun=true</code>.</p>
+</blockquote>
+<p>And one for anybody running webhooks: remove side effects when the dry-run parameter is set, and</p>
+<blockquote>
+<p>Specify in the <code>sideEffects</code> field of the <code>admissionregistration.k8s.io/v1beta1.Webhook</code> object to
+indicate that the object doesn’t have side-effects on dry-run (or at all).</p>
+</blockquote>
+<p>In the post that field name is a link, and it points at the v1.13 archive of the generated API
+reference rather than at the docs — the only citation in the file that its author already expected
+to go stale.</p>
+<p>How to use it (<code>:65-70</code>) is one command: <code>kubectl apply --server-dry-run</code>, <em>“which will decorate the
+request with the dryRun flag and return the object as it would have been applied, or an error if it
+would have failed.”</em></p>
+<p><code>kubectl diff</code> (<code>:72-87</code>) is presented as the ergonomic layer on top. Dry-run shows you the object;
+diff shows you <em>“the differences between the current “live” object and the new “dry-run” object”</em>.
+It is <em>“meant to be as similar as possible to <code>kubectl apply</code>”</em>, so <code>kubectl diff -f some-resources.yaml</code> is the whole interface, and one fence (<code>:85-87</code>):</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>KUBECTL_EXTERNAL_DIFF=meld kubectl diff -f some-resources.yaml</span></span></code></pre>
+<p>What’s next (<code>:89-97</code>) is three predictions, and they have had three different fates:</p>
+<blockquote>
+<ul>
+<li>Server-side apply is trying to improve the apply scenario, by adding owner
+semantics to fields! It’s also going to improve support for CRDs and unions!</li>
+<li>Some kubectl apply features are missing from diff and could be useful, like the ability
+to filter by label, or to display pruned resources.</li>
+<li>Eventually, kubectl diff will use server-side apply!</li>
+</ul>
+</blockquote>
+<p><strong>As it runs now</strong> — the mechanism is on, unconditional, and documented on the page the post links
+to. <code>api-concepts.md:1288-1297</code> is the same section at the same anchor, and its guarantee is the
+post’s guarantee in different words: dry run <em>“helps to evaluate a request through the typical
+request stages (admission chain, validation, merge conflicts) up until persisting objects to
+storage”</em>, and <em>“Kubernetes guarantees that dry-run requests will not be persisted in storage or
+have any other side effects.”</em> <code>:1313-1318</code> spells out what <code>?dryRun=All</code> runs — admission
+controllers, validating admission post-mutation, <code>PATCH</code> merge, defaulting and schema validation —
+and <code>:1320-1322</code> states the constraint the post gave: a request that would trigger a side-effecting
+admission controller <em>“will be failed rather than risk an unwanted side effect”</em>, and <em>“All built in
+admission control plugins support dry-run.”</em></p>
+<p>The three commands fail in three different ways, and telling them apart is the exercise.</p>
+<p><code>kubectl apply --server-dry-run</code> <strong>errors before a connection is opened</strong>. The string
+<code>server-dry-run</code> has zero occurrences anywhere in <code>content/en/docs</code> at the pin; <code>dry-run=server</code>
+occurs in 27 files. This is the one the editor’s note covers, and it is the honest failure: the flag
+is not there, <code>kubectl</code> says so, and nothing has happened.</p>
+<p><code>kube-apiserver --feature-gates DryRun=true</code> <strong>stops the control plane</strong>, and it is not the flag
+that is missing but the gate. <code>DryRun.md</code> still exists under <code>feature-gates/</code> and declares
+<code>removed: true</code>; the gate name does not appear in the generated <code>--feature-gates</code> help in
+<code>kube-apiserver.md</code>; and there is no <code>DryRun.md</code> under <code>feature-gates-removed/</code>, which holds only
+its own <code>index.md</code>. A gate an API server does not recognise is a start-up failure, not a warning,
+so the post’s <em>“still can be enabled/disabled”</em> is now the one instruction in the file that can cost
+you a cluster rather than a command.</p>
+<p><code>kubectl apply --dry-run</code> <strong>is accepted as a flag and rejected as a value</strong>, and this is the failure
+mode the post’s own first bullet is about, arriving one layer up. The generated help for the flag
+reads, on 45 pages at the pin:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>--dry-run string[="unchanged"]     Default: "none"</span></span></code></pre>
+<p>The <code>[="unchanged"]</code> is what a bare <code>--dry-run</code> resolves to, and the description on the very same
+line — present on all 45 of those pages — says the value <em>“Must be “none”, “server”, or “client""</em>.
+The word <code>"unchanged"</code> occurs in <code>content/en/docs</code> only inside that one help line, 45 times, and
+never once as a documented value of anything. So the pin advertises a value it forbids, in a single
+line, forty-five times over; step 1 below reads it and step 2 asks the server to adjudicate.</p>
+<p>The same hazard is in the API, one layer further down, and there the pin is unambiguous.
+<code>api-concepts.md:1301-1311</code> says the <code>dryRun</code> query parameter is <em>“a string, working as an enum, and
+the only accepted values are”</em> — then lists two, and the first is <code>[no value set]</code>, whose meaning is
+<em>“Allow side effects. You request this with a query string such as <code>?dryRun</code> or
+<code>?dryRun&#x26;pretty=true</code>.”</em> A valueless <code>dryRun</code> is a real write. A valueless <code>--dry-run</code> is a rejected
+value. Seven years apart, in two different components, the same absence means two different things
+and neither of them means <em>dry run</em>.</p>
+<p>The fourth command has not moved. <code>kubectl_diff/_index.md:39-41</code> still gives the synopsis as
+<code>kubectl diff -f FILENAME</code>, <code>:31</code> still documents <code>KUBECTL_EXTERNAL_DIFF</code> — with a different
+example, <code>colordiff -N -u</code> rather than the post’s <code>meld</code> — <code>:33</code> names the default differ as <code>diff</code>
+with <code>-u</code> and <code>-N</code>, and <code>:35</code> publishes the exit status contract the post never mentions: <em>“0 No
+differences were found. 1 Differences were found. >1 Kubectl or diff failed with an error.”</em></p>
+<p>And the optional advice has become law. <code>deprecation-guide.md:172-184</code> records the removal of
+<code>admissionregistration.k8s.io/v1beta1</code> — the exact group-version the post’s <code>sideEffects</code> sentence
+names — as <em>“no longer served as of v1.22”</em>, with the migration target <code>admissionregistration.k8s.io/v1</code>
+<em>“available since v1.16”</em>, and among the notable changes at <code>:181-182</code>:</p>
+<blockquote>
+<p><code>webhooks[*].sideEffects</code> default value is removed, and the field made required,
+and only <code>None</code> and <code>NoneOnDryRun</code> are permitted for v1</p>
+</blockquote>
+<p>So the post says <em>specify the field to indicate you have no side effects</em>, and the field is now
+required whether or not you have any, with the two values that meant <em>I might, or I have not
+checked</em> deleted from the enum.</p>
+<p><strong>And here the pin contradicts itself about that enum.</strong>
+<code>extensible-admission-controllers.md:1042-1048</code> lists exactly two acceptable values, <code>None</code> and
+<code>NoneOnDryRun</code>, and describes each. The generated reference for the <strong>v1</strong> kinds lists four:
+<code>validating-webhook-configuration-v1.md:134</code> and <code>mutating-webhook-configuration-v1.md:138</code> both
+carry <em>“Acceptable values are: None, NoneOnDryRun (webhooks created via v1beta1 may also specify
+Some or Unknown)”</em>, followed by a <code>Possible enum values</code> list of four, among them <em>“<code>"Some"</code> means that
+calling the webhook will possibly have side effects”</em> and <em>“<code>"Unknown"</code> means that no information is
+known about the side effects”</em>. The v1 reference page is documenting the semantics of objects created
+through an API version the same tree says has not been served for fifteen releases. Neither page is
+lying and they cannot both be a description of what the server will accept today; step 8 sends the
+server one of each and lets it say which.</p>
+<p>A second, smaller self-disagreement sits on the field manager, and it matters for step 11.
+<code>kubectl_apply/_index.md:98</code> gives <code>--field-manager</code> a single documented default,
+<code>"kubectl-client-side-apply"</code>, printed whether or not <code>--server-side</code> is also passed;
+<code>server-side-apply.md:543</code> says <em>“The default field manager for kubectl server-side apply is
+<code>kubectl</code>.”</em> One flag, two published defaults, and a read-back of <code>managedFields</code> settles it.</p>
+<p><strong>What this exercise does not cover, and where it lives.</strong> How a webhook is written, served and
+registered — the object whose <code>sideEffects</code> field this post is talking about — is <a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/">already
+walked</a>; step 8 only sends configurations to admission
+and reads the answers, and never stands up an endpoint. Field ownership, conflicts and the
+<code>managedFields</code> semantics that make server-side apply more than a flag have a <code>walk</code> of their own in
+2020’s census, on the post that announces the second beta; step 11 reads the manager names and
+stops.</p>
+<p><strong>The diff, and why</strong> — three cases land, and the third is the one that explains the other two.</p>
+<p>The post <strong>broke</strong>, twice, and the two breakages are not the same kind of event. The flag rename is
+a deprecation carried out on schedule and announced in the post’s own body by a later editor: the
+project changed <code>--server-dry-run</code> to <code>--dry-run=server</code> in v1.18 because a boolean flag per
+dry-run mode does not scale to three modes, and <code>--dry-run=client</code> needed a name that was not
+“nothing”. The bare <code>--dry-run</code> in the first bullet broke as collateral damage of that same change,
+and it broke silently at the time — the flag survived, its arity did not — which is why the
+editor’s note does not mention it and why the pin still offers <code>[="unchanged"]</code> on 45 pages.</p>
+<p>The post is <strong>still right</strong> about the mechanism and about all three of its predictions, which is
+rarer than it sounds. Server-side apply arrived one release later and went stable in v1.22. <code>diff</code>
+did get the two <code>apply</code> features the second bullet asked for, and can be checked flag by flag:
+<code>kubectl_diff/_index.md</code> lists <code>-l, --selector</code> and both <code>--prune</code> and <code>--prune-allowlist</code> among its
+options at the pin. And the third bullet, <em>“Eventually, kubectl diff will use server-side apply!”</em>,
+landed as <code>--server-side</code> — an opt-in flag, with <code>--force-conflicts</code> beside it <em>“If true,
+server-side apply will force the changes against conflicts”</em>, and a <code>--field-manager</code> whose printed
+default is still the string <code>kubectl-client-side-apply</code>. The forecast came true as a choice rather
+than as a default, which is the smallest possible version of coming true.</p>
+<p>And all three of the switches this post’s argument produced were <strong>retired by being agreed with</strong> —
+which is why none of them is in the server. <code>DryRun</code> went stable in v1.19 and its file says
+<code>removed: true</code>. <code>ServerSideApply</code> went stable in v1.22 and its file says <code>removed: true</code>.
+<code>ServerSideFieldValidation</code> — which is the <em>first</em> Challenges bullet answered by a gate, the <em>“good
+validation … missing for Kubernetes configuration files”</em> — went stable in v1.27 and its file says
+<code>removed: true</code>. Three problems, three gates, three graduations, three deletions.</p>
+<p>That is not the same shape as a feature being withdrawn, and reading a terminal <code>toVersion</code> as
+withdrawal is the misreading the four-column ladder invites. What happened is the opposite: each
+answer became unconditional, and an unconditional answer needs no switch. The consequence for a
+reader is precise and unpleasant. The post’s <em>“How to enable it”</em> section is now the most dangerous
+paragraph in the file — not because the advice is wrong, but because it succeeded. There is no error
+message anywhere that will tell you <em>this feature is on and the knob for it has been compiled out</em>;
+the API server simply refuses to start, and the flag you were told was optional is the reason.</p>
+<p><strong>The ladder</strong> — three gates, one per Challenges bullet, all three <code>removed: true</code>.</p>
+<p><code>DryRun</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.12</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.13 – v1.18</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.19 – v1.27</td>
+</tr>
+</tbody>
+</table>
+<p>Body: “Enable server-side dry run requests so that validation, merging, and mutation can be tested
+without committing.” The beta row is the release this post announces, and note the <code>default</code> on it:
+<code>true</code>, which is what the post’s <em>“it should be enabled by default”</em> is describing. Nine releases
+between stable and deletion — long enough that the page documenting the feature outlived the file
+that dates it.</p>
+<p><code>ServerSideApply</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.14 – v1.15</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.16 – v1.21</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.22 – v1.31</td>
+</tr>
+</tbody>
+</table>
+<p>Body: “Enables the Sever Side Apply (SSA) feature on the API Server.” Alpha in v1.14 — the release
+after this post, which is what <em>“is trying to improve”</em> in the first What’s-next bullet meant at the
+time. Ten releases from stable to deletion.</p>
+<p><code>ServerSideFieldValidation</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.23 – v1.24</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.25 – v1.26</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.27 – v1.31</td>
+</tr>
+</tbody>
+</table>
+<p>Body: “Enables server-side field validation. This means the validation of resource schema is
+performed at the API server side rather than the client side (for example, the <code>kubectl create</code> or
+<code>kubectl apply</code> command line).” This is the Challenges section’s first sentence answered eight
+releases later, and the answer is exactly the relocation the post asked for: validation moved from
+the client to the server. It is also why step 6’s client-side run may behave differently from what
+the post predicts for it — the post’s <em>“local dry-run … doesn’t talk to the server”</em> was a
+statement about 2019’s <code>kubectl</code>, and what today’s <code>kubectl</code> does with <code>--validate</code> when the object
+is never sent is the thing the step is there to record.</p>
+<p>None of the three has a <code>locked</code> value and none has a repeated stage, so all three ladders climb
+once and stop. What they do not show — and what the sentence under each table has to carry — is that
+stopping meant deletion rather than regression.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>: one node at <code>10.10.10.180</code>. Every
+step below is either a read of the pinned checkout or an API-server decision — flag parsing,
+defaulting, admission, schema validation, <code>managedFields</code> — and none of it needs a second node or a
+scheduled Pod. Bring it up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision
+steps</a>, substituting <code>topology=solo</code>, then
+<code>ssh zain@10.10.10.180</code>. Steps 1, 7, 10 and 12 read the checkout and need no cluster.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Read the flag the post’s first bullet names, in the pin’s own words, and find the value it offers
+and forbids in one line:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">W</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en/docs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'dry-run string\[="unchanged"\]'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '"unchanged"'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -v</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'dry-run string'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '91,94p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/kubectl/generated/kubectl_apply/_index.md</span></span></code></pre>
+<p>Forty-five pages carry the line. The second count is how many times the word appears anywhere
+else. Read the fourth line of the <code>sed</code> output against the first and write down what you expect a
+bare <code>--dry-run</code> to do.</p>
+</li>
+<li>
+<p>Ask the server. Make a namespace and a file first, then run the post’s two commands exactly as
+written:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dryrun</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/cm.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  namespace: dryrun</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">data:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  a: b</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/cm.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --server-dry-run</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/cm.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+<p>Two failures, and they are not the same failure. One message is about a value and one is about a
+flag. Record both, and say which of the two tells you what to type instead.</p>
+</li>
+<li>
+<p>The flag that replaced the second one, and the guarantee at <code>api-concepts.md:1296-1297</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/cm.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dryrun</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+<p>The first command reports the object as created. The second is the guarantee: nothing was
+persisted, so there is nothing to list.</p>
+</li>
+<li>
+<p>Watch what <code>kubectl</code> actually puts on the wire, and compare it with the enum at
+<code>api-concepts.md:1301-1311</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/cm.yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --v=8</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'dryRun=[A-Za-z]*'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -u</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=client</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/cm.yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --v=8</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'dryRun'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span></code></pre>
+<p>The pin says the parameter accepts one value, <code>All</code>, and that setting it with <em>no</em> value means
+allow side effects. Check which one <code>kubectl</code> sends for <code>--dry-run=server</code>, then check whether
+<code>--dry-run=client</code> sends anything at all.</p>
+</li>
+<li>
+<p>The post’s second bullet, measured. Defaulting is the part a local run cannot show you:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dep.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Deployment</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  namespace: dryrun</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  replicas: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    matchLabels:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      app: house</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      labels:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        app: house</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          image: busybox</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          command: ["sleep", "3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=client</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dep.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/client.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dep.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/server.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/client.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/server.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">diff</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/client.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/server.yaml</span></span></code></pre>
+<p>Every line the <code>diff</code> adds is a field you did not write and would have got. Pick three of them
+and say which of the post’s three sources at <code>:31-35</code> each one came from — defaulting, a mutating
+webhook, or a merge.</p>
+</li>
+<li>
+<p>The post’s own example of why a local run is not enough: <em>“Custom resource names are only
+validated on the server.”</em> Test the claim with a built-in kind and an illegal name:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/badname.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: Not_A_DNS_Name</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  namespace: dryrun</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">data:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  a: b</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=client</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/badname.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/badname.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+<p>Record both exit codes and both messages. The server’s answer is the post’s claim holding. The
+client’s answer is the interesting one, because <code>ServerSideFieldValidation</code> moved schema checking
+to the server in v1.27 and <code>--validate</code> defaults to it — so whether a <em>client</em> dry run still
+reaches the server for validation is a question this pair of commands answers and the post could
+not have.</p>
+</li>
+<li>
+<p>The gate. One file, one absence, one metric:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">G</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/command-line-tools-reference/feature-gates</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '1,26p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $G</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/DryRun.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/command-line-tools-reference/feature-gates-removed/</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'DryRun=true|false'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/command-line-tools-reference/kube-apiserver.md</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+<p>The file declares <code>removed: true</code> and its last stage ends at v1.27. The removed-gates directory
+holds one file and it is <code>index.md</code>, so the gate is not there either. Then the generated
+<code>--feature-gates</code> help for the API server: use <code>grep -o</code>, never a bare match, because that help
+is one enormous line. It finds nothing, and <code>echo "exit $?"</code> is how you see that it found nothing.</p>
+</li>
+<li>
+<p>Now ask the running server, which is the only instrument that reports what the binary was
+actually built with:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubernetes_feature_enabled'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubernetes_feature_enabled'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'DryRun\|ServerSideApply\|ServerSideFieldValidation'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -m3</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubernetes_feature_enabled'</span></span></code></pre>
+<p><code>metrics.md:546-551</code> describes <code>kubernetes_feature_enabled</code> as a BETA gauge with two labels,
+<code>name</code> and <code>stage</code>, exported by kube-apiserver among others. The first count proves the metric is
+there and populated. The second is the three gates this post’s argument produced. The third shows
+you the label shape so you can see that a gate the binary does not have cannot report a stage.</p>
+</li>
+<li>
+<p>The <code>sideEffects</code> advice, now law, in three dry-run requests. The requests are the instrument and
+nothing is created:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: admissionregistration.k8s.io/v1beta1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ValidatingWebhookConfiguration</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house-beta</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">webhooks:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: house.example.com</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    clientConfig:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      url: https://10.10.10.180:8443/validate</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: admissionregistration.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ValidatingWebhookConfiguration</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house-bare</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">webhooks:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: house.example.com</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    clientConfig:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      url: https://10.10.10.180:8443/validate</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - apiGroups: [""]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        apiVersions: ["v1"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        operations: ["CREATE"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: ["configmaps"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: admissionregistration.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ValidatingWebhookConfiguration</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house-unknown</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">webhooks:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: house.example.com</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    clientConfig:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      url: https://10.10.10.180:8443/validate</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - apiGroups: [""]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        apiVersions: ["v1"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        operations: ["CREATE"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: ["configmaps"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    admissionReviewVersions: ["v1"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    sideEffects: Unknown</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span></code></pre>
+<p>Three refusals for three reasons. The first is the group-version at <code>deprecation-guide.md:173</code>,
+and the message names the missing kind rather than the missing version, which is worth reading
+twice. The second omits <code>sideEffects</code> and <code>admissionReviewVersions</code>, both of which
+<code>deprecation-guide.md:181-184</code> says were made required at v1 — count how many required fields the
+one message names. The third supplies a value that the generated v1 reference at
+<code>validating-webhook-configuration-v1.md:134</code> lists as a possible enum value.</p>
+</li>
+<li>
+<p>Read the two pages that disagree about that enum, and decide what step 9 settled:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '1042,1048p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/access-authn-authz/extensible-admission-controllers.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '134p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/kubernetes-api/admissionregistration/validating-webhook-configuration-v1.md</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'acceptable\|v1beta1\|Some\|Unknown'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '181,182p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/using-api/deprecation-guide.md</span></span></code></pre>
+<p>Two values on the concept page, four on the reference page for the same kind, and one sentence in
+the deprecation guide saying which pair the server will take. The reference page is generated from
+the API’s own type comments, so it is not wrong about the type — write down what it <em>is</em> wrong
+about, and what a reader who trusts it will build.</p>
+</li>
+<li>
+<p>The one flag with two published defaults. Apply the ConfigMap for real, twice, and read the
+manager names back:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/cm.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dryrun</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --show-managed-fields</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; [print(e["manager"], e["operation"], e["apiVersion"]) for e in json.load(sys.stdin)["metadata"]["managedFields"]]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --server-side</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --force-conflicts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/cm.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dryrun</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --show-managed-fields</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; [print(e["manager"], e["operation"], e["apiVersion"]) for e in json.load(sys.stdin)["metadata"]["managedFields"]]'</span></span></code></pre>
+<p>Read the two names against the two documented defaults — <code>kubectl_apply/_index.md:98</code> and
+<code>server-side-apply.md:543</code> — and say which document describes the flag and which describes the
+subcommand. Use <code>-o json</code> piped to <code>python3</code> and not <code>-o jsonpath</code>: <code>managedFields</code> entries carry
+a nested <code>fieldsV1</code> map, and <code>jsonpath</code> renders a map as Go’s <code>map[...]</code>, which is not a shape you
+can feed to anything.</p>
+</li>
+<li>
+<p>The command that did not change, and the three predictions. First the survivor, including the
+exit-status contract at <code>kubectl_diff/_index.md:35</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dep.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> diff</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dep.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/replicas: 1/replicas: 3/'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dep.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> diff</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dep.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">KUBECTL_EXTERNAL_DIFF</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'diff -q'</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> diff</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dep.yaml</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+<p>Then the flags, against the post’s <code>:95-97</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">D</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/kubectl/generated/kubectl_diff/_index.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'heading "options"\|heading "parentoptions"'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $D</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '53,157p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $D </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'colspan="2">-'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/.*colspan="2">//; s/&#x26;nbsp;.*//; s|&#x3C;/td>||'</span></span></code></pre>
+<p>The <code>grep -n</code> is there so the range in the <code>sed</code> is one you have checked rather than one you have
+been given: the second heading is where the command’s own flags stop and its parents’ begin, and
+everything below it belongs to every <code>kubectl</code> subcommand. Take the second What’s-next bullet —
+filter by label, display pruned resources — and find both in the list above that line. Take the
+third and find <code>--server-side</code>. Then find the one flag in that list that a different post in this
+walk is entirely about, and name it.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1: <code>45</code> and <code>0</code>. The <code>sed</code> prints the flag line with <code>[="unchanged"]</code> and, three lines later,
+the sentence that permits only <code>none</code>, <code>server</code> and <code>client</code>. Whatever you wrote down in step 1 is
+tested in step 2.</p>
+<p>Step 2 fails twice and the two messages are in different registers. <code>--server-dry-run</code> is not a flag
+<code>kubectl</code> has, so the complaint is about the command line and no request is made. <code>--dry-run</code> <em>is</em> a
+flag, so the complaint is about the value — the one the pin’s own help line offered you. Neither
+message mentions the other command, and only one of them names the replacement.</p>
+<p>Step 3 prints the ConfigMap as <code>created</code> and then <code>No resources found in dryrun namespace.</code> with a
+zero exit. Nothing was written; the report of a creation is the response body
+<code>api-concepts.md:1317-1318</code> describes.</p>
+<p>Step 4 prints <code>dryRun=All</code> and nothing else — one value, matching the enum’s only accepted one. The
+client run’s count is the answer to whether a local dry run talks to the server in v1.37; record the
+number rather than predicting it, and read it together with step 6.</p>
+<p>Step 5: the server’s YAML is substantially longer than the client’s. The client output is your file
+plus a <code>creationTimestamp: null</code> and little else; the server output carries a <code>strategy</code>, a
+<code>revisionHistoryLimit</code>, a <code>progressDeadlineSeconds</code>, a <code>dnsPolicy</code>, a <code>restartPolicy</code>, a
+<code>terminationGracePeriodSeconds</code>, a <code>securityContext</code>, a <code>schedulerName</code>, a resource version and a
+<code>status</code> block. None of it is in the file you wrote and all of it is what you would have stored.</p>
+<p>Step 6: the server run is refused and the message names <code>metadata.name</code> and the DNS rule it broke.
+The client run’s exit code is the finding — do not assume it matches 2019.</p>
+<p>Step 7: <code>removed: true</code> in the frontmatter, a <code>stages</code> list whose last entry ends at <code>1.27</code>, one file
+called <code>index.md</code> in the removed-gates directory, and <code>exit 1</code> from the <code>grep -o</code>. Three independent
+readings, one conclusion: there is no <code>DryRun</code> gate to set.</p>
+<p>Step 8: a non-zero count of <code>kubernetes_feature_enabled</code> series, then <code>0</code> for the three gate names,
+then three sample series showing <code>name=</code> and <code>stage=</code> labels. The metric works; the gates are not in
+it.</p>
+<p>Step 9 refuses all three requests. The first refusal is about the <em>kind</em>, not the version — the API
+server has no <code>ValidatingWebhookConfiguration</code> in <code>admissionregistration.k8s.io/v1beta1</code>, so the
+message is that no kind matched, which is what the removal of a group-version looks like from a
+client. The second names required fields, and the count is the point: the post treated one of them as
+optional advice. The third is refused for a value that the generated v1 reference documents.</p>
+<p>Step 10: two values on the concept page, four on the reference page, and one sentence saying two are
+permitted at v1. The disagreement is real and step 9 already resolved it in the only way that counts.</p>
+<p>Step 11 prints <code>kubectl-client-side-apply Update v1</code> for the first apply and a second entry for
+<code>kubectl Apply v1</code> after <code>--server-side</code>. Two managers on one object, named by the two documents that
+each claim to give the default.</p>
+<p>Step 12: the first <code>kubectl diff</code> exits <code>0</code> and prints nothing, because the object was just applied
+from the same file. After the <code>sed</code>, it prints a unified diff of the <code>replicas</code> field and exits <code>1</code>.
+The external differ prints a one-line <em>files differ</em> message instead of the diff — proof that the
+variable is read — and its exit status is <code>diff -q</code>’s, not <code>kubectl</code>’s. The two headings are at
+<code>:53</code> and <code>:158</code>, so the command’s own flags are the thirteen between them, and they contain
+<code>-l, --selector</code>, <code>--prune</code>, <code>--prune-allowlist</code> and <code>--server-side</code> — the second and third
+What’s-next bullets, delivered. The flag belonging to another post is <code>-k, --kustomize</code>.</p>
+<p><strong>Read on</strong></p>
+<ul>
+<li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/">The extensible admission exercise</a> — for the object
+whose field step 9 keeps sending. Given that <code>sideEffects</code> is now required and only <code>None</code> and
+<code>NoneOnDryRun</code> are permitted, which of the two is a claim the API server can check, and what does
+it do when the claim is false?</li>
+<li><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/">The RuntimeClass exercise</a> — four of its steps use
+<code>--dry-run=server</code> as an ordinary working tool, on an object it never intends to create. Read
+them and say what those steps would have to do instead if the v1.18 change had removed the
+capability rather than renamed the flag.</li>
+<li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/">The kustomize exercise</a> — for <code>-k</code>, the fourth <code>apply</code>
+feature <code>diff</code> acquired and the only one on its flag list that this post does not ask for. Read
+what <code>kubectl kustomize</code> does before any request is sent, and say whether a <code>-k</code> diff can be a
+server-side one.</li>
+</ul>
+<p><strong>Teardown</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dryrun</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/cm.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/dep.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/badname.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/client.yaml</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/server.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingwebhookconfigurations</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span></code></pre>
+<p>Leave the guest up; the next exercise in this year reuses it. The namespace takes the ConfigMap and
+the Deployment with it. The last line is a check rather than a cleanup: every webhook configuration
+in step 9 was sent with <code>--dry-run=server</code>, so none of them should exist, and if one does then a
+command in that step was run without the flag.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

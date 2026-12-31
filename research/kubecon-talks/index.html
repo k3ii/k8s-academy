@@ -1,0 +1,801 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KubeCon / CNCF deep technical talk corpus, per depth area · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Research</span><span>10</span></div><ol><li><a href="/k8s-academy/research/blog-era-translation/" class>Then → Now: translating a kubernetes.io blog post to the pin</a></li><li><a href="/k8s-academy/research/build-footprints/" class>Build footprints</a></li><li><a href="/k8s-academy/research/cert-exams/" class>Kubernetes Certification Exams: CKAD, CKA, CKS</a></li><li><a href="/k8s-academy/research/chaos-tooling/" class>Chaos Tooling: Chaos Mesh vs Litmus on a Cramped Lab</a></li><li><a href="/k8s-academy/research/ecosystem-picks/" class>Ecosystem either/or picks, CNCF maturity tiers, and resource footprints</a></li><li><a href="/k8s-academy/research/kubecon-talks/" class="on">KubeCon / CNCF deep technical talk corpus, per depth area</a></li><li><a href="/k8s-academy/research/lab-topologies/" class>Lab topologies, provisioning and teardown</a></li><li><a href="/k8s-academy/research/platform-engineering-footprints/" class>Platform-engineering stack footprints</a></li><li><a href="/k8s-academy/research/rust-extension-points/" class>Rust vs Kubernetes: which extension points can Rust actually build?</a></li><li><a href="/k8s-academy/research/source-reading-corpus/" class>Source-Reading Corpus: k/k Packages, KEPs and Design Docs per Depth Area</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#scope-and-selection-rules-applied">Scope and selection rules applied</a></li><li class="d2"><a href="#verification-method-read-this-before-trusting-a-link">Verification method — read this before trusting a link</a></li><li class="d2"><a href="#1-etcd-internals-raft-watch-operational-failure-and-recovery">1. etcd internals, Raft, watch, operational failure and recovery</a></li><li class="d3"><a href="#understanding-distributed-consensus-in-etcd-and-kubernetes">★ Understanding Distributed Consensus in etcd and Kubernetes</a></li><li class="d3"><a href="#deep-dive-etcd">★ Deep Dive: etcd</a></li><li class="d3"><a href="#debugging-etcd">★ Debugging etcd</a></li><li class="d3"><a href="#secrets-of-running-etcd">★ Secrets of Running Etcd</a></li><li class="d3"><a href="#lessons-learned-from-etcd-the-data-inconsistency-issues">★ Lessons Learned From Etcd the Data Inconsistency Issues</a></li><li class="d3"><a href="#second-pass">Second pass</a></li><li class="d2"><a href="#2-api-server-internals-admission-control-api-priority-and-fairness">2. API server internals, admission control, API Priority and Fairness</a></li><li class="d3"><a href="#the-life-or-death-of-a-kubernetes-api-request-2025-edition">★ The Life (or Death) of a Kubernetes API Request, 2025 Edition</a></li><li class="d3"><a href="#life-of-a-kubernetes-api-request">★ Life of a Kubernetes API Request</a></li><li class="d3"><a href="#operating-kube-apiserver-without-hiccups">★ Operating kube-apiserver Without Hiccups</a></li><li class="d3"><a href="#the-cluster-killer-bug-learning-api-priority-and-fairness-the-hard-way">★ The Cluster Killer Bug: Learning API Priority and Fairness the Hard Way</a></li><li class="d3"><a href="#api-priority-and-fairness-kube-apiserver-flow-control-protection">API Priority and Fairness: Kube-APIServer Flow-control Protection</a></li><li class="d3"><a href="#webhook-fatigue-youre-not-alone-introducing-the-cel-expression-language-features">★ Webhook Fatigue? You’re Not Alone: Introducing the CEL Expression Language Features…</a></li><li class="d3"><a href="#second-pass_1">Second pass</a></li><li class="d2"><a href="#3-crds-aggregation-operator-patterns-and-anti-patterns">3. CRDs, aggregation, operator patterns and anti-patterns</a></li><li class="d3"><a href="#extending-the-kubernetes-api-what-the-docs-dont-tell-you">★ Extending the Kubernetes API: What the Docs Don’t Tell You</a></li><li class="d3"><a href="#deep-dive-into-api-machinery">★ Deep Dive Into API Machinery</a></li><li class="d3"><a href="#a-vision-for-api-machinery-coming-to-terms-with-the-platform-we-built">★ A Vision For API Machinery: Coming to Terms with the Platform We Built</a></li><li class="d3"><a href="#implementing-anti-patterns-kubernetes-cross-namespace-resource-ownership">Implementing Anti-patterns: Kubernetes Cross-namespace Resource Ownership</a></li><li class="d2"><a href="#4-scheduler-internals-scheduling-framework-preemption-scheduling-at-scale">4. Scheduler internals, scheduling framework, preemption, scheduling at scale</a></li><li class="d3"><a href="#deep-dive-into-the-latest-kubernetes-scheduler-features">★ Deep Dive Into the Latest Kubernetes Scheduler Features</a></li><li class="d3"><a href="#sig-scheduling-deep-dive">★ SIG-Scheduling Deep Dive</a></li><li class="d3"><a href="#kubernetes-scheduling-features-or-how-can-i-make-the-system-do-what-i-want">Kubernetes Scheduling Features or How Can I Make the System Do What I Want?</a></li><li class="d3"><a href="#second-pass_2">Second pass</a></li><li class="d2"><a href="#5-controllers-reconciliation-client-go-internals-informer-behaviour">5. Controllers, reconciliation, client-go internals, informer behaviour</a></li><li class="d3"><a href="#the-life-of-a-kubernetes-watch-event">★ The Life of a Kubernetes Watch Event</a></li><li class="d3"><a href="#client-go-the-good-the-bad-and-the-ugly">★ client-go: The Good, The Bad and The Ugly</a></li><li class="d3"><a href="#dont-write-controllers-like-charlie-dont-does-avoiding-common-kubernetes-controller-mistakes">★ Don’t Write Controllers Like Charlie Don’t Does: Avoiding Common Kubernetes Controller Mistakes</a></li><li class="d3"><a href="#second-pass_3">Second pass</a></li><li class="d2"><a href="#6-pod-networking-from-first-principles-kube-proxy-endpointslice-cni">6. Pod networking from first principles, kube-proxy, EndpointSlice, CNI</a></li><li class="d3"><a href="#container-networking-from-scratch">★ Container Networking From Scratch</a></li><li class="d3"><a href="#kubernetes-networking-intro-and-deep-dive">★ Kubernetes Networking Intro and Deep-Dive</a></li><li class="d3"><a href="#kubernetes-networking-how-to-write-a-cni-plugin-from-scratch">★ Kubernetes Networking: How to Write a CNI Plugin From Scratch</a></li><li class="d3"><a href="#scaling-kubernetes-networking-beyond-100k-endpoints">★ Scaling Kubernetes Networking Beyond 100k Endpoints</a></li><li class="d3"><a href="#second-pass_4">Second pass</a></li><li class="d2"><a href="#7-ebpf-and-the-cilium-datapath">7. eBPF and the Cilium datapath</a></li><li class="d3"><a href="#ebpf-and-kubernetes-little-helper-minions-for-scaling-microservices">★ eBPF and Kubernetes: Little Helper Minions for Scaling Microservices</a></li><li class="d3"><a href="#understanding-and-troubleshooting-the-ebpf-datapath-in-cilium">★ Understanding and Troubleshooting the eBPF Datapath in Cilium</a></li><li class="d3"><a href="#liberating-kubernetes-from-kube-proxy-and-iptables">★ Liberating Kubernetes From Kube-proxy and Iptables</a></li><li class="d2"><a href="#8-storage-and-csi-internals">8. Storage and CSI internals</a></li><li class="d3"><a href="#intro-deep-dive-kubernetes-storage-sig">★ Intro + Deep Dive: Kubernetes Storage SIG</a></li><li class="d3"><a href="#kubernetes-sig-storage-deep-dive">Kubernetes SIG Storage Deep Dive</a></li><li class="d3"><a href="#understanding-kubernetes-storage-getting-in-deep-by-writing-a-csi-driver-not-a-cncf-talk">Understanding Kubernetes Storage: Getting in Deep by Writing a CSI Driver — NOT a CNCF talk</a></li><li class="d2"><a href="#9-kubelet-eviction-cgroups-node-level-debugging">9. kubelet, eviction, cgroups, node-level debugging</a></li><li class="d3"><a href="#evicted-all-the-ways-kubernetes-kills-your-pods-and-how-to-avoid-them">★ Evicted! All the Ways Kubernetes Kills Your Pods (and How To Avoid Them)</a></li><li class="d3"><a href="#cgroupv2-is-coming-soon-to-a-cluster-near-you">★ Cgroupv2 Is Coming Soon To a Cluster Near You</a></li><li class="d3"><a href="#who-killed-my-pod-whodunit">★ Who Killed My Pod? #Whodunit</a></li><li class="d3"><a href="#resource-requests-and-limits-under-the-hood-the-journey-of-a-pod-spec">Resource Requests and Limits Under the Hood: The Journey of a Pod Spec</a></li><li class="d3"><a href="#second-pass_5">Second pass</a></li><li class="d2"><a href="#10-cluster-debugging-and-we-broke-production-postmortems">10. Cluster debugging and “we broke production” postmortems</a></li><li class="d3"><a href="#logs-told-us-it-was-dns-it-felt-like-dns-it-had-to-be-dns-it-wasnt-dns">★ Logs Told Us It Was DNS, It Felt Like DNS, It Had To Be DNS, It Wasn’t DNS</a></li><li class="d3"><a href="#how-the-oom-killer-deleted-my-namespace-and-other-kubernetes-tales">★ How the OOM-Killer Deleted My Namespace, and Other Kubernetes Tales</a></li><li class="d3"><a href="#10-ways-to-shoot-yourself-in-the-foot-with-kubernetes-9-will-surprise-you">★ 10 Ways to Shoot Yourself in the Foot with Kubernetes, #9 Will Surprise You</a></li><li class="d3"><a href="#kubernetes-failure-stories-and-how-to-crash-your-clusters">★ Kubernetes Failure Stories and How to Crash Your Clusters</a></li><li class="d3"><a href="#how-to-break-your-kubernetes-cluster-with-networking">★ How to Break your Kubernetes Cluster with Networking</a></li><li class="d3"><a href="#crashloopbackoff-pending-failedmount-and-friends-debugging-common-kubernetes-cluster-and-application-issues">★ CrashLoopBackoff, Pending, FailedMount and Friends: Debugging Common Kubernetes Cluster and Application Issues</a></li><li class="d3"><a href="#second-pass_6">Second pass</a></li><li class="d2"><a href="#11-service-mesh-internals-envoy-xds-istio-sidecar-vs-ambient">11. Service mesh internals — Envoy, xDS, Istio sidecar vs ambient</a></li><li class="d3"><a href="#envoy-internals-deep-dive">★ Envoy Internals Deep Dive</a></li><li class="d3"><a href="#life-of-a-packet-ambient-edition">★ Life of a Packet: Ambient Edition</a></li><li class="d3"><a href="#build-your-own-envoy-control-plane">Build Your Own Envoy Control Plane</a></li><li class="d3"><a href="#second-pass_7">Second pass</a></li><li class="d2"><a href="#12-security-cve-walkthroughs-container-escape-mechanics-attackdefence">12. Security — CVE walkthroughs, container escape mechanics, attack/defence</a></li><li class="d3"><a href="#crafty-requests-deep-dive-into-kubernetes-cve-2018-1002105">★ Crafty Requests: Deep Dive Into Kubernetes CVE-2018-1002105</a></li><li class="d3"><a href="#exploiting-a-slightly-peculiar-volume-configuration-with-sig-honk-runc-cve-2021-30465">★ Exploiting a Slightly Peculiar Volume Configuration with SIG-Honk (runc CVE-2021-30465)</a></li><li class="d3"><a href="#the-path-less-traveled-abusing-kubernetes-defaults">★ The Path Less Traveled: Abusing Kubernetes Defaults</a></li><li class="d3"><a href="#kubernetes-attack-and-defense-inception-style">Kubernetes Attack and Defense: Inception-Style</a></li><li class="d3"><a href="#second-pass_8">Second pass</a></li><li class="d2"><a href="#13-chaos-engineering-on-kubernetes">13. Chaos engineering on Kubernetes</a></li><li class="d3"><a href="#make-cloud-native-chaos-engineering-easier-deep-dive-into-chaos-mesh">Make Cloud Native Chaos Engineering Easier — Deep Dive into Chaos Mesh</a></li><li class="d3"><a href="#making-sense-of-chaos-implementing-chaos-engineering-in-a-fintech">Making Sense of Chaos: Implementing Chaos Engineering in a Fintech</a></li><li class="d3"><a href="#second-pass_9">Second pass</a></li><li class="d2"><a href="#appendix-a-the-core-24-in-suggested-viewing-order">Appendix A — the ★ CORE 24, in suggested viewing order</a></li><li class="d2"><a href="#appendix-b-counts-per-area">Appendix B — counts per area</a></li><li class="d2"><a href="#appendix-c-known-gaps-stated-rather-than-papered-over">Appendix C — known gaps, stated rather than papered over</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Research</b><a href="https://github.com/k3ii/k8s-academy/blob/main/research/kubecon-talks.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">KubeCon / CNCF deep technical talk corpus, per depth area</h1></div><div class="prose"><p>Resolves issue #4 (<code>k3ii/k8s-academy</code>). Research date: 2026-08-17.</p>
+<h2 id="scope-and-selection-rules-applied">Scope and selection rules applied<a class="hl" href="#scope-and-selection-rules-applied" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul>
+<li><strong>No keynotes.</strong> Every entry below is a breakout, maintainer-track, or end-user technical session. The one 9-minute lightning talk included is flagged as such.</li>
+<li><strong>Mechanism over release notes.</strong> Talks were preferred when the content is “how the thing works” rather than “what shipped in 1.2x”. Where a talk <em>is</em> release-note-shaped but has no better substitute, it is marked <strong>STALE-BUT-USEFUL</strong> with the specific rot named.</li>
+<li><strong>Fewer, better.</strong> 40 entries are marked <strong>★</strong> (core — earns its runtime unconditionally); of those, <strong>Appendix A names the 24 to watch first, in dependency order</strong>. That 24 is the curated set the ticket asked for. Everything unmarked is a labelled second pass, kept only because it closes a stated gap or is cheap (under 30 min) relative to what it teaches — not because it deserves equal billing.</li>
+<li><strong>Series handling.</strong> For recurring maintainer tracks (<code>Deep Dive: etcd</code>, <code>SIG API Machinery Deep Dive</code>, <code>SIG-Scheduling Deep Dive</code>, <code>SIG-Node Intro and Deep Dive</code>, <code>SIG Storage Deep Dive</code>) one <strong>best entry instalment</strong> is named and the series is noted, rather than listing every year.</li>
+</ul>
+<h2 id="verification-method-read-this-before-trusting-a-link">Verification method — read this before trusting a link<a class="hl" href="#verification-method-read-this-before-trusting-a-link" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every URL in this document was resolved with <code>yt-dlp</code> against the live YouTube API, which returns the <strong>exact video title, duration, channel, and upload date</strong>. A wrong or dead ID fails loudly (<code>Video unavailable</code>), so a link that appears here resolved and its title matched the talk claimed.</p>
+<ul>
+<li><strong>URLs verified: 73 / 73.</strong> Zero unverified, zero dead, zero guessed-from-memory. Titles below are reproduced verbatim as YouTube returns them (CNCF truncates long titles with <code>...</code> in the video title itself; the full session title is given where it differs).</li>
+<li>Candidate discovery was also done through <code>yt-dlp</code>’s YouTube search rather than from memory, so every candidate considered was a real video from the start. Several plausible-sounding titles recalled from memory failed to resolve and were dropped — this is exactly the failure mode the method is guarding against.</li>
+<li><strong>Durations</strong> are exact runtimes from the video metadata, not scheduled slot lengths.</li>
+<li><strong>Conference + year</strong> is derived from the CNCF channel upload date (CNCF publishes a conference’s videos in a tight window afterwards) and cross-checked against the “next flagship event” promo line in each video description. This is reliable to the event, but note CNCF <strong>rewrites old descriptions</strong>, so promo lines were only used as a corroborating signal, never as the primary one. Two attributions are explicitly hedged below (<code>DrtdrdwDpZE</code>, <code>bb0Op1G6XjQ</code>).</li>
+<li><strong>One entry is not a CNCF talk at all</strong> (USENIX Vault ‘20) and is flagged inline. It is included because the CNCF corpus has no equivalent.</li>
+</ul>
+<hr>
+<h2 id="1-etcd-internals-raft-watch-operational-failure-and-recovery">1. etcd internals, Raft, watch, operational failure and recovery<a class="hl" href="#1-etcd-internals-raft-watch-operational-failure-and-recovery" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="understanding-distributed-consensus-in-etcd-and-kubernetes">★ Understanding Distributed Consensus in etcd and Kubernetes<a class="hl" href="#understanding-distributed-consensus-in-etcd-and-kubernetes" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Laura Frank, CloudBees</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2018 (Copenhagen)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=n9VKAKwBj_0">https://www.youtube.com/watch?v=n9VKAKwBj_0</a> · <strong>37:00</strong></li>
+<li><strong>Why:</strong> The best first-principles Raft explanation in the corpus — leader election, log replication and quorum built up from the problem statement rather than from etcd’s API. Watch this <em>before</em> any etcd maintainer deep-dive.</li>
+<li><strong>Ages well.</strong> It is algorithm content; nothing in it has moved.</li>
+</ul>
+<h3 id="deep-dive-etcd">★ Deep Dive: etcd<a class="hl" href="#deep-dive-etcd" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Xiang Li (Alibaba — etcd co-creator) &#x26; Wenjia Zhang (Google)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2018 (Seattle)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=GJqO1TYzVDE">https://www.youtube.com/watch?v=GJqO1TYzVDE</a> · <strong>45:52</strong></li>
+<li><strong>Why:</strong> The best entry instalment of the long-running <code>Deep Dive: etcd</code> maintainer series — storage engine layout, MVCC revisions, watch, compaction and the operational consequences of each, from the person who wrote it.</li>
+<li><strong>Series note:</strong> the series runs most years. Later instalments (e.g. <code>Deep Dive: etcd — Jingyi Hu</code>, <a href="https://www.youtube.com/watch?v=DrtdrdwDpZE">https://www.youtube.com/watch?v=DrtdrdwDpZE</a> · 39:52, upload July 2019, <strong>most likely KubeCon China 2019 (Shanghai) — event attribution hedged</strong>) cover the same ground with different emphasis. Start here; only chase others for a specific subsystem.</li>
+<li><strong>Mildly stale:</strong> pre-3.5 specifics on defrag tooling and the <code>--experimental-*</code> flag surface. The MVCC/watch/compaction mechanics are unchanged.</li>
+</ul>
+<h3 id="debugging-etcd">★ Debugging etcd<a class="hl" href="#debugging-etcd" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Joe Betz &#x26; Jingyi Hu, Google</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2018 (Seattle)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=NVMZBBQ9hsM">https://www.youtube.com/watch?v=NVMZBBQ9hsM</a> · <strong>42:36</strong></li>
+<li><strong>Why:</strong> Highest-value etcd talk for the learner’s diagnosis goal — how to read etcd’s metrics and logs to distinguish disk-fsync stalls from network latency from leader-election churn, with the actual signals named. This is the talk that makes “etcd is slow” a falsifiable statement.</li>
+<li><strong>Ages well</strong> — the metric names and failure taxonomy are still current.</li>
+</ul>
+<h3 id="secrets-of-running-etcd">★ Secrets of Running Etcd<a class="hl" href="#secrets-of-running-etcd" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Marek Siarkowicz, Google (etcd maintainer)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2023 (Chicago)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=aJVMWcVZOPQ">https://www.youtube.com/watch?v=aJVMWcVZOPQ</a> · <strong>40:33</strong></li>
+<li><strong>Why:</strong> The modern operational counterpart to the 2018 deep dive: why etcd is latency-sensitive at the disk layer, how compaction and defrag interact with cluster size, and what actually breaks at scale. Directly applicable to running a single-node etcd on a cramped homelab and watching it degrade.</li>
+<li><strong>Ages well.</strong></li>
+</ul>
+<h3 id="lessons-learned-from-etcd-the-data-inconsistency-issues">★ Lessons Learned From Etcd the Data Inconsistency Issues<a class="hl" href="#lessons-learned-from-etcd-the-data-inconsistency-issues" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Marek Siarkowicz (Google) &#x26; Benjamin Wang (VMware) — both etcd maintainers</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2022 (Detroit)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=_nSJ_vozyqk">https://www.youtube.com/watch?v=_nSJ_vozyqk</a> · <strong>35:24</strong></li>
+<li><strong>Why:</strong> A maintainer-authored postmortem of a real correctness bug that shipped — how a distributed-consensus datastore can lose linearizability without anyone noticing, and what testing did not catch it. This is the rare talk that teaches distrust of your own storage layer.</li>
+<li><strong>Ages well</strong> (it is history). <strong>Follow-up instalment:</strong> <code>On the Hunt for Etcd Data Inconsistencies</code> — Marek Siarkowicz, KubeCon EU 2023 — <a href="https://www.youtube.com/watch?v=IIMs0EjQZHg">https://www.youtube.com/watch?v=IIMs0EjQZHg</a> · <strong>42:08</strong> — the payoff talk: the model-based/deterministic robustness testing framework built in response. Watch the 2022 talk first.</li>
+</ul>
+<h3 id="second-pass">Second pass<a class="hl" href="#second-pass" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>Dr etcd; or; How I Learned to Stop Worrying and Love the Datastore</code> — Nick Young, VMware — KubeCon NA 2019 — <a href="https://www.youtube.com/watch?v=CE9uwBoSk-8">https://www.youtube.com/watch?v=CE9uwBoSk-8</a> · <strong>18:39</strong>. Cheap orientation talk; good as a warm-up before the Frank talk if etcd feels abstract.</li>
+<li><code>Forging a Stronger Bond Between Etcd and Kubernetes</code> — Siarkowicz, Wenjia Zhang, James Blair — KubeCon NA 2023 — <a href="https://www.youtube.com/watch?v=6JYgBJAjpNQ">https://www.youtube.com/watch?v=6JYgBJAjpNQ</a> · <strong>36:28</strong>. On the apiserver↔etcd contract; useful <em>after</em> the API server area below.</li>
+</ul>
+<p><strong>Honest gap:</strong> there is no strong, standalone “we lost quorum in production and here is the recovery” war story in the CNCF corpus with a verifiable recording. The closest real-incident content is inside <code>Lessons Learned</code> and <code>Secrets of Running Etcd</code>. Disaster-recovery drilling will have to be a lab, not a talk.</p>
+<hr>
+<h2 id="2-api-server-internals-admission-control-api-priority-and-fairness">2. API server internals, admission control, API Priority and Fairness<a class="hl" href="#2-api-server-internals-admission-control-api-priority-and-fairness" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="the-life-or-death-of-a-kubernetes-api-request-2025-edition">★ The Life (or Death) of a Kubernetes API Request, 2025 Edition<a class="hl" href="#the-life-or-death-of-a-kubernetes-api-request-2025-edition" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Abu Kashem &#x26; Stefan Schimanski (SIG API Machinery)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2025 (London)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=Hc0jj-654lA">https://www.youtube.com/watch?v=Hc0jj-654lA</a> · <strong>30:49</strong></li>
+<li><strong>Why:</strong> <strong>The single best entry point to the whole control plane.</strong> Traces one request end to end — authn, authz, APF queueing, admission chain, storage encode, etcd write, watch fan-out — with the modern APF and CEL stages in place. This is the spine every other apiserver talk hangs off.</li>
+<li><strong>Ages well</strong>, and is recent enough to be the current picture.</li>
+</ul>
+<h3 id="life-of-a-kubernetes-api-request">★ Life of a Kubernetes API Request<a class="hl" href="#life-of-a-kubernetes-api-request" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Daniel Smith, Google (SIG API Machinery lead)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2016 (Seattle)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=ryeINNfVOi8">https://www.youtube.com/watch?v=ryeINNfVOi8</a> · <strong>44:07</strong></li>
+<li><strong>Why:</strong> The original. Slower and more patient than the 2025 edition, and better on <em>why</em> the API machinery is shaped this way — declarative intent, resource versions, optimistic concurrency, watch semantics.</li>
+<li><strong>STALE-BUT-USEFUL:</strong> predates APF entirely, predates CRDs reaching v1, predates ValidatingAdmissionPolicy/CEL, and its admission discussion assumes compiled-in admission plugins rather than webhooks. Watch it for the model, not the pipeline stages. If time is short, watch the 2025 edition instead and come back to this only if the <em>why</em> is still murky.</li>
+</ul>
+<h3 id="operating-kube-apiserver-without-hiccups">★ Operating kube-apiserver Without Hiccups<a class="hl" href="#operating-kube-apiserver-without-hiccups" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Stefan Schimanski &#x26; David Eads, Red Hat</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2019 (Barcelona)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=pED17NXiexw">https://www.youtube.com/watch?v=pED17NXiexw</a> · <strong>25:56</strong></li>
+<li><strong>Why:</strong> Graceful termination, readiness semantics, and what actually happens to in-flight requests and watches during an apiserver rollout. Almost nothing else covers the apiserver <em>lifecycle</em>, and it is exactly the knowledge needed to upgrade a control plane without dropping traffic.</li>
+<li><strong>Ages well;</strong> some self-hosting details are dated to the OpenShift context of the time.</li>
+</ul>
+<h3 id="the-cluster-killer-bug-learning-api-priority-and-fairness-the-hard-way">★ The Cluster Killer Bug: Learning API Priority and Fairness the Hard Way<a class="hl" href="#the-cluster-killer-bug-learning-api-priority-and-fairness-the-hard-way" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Eddie Zaneski, Independent</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2023 (Chicago)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=4mYUyAeyr-U">https://www.youtube.com/watch?v=4mYUyAeyr-U</a> · <strong>34:59</strong></li>
+<li><strong>Why:</strong> APF taught through a real outage — how a well-behaved-looking client saturated a priority level and took the control plane down, and how it was diagnosed from the APF metrics. Pair it with the mechanism talk below and the APF metrics stop being noise.</li>
+<li><strong>Ages well.</strong></li>
+</ul>
+<h3 id="api-priority-and-fairness-kube-apiserver-flow-control-protection">API Priority and Fairness: Kube-APIServer Flow-control Protection<a class="hl" href="#api-priority-and-fairness-kube-apiserver-flow-control-protection" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Min Jin, Ant Group (SIG API Machinery)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2020 (virtual)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=Tps4eAjuCr8">https://www.youtube.com/watch?v=Tps4eAjuCr8</a> · <strong>29:46</strong></li>
+<li><strong>Why:</strong> The design talk for APF from a designer: priority levels, FlowSchemas, seat accounting, and why the apiserver previously had no defence against one bad client.</li>
+<li><strong>STALE-BUT-USEFUL:</strong> predates APF’s GA (1.29). API group versions shown (<code>flowcontrol.apiserver.k8s.io/v1beta1</code>) and some defaults have changed; the concurrency-sharing model has not.</li>
+</ul>
+<h3 id="webhook-fatigue-youre-not-alone-introducing-the-cel-expression-language-features">★ Webhook Fatigue? You’re Not Alone: Introducing the CEL Expression Language Features…<a class="hl" href="#webhook-fatigue-youre-not-alone-introducing-the-cel-expression-language-features" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Joe Betz, Google (SIG API Machinery tech lead)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2022 (Detroit)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=gJWMvsC7Mzo">https://www.youtube.com/watch?v=gJWMvsC7Mzo</a> · <strong>35:15</strong></li>
+<li><strong>Why:</strong> Explains admission by explaining what is <em>wrong</em> with webhook admission — latency in the request path, availability coupling, failure-policy tradeoffs — and why CEL-in-apiserver was the answer. The best available “how admission control actually costs you” talk.</li>
+<li><strong>STALE-BUT-USEFUL:</strong> this is the prequel to ValidatingAdmissionPolicy, which went GA in 1.30. The motivation and CEL mechanics are current; the feature status and API shape are not. Pair with the CEL talk below.</li>
+</ul>
+<h3 id="second-pass_1">Second pass<a class="hl" href="#second-pass_1" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>A Field Guide To Integrating CEL in the Kubernetes Codebase</code> — Sreeram Venkitesh &#x26; Priyanka Saggu — KubeCon EU 2025 — <a href="https://www.youtube.com/watch?v=ODI3KwDLKas">https://www.youtube.com/watch?v=ODI3KwDLKas</a> · <strong>33:24</strong>. Unusually good fit for the “read the source” strand: it walks the actual <code>k/k</code> CEL integration points rather than the user-facing API.</li>
+<li><code>SIG API Machinery Deep Dive</code> — Abu Kashem, Stefan Schimanski, Joe Betz, Federico Bongiovanni — KubeCon NA 2021 — <a href="https://www.youtube.com/watch?v=oiC2w1PVjrQ">https://www.youtube.com/watch?v=oiC2w1PVjrQ</a> · <strong>29:37</strong>. The instalment with the APF and CEL authors in the room.</li>
+</ul>
+<hr>
+<h2 id="3-crds-aggregation-operator-patterns-and-anti-patterns">3. CRDs, aggregation, operator patterns and anti-patterns<a class="hl" href="#3-crds-aggregation-operator-patterns-and-anti-patterns" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="extending-the-kubernetes-api-what-the-docs-dont-tell-you">★ Extending the Kubernetes API: What the Docs Don’t Tell You<a class="hl" href="#extending-the-kubernetes-api-what-the-docs-dont-tell-you" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> James Munnelly, Jetstack</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2017 (Austin)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=PYLFZVv68lM">https://www.youtube.com/watch?v=PYLFZVv68lM</a> · <strong>33:46</strong></li>
+<li><strong>Why:</strong> Still the clearest treatment of the actual decision — CRD vs aggregated API server — and what each gives up (validation, subresources, storage control, versioning/conversion). Most later talks assume the CRD answer without arguing for it.</li>
+<li><strong>STALE-BUT-USEFUL:</strong> from the CRD-beta era. Structural schemas, CRD conversion webhooks, <code>x-kubernetes-validations</code> (CEL) and server-side apply all postdate it, and several of its “CRDs can’t do this” caveats have since been fixed. The tradeoff <em>axes</em> are still the right ones.</li>
+</ul>
+<h3 id="deep-dive-into-api-machinery">★ Deep Dive Into API Machinery<a class="hl" href="#deep-dive-into-api-machinery" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Antoine Pelisse (Google) &#x26; Stefan Schimanski (Red Hat)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2019 (San Diego)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=qTm-g3vtVOE">https://www.youtube.com/watch?v=qTm-g3vtVOE</a> · <strong>27:36</strong></li>
+<li><strong>Why:</strong> Best entry instalment of the <code>SIG API Machinery Deep Dive</code> series: group/version/kind machinery, the scheme and conversion, and how extension points hang off it. Short, dense, and the vocabulary it installs makes <code>k/k</code> navigable.</li>
+<li><strong>Series note:</strong> the series runs most KubeCons; do not watch them all. This one, then the 2021 instalment above if you want APF/CEL author commentary.</li>
+</ul>
+<h3 id="a-vision-for-api-machinery-coming-to-terms-with-the-platform-we-built">★ A Vision For API Machinery: Coming to Terms with the Platform We Built<a class="hl" href="#a-vision-for-api-machinery-coming-to-terms-with-the-platform-we-built" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Daniel Smith, Google</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2018 (Seattle)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=u6weI_3WVTM">https://www.youtube.com/watch?v=u6weI_3WVTM</a> · <strong>40:38</strong></li>
+<li><strong>Why:</strong> A design-philosophy talk from the person who owns the API machinery — what Kubernetes’ API is <em>for</em>, where the abstractions leak, and which extension mechanisms are load-bearing vs accidental. This is the talk that makes operator design decisions feel principled instead of cargo-culted.</li>
+<li><strong>Ages well</strong> — it is almost entirely about invariants.</li>
+</ul>
+<h3 id="implementing-anti-patterns-kubernetes-cross-namespace-resource-ownership">Implementing Anti-patterns: Kubernetes Cross-namespace Resource Ownership<a class="hl" href="#implementing-anti-patterns-kubernetes-cross-namespace-resource-ownership" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Tom Coufal, Red Hat</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2022 (Valencia)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=iWz5AAbbT-c">https://www.youtube.com/watch?v=iWz5AAbbT-c</a> · <strong>33:17</strong></li>
+<li><strong>Why:</strong> A concrete operator anti-pattern taken seriously: owner references don’t cross namespaces, garbage collection therefore does the wrong thing, and the workarounds all cost something. Better than generic “operator best practices” talks because it has one real failure mode and follows it down.</li>
+<li><strong>Ages well.</strong></li>
+</ul>
+<p><strong>Honest gap:</strong> the CNCF corpus has no great <em>general</em> “operator anti-patterns” talk — the genre is dominated by SDK/framework pitches. The controller-mistakes talk in area 5 (<code>Charlie Don't Does</code>) is the better substitute.</p>
+<hr>
+<h2 id="4-scheduler-internals-scheduling-framework-preemption-scheduling-at-scale">4. Scheduler internals, scheduling framework, preemption, scheduling at scale<a class="hl" href="#4-scheduler-internals-scheduling-framework-preemption-scheduling-at-scale" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="deep-dive-into-the-latest-kubernetes-scheduler-features">★ Deep Dive Into the Latest Kubernetes Scheduler Features<a class="hl" href="#deep-dive-into-the-latest-kubernetes-scheduler-features" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Abdullah Gharaibeh, Google (SIG Scheduling)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2019 (San Diego)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=eDkE4WNWKUc">https://www.youtube.com/watch?v=eDkE4WNWKUc</a> · <strong>41:37</strong></li>
+<li><strong>Why:</strong> The best available walk through the <strong>scheduling framework</strong> — the extension-point sequence (filter/score/reserve/permit/bind), how preemption picks victims and why it can fail to make room, and pod priority’s interaction with the scheduling queue. Despite the release-notes title, most of the runtime is mechanism.</li>
+<li><strong>Mildly stale:</strong> framework plugin names and some feature gates have moved on; the extension-point model and preemption algorithm are unchanged.</li>
+</ul>
+<h3 id="sig-scheduling-deep-dive">★ SIG-Scheduling Deep Dive<a class="hl" href="#sig-scheduling-deep-dive" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Wei Huang (Apple), Qingcan Wang (Alibaba), Kante Yin, Kensei Nakada</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2022 (Detroit)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=1GpTE9L9oBM">https://www.youtube.com/watch?v=1GpTE9L9oBM</a> · <strong>38:43</strong></li>
+<li><strong>Why:</strong> Best entry instalment of the SIG Scheduling maintainer track — the scheduling queue’s actual behaviour (backoff, unschedulable pods, requeueing hints) which is exactly where mental models of the scheduler usually break.</li>
+<li><strong>Series note:</strong> later instalments are increasingly about workload/AI scheduling (Kueue, gang scheduling) rather than core internals; watch this one for internals and only chase newer ones if batch/GPU scheduling becomes relevant.</li>
+</ul>
+<h3 id="kubernetes-scheduling-features-or-how-can-i-make-the-system-do-what-i-want">Kubernetes Scheduling Features or How Can I Make the System Do What I Want?<a class="hl" href="#kubernetes-scheduling-features-or-how-can-i-make-the-system-do-what-i-want" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Marek Grabowski, Google</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2017 (Berlin)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=bbPcb2JuJPw">https://www.youtube.com/watch?v=bbPcb2JuJPw</a> · <strong>34:07</strong></li>
+<li><strong>Why:</strong> Pre-framework, so it explains predicates/priorities as raw functions over node lists — which is <em>conceptually clarifying</em> precisely because it lacks the plugin abstraction.</li>
+<li><strong>STALE-BUT-USEFUL:</strong> the predicate/priority API it describes was replaced by the scheduling framework in 1.19, and node affinity syntax shown is dated. Value is entirely conceptual; skip if short on time.</li>
+</ul>
+<h3 id="second-pass_2">Second pass<a class="hl" href="#second-pass_2" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>Enhancing the Kubernetes Scheduler for Diverse Workloads in Large Clusters</code> — Yuan Chen &#x26; Yan Xu — <a href="https://www.youtube.com/watch?v=0O_06RNEiL4">https://www.youtube.com/watch?v=0O_06RNEiL4</a> · <strong>29:34</strong>. Scheduling-at-scale throughput characteristics.</li>
+<li><code>A Tale of Two Plugins: Safely Extending the Kubernetes Scheduler with WebAssembly</code> — Kensei Nakada — <a href="https://www.youtube.com/watch?v=TfS2ONQGlC4">https://www.youtube.com/watch?v=TfS2ONQGlC4</a> · <strong>32:19</strong>. Teaches the framework’s plugin contract from the outside in.</li>
+</ul>
+<hr>
+<h2 id="5-controllers-reconciliation-client-go-internals-informer-behaviour">5. Controllers, reconciliation, client-go internals, informer behaviour<a class="hl" href="#5-controllers-reconciliation-client-go-internals-informer-behaviour" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="the-life-of-a-kubernetes-watch-event">★ The Life of a Kubernetes Watch Event<a class="hl" href="#the-life-of-a-kubernetes-watch-event" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Wenjia Zhang &#x26; Haowei Cai, Google</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2018 (Seattle)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=PLSDvFjR9HY">https://www.youtube.com/watch?v=PLSDvFjR9HY</a> · <strong>33:00</strong></li>
+<li><strong>Why:</strong> <strong>The most load-bearing talk in this entire document for anyone writing a controller.</strong> Follows a single change from the etcd watch, through the apiserver watch cache, over the wire, into the client-go reflector, DeltaFIFO, indexer and workqueue. Explains resource versions, relist-on-<code>410 Gone</code>, and why informers are eventually consistent — i.e. why level-triggered reconciliation is not a style preference.</li>
+<li><strong>Ages well.</strong> Watch-cache internals have been optimised since (consistent reads from cache, watch bookmarks, streaming list) but the pipeline stages are the same.</li>
+</ul>
+<h3 id="client-go-the-good-the-bad-and-the-ugly">★ client-go: The Good, The Bad and The Ugly<a class="hl" href="#client-go-the-good-the-bad-and-the-ugly" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Lili Cosic, Kinvolk</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2017 (Austin)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=Q88kI8X5R48">https://www.youtube.com/watch?v=Q88kI8X5R48</a> · <strong>24:16</strong></li>
+<li><strong>Why:</strong> Short, honest tour of client-go’s moving parts and their sharp edges — informer/lister/workqueue wiring, rate limiting, and the ergonomics that trip people up. The best 24 minutes available on the library itself.</li>
+<li><strong>Mildly stale:</strong> generated-client and codegen ergonomics have changed; <code>controller-runtime</code> now hides much of this. Still the right talk if you are wiring a reconcile loop <em>by hand</em> — which is exactly the plan: <a href="https://github.com/k3ii/k8s-academy/issues/9">#9</a> settled that the first operator is hand-wired <code>client-go</code>, with <code>kubebuilder</code> deliberately held back until afterwards. The “sharp edges” in this talk are the ones you will hit.</li>
+</ul>
+<h3 id="dont-write-controllers-like-charlie-dont-does-avoiding-common-kubernetes-controller-mistakes">★ Don’t Write Controllers Like Charlie Don’t Does: Avoiding Common Kubernetes Controller Mistakes<a class="hl" href="#dont-write-controllers-like-charlie-dont-does-avoiding-common-kubernetes-controller-mistakes" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Nick Young, Isovalent at Cisco</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2025 (London)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=tnSraS9JqZ8">https://www.youtube.com/watch?v=tnSraS9JqZ8</a> · <strong>31:38</strong></li>
+<li><strong>Why:</strong> The current, opinionated catalogue of controller bugs — status vs spec confusion, non-idempotent reconciles, hot loops, requeue misuse, cross-resource ordering assumptions. Recent enough to reflect modern practice and specific enough to act on.</li>
+<li><strong>Ages well.</strong></li>
+</ul>
+<h3 id="second-pass_3">Second pass<a class="hl" href="#second-pass_3" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>Writing Kube Controllers for Everyone</code> — Maciej Szulik, Red Hat — KubeCon EU 2018 — <a href="https://www.youtube.com/watch?v=AUNPLQVxvmw">https://www.youtube.com/watch?v=AUNPLQVxvmw</a> · <strong>37:23</strong>. Labelled beginner, but a genuinely careful build-up of the reconcile loop from a <code>k/k</code> controller maintainer. Good scaffold <em>before</em> the client-go talk.</li>
+<li><code>Controllers at Chaos</code> — Kesavan Subramanian &#x26; Gaurav Gupta, SAP — <a href="https://www.youtube.com/watch?v=kQT82Qx97L4">https://www.youtube.com/watch?v=kQT82Qx97L4</a> · <strong>31:37</strong>. Controller behaviour under injected failure; doubles as chaos content (area 13).</li>
+</ul>
+<hr>
+<h2 id="6-pod-networking-from-first-principles-kube-proxy-endpointslice-cni">6. Pod networking from first principles, kube-proxy, EndpointSlice, CNI<a class="hl" href="#6-pod-networking-from-first-principles-kube-proxy-endpointslice-cni" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="container-networking-from-scratch">★ Container Networking From Scratch<a class="hl" href="#container-networking-from-scratch" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Kristen Jacobs, Oracle</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2018 (Seattle)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=6v_BDHIgOY8">https://www.youtube.com/watch?v=6v_BDHIgOY8</a> · <strong>34:44</strong></li>
+<li><strong>Why:</strong> <strong>The Phase-0 networking talk.</strong> Builds container networking live from <code>ip netns</code>, veth pairs, bridges and routes — no Kubernetes, no CNI, no abstraction. Everything in Kubernetes networking becomes derivable afterwards. Directly reproducible on a single Debian VM, which matters given the RAM ceiling.</li>
+<li><strong>Ages well.</strong> Linux primitives don’t move.</li>
+</ul>
+<h3 id="kubernetes-networking-intro-and-deep-dive">★ Kubernetes Networking Intro and Deep-Dive<a class="hl" href="#kubernetes-networking-intro-and-deep-dive" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Bowei Du &#x26; Tim Hockin, Google (SIG Network)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2020 (virtual)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=tq9ng_Nz9j8">https://www.youtube.com/watch?v=tq9ng_Nz9j8</a> · <strong>1:19:50</strong></li>
+<li><strong>Why:</strong> The long-form canonical treatment from the people who designed the Service abstraction — Service/Endpoint/EndpointSlice data model, kube-proxy’s iptables and IPVS modes, and the explicit design constraints that produced them. The 80 minutes are earned; it replaces three shorter talks.</li>
+<li><strong>Mildly stale:</strong> predates the nftables kube-proxy backend and Gateway API’s maturity. The Service data model and kube-proxy iptables mechanics are unchanged.</li>
+</ul>
+<h3 id="kubernetes-networking-how-to-write-a-cni-plugin-from-scratch">★ Kubernetes Networking: How to Write a CNI Plugin From Scratch<a class="hl" href="#kubernetes-networking-how-to-write-a-cni-plugin-from-scratch" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Eran Yanay, Twistlock</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2019 (Barcelona)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=zmYxdtFzK6s">https://www.youtube.com/watch?v=zmYxdtFzK6s</a> · <strong>33:14</strong></li>
+<li><strong>Why:</strong> Demystifies CNI by revealing it as a spec for an executable that receives JSON on stdin and wires a netns. Pairs perfectly with the Jacobs talk and is a build-it-yourself lab in talk form.</li>
+<li><strong>Ages well</strong> (CNI spec is stable); does not cover CNI 1.0/1.1 additions or dynamic device plugins.</li>
+</ul>
+<h3 id="scaling-kubernetes-networking-beyond-100k-endpoints">★ Scaling Kubernetes Networking Beyond 100k Endpoints<a class="hl" href="#scaling-kubernetes-networking-beyond-100k-endpoints" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Rob Scott &#x26; Minhan Xia, Google</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2020 (virtual)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=a6SfbeM06Qo">https://www.youtube.com/watch?v=a6SfbeM06Qo</a> · <strong>38:30</strong></li>
+<li><strong>Why:</strong> The EndpointSlice origin story — why one <code>Endpoints</code> object per Service melts the apiserver and every kube-proxy at scale (O(n) watch fan-out on every pod churn). Explains a Kubernetes API design decision by the load it was fixing, which is the most transferable kind of lesson here.</li>
+<li><strong>Ages well.</strong></li>
+</ul>
+<h3 id="second-pass_4">Second pass<a class="hl" href="#second-pass_4" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>Deep Dive: CNI</code> — Bryan Boreham (Weaveworks) &#x26; Dan Williams (Red Hat) — KubeCon NA 2019 — <a href="https://www.youtube.com/watch?v=zChkx-AB5Xc">https://www.youtube.com/watch?v=zChkx-AB5Xc</a> · <strong>39:05</strong>. Maintainer view of the spec, chaining, and IPAM.</li>
+<li><code>Life of a Packet [I]</code> — Michael Rubin, Google — KubeCon EU 2017 — <a href="https://www.youtube.com/watch?v=0Omvgd7Hg1I">https://www.youtube.com/watch?v=0Omvgd7Hg1I</a> · <strong>34:19</strong>. The original packet-walk talk; heavily overlapped by the Hockin deep dive now, but a good 34-minute alternative if 80 minutes is too much.</li>
+<li><code>Understand and Troubleshoot the "Magic" of Kubernetes Networking</code> — Minhan Xia &#x26; Rohit Ramkumar — KubeCon EU 2018 — <a href="https://www.youtube.com/watch?v=knIJEzTd3kc">https://www.youtube.com/watch?v=knIJEzTd3kc</a> · <strong>31:57</strong>.</li>
+</ul>
+<p><strong>Note on kube-proxy nftables:</strong> there is no verified deep-dive recording in this corpus for the nftables backend (KEP-3866). Treat that as reading (the KEP) rather than a talk.</p>
+<hr>
+<h2 id="7-ebpf-and-the-cilium-datapath">7. eBPF and the Cilium datapath<a class="hl" href="#7-ebpf-and-the-cilium-datapath" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="ebpf-and-kubernetes-little-helper-minions-for-scaling-microservices">★ eBPF and Kubernetes: Little Helper Minions for Scaling Microservices<a class="hl" href="#ebpf-and-kubernetes-little-helper-minions-for-scaling-microservices" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Daniel Borkmann, Cilium/Isovalent (eBPF and Linux networking maintainer)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2020 (virtual)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=99jUcLt3rSk">https://www.youtube.com/watch?v=99jUcLt3rSk</a> · <strong>39:28</strong></li>
+<li><strong>Why:</strong> <strong>The reference eBPF talk</strong>, from a kernel-side maintainer. Verifier, maps, program types, and the tc/XDP hook points — then how Cilium uses them to replace iptables-based service handling. Kernel-level enough that it explains <em>why</em> eBPF is fast rather than asserting it.</li>
+<li><strong>Ages well.</strong> Kernel features have been added since; nothing shown is wrong.</li>
+</ul>
+<h3 id="understanding-and-troubleshooting-the-ebpf-datapath-in-cilium">★ Understanding and Troubleshooting the eBPF Datapath in Cilium<a class="hl" href="#understanding-and-troubleshooting-the-ebpf-datapath-in-cilium" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Nathan Sweet, DigitalOcean</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2019 (San Diego)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=Kmm8Hl57WDU">https://www.youtube.com/watch?v=Kmm8Hl57WDU</a> · <strong>38:07</strong></li>
+<li><strong>Why:</strong> An <em>operator’s</em> eBPF talk — how to inspect loaded programs and maps, follow a packet through Cilium’s datapath, and localise a fault. Rare and valuable: almost all eBPF talks sell the technology; this one debugs it.</li>
+<li><strong>Mildly stale:</strong> Cilium’s CLI/tooling and datapath structure have evolved considerably (kube-proxy replacement modes, ambient/Envoy integration). The debugging <em>method</em> transfers.</li>
+</ul>
+<h3 id="liberating-kubernetes-from-kube-proxy-and-iptables">★ Liberating Kubernetes From Kube-proxy and Iptables<a class="hl" href="#liberating-kubernetes-from-kube-proxy-and-iptables" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Martynas Pumputis, Cilium</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2019 (San Diego)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=bIRwSIwNHC0">https://www.youtube.com/watch?v=bIRwSIwNHC0</a> · <strong>35:07</strong></li>
+<li><strong>Why:</strong> The clearest side-by-side of the two datapaths: what iptables/conntrack actually does per packet for a Service, what the eBPF replacement does instead, and where each costs. Best watched immediately after the Hockin kube-proxy material for contrast.</li>
+<li><strong>Mildly stale</strong> on Cilium feature status; the comparison is intact.</li>
+</ul>
+<hr>
+<h2 id="8-storage-and-csi-internals">8. Storage and CSI internals<a class="hl" href="#8-storage-and-csi-internals" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="intro-deep-dive-kubernetes-storage-sig">★ Intro + Deep Dive: Kubernetes Storage SIG<a class="hl" href="#intro-deep-dive-kubernetes-storage-sig" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Saad Ali, Google (SIG Storage lead, CSI co-author)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2019 (Barcelona)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=PcMairR7-4U">https://www.youtube.com/watch?v=PcMairR7-4U</a> · <strong>1:16:01</strong></li>
+<li><strong>Why:</strong> Best entry instalment of the SIG Storage series and the most complete account of the volume lifecycle — provision, attach, mount, the attach/detach controller vs kubelet’s volume manager split, and where each step can wedge. The attach/detach boundary is the origin of most real storage incidents.</li>
+<li><strong>Mildly stale:</strong> in-tree-to-CSI migration was in progress then and is now complete; ephemeral volumes, capacity tracking and volume health postdate it.</li>
+</ul>
+<h3 id="kubernetes-sig-storage-deep-dive">Kubernetes SIG Storage Deep Dive<a class="hl" href="#kubernetes-sig-storage-deep-dive" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Xing Yang (VMware) &#x26; Mauricio Poppe (Google)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2022 (Detroit)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=_XXn3-yDZA0">https://www.youtube.com/watch?v=_XXn3-yDZA0</a> · <strong>32:18</strong></li>
+<li><strong>Why:</strong> The modern update — post-migration CSI landscape, snapshots, capacity-aware provisioning. Watch after the Saad Ali deep dive to patch the staleness rather than instead of it.</li>
+</ul>
+<h3 id="understanding-kubernetes-storage-getting-in-deep-by-writing-a-csi-driver-not-a-cncf-talk">Understanding Kubernetes Storage: Getting in Deep by Writing a CSI Driver — <strong>NOT a CNCF talk</strong><a class="hl" href="#understanding-kubernetes-storage-getting-in-deep-by-writing-a-csi-driver-not-a-cncf-talk" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Conference:</strong> USENIX Vault ‘20 (February 2020)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=drbKyJgC-sU">https://www.youtube.com/watch?v=drbKyJgC-sU</a> · <strong>31:31</strong></li>
+<li><strong>Why:</strong> Included deliberately despite being out of the requested corpus: it is the only verified recording that treats CSI as <em>an interface you implement</em> — the gRPC services, the sidecar containers and what each one actually does. Nothing in the CNCF catalogue matches it for the build-it-yourself strand.</li>
+<li><strong>Flagged:</strong> non-CNCF source; speaker attribution not carried in the video title.</li>
+</ul>
+<p><strong>Honest gap:</strong> storage is the weakest area in the CNCF corpus for deep internals. There is no verified “stuck volume / multi-attach incident” postmortem talk. Storage debugging will need to be lab-driven.</p>
+<hr>
+<h2 id="9-kubelet-eviction-cgroups-node-level-debugging">9. kubelet, eviction, cgroups, node-level debugging<a class="hl" href="#9-kubelet-eviction-cgroups-node-level-debugging" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="evicted-all-the-ways-kubernetes-kills-your-pods-and-how-to-avoid-them">★ Evicted! All the Ways Kubernetes Kills Your Pods (and How To Avoid Them)<a class="hl" href="#evicted-all-the-ways-kubernetes-kills-your-pods-and-how-to-avoid-them" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Ahmet Alp Balkan, LinkedIn</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2025 (Atlanta)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=jVwXcuNEDYE">https://www.youtube.com/watch?v=jVwXcuNEDYE</a> · <strong>28:11</strong></li>
+<li><strong>Why:</strong> <strong>The definitive taxonomy of pod death</strong> — kubelet node-pressure eviction vs the eviction API vs preemption vs OOMKill vs graceful node shutdown vs taint-based eviction — and which component to blame for each. Recent (Nov 2025), so it reflects the current eviction surface. Directly relevant to a resource-starved homelab where pods will die constantly.</li>
+<li><strong>Ages well</strong> and is current.</li>
+</ul>
+<h3 id="cgroupv2-is-coming-soon-to-a-cluster-near-you">★ Cgroupv2 Is Coming Soon To a Cluster Near You<a class="hl" href="#cgroupv2-is-coming-soon-to-a-cluster-near-you" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> David Porter (Google) &#x26; Mrunal Patel (Red Hat) — SIG Node</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2022 (Detroit)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=sgyFCp1CRhA">https://www.youtube.com/watch?v=sgyFCp1CRhA</a> · <strong>45:44</strong></li>
+<li><strong>Why:</strong> The cgroup v1→v2 mechanics from the maintainers who did the kubelet work: the unified hierarchy, <code>memory.high</code>/<code>memory.max</code> vs v1’s limits, PSI pressure metrics, and how the kubelet maps pod QoS onto cgroup trees. This is the talk that makes <code>/sys/fs/cgroup</code> readable.</li>
+<li><strong>Mildly stale on framing only</strong> (“coming soon” — cgroup v2 is now the default on Debian 13 and required by recent Kubernetes). The mechanics are exactly right.</li>
+</ul>
+<h3 id="who-killed-my-pod-whodunit">★ Who Killed My Pod? #Whodunit<a class="hl" href="#who-killed-my-pod-whodunit" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Suneeta Mall, Nearmap</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2021 (Los Angeles)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=eH4x5PGgDoM">https://www.youtube.com/watch?v=eH4x5PGgDoM</a> · <strong>31:54</strong></li>
+<li><strong>Why:</strong> A node-level forensic method: given a dead pod, work backwards through kubelet logs, container runtime state, exit codes, kernel OOM messages and cgroup accounting to name the killer. Explicitly a diagnosis-from-first-principles talk.</li>
+<li><strong>Ages well.</strong></li>
+</ul>
+<h3 id="resource-requests-and-limits-under-the-hood-the-journey-of-a-pod-spec">Resource Requests and Limits Under the Hood: The Journey of a Pod Spec<a class="hl" href="#resource-requests-and-limits-under-the-hood-the-journey-of-a-pod-spec" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Kohei Ota &#x26; Kaslin Fields</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2021 (virtual)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=WB3_sV_EQrQ">https://www.youtube.com/watch?v=WB3_sV_EQrQ</a> · <strong>24:19</strong></li>
+<li><strong>Why:</strong> Traces <code>requests</code>/<code>limits</code> from YAML to scheduler arithmetic to CRI to cgroup values — including CPU shares vs quota, i.e. the actual source of CPU throttling confusion. Cheap at 24 minutes.</li>
+<li><strong>Mildly stale:</strong> cgroup v1 units; no in-place pod resize.</li>
+</ul>
+<h3 id="second-pass_5">Second pass<a class="hl" href="#second-pass_5" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>SIG-Node: Intro and Deep Dive</code> — Sergey Kanzhelev &#x26; Dawn Chen (Google), Mrunal Patel (Red Hat) — <strong>KubeCon NA 2024 (Salt Lake City) — attribution inferred from a Jan 2025 upload; hedged</strong> — <a href="https://www.youtube.com/watch?v=bb0Op1G6XjQ">https://www.youtube.com/watch?v=bb0Op1G6XjQ</a> · <strong>56:58</strong>. Best recent entry to the SIG Node maintainer series: kubelet responsibilities, CRI boundary, pod lifecycle ownership.</li>
+</ul>
+<hr>
+<h2 id="10-cluster-debugging-and-we-broke-production-postmortems">10. Cluster debugging and “we broke production” postmortems<a class="hl" href="#10-cluster-debugging-and-we-broke-production-postmortems" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><em>Weighted most generously per the ticket. These are the talks that model the diagnostic reasoning the curriculum is trying to install.</em></p>
+<h3 id="logs-told-us-it-was-dns-it-felt-like-dns-it-had-to-be-dns-it-wasnt-dns">★ Logs Told Us It Was DNS, It Felt Like DNS, It Had To Be DNS, It Wasn’t DNS<a class="hl" href="#logs-told-us-it-was-dns-it-felt-like-dns-it-had-to-be-dns-it-wasnt-dns" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Laurent Bernaille &#x26; Elijah Andrews, Datadog</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2022 (Valencia)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=NunyPkN0n3c">https://www.youtube.com/watch?v=NunyPkN0n3c</a> · <strong>36:14</strong></li>
+<li><strong>Why:</strong> <strong>The best single debugging talk in the corpus.</strong> A four-week incident followed all the way down: apparent DNS failures during rolling updates → conntrack table overflow → martian-packet drops → kernel source → a gRPC client reconnect algorithm. Resolution was three lines of code. It shows the <em>whole</em> method — hypothesis, instrument, disconfirm, descend a layer — which is exactly the transferable skill.</li>
+<li><strong>Ages well.</strong></li>
+</ul>
+<h3 id="how-the-oom-killer-deleted-my-namespace-and-other-kubernetes-tales">★ How the OOM-Killer Deleted My Namespace, and Other Kubernetes Tales<a class="hl" href="#how-the-oom-killer-deleted-my-namespace-and-other-kubernetes-tales" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Laurent Bernaille, Datadog</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2020 (virtual)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=MrNhdmyXXKg">https://www.youtube.com/watch?v=MrNhdmyXXKg</a> · <strong>31:10</strong></li>
+<li><strong>Why:</strong> Several real incidents where a small node-level event produced an absurd control-plane-level outcome — including a memory-pressure kill that cascaded into namespace deletion. The lesson is about coupling and blast radius across components that look independent.</li>
+<li><strong>Ages well.</strong></li>
+</ul>
+<h3 id="10-ways-to-shoot-yourself-in-the-foot-with-kubernetes-9-will-surprise-you">★ 10 Ways to Shoot Yourself in the Foot with Kubernetes, #9 Will Surprise You<a class="hl" href="#10-ways-to-shoot-yourself-in-the-foot-with-kubernetes-9-will-surprise-you" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Laurent Bernaille &#x26; Robert Boll, Datadog</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2019 (Barcelona)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=QKI-JRs2RIE">https://www.youtube.com/watch?v=QKI-JRs2RIE</a> · <strong>37:19</strong></li>
+<li><strong>Why:</strong> Ten real production failures at scale, each traced to a specific mechanism — conntrack, resource limits, DNS, controller assumptions, apiserver load. The clickbait title hides a serious talk; it is effectively a failure-mode catalogue with root causes attached.</li>
+<li><strong>Ages well</strong> (a couple of failures involve since-fixed defaults; the mechanisms remain).</li>
+</ul>
+<h3 id="kubernetes-failure-stories-and-how-to-crash-your-clusters">★ Kubernetes Failure Stories and How to Crash Your Clusters<a class="hl" href="#kubernetes-failure-stories-and-how-to-crash-your-clusters" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Henning Jacobs, Zalando SE</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2019 (Barcelona)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=6sDTB4eV4F8">https://www.youtube.com/watch?v=6sDTB4eV4F8</a> · <strong>29:26</strong></li>
+<li><strong>Why:</strong> The canonical failure-stories talk from the person who curates <code>k8s.af</code>, covering many clusters’ worth of outages with the pattern behind each. Best breadth-first survey of <em>how clusters actually fail</em> before you specialise.</li>
+<li><strong>Ages well.</strong></li>
+</ul>
+<h3 id="how-to-break-your-kubernetes-cluster-with-networking">★ How to Break your Kubernetes Cluster with Networking<a class="hl" href="#how-to-break-your-kubernetes-cluster-with-networking" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Thomas Graf, Isovalent (Cilium co-creator)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2021 (virtual)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=7qUDyQQ52Uk">https://www.youtube.com/watch?v=7qUDyQQ52Uk</a> · <strong>28:01</strong></li>
+<li><strong>Why:</strong> Deliberate failure injection at the network layer with the observable symptoms named — MTU mismatch, asymmetric routing, conntrack exhaustion, policy misapplication — and how each <em>presents</em> to a confused operator. Doubles as a chaos-experiment design list, which the chaos area badly needs.</li>
+<li><strong>Ages well.</strong></li>
+</ul>
+<h3 id="crashloopbackoff-pending-failedmount-and-friends-debugging-common-kubernetes-cluster-and-application-issues">★ CrashLoopBackoff, Pending, FailedMount and Friends: Debugging Common Kubernetes Cluster and Application Issues<a class="hl" href="#crashloopbackoff-pending-failedmount-and-friends-debugging-common-kubernetes-cluster-and-application-issues" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Joe Thompson, Oteemo</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2017 (Austin)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=7FOCG5kua1w">https://www.youtube.com/watch?v=7FOCG5kua1w</a> · <strong>34:54</strong></li>
+<li><strong>Why:</strong> The systematic beginner-to-competent triage talk: for each common bad pod state, which object to inspect, in what order, and what each field actually tells you. Labelled beginner but structurally sound, and the right talk <em>early</em> in the curriculum.</li>
+<li><strong>Mildly stale:</strong> <code>kubectl debug</code>/ephemeral containers didn’t exist yet, and event/condition output has changed cosmetically. The triage order is still correct.</li>
+</ul>
+<h3 id="second-pass_6">Second pass<a class="hl" href="#second-pass_6" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>A Basic Kubernetes Debugging Kit: curl, jq, openssl, and Other Best Friends</code> — Joe Thompson — KubeCon NA 2018 — <a href="https://www.youtube.com/watch?v=QtXHkzLtqZE">https://www.youtube.com/watch?v=QtXHkzLtqZE</a> · <strong>33:38</strong>. Debugging the API and TLS layers <em>without</em> <code>kubectl</code> — valuable for the “debug the control plane itself” goal.</li>
+<li><code>101 Ways to Crash Your Cluster</code> — Marius Grigoriu &#x26; Emmanuel Gomez, Nordstrom — KubeCon NA 2017 — <a href="https://www.youtube.com/watch?v=xZO9nx6GBu0">https://www.youtube.com/watch?v=xZO9nx6GBu0</a> · <strong>36:20</strong>.</li>
+<li><code>Surviving Day 2 — How to Troubleshoot Kubernetes Networking</code> — Thomas Graf — KubeCon EU 2023 — <a href="https://www.youtube.com/watch?v=920BZXvQpVs">https://www.youtube.com/watch?v=920BZXvQpVs</a> · <strong>49:15</strong>. Longer, more Cilium-flavoured companion to the 2021 talk.</li>
+<li><code>Surviving From Endless Issues Coming From 7K+ Kubernetes Clusters</code> — Wanhae Lee &#x26; Seok-yong Hong — KubeCon NA 2022 — <a href="https://www.youtube.com/watch?v=dMwQEUl9IZg">https://www.youtube.com/watch?v=dMwQEUl9IZg</a> · <strong>31:32</strong>. Fleet-scale failure patterns.</li>
+</ul>
+<hr>
+<h2 id="11-service-mesh-internals-envoy-xds-istio-sidecar-vs-ambient">11. Service mesh internals — Envoy, xDS, Istio sidecar vs ambient<a class="hl" href="#11-service-mesh-internals-envoy-xds-istio-sidecar-vs-ambient" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="envoy-internals-deep-dive">★ Envoy Internals Deep Dive<a class="hl" href="#envoy-internals-deep-dive" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Matt Klein, Lyft (Envoy creator)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2018 (Copenhagen)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=gQF23Vw0keg">https://www.youtube.com/watch?v=gQF23Vw0keg</a> · <strong>36:56</strong></li>
+<li><strong>Why:</strong> Explicitly “advanced skill level” and it means it: Envoy’s threading model, connection and listener handling, the listener→filter chain→cluster→endpoint object model, and hot restart. Understanding this object model is the prerequisite for reading any xDS config dump, which is how mesh debugging is actually done.</li>
+<li><strong>Ages well</strong> on architecture; Envoy has gained a great deal since (this is why the object model matters more than the feature list).</li>
+</ul>
+<h3 id="life-of-a-packet-ambient-edition">★ Life of a Packet: Ambient Edition<a class="hl" href="#life-of-a-packet-ambient-edition" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> John Howard (Solo.io — Istio maintainer) &#x26; Keith Mattix (Microsoft)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2024 (Salt Lake City)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=5IJwd9X5Yk8">https://www.youtube.com/watch?v=5IJwd9X5Yk8</a> · <strong>35:52</strong></li>
+<li><strong>Why:</strong> Traces a packet through Istio ambient mode — node-level ztunnel, redirection mechanics, waypoint proxies for L7 — with the explicit contrast against sidecar interception. This is the sidecar-vs-ambient talk to watch, and it is mechanism the whole way down.</li>
+<li><strong>Ages well</strong> and is current.</li>
+</ul>
+<h3 id="build-your-own-envoy-control-plane">Build Your Own Envoy Control Plane<a class="hl" href="#build-your-own-envoy-control-plane" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Steve Sloka, VMware (Contour maintainer)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2020 (virtual)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=qAuq4cKEG_E">https://www.youtube.com/watch?v=qAuq4cKEG_E</a> · <strong>24:27</strong></li>
+<li><strong>Why:</strong> xDS from the <em>server</em> side — the discovery-service gRPC streams, resource types (LDS/RDS/CDS/EDS), and versioning/ACK semantics. The cheapest way to stop treating xDS as magic; also a natural optional build-track exercise (Go — see <a href="https://github.com/k3ii/k8s-academy/issues/9">#9</a>).</li>
+<li><strong>Mildly stale</strong> on xDS API versions (v2→v3); the protocol shape is unchanged.</li>
+</ul>
+<h3 id="second-pass_7">Second pass<a class="hl" href="#second-pass_7" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>Envoy's Using 10GB of Memory and It's All My Fault!</code> — Steve Sloka — KubeCon NA 2019 — <a href="https://www.youtube.com/watch?v=rdJZk6k314k">https://www.youtube.com/watch?v=rdJZk6k314k</a> · <strong>9:40</strong>. Lightning talk, flagged as such — but a complete, honest memory-blowup postmortem in under 10 minutes.</li>
+</ul>
+<hr>
+<h2 id="12-security-cve-walkthroughs-container-escape-mechanics-attackdefence">12. Security — CVE walkthroughs, container escape mechanics, attack/defence<a class="hl" href="#12-security-cve-walkthroughs-container-escape-mechanics-attackdefence" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="crafty-requests-deep-dive-into-kubernetes-cve-2018-1002105">★ Crafty Requests: Deep Dive Into Kubernetes CVE-2018-1002105<a class="hl" href="#crafty-requests-deep-dive-into-kubernetes-cve-2018-1002105" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Ian Coldwater, Heroku</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2019 (Barcelona)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=VjSJqc13PNk">https://www.youtube.com/watch?v=VjSJqc13PNk</a> · <strong>33:35</strong></li>
+<li><strong>Why:</strong> <strong>The model CVE walkthrough.</strong> The apiserver’s aggregation-layer proxy upgrade bug that allowed unauthenticated escalation to cluster-admin, explained from the protocol level up — why the connection-upgrade path skipped authorisation, and what the fix changed. Strong candidate for anchoring the map’s still-unspecified CVE-driven security lab: the vulnerability is <em>in the control plane</em>, not in an app, and understanding it requires the apiserver request-flow knowledge from area 2.</li>
+<li><strong>Ages well</strong> (the CVE is patched; the class of bug — proxy paths that bypass authz — is evergreen).</li>
+</ul>
+<h3 id="exploiting-a-slightly-peculiar-volume-configuration-with-sig-honk-runc-cve-2021-30465">★ Exploiting a Slightly Peculiar Volume Configuration with SIG-Honk (runc CVE-2021-30465)<a class="hl" href="#exploiting-a-slightly-peculiar-volume-configuration-with-sig-honk-runc-cve-2021-30465" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Ian Coldwater (Twilio); Brad Geesaman &#x26; Rory McCune (Aqua Security); Duffie Cooley (Isovalent)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2021 (Los Angeles)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=V8JXexaLGCU">https://www.youtube.com/watch?v=V8JXexaLGCU</a> · <strong>34:12</strong></li>
+<li><strong>Why:</strong> Container <strong>escape</strong> mechanics done properly: a runc symlink/mount-race vulnerability taken from a thin advisory to a working proof-of-concept, validated across cluster types, demonstrated live, and disclosed. Teaches the exploit-development <em>process</em>, not just the payload — the right shape for a sandboxed lab.</li>
+<li><strong>Ages well.</strong> Note the YouTube title is truncated; the full session title is given above.</li>
+</ul>
+<h3 id="the-path-less-traveled-abusing-kubernetes-defaults">★ The Path Less Traveled: Abusing Kubernetes Defaults<a class="hl" href="#the-path-less-traveled-abusing-kubernetes-defaults" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Duffie Cooley (VMware) &#x26; Ian Coldwater (Heroku)</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon NA 2019 (San Diego)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=gtaaONq-XGY">https://www.youtube.com/watch?v=gtaaONq-XGY</a> · <strong>27:59</strong></li>
+<li><strong>Why:</strong> Live attack chain built entirely from <em>default</em> configuration — no CVE required. Shows why “not misconfigured” and “secure” are different claims, and gives the concrete privilege-escalation paths (hostPath, privileged, service-account token reach) that CKS then tests you on.</li>
+<li><strong>Mildly stale:</strong> PodSecurityPolicy-era framing; Pod Security Admission and default service-account token changes have closed some paths. The attack reasoning holds.</li>
+</ul>
+<h3 id="kubernetes-attack-and-defense-inception-style">Kubernetes Attack and Defense: Inception-Style<a class="hl" href="#kubernetes-attack-and-defense-inception-style" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Jay Beale, InGuardians</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2020 (virtual)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=cCyDAJHkNO4">https://www.youtube.com/watch?v=cCyDAJHkNO4</a> · <strong>31:39</strong></li>
+<li><strong>Why:</strong> Container-escape and lateral-movement demos with the <em>defence</em> for each shown alongside — the paired structure makes it usable as a lab script rather than just a scare.</li>
+<li><strong>Mildly stale</strong> on tooling; mechanics current.</li>
+</ul>
+<h3 id="second-pass_8">Second pass<a class="hl" href="#second-pass_8" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>The Hitchhiker's Guide to Kubernetes Vulnerabilities</code> — Robert Clark &#x26; Micah Hausler, Amazon — KubeCon NA 2021 — <a href="https://www.youtube.com/watch?v=RKm5QA3pdaQ">https://www.youtube.com/watch?v=RKm5QA3pdaQ</a> · <strong>28:59</strong>. How Kubernetes CVEs are triaged, scored and disclosed — useful context for reading advisories critically.</li>
+<li><code>Advanced Persistence Threats: The Future of Kubernetes Attacks</code> — Ian Coldwater &#x26; Brad Geesaman — KubeCon EU 2020 — <a href="https://www.youtube.com/watch?v=auUgVullAWM">https://www.youtube.com/watch?v=auUgVullAWM</a> · <strong>32:27</strong>. Post-compromise persistence in a cluster.</li>
+<li><code>Container Forensics: What to Do When Your Cluster is a Cluster</code> — Maya Kaczorowski &#x26; Ann Wallace — KubeCon EU 2019 — <a href="https://www.youtube.com/watch?v=MyXROAqO7YI">https://www.youtube.com/watch?v=MyXROAqO7YI</a> · <strong>33:48</strong>. Incident response on ephemeral workloads.</li>
+</ul>
+<hr>
+<h2 id="13-chaos-engineering-on-kubernetes">13. Chaos engineering on Kubernetes<a class="hl" href="#13-chaos-engineering-on-kubernetes" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Honest assessment first:</strong> this is by far the weakest area in the CNCF corpus. The genre is dominated by tool introductions and vendor case studies; there is no maintainer-grade “how chaos tooling actually injects failure” deep dive comparable to the etcd or Envoy talks. <strong>Recommendation: take the chaos strand’s <em>content</em> from the debugging/postmortem talks in area 10 — especially Thomas Graf’s <code>How to Break your Kubernetes Cluster with Networking</code>, which is a better chaos-experiment catalogue than anything in this section — and use the two talks below only for tooling orientation.</strong></p>
+<h3 id="make-cloud-native-chaos-engineering-easier-deep-dive-into-chaos-mesh">Make Cloud Native Chaos Engineering Easier — Deep Dive into Chaos Mesh<a class="hl" href="#make-cloud-native-chaos-engineering-easier-deep-dive-into-chaos-mesh" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speaker:</strong> Cwen Yin, PingCAP</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2022 (Valencia)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=bZnI5omUKe4">https://www.youtube.com/watch?v=bZnI5omUKe4</a> · <strong>38:30</strong></li>
+<li><strong>Why:</strong> The most internals-oriented of the chaos-tool talks — how experiments are modelled as CRDs and how the injection actually happens (sidecar/daemon, network and I/O fault primitives). Enough mechanism to judge the tool rather than just install it, which satisfies the map’s “ecosystem modules need an internals note” requirement.</li>
+<li><strong>Mildly stale</strong> on Chaos Mesh’s own feature set.</li>
+</ul>
+<h3 id="making-sense-of-chaos-implementing-chaos-engineering-in-a-fintech">Making Sense of Chaos: Implementing Chaos Engineering in a Fintech<a class="hl" href="#making-sense-of-chaos-implementing-chaos-engineering-in-a-fintech" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Speakers:</strong> Iqbal Farabi &#x26; Giovanni Sakti</li>
+<li><strong>Conference:</strong> KubeCon + CloudNativeCon EU 2022 (Valencia)</li>
+<li><strong>URL:</strong> <a href="https://www.youtube.com/watch?v=-7NdVuSVZFo">https://www.youtube.com/watch?v=-7NdVuSVZFo</a> · <strong>29:18</strong></li>
+<li><strong>Why:</strong> Practice rather than tooling — how to choose experiments, set blast radius, and run game days without breaking trust. Useful because a solo learner has no organisational pressure to design experiments carefully and will otherwise just kill random pods.</li>
+</ul>
+<h3 id="second-pass_9">Second pass<a class="hl" href="#second-pass_9" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>Controllers at Chaos</code> — Kesavan Subramanian &#x26; Gaurav Gupta, SAP — KubeCon EU 2020 — <a href="https://www.youtube.com/watch?v=kQT82Qx97L4">https://www.youtube.com/watch?v=kQT82Qx97L4</a> · <strong>31:37</strong>. Also listed under area 5; the crossover (controller correctness under injected failure) is the most curriculum-relevant chaos content found.</li>
+</ul>
+<hr>
+<h2 id="appendix-a-the-core-24-in-suggested-viewing-order">Appendix A — the ★ CORE 24, in suggested viewing order<a class="hl" href="#appendix-a-the-core-24-in-suggested-viewing-order" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Ordered so each talk’s prerequisites are already watched. Total runtime ≈ 14h20m.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Area</th>
+<th>Talk</th>
+<th>Runtime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Node primitives</td>
+<td>Container Networking From Scratch (Jacobs)</td>
+<td>34:44</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Debugging</td>
+<td>CrashLoopBackoff, Pending, FailedMount and Friends (Thompson)</td>
+<td>34:54</td>
+</tr>
+<tr>
+<td>3</td>
+<td>etcd</td>
+<td>Understanding Distributed Consensus in etcd and Kubernetes (Frank)</td>
+<td>37:00</td>
+</tr>
+<tr>
+<td>4</td>
+<td>API server</td>
+<td>The Life (or Death) of a Kubernetes API Request, 2025 Edition (Kashem/Schimanski)</td>
+<td>30:49</td>
+</tr>
+<tr>
+<td>5</td>
+<td>API server</td>
+<td>Life of a Kubernetes API Request (Smith) — for the <em>why</em></td>
+<td>44:07</td>
+</tr>
+<tr>
+<td>6</td>
+<td>etcd</td>
+<td>Deep Dive: etcd (Xiang Li/Wenjia Zhang)</td>
+<td>45:52</td>
+</tr>
+<tr>
+<td>7</td>
+<td>etcd</td>
+<td>Debugging etcd (Betz/Hu)</td>
+<td>42:36</td>
+</tr>
+<tr>
+<td>8</td>
+<td>etcd</td>
+<td>Secrets of Running Etcd (Siarkowicz)</td>
+<td>40:33</td>
+</tr>
+<tr>
+<td>9</td>
+<td>etcd</td>
+<td>Lessons Learned From Etcd the Data Inconsistency Issues (Siarkowicz/Wang)</td>
+<td>35:24</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Controllers</td>
+<td>The Life of a Kubernetes Watch Event (Zhang/Cai)</td>
+<td>33:00</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Controllers</td>
+<td>client-go: The Good, The Bad and The Ugly (Cosic)</td>
+<td>24:16</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Controllers</td>
+<td>Don’t Write Controllers Like Charlie Don’t Does (Young)</td>
+<td>31:38</td>
+</tr>
+<tr>
+<td>13</td>
+<td>API machinery</td>
+<td>Deep Dive Into API Machinery (Pelisse/Schimanski)</td>
+<td>27:36</td>
+</tr>
+<tr>
+<td>14</td>
+<td>API machinery</td>
+<td>A Vision For API Machinery (Smith)</td>
+<td>40:38</td>
+</tr>
+<tr>
+<td>15</td>
+<td>CRDs</td>
+<td>Extending the Kubernetes API: What the Docs Don’t Tell You (Munnelly)</td>
+<td>33:46</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Scheduler</td>
+<td>Deep Dive Into the Latest Kubernetes Scheduler Features (Gharaibeh)</td>
+<td>41:37</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Scheduler</td>
+<td>SIG-Scheduling Deep Dive (Huang/Wang/Yin/Nakada)</td>
+<td>38:43</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Node</td>
+<td>Evicted! All the Ways Kubernetes Kills Your Pods (Balkan)</td>
+<td>28:11</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Node</td>
+<td>Cgroupv2 Is Coming Soon To a Cluster Near You (Porter/Patel)</td>
+<td>45:44</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Node</td>
+<td>Who Killed My Pod? #Whodunit (Mall)</td>
+<td>31:54</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Networking</td>
+<td>Kubernetes Networking Intro and Deep-Dive (Du/Hockin)</td>
+<td>1:19:50</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Networking</td>
+<td>Kubernetes Networking: How to Write a CNI Plugin From Scratch (Yanay)</td>
+<td>33:14</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Networking</td>
+<td>Scaling Kubernetes Networking Beyond 100k Endpoints (Scott/Xia)</td>
+<td>38:30</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Debugging</td>
+<td>Logs Told Us It Was DNS… It Wasn’t DNS (Bernaille/Andrews)</td>
+<td>36:14</td>
+</tr>
+</tbody>
+</table>
+<p>Then, gated on the relevant phase: <code>Operating kube-apiserver Without Hiccups</code> · <code>The Cluster Killer Bug (APF)</code> · <code>Webhook Fatigue? (CEL)</code> · the three eBPF/Cilium talks · <code>Intro + Deep Dive: Kubernetes Storage SIG</code> · the remaining postmortems · <code>Envoy Internals Deep Dive</code> · <code>Life of a Packet: Ambient Edition</code> · the four security talks.</p>
+<h2 id="appendix-b-counts-per-area">Appendix B — counts per area<a class="hl" href="#appendix-b-counts-per-area" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>★ Core</th>
+<th>Second pass</th>
+<th>Area total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>etcd / Raft / watch / recovery</td>
+<td>5</td>
+<td>4</td>
+<td>9</td>
+</tr>
+<tr>
+<td>API server / admission / APF</td>
+<td>5</td>
+<td>3</td>
+<td>8</td>
+</tr>
+<tr>
+<td>CRDs / aggregation / operators</td>
+<td>3</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Scheduler internals</td>
+<td>2</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Controllers / client-go / informers</td>
+<td>3</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Pod networking / kube-proxy / CNI</td>
+<td>4</td>
+<td>3</td>
+<td>7</td>
+</tr>
+<tr>
+<td>eBPF / Cilium datapath</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Storage / CSI</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>kubelet / eviction / cgroups</td>
+<td>3</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Cluster debugging / postmortems</td>
+<td>6</td>
+<td>4</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Service mesh / Envoy / xDS</td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Security / CVE / escapes</td>
+<td>3</td>
+<td>4</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Chaos engineering</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Appendix C pointer (SIG Scalability)</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>40</strong></td>
+<td><strong>33</strong></td>
+<td><strong>73 verified links</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Of the 40 ★ entries, <strong>Appendix A’s ordered 24</strong> is the set to actually commit to the curriculum; the other 16 ★ entries are phase-gated (they only make sense once their area opens).</p>
+<p><em>(One talk, <code>Controllers at Chaos</code>, is cross-listed in areas 5 and 13 and is counted once, in area 5.)</em></p>
+<h2 id="appendix-c-known-gaps-stated-rather-than-papered-over">Appendix C — known gaps, stated rather than papered over<a class="hl" href="#appendix-c-known-gaps-stated-rather-than-papered-over" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ol>
+<li><strong>etcd disaster recovery / quorum loss</strong> — no verifiable standalone war-story talk exists. Must be a lab.</li>
+<li><strong>kube-proxy nftables backend</strong> — no verified deep-dive recording. Read KEP-3866 instead.</li>
+<li><strong>apiserver watch-cache internals</strong> — no dedicated mechanism talk found; the SIG Scalability maintainer series (<code>Intro + Deep Dive: Kubernetes SIG Scalability</code>, Wojciech Tyczyński, e.g. <a href="https://www.youtube.com/watch?v=nrAskCyG_Xk">https://www.youtube.com/watch?v=nrAskCyG_Xk</a> · <strong>33:43</strong>) touches it but is not a watch-cache deep dive.</li>
+<li><strong>Post-GA ValidatingAdmissionPolicy</strong> — the CEL talks listed are all pre-GA or codebase-oriented.</li>
+<li><strong>Storage incident postmortems</strong> — none found.</li>
+<li><strong>General operator anti-patterns</strong> — genre is dominated by SDK pitches; substitute the controller-mistakes talk.</li>
+<li><strong>Chaos engineering internals</strong> — no maintainer-grade deep dive exists in this corpus.</li>
+</ol></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

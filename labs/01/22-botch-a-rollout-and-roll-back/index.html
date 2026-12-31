@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>22. Chaos drill 1.C3 — wedge a rollout, then recover it · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/01/" style="color:inherit">Phase 1 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/01/01-provision-and-kubeadm-init/" class data-key="lab-done-01-1"><span class="n">1</span><span>A two-node cluster, stood up by hand</span></a></li><li><a href="/k8s-academy/labs/01/02-what-kubeadm-generated/" class data-key="lab-done-01-2"><span class="n">2</span><span>The map of what kubeadm left on disk</span></a></li><li><a href="/k8s-academy/labs/01/03-static-pod-flags-vs-local-up/" class data-key="lab-done-01-3"><span class="n">3</span><span>Two control planes, one flag list</span></a></li><li><a href="/k8s-academy/labs/01/04-static-pod-blip/" class data-key="lab-done-01-4"><span class="n">4</span><span>Chaos drill 1.C4 — move the apiserver&#39;s manifest out of the directory</span></a></li><li><a href="/k8s-academy/labs/01/05-spec-status-ownership/" class data-key="lab-done-01-5"><span class="n">5</span><span>Who writes each half of an object</span></a></li><li><a href="/k8s-academy/labs/01/06-resourceversion-moves/" class data-key="lab-done-01-6"><span class="n">6</span><span>What a changed resourceVersion does and does not promise</span></a></li><li><a href="/k8s-academy/labs/01/07-stomp-the-status/" class data-key="lab-done-01-7"><span class="n">7</span><span>Write a lie into status and time the correction</span></a></li><li><a href="/k8s-academy/labs/01/08-rolling-update-predictions/" class data-key="lab-done-01-8"><span class="n">8</span><span>Predict the ReplicaSet counts at every step of a rollout</span></a></li><li><a href="/k8s-academy/labs/01/09-probes-three-kinds/" class data-key="lab-done-01-9"><span class="n">9</span><span>Three probes, three different consequences</span></a></li><li><a href="/k8s-academy/labs/01/10-config-as-env-and-volume/" class data-key="lab-done-01-10"><span class="n">10</span><span>The same ConfigMap, two ways in — and only one of them updates</span></a></li><li><a href="/k8s-academy/labs/01/11-drop-a-capability-in-a-manifest/" class data-key="lab-done-01-11"><span class="n">11</span><span>The P0 capability drop, as a manifest field</span></a></li><li><a href="/k8s-academy/labs/01/12-choose-the-workload-shape/" class data-key="lab-done-01-12"><span class="n">12</span><span>Five workload kinds, chosen by the property that forces the choice</span></a></li><li><a href="/k8s-academy/labs/01/13-delete-a-managed-pod/" class data-key="lab-done-01-13"><span class="n">13</span><span>Chaos drill 1.C1 — delete a pod that something is watching</span></a></li><li><a href="/k8s-academy/labs/01/14-four-ways-to-expose/" class data-key="lab-done-01-14"><span class="n">14</span><span>One Deployment, four exposures, four different components</span></a></li><li><a href="/k8s-academy/labs/01/15-endpointslice-drains/" class data-key="lab-done-01-15"><span class="n">15</span><span>Watch a readiness probe reach all the way to an endpoint list</span></a></li><li><a href="/k8s-academy/labs/01/16-dns-from-a-pod/" class data-key="lab-done-01-16"><span class="n">16</span><span>Why a short name costs extra DNS queries</span></a></li><li><a href="/k8s-academy/labs/01/17-break-the-endpoints/" class data-key="lab-done-01-17"><span class="n">17</span><span>Chaos drill 1.C2 — an empty endpoint list, diagnosed from describe alone</span></a></li><li><a href="/k8s-academy/labs/01/18-kustomize-base-and-overlays/" class data-key="lab-done-01-18"><span class="n">18</span><span>Two overlays over one base, with no templating language</span></a></li><li><a href="/k8s-academy/labs/01/19-author-a-helm-chart/" class data-key="lab-done-01-19"><span class="n">19</span><span>A chart with a subchart, a helper and a real conditional</span></a></li><li><a href="/k8s-academy/labs/01/20-helm-upgrade-and-release-state/" class data-key="lab-done-01-20"><span class="n">20</span><span>Find the release on the cluster and read it</span></a></li><li><a href="/k8s-academy/labs/01/21-helm-does-not-reconcile/" class data-key="lab-done-01-21"><span class="n">21</span><span>Delete something Helm created and watch nothing happen</span></a></li><li><a href="/k8s-academy/labs/01/22-botch-a-rollout-and-roll-back/" class="on" data-key="lab-done-01-22"><span class="n">22</span><span>Chaos drill 1.C3 — wedge a rollout, then recover it</span></a></li><li><a href="/k8s-academy/labs/01/23-the-multi-service-app/" class data-key="lab-done-01-23"><span class="n">23</span><span>The capstone chart: three services, one helm install, reachable in a browser</span></a></li><li><a href="/k8s-academy/labs/01/24-the-incident-note/" class data-key="lab-done-01-24"><span class="n">24</span><span>The one-page incident note</span></a></li><li><a href="/k8s-academy/labs/01/25-the-go-primer-program/" class data-key="lab-done-01-25"><span class="n">25</span><span>One program that exercises every primer construct</span></a></li><li><a href="/k8s-academy/labs/01/26-ckad-drill-block/" class data-key="lab-done-01-26"><span class="n">26</span><span>The CKAD drill block, as a timed harness</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 1.22</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/01/22-botch-a-rollout-and-roll-back.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Chaos drill 1.C3 — wedge a rollout, then recover it</h1></div><div class="prose"><p><a id="botch-a-rollout-and-roll-back"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> a rollout with a broken new image stops rather than rolls back, and the service stays up. You’ll diagnose it from <code>kubectl</code> output alone and reverse it in under three minutes. You’ll also say which field capped the damage, and which object made the reversal possible.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> is still up. Do this drill <a href="/k8s-academy/strands/chaos/#principle">by hand</a>. <strong>Run it twice</strong>: once to explore, once against a clock. <a href="/k8s-academy/phases/01-operate-shallow/#checklist">The checklist times it at three minutes</a>.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>A wedged rollout is invisible to users and to dashboards, and it stays wedged until somebody looks. That’s what makes it dangerous. Here you learn to spot it fast and roll it back. The transcript you keep from this run is the raw material for <a href="/k8s-academy/labs/01/24-the-incident-note/">the incident note</a>, so take notes as you go.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-a-deployment-that-cant-lose-capacity">1. A Deployment that can’t lose capacity<a class="hl" href="#1-a-deployment-that-cant-lose-capacity" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Use a Deployment at 5 replicas, with <code>maxSurge: 1, maxUnavailable: 0</code> and a readiness probe.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>deploy/web</code> shows <code>5/5</code> ready.</p>
+</details>
+<h3 id="2-keep-traffic-on-it">2. Keep traffic on it<a class="hl" href="#2-keep-traffic-on-it" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Run a loop from a pod, and leave it running for the whole drill:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">while</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> true</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wget</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -qO-</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ...</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 0.2</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>a steady stream of responses. The loop turns “did anyone notice?” into a question with an answer.</p>
+</details>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-break-the-rollout-so-it-wedges-not-crashes">1. Break the rollout so it wedges, not crashes<a class="hl" href="#1-break-the-rollout-so-it-wedges-not-crashes" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Roll an image whose readiness probe never passes.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>one new pod appears and stays <code>0/1</code>.</p>
+</details>
+<h3 id="2-observe-before-you-fix-anything">2. Observe before you fix anything<a class="hl" href="#2-observe-before-you-fix-anything" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Don’t run <code>rollout undo</code> yet.</strong> Run these in order, and write down what each one told you:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/web</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=60s</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">    # what does it say, and does it return?</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rs</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                                     # the counts</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                                   # which ones are not ready</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">the</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> new</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> on</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                 # the reason, in the Events block</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li><code>rollout status</code> waits, then exits with an error when its 60-second <code>--timeout</code> runs out. The rollout has not finished, and it will not.</li>
+<li>The old ReplicaSet stays at full strength. The new one holds one unready pod.</li>
+</ul>
+<p><strong>Why:</strong> without <code>--timeout</code>, <code>rollout status</code> returns after the Deployment’s <code>progressDeadlineSeconds</code> (600 by default), with <code>exceeded its progress deadline</code>. That deadline only sets the <code>Progressing</code> condition to <code>False</code>. Nothing rolls back, and the new pod stays where it is.</p>
+<h3 id="3-answer-three-questions-from-that-output-alone">3. Answer three questions from that output alone<a class="hl" href="#3-answer-three-questions-from-that-output-alone" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li>How many replicas are serving?</li>
+<li>How many replicas does the <em>old</em> ReplicaSet still have?</li>
+<li>What stopped the controller from continuing?</li>
+</ul>
+<details class="expect">
+<summary>Expect</summary>
+<p>you can answer all three without running anything else.</p>
+</details>
+<h3 id="4-check-the-traffic-loop">4. Check the traffic loop<a class="hl" href="#4-check-the-traffic-loop" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<details class="expect">
+<summary>Expect</summary>
+<p>with <code>maxUnavailable: 0</code>, zero requests failed.</p>
+</details>
+<p><strong>Why:</strong> the outage is entirely in the <em>deployment</em>, not in the service.</p>
+<h3 id="5-roll-back">5. Roll back<a class="hl" href="#5-roll-back" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> undo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/web</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rs</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the old ReplicaSet stays at 5 and becomes current again, under a new revision number. The wedged ReplicaSet goes to zero, and it is <em>kept</em>.</p>
+</details>
+<h3 id="6-repeat-with-maxunavailable-2">6. Repeat with <code>maxUnavailable: 2</code><a class="hl" href="#6-repeat-with-maxunavailable-2" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Run the whole drill again with <code>maxUnavailable: 2</code>. This time also count the serving endpoints, and compare the traffic loop’s error count:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> endpointslice</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubernetes.io/service-name=web</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>The old ReplicaSet drops to 3, and the new one holds 3 unready pods. Only 3 of 5 replicas serve. This experiment is what makes the field mean something.</li>
+<li>The loop shows zero errors, or only a few around the moment old pods terminate.</li>
+</ul>
+<p><strong>Why:</strong> unready pods never get traffic, so the break costs <em>capacity</em>, not requests. Any errors come from the race between a pod shutting down and its endpoint leaving every node’s rules. Under real load, losing 40% of capacity is what hurts.</p>
+<p>On the rollback, the old ReplicaSet scales back up from 3 to 5.</p>
+<h3 id="7-try-all-three-break-shapes">7. Try all three break-shapes<a class="hl" href="#7-try-all-three-break-shapes" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Do each break once, one at a time:</p>
+<ul>
+<li>an image whose readiness probe never passes (done above)</li>
+<li>an image that does not exist</li>
+<li>a missing ConfigMap key</li>
+</ul>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>The missing image gives <code>ImagePullBackOff</code>, named right there in <code>get pods</code>.</li>
+<li>The missing ConfigMap key gives <code>CreateContainerConfigError</code>.</li>
+<li>The failing probe gives a <code>Running</code> pod that is <code>0/1</code>, and says nothing until you <code>describe</code> it.</li>
+</ul>
+<p><strong>Rank the three by how long each takes you to spot.</strong></p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>A wedged rollout stops, and nothing rolls it back. Even the progress deadline only reports it. <code>maxUnavailable</code> caps the damage, and the kept old ReplicaSet makes the rollback possible.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The four observations from step 2.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The three answers from step 3.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The serving replica count and the traffic loop’s error count, for both <code>maxUnavailable</code> values.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Your ranking from step 7.</li>
+</ul>
+<p><strong>This transcript is the raw material for <a href="/k8s-academy/labs/01/24-the-incident-note/">the incident note</a>.</strong> You can’t write that note from memory, and this is the run you’ll be writing about.</p>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Run <code>kubectl rollout undo</code> back to a healthy image. Delete the traffic-loop pod. Confirm that <code>deploy/web</code> is fully ready before you leave. The topology stays.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-01-22" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/01/21-helm-does-not-reconcile/">← 21. Delete something Helm created and watch nothing happen</a><a href="/k8s-academy/labs/01/23-the-multi-service-app/">23. The capstone chart: three services, one helm install, reachable in a browser →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

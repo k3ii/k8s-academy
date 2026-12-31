@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>20. The CKA drill block, as a timed harness · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/08/" style="color:inherit">Phase 8 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/08/01-predict-the-bind/" class data-key="lab-done-08-1"><span class="n">1</span><span>Predict which PV a PVC will bind to</span></a></li><li><a href="/k8s-academy/labs/08/02-released-not-available/" class data-key="lab-done-08-2"><span class="n">2</span><span>A released PV does not return to the pool</span></a></li><li><a href="/k8s-academy/labs/08/03-rewrite-a-claimref/" class data-key="lab-done-08-3"><span class="n">3</span><span>Binding is reconciled state, not a transaction</span></a></li><li><a href="/k8s-academy/labs/08/04-delayed-binding-observed/" class data-key="lab-done-08-4"><span class="n">4</span><span>Delayed binding, observed delaying something</span></a></li><li><a href="/k8s-academy/labs/08/05-zone-mismatch-by-construction/" class data-key="lab-done-08-5"><span class="n">5</span><span>Build the failure that delayed binding prevents</span></a></li><li><a href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/" class data-key="lab-solved-08-06"><span class="n">6</span><span>Five Claims, All Pending</span><span class="kind-dot" title="Challenge"></span></a></li><li><a href="/k8s-academy/labs/08/07-volume-to-mount-trace/" class data-key="lab-done-08-7"><span class="n">7</span><span>Follow one volume down to a mount line</span></a></li><li><a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/" class data-key="lab-done-08-8"><span class="n">8</span><span>Unmount a volume out from under a running pod</span></a></li><li><a href="/k8s-academy/labs/08/09-expansion-two-phase/" class data-key="lab-done-08-9"><span class="n">9</span><span>Expansion is two phases, and you can get stuck between them</span></a></li><li><a href="/k8s-academy/labs/08/10-snapshot-and-restore/" class data-key="lab-done-08-10"><span class="n">10</span><span>Snapshot a volume, destroy the source, restore from it</span></a></li><li><a href="/k8s-academy/labs/08/11-finalizer-deadlock/" class data-key="lab-done-08-11"><span class="n">11</span><span>A PVC that will not delete, cleared correctly</span></a></li><li><a href="/k8s-academy/labs/08/12-csi-driver-sanity/" class data-key="lab-done-08-12"><span class="n">12</span><span>A CSI driver that passes csi-sanity, with no Kubernetes anywhere</span></a></li><li><a href="/k8s-academy/labs/08/13-csi-driver-in-cluster/" class data-key="lab-done-08-13"><span class="n">13</span><span>Deploy the driver with its sidecars and provision a volume with it</span></a></li><li><a href="/k8s-academy/labs/08/14-chaos-slow-disk/" class data-key="lab-done-08-14"><span class="n">14</span><span>Chaos drill 8.C1 — a slow disk under a live workload</span></a></li><li><a href="/k8s-academy/labs/08/15-chaos-io-errors/" class data-key="lab-done-08-15"><span class="n">15</span><span>Chaos drill 8.C2 — I/O errors on a fraction of calls</span></a></li><li><a href="/k8s-academy/labs/08/16-chaos-detach-failure/" class data-key="lab-done-08-16"><span class="n">16</span><span>Chaos drill 8.C3 — make your own driver refuse to unstage</span></a></li><li><a href="/k8s-academy/labs/08/17-chaos-disk-fill/" class data-key="lab-done-08-17"><span class="n">17</span><span>Chaos drill 8.C5 — fill the disk</span></a></li><li><a href="/k8s-academy/labs/08/18-chaos-kubelet-restart/" class data-key="lab-done-08-18"><span class="n">18</span><span>Chaos drill 8.C6 — restart the kubelet with mounts held</span></a></li><li><a href="/k8s-academy/labs/08/19-chaos-node-loss/" class data-key="lab-done-08-19"><span class="n">19</span><span>Chaos drill 8.C4 — lose a node with a volume attached</span></a></li><li><a href="/k8s-academy/labs/08/20-cka-drill-block/" class="on" data-key="lab-done-08-20"><span class="n">20</span><span>The CKA drill block, as a timed harness</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 8.20</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/08/20-cka-drill-block.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>The CKA drill block, as a timed harness</h1></div><div class="prose"><p><a id="cka-drill-block"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> to do the phase’s three exam tasks inside their clocks. You run this timed session until every task passes twice in a row, on a cluster you didn’t prepare by hand.</p>
+<p><strong>Before you start:</strong> a <strong>freshly provisioned</strong> <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, <strong>not</strong> the cluster from <a href="/k8s-academy/labs/08/19-chaos-node-loss/">8.C4</a>. The Pending-drill manifests from <a href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/">lab 6</a>, <code>~/p8/pending-*.yaml</code>. They were written on <code>pair-cp</code>, which <a href="/k8s-academy/labs/08/19-chaos-node-loss/">8.C4</a> destroys, so copy them off first (<code>scp -r zain@10.10.10.130:p8 .</code>). Cases 3 and 4 need local-path and its <code>lp-wait</code> and <code>lp-now</code> StorageClasses, as in <a href="/k8s-academy/labs/08/04-delayed-binding-observed/">lab 4</a>.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>This is a different activity from every lab before it.</strong> Everything before it trains you on mechanism. This trains speed and correctness under a clock. Don’t mix them, and <strong>don’t read source during this block</strong>: <a href="/k8s-academy/phases/08-storage/#cka-block">the phase’s framing says why</a>.</p>
+<p>A drill on a cluster you built is a drill on your memory of it, so start fresh. Use two nodes, not <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>: the CKA weights troubleshooting and cluster architecture heavily, and one node can’t drill cordon, drain or a node that has stopped reporting.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-provision-the-cluster-and-a-provisioner">1. Provision the cluster and a provisioner<a class="hl" href="#1-provision-the-cluster-and-a-provisioner" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Bring up <code>pair</code> with all five steps of <a href="/k8s-academy/strands/lab-topologies/#provision">provisioning</a>. Then, from your workstation:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.39/deploy/local-path-storage.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> local-path-storage</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> local-path-provisioner</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>both nodes <code>Ready</code>, and one StorageClass, <code>local-path</code>. It isn’t the default. The exam cluster will have a provisioner too; task 1 is about the objects, not the install.</p>
+</details>
+<h3 id="2-set-the-context-to-the-wrong-namespace">2. Set the context to the wrong namespace<a class="hl" href="#2-set-the-context-to-the-wrong-namespace" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> drill</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> drill-other</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> set-context</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --current</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --namespace=drill-other</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>kubectl config view --minify -o jsonpath='{..namespace}'</code> prints <code>drill-other</code>. Every task works in <code>drill</code>. A task done in the wrong namespace fails.</p>
+</details>
+<h3 id="3-write-the-harness">3. Write the harness<a class="hl" href="#3-write-the-harness" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Put the five Pending-drill manifests (<code>pending-1-no-pv</code>, <code>2a-no-class</code>, <code>2b-no-provisioner</code>, <code>3-unschedulable-pod</code>, <code>4-provisioner-fails</code>) in <code>pending/</code>, edited so that each PVC is named <code>stuck</code> and any pod is named <code>stuck</code>, in namespace <code>drill</code>. Then a script that applies one at random without showing you which:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> next-pending.sh</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">#!/bin/sh</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kubectl -n drill delete pvc/stuck pod/stuck --ignore-not-found --wait >/dev/null</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kubectl apply -f "$(ls pending/*.yaml | shuf -n 1)" >/dev/null</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">echo "pvc/stuck is ready in drill. Start the clock."</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">chmod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> +x</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> next-pending.sh</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>./next-pending.sh</code> leaves a PVC <code>stuck</code> in <code>drill</code> that is <code>Pending</code>, and you can’t tell from the output which cause you got.</p>
+</details>
+<h2 id="the-harness">The harness<a class="hl" href="#the-harness" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Clock</strong></td>
+<td>Per task, below. Start it before you read the task, as the exam does.</td>
+</tr>
+<tr>
+<td><strong>Docs</strong></td>
+<td>Only what <a href="/k8s-academy/strands/certs/#tab-policy">the tab policy</a> permits. Nothing else open.</td>
+</tr>
+<tr>
+<td><strong>Environment</strong></td>
+<td>A cluster you didn’t prepare by hand, with the context set to the wrong namespace.</td>
+</tr>
+<tr>
+<td><strong>Pass mark</strong></td>
+<td>Every task inside its clock, <strong>twice in consecutive sessions.</strong> One clean run is luck.</td>
+</tr>
+<tr>
+<td><strong>Scoring</strong></td>
+<td>Pass or fail per task. A task that needed a second look didn’t pass, even if the object is right.</td>
+</tr>
+</tbody>
+</table>
+<p>The tasks are <a href="/k8s-academy/phases/08-storage/#checklist">the phase’s own checklist</a>, not a new set.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-storageclass-pvc-and-pod-from-memory-4-minutes">1. StorageClass, PVC and pod, from memory: 4 minutes<a class="hl" href="#1-storageclass-pvc-and-pod-from-memory-4-minutes" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Task: in namespace <code>drill</code>, create a StorageClass <code>fast</code> that uses the <code>rancher.io/local-path</code> provisioner with <code>WaitForFirstConsumer</code> binding, a 1Gi <code>ReadWriteOnce</code> PVC <code>data</code> from it, and a pod <code>app</code> that mounts it at <code>/data</code>. Check it is running and bound.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>inside 4 minutes, <code>kubectl -n drill get pvc data</code> shows <code>Bound</code> and the pod is <code>Running</code>. This is the task that fails first, and it fails on typing speed, not on recall. That is the point of the clock.</p>
+</details>
+<h3 id="2-diagnose-a-pending-pvc-from-describe-alone-90-seconds-each">2. Diagnose a <code>Pending</code> PVC from <code>describe</code> alone: 90 seconds each<a class="hl" href="#2-diagnose-a-pending-pvc-from-describe-alone-90-seconds-each" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">./next-pending.sh</span></span></code></pre>
+<p>Start the clock, then <code>kubectl -n drill describe pvc stuck</code>. Say the cause and the fix out loud. Then check against the file that was applied. Repeat until each of the four causes has come up at least once.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>each diagnosis inside 90 seconds, from <code>describe</code> and events alone. The <code>WaitForFirstConsumer</code> case is only right if you also named why the pod is <code>Pending</code>.</p>
+</details>
+<h3 id="3-recover-a-pvc-stuck-in-terminating-3-minutes">3. Recover a PVC stuck in <code>Terminating</code>: 3 minutes<a class="hl" href="#3-recover-a-pvc-stuck-in-terminating-3-minutes" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Set it up, then stop and come back to it cold:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> drill</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: held}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: local-path</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteOnce]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: {requests: {storage: 1Gi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: holder}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    image: debian:trixie-slim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    command: ["sleep", "infinity"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    volumeMounts: [{name: d, mountPath: /d}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  volumes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: d</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    persistentVolumeClaim: {claimName: held}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> drill</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/holder</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> drill</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> held</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=false</span></span></code></pre>
+<p>Task: PVC <code>held</code> in <code>drill</code> won’t delete. Make it go, without removing its finalizer by hand.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>inside 3 minutes, you have found the <code>kubernetes.io/pvc-protection</code> finalizer, found the pod using the claim, and deleted the pod. The PVC then disappears on its own, as in <a href="/k8s-academy/labs/08/11-finalizer-deadlock/">the finalizer deadlock</a>. A <code>kubectl patch</code> of the finalizers is a fail, even if the PVC goes.</p>
+</details>
+<h3 id="4-then-leave-storage-alone">4. Then leave storage alone<a class="hl" href="#4-then-leave-storage-alone" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Storage is <strong>the smallest CKA domain, at 10%</strong>, and you have just spent a month on it. Spend the rest of your exam time on the heavier domains: the weighting and the drill list are in <a href="/k8s-academy/strands/certs/#speed-tactics">speed tactics</a> and <a href="/k8s-academy/strands/certs/#practice">practice resources</a>.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>no more storage drills after the pass mark. Weights, exam mechanics, the currency test and the vouchers are all in <a href="/k8s-academy/strands/certs/#cka">the certs strand</a>, not here.</p>
+</details>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>Mechanism is the rest of the phase. This block is only speed: the same three tasks, against a clock, until two sessions in a row are clean.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Per session: which tasks passed, and the wall-clock for each. The trend is the signal, not any single run.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>When the block ends:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hopper</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tofu</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> labs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> destroy</span></span></code></pre>
+<p>The exam result is <a href="/k8s-academy/phases/08-storage/#gate">deliberately not a gate condition</a>.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-08-20" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/08/19-chaos-node-loss/">← 19. Chaos drill 8.C4 — lose a node with a volume attached</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,676 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lab topologies · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/strands/" style="color:inherit">Strands</a><span>7</span></div><ol><li><a href="/k8s-academy/strands/build-mechanics/" class>Build mechanics</a></li><li><a href="/k8s-academy/strands/certs/" class>Certification</a></li><li><a href="/k8s-academy/strands/chaos/" class>Chaos</a></li><li><a href="/k8s-academy/strands/lab-topologies/" class="on">Lab topologies</a></li><li><a href="/k8s-academy/strands/source-archaeology/" class>Source archaeology</a></li><li><a href="/k8s-academy/strands/source-reading/" class>Source reading</a></li><li><a href="/k8s-academy/strands/talks/" class>Talks</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#the-commands-were-a-contract-before-they-were-a-description">The commands were a contract before they were a description</a></li><li class="d2"><a href="#the-ceiling-you-can-spend-about-95gb">The ceiling — you can spend about 9.5GB</a></li><li class="d2"><a href="#the-nine-topologies">The nine topologies</a></li><li class="d2"><a href="#one-row-is-measured-pair-costs-51gb-and-the-row-says-50gb">One row is measured: pair costs 5.1GB, and the row says 5.0GB</a></li><li class="d2"><a href="#addresses">Addresses</a></li><li class="d2"><a href="#provisioning">Provisioning</a></li><li class="d2"><a href="#the-kubernetes-install-belongs-to-the-learner-and-not-to-factory">The Kubernetes install belongs to the learner, and not to factory</a></li><li class="d3"><a href="#the-procedure-stated-once">The procedure, stated once</a></li><li class="d2"><a href="#teardown">Teardown</a></li><li class="d2"><a href="#how-to-reach-a-cluster-from-the-mac">How to reach a cluster from the Mac</a></li><li class="d2"><a href="#forge-is-not-part-of-any-topology">forge is not part of any topology</a></li><li class="d2"><a href="#what-is-not-confirmed">What is not confirmed</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Strand</b><a href="https://github.com/k3ii/k8s-academy/blob/main/strands/lab-topologies.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Lab topologies</h1></div><div class="prose"><p>This document describes nine named guest layouts. For each layout it gives three
+things. It gives the size of each node. It gives the address of each node. It gives the
+commands that build the layout and remove it. The document also explains how you reach
+a cluster that runs inside the bastion.</p>
+<p><strong>How to use this document.</strong> An exercise names <strong>one topology</strong>. The exercise links to
+the row for that topology in this document. An exercise never repeats a footprint.</p>
+<p><strong>Where these facts come from.</strong> This document derives from
+<a href="/k8s-academy/research/lab-topologies/"><code>../research/lab-topologies.md</code></a>. The research date is
+2026-08-18. The research is verified against <code>k3ii/factory@6f4692f</code>. That tree holds the
+full audit of what <code>factory</code> contains. Seven of the sizing decisions come from
+<a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a>. The eighth comes from
+<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>. Some facts have no real tree and
+no real measurement behind them. This document marks each of those facts
+<strong>[UNVERIFIED]</strong> where the fact occurs. It also lists them together in
+<a href="#unverified">What is not confirmed</a>.</p>
+<p><a id="contract"></a></p>
+<h2 id="the-commands-were-a-contract-before-they-were-a-description">The commands were a contract before they were a description<a class="hl" href="#the-commands-were-a-contract-before-they-were-a-description" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>The <code>tofu/labs</code> module landed in <a href="https://github.com/k3ii/factory"><code>k3ii/factory</code></a> on
+2026-08-30, in commit <code>266dac0</code>. The module declares all nine topologies.</strong></p>
+<p>Read the history in the correct order. Every provision command and every teardown
+command in this document was written before the module existed. Each command was a
+specification. The specification told <code>factory</code> what to build. It did not describe
+something that was already built. <code>factory</code> has since implemented the specification.
+The commands in this document now match what the module exposes.</p>
+<p>This order was deliberate (<a href="https://github.com/k3ii/k8s-academy/issues/49">#49</a>). The
+curriculum leads, and the homelab follows. The alternative was worse. Approximately 100
+exercises would cite an interface that was built for a different purpose.</p>
+<p><strong>The exercises no longer point here for that reason.</strong> Five lab files held a pointer to
+this section. The pointer was named <em>“what does not exist yet”</em>.
+<a href="https://github.com/k3ii/k8s-academy/issues/75">#75</a> removed the pointer. The reason is
+simple. A provision block that fails today is a bug, and you report it. It is no longer
+a gap in <code>factory</code>. The exercises now point to <a href="#node-baseline">the contents of a node</a>
+instead. That is a decision, and not a gap. This section keeps the record of why the
+interface came first.</p>
+<p><code>phases/08-storage.md</code> shipped one such block before this document existed. That block
+was not fiction. It was this same specification. The author wrote it as though the
+module already existed.</p>
+<p><a id="ceiling"></a></p>
+<h2 id="the-ceiling-you-can-spend-about-95gb">The ceiling — you can spend about 9.5GB<a class="hl" href="#the-ceiling-you-can-spend-about-95gb" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The node is an i5-8400T. It has 6 cores. Some machines must stay up at all times. After
+you subtract them, you can spend <strong>about 9.5GB of RAM and 95G of disk</strong> on a topology.</p>
+<table>
+<thead>
+<tr>
+<th>What holds RAM</th>
+<th>Amount</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Proxmox host</td>
+<td>~1.6GB</td>
+<td>Measured.</td>
+</tr>
+<tr>
+<td><code>hopper</code></td>
+<td>2048MB</td>
+<td><strong>Must stay up.</strong> It is the only machine that runs <code>tofu</code> and Ansible.</td>
+</tr>
+<tr>
+<td><code>carthage</code></td>
+<td>1024MB</td>
+<td><strong>Must stay up.</strong> It holds the OpenTofu state bucket.</td>
+</tr>
+<tr>
+<td><code>jeremie</code></td>
+<td>1024MB</td>
+<td><strong>Reclaimed</strong> (<a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a>). Destroyed on 2026-08-18, for the duration of the academy.</td>
+</tr>
+<tr>
+<td><a href="#build-guest"><code>forge</code></a></td>
+<td>1536MB · 2560MB during P3 and P5</td>
+<td>Never torn down. It is <strong>not part of any topology</strong>.</td>
+</tr>
+<tr>
+<td>Host page cache</td>
+<td>~1.0GB</td>
+<td>Held back deliberately.</td>
+</tr>
+<tr>
+<td><strong>A topology, plus <code>forge</code></strong></td>
+<td><strong>~9.5GB</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Budget against 9.5GB. Do not budget against the 9.9GB that the host reports as
+available.</strong> Both figures are the same budget at two points in one subtraction. The
+9.9GB figure comes before the page-cache holdback. The 9.5GB figure comes after it. A
+footprint that fits in 9.9GB but not in 9.5GB does not fit. <code>jeremie</code> is destroyed, and
+<code>forge</code> is declared, so the assumptions behind the figure hold. The figure is still
+<a href="#unverified">a subtraction and not an observation</a>.</p>
+<p><strong>Run one topology at a time. This rule applies to RAM and also to disk.</strong> For example,
+<code>workhorse</code> needs 65G and <code>nested</code> needs 40G. The two need 105G together, and only 95G
+exists. Their RAM would fit together, but their disks do not. A topology can therefore
+fail to provision because of disk while the memory arithmetic says that it fits.</p>
+<p><strong>Every guest runs with <code>balloon 0</code>. No guest gives a page back.</strong> No guest carries a
+<code>virtio-balloon</code> device. Nothing can therefore reclaim a page after the guest touches
+it. The configured size is a ceiling. Each guest walks toward that ceiling and never
+retreats from it. This behaviour is what makes the arithmetic safe to budget against.</p>
+<p><strong>The guest does not take all of its RAM at boot.</strong> The guests also run without
+<code>prealloc=on</code>. KVM therefore backs guest RAM lazily. The host pays only for the pages
+that the guest touches. Measurements on <code>factory</code> after 27 hours of uptime show this
+effect:</p>
+<ul>
+<li><code>hopper</code> used 937MB of its 2048MB.</li>
+<li><code>forge</code> used 915MB of its 1536MB.</li>
+<li><code>carthage</code> used 879MB of its 1024MB.</li>
+</ul>
+<p><strong>Read every row in the table below as an upper bound.</strong> A topology that is up costs
+less than its figure until you work it.</p>
+<p><strong>KSM is off, so the multi-node rows get no discount.</strong> The file
+<code>/sys/kernel/mm/ksm/run</code> contains <code>0</code>. The host does not share identical pages between
+guests. The sum of the nodes is therefore the correct shape for a multi-node figure.</p>
+<p><strong>Do not treat swap as a safety valve.</strong> The host has 6.1GB of swap. A swapped etcd
+gives you fsync stalls. The stalls cause missed Raft heartbeats. The cluster then looks
+broken for reasons that have nothing to do with the lesson. Staying under budget is the
+whole mechanism.</p>
+<p><a id="topologies"></a></p>
+<h2 id="the-nine-topologies">The nine topologies<a class="hl" href="#the-nine-topologies" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Read the sizing as an allocation decision, and not as a measurement.</strong> This applies to
+eight of the nine rows. Only <code>pair</code> <a href="#measured">has been weighed</a>. For the other rows,
+see <a href="#unverified">what is not confirmed</a>.</p>
+<p><strong>Link to a row, and not to the table.</strong> Each row carries its own anchor.</p>
+<table>
+<thead>
+<tr>
+<th>Topology</th>
+<th>Nodes</th>
+<th>Per node</th>
+<th>RAM</th>
+<th>Disk</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="solo"></a><strong><code>solo</code></strong></td>
+<td>1</td>
+<td>4096MB / 4c / 25G · <code>.180</code></td>
+<td>4.0GB</td>
+<td>25G</td>
+<td>CKAD drilling, Helm authoring, build-track deploy target</td>
+</tr>
+<tr>
+<td><a id="pair"></a><strong><code>pair</code></strong></td>
+<td>2</td>
+<td>CP 3072MB / 2c / 25G · <code>.130</code><br>worker 2048MB / 2c / 20G · <code>.131</code></td>
+<td>5.0GB<br><a href="#measured"><strong>5.1GB measured</strong></a></td>
+<td>45G</td>
+<td>The daily driver, and <strong>every DaemonSet-heavy module</strong></td>
+</tr>
+<tr>
+<td><a id="workhorse"></a><strong><code>workhorse</code></strong></td>
+<td>3</td>
+<td>CP 3072MB / 2c / 25G · <code>.140</code><br>2 × worker 2048MB / <strong>1c</strong> / 20G · <code>.141</code>–<code>.142</code></td>
+<td>7.0GB</td>
+<td>65G</td>
+<td>Scheduling at scale, drain/cordon, chaos</td>
+</tr>
+<tr>
+<td><a id="ha"></a><strong><code>ha</code></strong></td>
+<td>3</td>
+<td>3 × stacked CP 2560MB / 2c / 20G, untainted · <code>.150</code>–<code>.152</code></td>
+<td>7.5GB</td>
+<td>60G</td>
+<td>Quorum loss, etcd member failure, upgrades</td>
+</tr>
+<tr>
+<td><a id="etcd-only"></a><strong><code>etcd-only</code></strong></td>
+<td>3</td>
+<td>3 × 1024MB / 1c / 10G, <strong>no Kubernetes</strong> · <code>.160</code>–<code>.162</code></td>
+<td>3.0GB</td>
+<td>30G</td>
+<td>Raft, watch, MVCC, compaction, defrag, backup</td>
+</tr>
+<tr>
+<td><a id="bare"></a><strong><code>bare</code></strong></td>
+<td>1</td>
+<td>2048MB / 2c / 20G, <strong>no Kubernetes, no container runtime</strong> · <code>.192</code></td>
+<td>2.0GB</td>
+<td>20G</td>
+<td><a href="/k8s-academy/phases/00-linux-primitives/">P0</a> — namespaces, cgroups, veth and <code>pivot_root</code> by hand</td>
+</tr>
+<tr>
+<td><a id="k0s-light"></a><strong><code>k0s-light</code></strong></td>
+<td>1</td>
+<td>2048MB / 2c / 20G, single binary · <code>.170</code></td>
+<td>2.0GB</td>
+<td>20G</td>
+<td>Distro contrast</td>
+</tr>
+<tr>
+<td><a id="nested"></a><strong><code>nested</code></strong></td>
+<td>1</td>
+<td>6144MB / 4c / 40G, kind/k3d inside · <code>.190</code></td>
+<td>6.0GB</td>
+<td>40G</td>
+<td>Multi-cluster escape hatch</td>
+</tr>
+<tr>
+<td><a id="platform"></a><strong><code>platform</code></strong></td>
+<td>1</td>
+<td>6144MB / 4c / 40G, real kubeadm, untainted · <code>.191</code></td>
+<td>6.0GB</td>
+<td>40G</td>
+<td>P12 (<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>bare</code> is the only topology that is not a cluster.</strong> It has no kubeadm, no k0s and no
+containerd. It carries <a href="#provision">the Ansible baseline</a> and nothing more. The reason
+is the subject of P0. P0 teaches what a container is <em>before</em> a runtime exists to make
+one. <code>bare</code> is also the cheapest item in the curriculum. It uses 2.0GB of a 9.5GB
+budget. P0 can therefore fork-bomb it, fill it and OOM it, and you do not need to do
+any arithmetic first.</p>
+<p><strong><code>nested</code> and <code>platform</code> have the same shape, but they are not the same topology.</strong>
+<code>nested</code> runs kind inside a VM. <code>platform</code> is a real single-node kubeadm cluster.
+<code>nested</code> is a place to run several throwaway clusters. <code>platform</code> is the machine that
+you build a platform on.</p>
+<p><strong>The topologies come from three issues.</strong> Seven come from
+<a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a>. <code>platform</code> comes from
+<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>. <code>bare</code> comes from
+<a href="https://github.com/k3ii/k8s-academy/issues/34">#34</a>. Note one detail of the history:
+#14 proposed <code>platform</code> as an addition, and nobody edited the resolution of #8. The repo
+therefore mis-cited the count in two places until this document corrected it.</p>
+<p><strong><code>bare</code> was added for a specific reason.</strong> The author generated the P0 exercises and
+found that the exercises had no topology to name. <code>solo</code> and <code>k0s-light</code> both install a
+cluster, and P0 exists to work without a cluster. <a href="#build-guest"><code>forge</code></a> was also not
+an option. P0 would fork-bomb it, fill its disk and <code>pivot_root</code> it, and eleven other
+phases depend on that one guest.</p>
+<p><strong>Each <code>workhorse</code> worker gets 1 core, and not 2.</strong> This is deliberate. The third node
+exists so that the scheduler has somewhere to choose <em>between</em>. Six vCPU on a six-core
+host is already oversubscribed.</p>
+<p><a id="measured"></a></p>
+<h2 id="one-row-is-measured-pair-costs-51gb-and-the-row-says-50gb">One row is measured: <code>pair</code> costs 5.1GB, and the row says 5.0GB<a class="hl" href="#one-row-is-measured-pair-costs-51gb-and-the-row-says-50gb" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>The author provisioned <code>pair</code> on <code>factory</code> and weighed it on 2026-08-31</strong>
+(<a href="https://github.com/k3ii/k8s-academy/issues/50">#50</a>). The other eight rows are still
+arithmetic.</p>
+<p><strong>Read the figures below as host-side figures.</strong> Each figure is the <code>VmRSS</code> value from
+<code>/proc/&#x3C;pid>/status</code> for the <code>kvm</code> process of one guest. It is what the host pays for
+the guest. It is not what the guest reports about itself.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th><code>pair-cp</code></th>
+<th><code>pair-w1</code></th>
+<th>Host total</th>
+<th>Against the 5.0GB row</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fresh boot, cloud-init done</td>
+<td>966MB</td>
+<td>954MB</td>
+<td>1920MB</td>
+<td>38%</td>
+</tr>
+<tr>
+<td>After <a href="#provision">the Ansible baseline</a></td>
+<td>1237MB</td>
+<td>1251MB</td>
+<td>2488MB</td>
+<td>49%</td>
+</tr>
+<tr>
+<td>containerd and the v1.35 packages, <strong>no cluster</strong></td>
+<td>1912MB</td>
+<td>1881MB</td>
+<td>3793MB</td>
+<td>74%</td>
+</tr>
+<tr>
+<td><strong>At rest</strong> — both nodes <code>Ready</code>, 10 pods, idle</td>
+<td>2966MB</td>
+<td>2041MB</td>
+<td><strong>5007MB</strong></td>
+<td><strong>98%</strong></td>
+</tr>
+<tr>
+<td><strong>Under load</strong> — 18 pods, 3 PVCs bound</td>
+<td>3106MB</td>
+<td>2079MB</td>
+<td><strong>5185MB</strong></td>
+<td><strong>101%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The 5.0GB figure is correct to within 1.3%. It is correct for a reason that the
+arithmetic never states.</strong> The figure is not a forecast of demand that happened to be
+right. Both guests fill their configured allocation and then stay there. <code>pair-cp</code> holds
+3106MB of its 3072MB. <code>pair-w1</code> holds 2079MB of its 2048MB. The row predicts
+<em>allocation</em>. There is <a href="#ceiling">no balloon to hand a page back</a>. Allocation is
+therefore what a worked guest eventually costs. Most of what the guests hold is page
+cache. At the end of the test, 2.0GB of the 3.0GB in <code>pair-cp</code> was page cache, and only
+118MB of MemFree was left.</p>
+<p><strong>The error goes upward, by approximately 32MB per guest.</strong> A saturated guest costs its
+configured size <em>plus</em> the process overhead of QEMU. That overhead was 34MB for
+<code>pair-cp</code> and 31MB for <code>pair-w1</code>. Every row in the table above omits this term. Every
+row is therefore low. The error is 0.6% for <code>pair</code>. In absolute terms, it is three times
+as large for the three-node topologies. The ceiling of approximately 9.5GB absorbs the
+error. A footprint that you compute to the last 100MB does not.</p>
+<p><strong>Installing the cluster costs as much as running it.</strong> containerd and the v1.35
+packages alone took the topology to 74% of its row, and nothing was scheduled yet. Host
+RSS grew by 675MB on <code>pair-cp</code> and by 630MB on <code>pair-w1</code>. That memory never comes back,
+because the page cache of apt holds touched pages like any other cache. Learn from this:
+an exercise that budgets from “cluster idle” has already spent three quarters of the row
+before it starts.</p>
+<p><strong>Neither guest swapped, and neither guest was OOM-killed.</strong> The workload had the shape
+of P8. It ran a local-path provisioner, the external snapshotter,
+<code>csi-driver-host-path</code>, and three writer pods on 1Gi PVCs. The headroom that the row
+claims does therefore exist. That headroom is approximately 1% of the row. The kernel
+holds it in page cache, and the kernel drops that cache before it kills anything.</p>
+<p><strong>The measurement runs in one direction only.</strong> RSS never retreats. You cannot read <em>at
+rest</em> again after you read <em>under load</em> on the same guest. The order of the rows above
+is the only order in which you can take them. To measure again, you must destroy the
+topology and start over. Two of the ten at-rest pods were <code>coredns</code> replicas that were
+still pending because of <a href="https://github.com/k3ii/k8s-academy/issues/76">#76</a>. That is
+why this document does not re-take that row.</p>
+<p><a id="addresses"></a></p>
+<h2 id="addresses">Addresses<a class="hl" href="#addresses" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The subnet is <code>10.10.10.0/24</code>, and the gateway is <code>.1</code>. The convention in <code>factory</code> is
+simple: <strong>the <code>vm_id</code> is the last octet</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.110</code>–<code>.129</code></td>
+<td>Persistent infrastructure — <code>hopper</code> <code>110</code>, <code>carthage</code> <code>120</code>, <a href="#build-guest"><code>forge</code></a> <code>125</code>; <code>111</code> freed when <code>jeremie</code> went</td>
+</tr>
+<tr>
+<td><code>.130</code>–<code>.199</code></td>
+<td>Lab topologies, one block of ten each — see the table above. <strong><code>.190</code>–<code>.199</code> is the single-node block</strong>, and holds <code>nested</code>, <code>platform</code> and <code>bare</code> rather than one topology’s ten</td>
+</tr>
+<tr>
+<td><code>.200</code>–<code>.250</code></td>
+<td>MetalLB, <a href="#unverified">reserved by prose only</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Blocks of ten cost nothing and keep the nodes of each topology contiguous.</strong> That
+property matters because a hundred exercises cite these nodes by address.</p>
+<p><strong>Three addresses are refused at plan time.</strong> <code>9000</code> is the template, and a validation
+in <code>tofu/vms</code> refuses <code>110</code> and <code>120</code>. The same guard should also exist in <code>tofu/labs</code>.</p>
+<p><a id="provision"></a></p>
+<h2 id="provisioning">Provisioning<a class="hl" href="#provisioning" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Provisioning has five steps. <strong>You run none of them on the Mac.</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hopper</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                                    # 1. required. See below.</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> factory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pull</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tofu</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> labs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -var</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'topology=pair'</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">     # 2. bring the topology up</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gate</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">nod</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">e</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                              # 3. wait for boot and cloud-init</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> play</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                                     # 4. Ansible baseline</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.130</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                         # 5. from the Mac. Do not use -J.</span></span></code></pre>
+<p><strong>Step 1 — <code>ssh hopper</code> is not a convenience.</strong> Every <code>factory</code> recipe that touches
+Proxmox, OpenTofu or Ansible calls <code>factory_require_hopper</code>. That function refuses to
+run on macOS <em>in code</em>. It prints this message: <em>“Those run on hopper. This machine
+writes code and pushes git.”</em> An exercise that omits this line does not run. It exits
+with a non-zero status before it provisions anything.</p>
+<p><strong>Step 2 — the <code>topology</code> variable is the contract.</strong> <code>tofu/labs</code> takes a topology name.
+It expands the name to a preset node map. You do not hand-edit a fleet definition. The
+state key of the module is <strong><code>labs/terraform.tfstate</code></strong>, and that key is separate from
+<code>vms/</code>. This separation is the load-bearing part of the design. It is what makes
+<a href="#teardown">teardown</a> structurally unable to touch a persistent guest. Note also that
+<code>just tofu &#x3C;dir> &#x3C;cmd></code> was already generic in <code>factory</code>. <code>just tofu labs …</code> therefore
+cost nothing when the module landed.</p>
+<p><strong>Step 3 — the boot wait is real, and P8 never mentioned it.</strong> <code>tofu apply</code> returns when
+the <em>clone</em> completes, after approximately 9 seconds. The guest must still boot. An
+immediate SSH attempt returns <code>No route to host</code>. <code>just gate &#x3C;vm></code> polls SSH for up to
+240s. It then waits on <code>cloud-init status</code>.</p>
+<p><strong>Step 4 — the Ansible baseline is also real.</strong> <code>just play</code> runs <code>site.yml</code> and applies
+the <code>common</code> role. A node that skipped this step is not the node that the exercises
+assume. A node that had this step is <a href="#node-baseline">still not a node with Kubernetes on
+it</a>, and that is by design.</p>
+<p><strong>[UNVERIFIED]</strong> — <code>ansible/inventory/hosts.yml</code> is static today, and somebody maintains
+it by hand. Ephemeral lab nodes break exactly that pattern. The contract is different:
+<strong>lab nodes must reach Ansible through a dynamic inventory that is generated from the
+<code>tofu</code> output</strong>. You must not hand-edit a file for each topology.</p>
+<p><strong>Step 5 — the guest account is <code>zain</code>, and you need no jump flag.</strong> cloud-init creates
+that one account. There is no <code>debian</code> user. <code>factory</code> commits <code>Host 10.10.10.*</code> →
+<code>ProxyJump factory</code> in its <code>ssh/config</code>. <code>-J factory</code> is therefore redundant from the
+Mac. It is also wrong from <code>hopper</code>, because <code>hopper</code> is already in the subnet.
+<code>factory</code> deleted those flags from its own outputs deliberately.</p>
+<p><a id="node-baseline"></a></p>
+<h2 id="the-kubernetes-install-belongs-to-the-learner-and-not-to-factory">The Kubernetes install belongs to the learner, and not to <code>factory</code><a class="hl" href="#the-kubernetes-install-belongs-to-the-learner-and-not-to-factory" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong><a href="https://github.com/k3ii/k8s-academy/issues/77">#77</a> settled this question.
+<code>factory</code> delivers a configured Debian guest. The exercises put Kubernetes on it.</strong></p>
+<p>The Ansible roles in <code>factory</code> are <code>common</code>, <code>control</code>, <code>carthage</code> and <code>zeko_*</code>. None of
+them installs a container runtime, and none installs <code>kubeadm</code>. A check on a freshly
+baselined <code>pair-cp</code> on 2026-08-31 found that <code>kubeadm</code>, <code>kubelet</code>, <code>kubectl</code>,
+<code>containerd</code> and <code>crictl</code> were all absent. That is the intended shape. It is not a gap.</p>
+<p><strong>The alternative was rejected, for two reasons.</strong> The alternative was a <code>kubernetes</code>
+role in <code>factory</code>, keyed on the <code>role</code> field that <a href="#provision">the labs state already
+publishes</a>. The first reason is the title of
+<a href="/k8s-academy/labs/01/01-provision-and-kubeadm-init/"><code>labs/01/01</code></a>. That exercise is called <em>“A
+two-node cluster, stood up by hand”</em>. A runtime that somebody else installs takes a
+piece of that exercise away. The second reason is
+<a href="/k8s-academy/phases/00-linux-primitives/">P0</a>. P0 spends three weeks arriving at what a
+container is, before a runtime exists to make one. If a learner then arrives in P1 on a
+node that already has containerd, those three weeks are wasted.</p>
+<p><strong>This document does not pin the Kubernetes version.</strong>
+<a href="/k8s-academy/strands/certs/#tooling"><code>certs.md</code></a> holds the version once. The exams track the newest
+Kubernetes minor version, which is v1.35 today. The lab clusters follow the same rule,
+and not a frozen version. Read the minor version from <code>certs.md</code>, call it <code>$V</code>, and use
+it in the two lines below that name it.</p>
+<p><a id="node-baseline-steps"></a></p>
+<h3 id="the-procedure-stated-once">The procedure, stated once<a class="hl" href="#the-procedure-stated-once" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Three exercises stand up a cluster from nothing:</p>
+<ul>
+<li><a href="/k8s-academy/labs/01/01-provision-and-kubeadm-init/"><code>labs/01/01</code></a></li>
+<li><a href="/k8s-academy/labs/03/18-the-webhook-the-apiserver-dials/"><code>labs/03/18</code></a></li>
+<li><a href="/k8s-academy/labs/04/03-sample-controller-against-a-real-cluster/"><code>labs/04/03</code></a></li>
+</ul>
+<p>The first exercise walks through these commands and comments on them, because that is
+its subject. The other two exercises run the commands and move on.</p>
+<p><strong>Run all of these commands on every node of the topology.</strong> This includes the control
+plane and the workers. Step 5 is the one exception, and it belongs to the control plane
+alone.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">V</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">the</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> current</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> Kubernetes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> minor,</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> per</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> certs.md#toolin</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">g</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">   # 0. deliberately not pasteable</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> swapoff</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -a</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                                  # 1. the kubelet refuses to start with swap on</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/\sswap\s/s/^/#/'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/fstab</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">        #    and again after the next reboot</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'overlay\nbr_netfilter\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/modules-load.d/k8s.conf</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> modprobe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> overlay</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> modprobe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> br_netfilter</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'net.bridge.bridge-nf-call-iptables=1\nnet.bridge.bridge-nf-call-ip6tables=1\nnet.ipv4.ip_forward=1\n'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/sysctl.d/99-k8s.conf</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sysctl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --system</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                             # 2. bridged traffic must reach iptables</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">CD</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">2.2.1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; RUNC</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">1.5.1</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                             # 3. upstream, and not apt. See below.</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -fsSLO</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "https://github.com/containerd/containerd/releases/download/v</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/containerd-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">-linux-amd64.tar.gz"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -fsSLO</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "https://github.com/containerd/containerd/releases/download/v</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/containerd-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">-linux-amd64.tar.gz.sha256sum"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sha256sum</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "containerd-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">-linux-amd64.tar.gz.sha256sum"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tar</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> Cxzf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /usr/local</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "containerd-</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">-linux-amd64.tar.gz"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -fsSL</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/systemd/system/containerd.service</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "https://raw.githubusercontent.com/containerd/containerd/v</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CD</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/containerd.service"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -fsSLo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runc.amd64</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "https://github.com/opencontainers/runc/releases/download/v</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$RUNC</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/runc.amd64"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -fsSL</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "https://github.com/opencontainers/runc/releases/download/v</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$RUNC</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/runc.sha256sum"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ' runc.amd64$'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sha256sum</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -m</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 755</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runc.amd64</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /usr/local/sbin/runc</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/containerd</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">/usr/local/bin/containerd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> default</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/containerd/config.toml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/SystemdCgroup = false/SystemdCgroup = true/'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/containerd/config.toml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> daemon-reload</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> enable</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --now</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> containerd</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">           # see the one edit below</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/apt/keyrings</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -fsSL</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "https://pkgs.k8s.io/core:/stable:/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$V</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/deb/Release.key"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> gpg</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dearmor</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/apt/keyrings/kubernetes-apt-keyring.gpg</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$V</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/deb/ /"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/apt/sources.list.d/kubernetes.list</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> update</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubectl</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apt-mark</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hold</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubectl</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">       # 4. apt must not move a cluster's minor</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubeadm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> images</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pull</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                  # 5. control plane only. Silence, spent up front.</span></span></code></pre>
+<p><strong>Debian’s <code>containerd</code> package cannot run Kubernetes 1.37, which is why step 3 takes
+the upstream tarball.</strong> Trixie ships containerd <code>1.7.24</code>. Since
+<a href="https://git.k8s.io/enhancements/keps/sig-node/4033-group-driver-detection-over-cri">KEP-4033</a>
+went GA, <code>kubeadm</code> asks the runtime for its cgroup driver over the CRI <code>RuntimeConfig</code>
+RPC, and containerd 1.7 does not answer:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>E0902 21:43:34.028287 ... "RuntimeConfig from runtime service failed" err="rpc error: code = Unimplemented desc = method RuntimeConfig not implemented"</span></span>
+<span class="line"><span>        [WARNING ContainerRuntimeVersion]: You must update your container runtime to a version that supports the CRI method RuntimeConfig.</span></span></code></pre>
+<p><strong>That warning is not survivable for long, and the wait does not help.</strong> <code>kubeadm</code> falls
+back to reading <code>cgroupDriver</code> from the kubelet config, and the fallback is removed in
+1.38. containerd 1.7 will never gain the RPC either. The backport,
+<a href="https://github.com/containerd/containerd/pull/11346">containerd#11346</a>, was closed
+unmerged in April 2025, and its author’s parting note reads: “When the feature is GA’d
+containerd v1.7 becomes incompatible with kubernetes. The kubelet refuses to start.” So
+<code>apt-get install -y containerd</code> is a dead end. The author walked into it on 2026-09-02,
+on an already-baselined <code>pair-cp</code>.</p>
+<p><strong>containerd 2.x drags <code>runc</code> along with it.</strong> <a href="https://github.com/containerd/containerd/blob/main/docs/containerd-2.0.md">containerd 2.0 requires runc
+1.2.0</a> or
+later, and trixie ships <code>1.1.15</code>. Step 3 therefore installs a runc binary to
+<code>/usr/local/sbin</code>, which the default systemd <code>PATH</code> reaches before <code>/usr/sbin</code>.</p>
+<p><strong>Step 3 pins two versions, and <code>$V</code> stays unpinned.</strong> The reason is the checksum. A
+tarball fetched by hand is worth verifying, and a sum cannot be verified against a
+version that floats. Bump both deliberately, and re-read the sums when you do.</p>
+<p><strong>One <code>sed</code> line against <code>config.toml</code> is load-bearing, and it is the cgroup driver.</strong>
+<code>SystemdCgroup = true</code> matches the driver that the kubelet uses on a systemd host. If
+you leave the value as <code>false</code>, the two components disagree about who owns the cgroup
+tree. The kubelet then reports the node as <code>NotReady</code>, and it says why in its own log.
+That is the recoverable kind of failure.</p>
+<p><strong>The <code>bin_dir</code> edit is gone, and nothing replaces it</strong>
+(<a href="https://github.com/k3ii/k8s-academy/issues/76">#76</a>). That edit existed because two
+defaults disagreed, and not because anything was missing. Debian’s <code>containerd</code> patched
+<code>bin_dir</code> to <code>/usr/lib/cni</code>. The plugins were in <code>/opt/cni/bin</code> the whole time, put
+there by <code>kubernetes-cni</code>, which <code>kubelet</code> depends on and which step 4 therefore
+installs without being asked. containerd was looking in the wrong one of two
+directories. Upstream containerd defaults to the directory <code>kubernetes-cni</code> uses, and at
+config schema <code>version = 3</code> the field is a list reading <code>bin_dirs = ['/opt/cni/bin']</code>.
+The two halves agree on their own, so there is nothing left to <code>sed</code>.</p>
+<p><strong>The failure mode outlives the edit, and it is worth keeping in view.</strong> containerd looks
+in a directory. The conflist names a plugin type that is not in it. Sandbox creation
+fails, pods sit in <code>ContainerCreating</code>, <code>SandboxChanged</code> repeats, and nothing names the
+directory. The node reaches <code>Ready</code> before any of this, so its own success signal fires
+and then no pod ever starts. The author met this the hard way while <a href="#measured">weighing
+<code>pair</code></a>, and it cost ten minutes of a cluster that had already told him it
+was fine. Any future disagreement about that path — a plugin installed by hand, a
+<code>bin_dirs</code> someone tidied — arrives dressed in exactly these clothes.</p>
+<p><strong>Flannel is not what fills <code>/opt/cni/bin</code>, and the strand used to imply otherwise.</strong>
+Flannel’s DaemonSet drops <code>/opt/cni/bin/flannel</code> and a conflist. That conflist delegates
+to <code>bridge</code> and chains <code>portmap</code>, and those two pull in <code>host-local</code> and <code>loopback</code>.
+Flannel ships none of the four. <code>kubernetes-cni</code> does, and a check on <code>pair-wk</code> on
+2026-09-02 found version <code>1.9.1-1.1</code> of it owning <code>/opt/cni/bin/bridge</code>. This is also
+why step 3 does not install the CNI plugins itself: step 4 already has.</p>
+<p><strong>The curriculum assumes <code>/opt/cni/bin</code> throughout, and <code>kubernetes-cni</code> fills it.</strong>
+<a href="/k8s-academy/labs/07/"><code>labs/07</code></a> installs a hand-written plugin in that directory.
+<a href="/k8s-academy/labs/11/06-11c4-kill-one-trace-component-mid-flight/"><code>labs/11/06</code></a> breaks the
+datapath by moving <code>/opt/cni/bin/bridge</code> aside. That break needs <code>bridge</code> to be there
+first.</p>
+<p><strong>Step 5 pulls the images, and it is not an optimisation.</strong> It runs on the control plane
+only, because a worker needs <code>kube-proxy</code> and <code>pause</code> and <code>kubeadm join</code> fetches those
+two by itself. <code>kubeadm init</code> prints nothing between “This might take a minute or two”
+and the <code>[certs]</code> phase, for however long the pull runs. On <code>pair</code> on 2026-09-02 that
+was <code>kube-apiserver</code> in 28 seconds and <code>kube-controller-manager</code> in twelve minutes, on
+the same link, because the CDN edge had collapsed to 40 KB/s in between. containerd logs
+a pull only when it completes, so nothing anywhere moves for minutes at a stretch. Piped
+into <code>tee</code>, that is indistinguishable from a hang, and the temptation is to <code>Ctrl-C</code> a
+tool that is working. <code>kubeadm config images pull</code> spends the same minutes and names each
+image as it lands.</p>
+<p><strong><code>etcd-only</code>, <code>k0s-light</code> and <code>bare</code> want none of this procedure.</strong> Each one installs
+what it needs, or needs nothing on purpose:</p>
+<ul>
+<li><code>etcd-only</code> takes three etcd binaries, copied out from <a href="#build-guest"><code>forge</code></a>.</li>
+<li><code>k0s-light</code> runs <code>get.k0s.sh</code>, for a distribution that ships its own runtime.</li>
+<li><a href="#bare"><code>bare</code></a> installs nothing. The whole point is that no runtime exists.</li>
+</ul>
+<p><a id="teardown"></a></p>
+<h2 id="teardown">Teardown<a class="hl" href="#teardown" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hopper</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">just</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tofu</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> labs</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> destroy</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">       # never `just destroy-vms` — that one is hardcoded to tofu/vms</span></span></code></pre>
+<p><strong><code>just destroy-vms</code> is the wrong verb, and it always will be.</strong> It is hardcoded to
+<code>tofu/vms</code>, which is the persistent fleet. Keeping the labs in <a href="#provision">their own state
+key</a> is what makes the two commands impossible to confuse.</p>
+<p><strong>Somebody has tested the separate state key. It is not only asserted.</strong> The author ran
+<code>just tofu labs destroy</code> against a live <code>pair</code> on 2026-08-31
+(<a href="https://github.com/k3ii/k8s-academy/issues/50">#50</a>). It reported <code>2 destroyed</code>.
+<code>hopper</code>, <code>carthage</code> and <a href="#build-guest"><code>forge</code></a> came through the teardown as the same
+processes as before. They kept the same PIDs, and their uptimes ran on unbroken. <code>forge</code>
+is the guest that matters most here, because eleven phases depend on it.</p>
+<p><strong>Teardown has two layers, and different issues rule them at different scopes</strong>
+(<a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a>,
+<a href="https://github.com/k3ii/k8s-academy/issues/35">#35</a>).</p>
+<p><strong>The first layer is the <em>guest</em> layer. #8 settled it, and it is coarse:</strong></p>
+<blockquote>
+<p>Every phase starts from a clean provision — no long-lived clusters accreting across
+phases. Because both RAM and disk are one-topology-at-a-time, teardown is not hygiene
+but a hard precondition for the next phase booting at all.</p>
+</blockquote>
+<p>Three guest-layer scopes are settled. All three are coarser than one exercise:</p>
+<ul>
+<li>Per <strong>phase</strong>.</li>
+<li>Per <strong>lab group</strong> within a phase. P12 runs two groups, with a teardown between them.</li>
+<li><em>Everything else down</em> for a <strong>big rock</strong>, such as a service mesh.</li>
+</ul>
+<p><strong>Consecutive exercises may share a live cluster. That is the intended pattern, and not
+a shortcut.</strong> A provision, a gate and a baseline cost minutes of wall-clock time before
+any teaching happens. The line about the guest in an exercise is therefore usually a
+<strong>continuity marker</strong>, such as <em>“leave it up, 8.3 continues on it”</em>. A real <code>just tofu labs destroy</code> appears where the exercise ends a phase, ends a group, or installs a big
+rock.</p>
+<p><strong>The second layer is finer, and it always runs: each exercise deletes what it
+created.</strong> This includes its namespace, its CRs, its <code>iptables</code> rules and its loop
+devices. The exercise deletes them before the next exercise starts.</p>
+<p>Learn from the mistake here. Somebody read #8 as <em>no teardown at all between exercises</em>
+while the storage phase was being drafted. That reading survived until objects left
+behind by one exercise started to answer the next exercise’s question for it. A cluster
+that eleven exercises have used is not the cluster that the twelfth was written against.
+The teardown step of an exercise therefore does two things. It runs the fine layer
+unconditionally. It then names the coarse layer: the topology <strong>stays</strong>, or it <strong>goes</strong>.</p>
+<p><strong>Disk needs eviction too, and that is a build-track fact.</strong> <code>go clean -modcache</code> and
+<code>docker system prune</code> belong in the same runbook. See
+<a href="/k8s-academy/strands/build-mechanics/#p5-split"><code>build-mechanics#p5-split</code></a>, where <code>workhorse</code> plus
+<code>forge</code> is 90G of 95G.</p>
+<p><a id="access"></a></p>
+<h2 id="how-to-reach-a-cluster-from-the-mac">How to reach a cluster from the Mac<a class="hl" href="#how-to-reach-a-cluster-from-the-mac" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The subnet is NAT’d. You can reach it only through the <code>factory</code> bastion. Egress uses
+MASQUERADE. Nothing reaches the guests unsolicited.</p>
+<p><strong>Services get a real address. MetalLB runs in L2 mode on <code>.200</code>–<code>.250</code>.</strong> The choice
+was pedagogical. <code>kubectl port-forward</code> bypasses the Service and LoadBalancer datapath
+completely. It hides the mechanics that this curriculum exists to teach. L2 mode instead
+makes one question concrete through ARP: <em>“how does a LoadBalancer get an IP?”</em> The
+bridge <code>vmbr0</code> is <code>10.10.10.1/24</code> with <code>bridge-ports none</code>. It therefore has no physical
+port, no competing DHCP and no other L2 speakers. Those conditions are close to ideal
+for L2 mode.</p>
+<p><strong><code>kubectl port-forward</code> stays sanctioned where access is incidental rather than the
+lesson.</strong> That describes most exercises. Use it without ceremony. The rule above governs
+what an exercise <em>teaches</em>. It does not govern every time that you need a dashboard.</p>
+<p>To open a VIP in a browser on the Mac, run this command:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -L</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 8080:10.10.10.200:80</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> factory</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">     # then http://localhost:8080</span></span></code></pre>
+<p><strong>[UNVERIFIED]</strong> — one <code>-L</code> forward per VIP is the convention of this document. It is
+not an inherited decision. #8 settled MetalLB and the SSH proxy, but #8 never wrote the
+literal command. This document prefers <code>-L</code> over a <code>-D</code> SOCKS proxy for two reasons. It
+needs no browser configuration. It also leaves no proxy setting for you to forget
+afterwards.</p>
+<p><a id="build-guest"></a></p>
+<h2 id="forge-is-not-part-of-any-topology"><code>forge</code> is not part of any topology<a class="hl" href="#forge-is-not-part-of-any-topology" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The build guest is always up. It is sized independently. <strong>You subtract it from the
+ceiling before you choose a topology.</strong> It is co-resident with whatever runs. It is never
+a node in a topology. It holds the Go module cache and the registry for one precise
+reason: a teardown must not cost them.</p>
+<p>That is the whole relationship of <code>forge</code> to this document. The rest of its detail
+lives in <a href="/k8s-academy/strands/build-mechanics/#forge"><code>build-mechanics#forge</code></a>. That document holds four
+subjects:</p>
+<ul>
+<li>Why <code>forge</code> gets 1536MB, and not 2048MB.</li>
+<li>The 2560MB resize that P3 and P5 each take and then give back.</li>
+<li>The kernel lockstep with the lab nodes.</li>
+<li>The registry.</li>
+</ul>
+<p><a id="unverified"></a></p>
+<h2 id="what-is-not-confirmed">What is not confirmed<a class="hl" href="#what-is-not-confirmed" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The provenance rule for the strands is that the status of a fact travels with the fact.
+The facts below have no verified source. Do not write an exercise as though these facts
+were settled.</p>
+<ol>
+<li><strong>One row of the table is measured. The other eight rows are not.</strong> The author stood
+<code>pair</code> up and weighed it on 2026-08-31 — <a href="#measured">one row is measured</a>. Every other
+RAM figure is an allocation decision. It is the number that a guest will be <em>given</em>.
+It is not a number observed in use. The disk column is unmeasured for all nine rows,
+and that includes <code>pair</code>.</li>
+<li><strong>This document allocates most per-node addresses. It does not observe them.</strong> Only
+the <code>.130</code> and <code>.131</code> addresses of <code>pair</code> pre-date this document. Only <code>.110</code>, <code>.120</code>,
+<code>.125</code> and <code>.192</code> have ever been occupied. <code>.111</code> belonged to <code>jeremie</code>, and it is now
+free.</li>
+<li><strong>How ephemeral nodes enter the Ansible inventory</strong> is specified as dynamic-from-tofu,
+and implemented as neither.</li>
+<li><strong>The range <code>.200</code>–<code>.250</code> is reserved in prose only.</strong> <code>factory</code> has no IPAddressPool,
+no MetalLB config, and no comment that claims the range.</li>
+<li><strong>The browser-to-VIP command</strong> is chosen in <a href="#access">Reaching a cluster</a>. It is not
+inherited.</li>
+<li><strong>The ceiling of approximately 9.5GB is a subtraction, and not an observation.</strong>
+<code>jeremie</code> is destroyed, since 2026-08-18, and <code>forge</code> is declared. The assumptions
+behind the figure therefore hold now. The host reports 15.49 GiB in total. That leaves
+9.4 GiB after you charge every guest that must stay up at its configured ceiling. But
+note one weakness. One row calls the approximately 1.6GB of the Proxmox host
+<em>“Measured”</em>. That row holds the only measured term in a column of allocations. The two
+kinds of number are not the same.</li>
+</ol></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

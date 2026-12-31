@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2015/" style="color:inherit">2015</a><span>10</span></div><ol><li><a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/" class>Every version in this post is dead, and every rename in it is still law</a></li><li><a href="/k8s-academy/blogwalk/2015/02-resource-usage-monitoring-kubernetes/" class>The pipeline in this post is gone; the sentence describing the kubelet&#39;s role is still exact</a></li><li><a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/" class>Both runtimes this post promises to support are gone, and the promise underneath them was kept</a></li><li><a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/" class>The manifest in this post never parsed, and the stack it describes is no longer shipped at all</a></li><li><a href="/k8s-academy/blogwalk/2015/05-the-distributed-system-toolkit-patterns/" class>Two of the three patterns are still patterns; one became a field</a></li><li><a href="/k8s-academy/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work/" class="on">Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process</a></li><li><a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/" class>Every line of this post still runs, and the sentence it quotes to justify itself is gone</a></li><li><a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/" class>The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters</a></li><li><a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/" class>Nine features, six fates, and the one command in the post that never ran at all</a></li><li><a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/" class>The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process</h1></div><div class="prose"><p><a id="how-did-quake-demo-from-dockercon-work"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2015/07/how-did-quake-demo-from-dockercon-work/">How did the Quake demo from DockerCon Work?</a>,
+2015-07-02, Kubernetes pre-1.0 — three weeks before the 1.0 release.</p>
+<p><strong>As written</strong> — nothing in this post touches Kubernetes. It is an engineering report on making
+<a href="https://criu.org">CRIU</a> — Checkpoint/Restore In Userspace — work on a Docker container, and its
+premise is a gap: Docker has <code>start</code>, <code>stop</code>, <code>restart</code>, <code>kill</code>, <code>pause</code>, <code>unpause</code>, and “what is
+still missing is the ability to Checkpoint and Restore (C/R) a container natively via Docker
+itself.”</p>
+<p>It lists five reasons to want it:</p>
+<ul>
+<li>restart the Docker daemon without killing running containers</li>
+<li>reboot the machine without restarting containers from scratch</li>
+<li>speed up slow-start applications</li>
+<li>“<em>Forensic debugging</em>” of container processes by examining their checkpoint images</li>
+<li>“<em>Migrate containers by restoring them on a different machine</em>”</li>
+</ul>
+<p>Phase 1 is external C/R — drive CRIU by hand, from outside Docker — and the three problems it had
+to solve are the whole flavour of the era: Docker’s external bind mounts for
+<code>/etc/{hostname,hosts,resolv.conf}</code> (fixed by adding <code>--ext-mount-map</code> to CRIU), AUFS exposing
+physical branch paths in <code>/proc/&#x3C;pid>/map_files</code> (fixed by generalising <code>--root</code>), and the Docker
+daemon deleting the container’s cgroup directories on “exit” (fixed by adding
+<code>--manage-cgroups</code>). The command it lands on:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ sudo criu dump -o dump.log -v4 -t 17810 \</span></span>
+<span class="line"><span>        -D /tmp/img/&#x3C;container_id> \</span></span>
+<span class="line"><span>        --root /var/lib/docker/aufs/mnt/&#x3C;container_id> \</span></span>
+<span class="line"><span>        --ext-mount-map /etc/resolv.conf:/etc/resolv.conf \</span></span>
+<span class="line"><span>        --ext-mount-map /etc/hosts:/etc/hosts \</span></span>
+<span class="line"><span>        --ext-mount-map /etc/hostname:/etc/hostname \</span></span>
+<span class="line"><span>        --ext-mount-map /.dockerinit:/.dockerinit \</span></span>
+<span class="line"><span>        --manage-cgroups \</span></span>
+<span class="line"><span>        --evasive-devices</span></span></code></pre>
+<p>Restoring needs the AUFS branch stack re-mounted by hand first — six <code>br=</code> layers listed by
+digest — and afterwards <code>docker ps -a</code> still says <code>Exited</code>, because Docker has no idea the
+process is back. Phase 2 adds <code>checkpoint()</code>/<code>restore()</code> to libcontainer and
+<code>docker checkpoint</code>/<code>docker restore</code> to Docker, and the hard part is re-parenting the container’s
+stdio pipes when CRIU, not the daemon, is the parent — solved by adding <code>--inherit-fd</code> to CRIU.</p>
+<p>Then the forecasts. “We hope that checkpoint and restore commands will be introduced in <strong>Docker
+1.8</strong>.” “Work is underway to merge C/R functionality into Docker.” Meanwhile, use one of two
+personal GitHub forks — <code>SaiedKazemi/docker</code> at Docker 1.5 (“relatively stable”) or
+<code>boucher/docker</code> at 1.7 (“newer, less stable”). And the Quake demo itself: a container running
+Quake, checkpointed on one machine and restored on another, at DockerCon15 — “effectively
+implementing container migration.”</p>
+<p><strong>As it runs now</strong> — nothing in the <em>As written</em> section can be run on a Kubernetes node, and the
+reasons are worth separating carefully:</p>
+<ol>
+<li><strong>The path this post travels no longer reaches a Kubernetes container.</strong> Every command is aimed
+at the Docker daemon and its storage driver. Since v1.24 the kubelet does not talk to Docker at
+all, so <code>/var/lib/docker/aufs/mnt/&#x3C;id></code> is not where your container’s root filesystem is, and
+<code>/.dockerinit</code> is not in it. See <a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/">the CRI exercise</a> for
+why.</li>
+<li><strong>The two forks are the wrong kind of dead.</strong> They are personal branches of a five-releases-old
+Docker, offered as the way to get the feature. Nothing errors when you visit them; they simply
+are not a supported path to anything, and the post’s “work is underway to merge” is the last
+word it has on the subject.</li>
+<li><strong>The capability arrived — in Kubernetes, not in the post’s vehicle.</strong> The kubelet has a
+checkpoint API: <code>POST /checkpoint/{namespace}/{pod}/{container}</code>, gated on
+<code>ContainerCheckpoint</code>, which has been <strong>beta and on by default since v1.30</strong>. It asks the CRI
+implementation for a checkpoint and writes
+<code>checkpoint-&#x3C;podFullName>-&#x3C;containerName>-&#x3C;timestamp>.tar</code> into <code>/var/lib/kubelet/checkpoints</code>.</li>
+<li><strong>The restore half does not exist as a Kubernetes operation, and that is not an oversight.</strong>
+The API has exactly one operation. The reference page’s own framing is passive — “if you move
+the checkpointed container data to a computer <strong>that’s able to restore it</strong>” — and the page
+still carries an editorial TODO saying return codes cannot be documented properly until CRI
+implementations have checkpoint <em>and</em> restore, a note written before the <strong>v1.25</strong> release and
+still there at v1.37, two stages later.</li>
+<li><strong>Four of the five reasons were answered by refusing the question.</strong> Restart the daemon without
+killing containers, reboot without restarting from scratch, migrate a running container: a
+Kubernetes cluster’s answer to all three is that pods are disposable and a controller makes
+another one. Slow start is answered by probes, sidecars and pre-pulled images. The one
+remaining item on the post’s list — “forensic debugging … by examining their checkpoint
+images” — is, word for word, the use case the pin’s checkpoint page leads with.</li>
+</ol>
+<p><strong>The diff, and why</strong> — the post is a <strong>plan the project abandoned</strong> wrapped around a <strong>stasis</strong>
+finding, and separating the two is the exercise.</p>
+<p>The abandoned plan is the vehicle. C/R was going to arrive as <code>docker checkpoint</code>, in the daemon,
+because in 2015 the daemon was the thing that owned containers on a Kubernetes node. That premise
+was deleted in v1.24, and with it any route from this post’s commands to a running pod.</p>
+<p>The stasis is the destination, and it is a <em>deliberate</em> asymmetry rather than a stalled promotion.
+Checkpointing produces an artefact: a tar file on a node, which some other tool may or may not be
+able to open. That fits Kubernetes’s model, because producing a file is a node-local operation
+with no bearing on what the cluster believes is running. Restoring does not fit, and no amount of
+release cycles will make it fit, because a Pod is a <em>declaration</em> — “run this image with these
+resources” — and a restored process tree is the opposite: a specific set of memory pages, open
+file descriptors, cgroup paths and kernel version, none of which the Pod API has a field for and
+all of which the scheduler would have to honour exactly. The post’s own Phase 1 is the proof: it
+took three new CRIU command-line options to restore into the <em>same</em> daemon on the <em>same</em> machine.
+There is no schema for that.</p>
+<p>So the ladder below reads as a success and the missing operation reads as a failure, and both
+readings are wrong. What went to beta is a debugging endpoint. What did not arrive is a feature
+Kubernetes decided not to have.</p>
+<p>The security paragraph on the pin’s page is the other half of the reason, and it is unusually
+blunt for a reference: a checkpoint “contains all memory pages of all processes in the
+checkpointed container”, so “everything that used to be in memory is now available on the local
+disk. This includes all private data and possibly keys used for encryption.” An operation that
+serialises your secrets to a tar file is not one you promote quickly, and it explains five
+releases at alpha better than any missing code would.</p>
+<p>Release facts and the pressure behind each are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.25 – v1.29</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.30 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>ContainerCheckpoint</code>, whole; the gate file declares neither <code>removed</code> nor a closing
+<code>toVersion</code>, so beta-on-by-default is the current state and not a way-station. Note what the
+table cannot tell you: whether <em>your</em> node’s runtime implements the CRI call the endpoint
+forwards to. The gate governs the kubelet, not the runtime, and step 4 is where that distinction
+stops being academic.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, fresh — the checkpoint lands on the
+node’s disk and you want it to be the only interesting thing there. Bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, then <code>ssh zain@10.10.10.180</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Give yourself a container with state worth freezing — the point of the post’s Quake demo,
+reduced to a counter you can read:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ticker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'i=0; while true; do i=$((i+1)); echo $i > /tmp/n; sleep 1; done'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/ticker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=60s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 30</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ticker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/n</span></span></code></pre>
+</li>
+<li>
+<p>Confirm the gate the endpoint depends on is actually on, from the kubelet rather than from a
+table:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">N</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ticker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.nodeName}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ContainerCheckpoint</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'not set explicitly — the default applies'</span></span></code></pre>
+</li>
+<li>
+<p>Look for the post’s world on the node, so that step 4’s failure cannot be blamed on it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/docker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -2</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/checkpoints</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span></span></code></pre>
+</li>
+<li>
+<p>Now ask the kubelet to do what the post spent eighteen months teaching CRIU to do. It is a
+<code>POST</code>, so <code>--raw</code> needs <code>create</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/checkpoint/default/ticker/ticker"</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+<p>Record the status code and the message. All three documented outcomes are informative and only
+one of them is about your cluster being misconfigured.</p>
+</li>
+<li>
+<p>If step 4 returned 200, read the artefact — and note that reading it is all Kubernetes offers:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -lh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/checkpoints/</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tar</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/checkpoints/checkpoint-ticker_default-ticker-</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">*</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">.tar</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -20</span></span></code></pre>
+<p>Find the counter’s value inside the archive. The post’s five benefits all assumed you would
+never need to.</p>
+</li>
+<li>
+<p>Search for the operation the post’s whole Phase 2 was about:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'checkpoint|restore'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/checkpoint/default/ticker/ticker"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -2</span></span></code></pre>
+</li>
+<li>
+<p>Then test the answer Kubernetes gave instead of restore. Kill the node’s container out from
+under the pod and time how long the cluster takes to have a running <code>ticker</code> again:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ticker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -q</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> xargs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> stop</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ticker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span></span></code></pre>
+<p>Write down what happened to <code>/tmp/n</code>, and which of the post’s five benefits that outcome
+satisfies and which it discards.</p>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 1 prints a number in the twenties or thirties: the state the post’s demo exists
+to preserve.</p>
+<p>Step 2 usually prints nothing, because a beta gate that is on by default does not need to appear
+in the kubelet’s configuration. That absence is the ladder’s second row.</p>
+<p>Step 3 finds no <code>/var/lib/docker</code> on a modern node, and <code>/var/lib/kubelet/checkpoints</code> may not
+exist yet — the kubelet creates it on first use.</p>
+<p>Step 4 gives you one of three things, all of them documented on the pin’s checkpoint page:</p>
+<ul>
+<li><strong>200</strong> — the runtime implemented <code>CheckpointContainer</code> and you have a tar file.</li>
+<li><strong>500</strong>, with a message about the CRI implementation not implementing the checkpoint CRI API —
+the kubelet is willing and the runtime is not. This is the most likely result, and it is the
+point of the exercise rather than a defect in your lab: eleven years after this post, whether
+you can checkpoint a container still depends on which runtime somebody installed, exactly as it
+depended on which storage driver Docker was using.</li>
+<li><strong>404</strong> — the gate is off, which contradicts step 2 and means your distribution disabled it.</li>
+</ul>
+<p>Step 5’s archive is a tar whose contents “depend on the underlying CRI implementation” — the pin
+declines to specify them, which tells you how load-bearing this interface is not.</p>
+<p>Step 6 finds nothing. There is no <code>checkpoints</code> resource, no restore verb, and a <code>GET</code> on the same
+path is not an API. The post’s Phase 2 has no counterpart here at all.</p>
+<p>Step 7 is the answer Kubernetes actually shipped: the container is recreated within seconds, the
+pod name and IP survive, and <code>/tmp/n</code> restarts from 1. Availability was preserved; state was
+not. Four of the post’s five benefits are satisfied by that and the fifth — forensics — is what
+step 4 is for. A cluster that treats containers as disposable does not need to migrate them, and
+that is why the missing half of this post has never been missed.</p>
+<p><strong>Read on</strong> — the <a href="https://github.com/kubernetes/cri-api/blob/v0.33.1/pkg/apis/runtime/v1/api.proto">CRI protocol
+definition</a>:
+find <code>CheckpointContainer</code> in the <code>RuntimeService</code>, then look for its inverse. Write down what an
+RPC that restored a container would have to promise the kubelet about the node it is restoring
+onto, and why that promise cannot be made through an interface whose implementations the project
+does not control.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete pod ticker</code> and
+<code>sudo rm -rf /var/lib/kubelet/checkpoints/checkpoint-ticker_default-*</code> — a checkpoint archive is
+a plaintext copy of everything that container had in memory, so do not leave it lying on the
+guest. Leave the guest up; the next exercise in this year reuses it.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>13. Deploy the driver with its sidecars and provision a volume with it · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/08/" style="color:inherit">Phase 8 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/08/01-predict-the-bind/" class data-key="lab-done-08-1"><span class="n">1</span><span>Predict which PV a PVC will bind to</span></a></li><li><a href="/k8s-academy/labs/08/02-released-not-available/" class data-key="lab-done-08-2"><span class="n">2</span><span>A released PV does not return to the pool</span></a></li><li><a href="/k8s-academy/labs/08/03-rewrite-a-claimref/" class data-key="lab-done-08-3"><span class="n">3</span><span>Binding is reconciled state, not a transaction</span></a></li><li><a href="/k8s-academy/labs/08/04-delayed-binding-observed/" class data-key="lab-done-08-4"><span class="n">4</span><span>Delayed binding, observed delaying something</span></a></li><li><a href="/k8s-academy/labs/08/05-zone-mismatch-by-construction/" class data-key="lab-done-08-5"><span class="n">5</span><span>Build the failure that delayed binding prevents</span></a></li><li><a href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/" class data-key="lab-solved-08-06"><span class="n">6</span><span>Five Claims, All Pending</span><span class="kind-dot" title="Challenge"></span></a></li><li><a href="/k8s-academy/labs/08/07-volume-to-mount-trace/" class data-key="lab-done-08-7"><span class="n">7</span><span>Follow one volume down to a mount line</span></a></li><li><a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/" class data-key="lab-done-08-8"><span class="n">8</span><span>Unmount a volume out from under a running pod</span></a></li><li><a href="/k8s-academy/labs/08/09-expansion-two-phase/" class data-key="lab-done-08-9"><span class="n">9</span><span>Expansion is two phases, and you can get stuck between them</span></a></li><li><a href="/k8s-academy/labs/08/10-snapshot-and-restore/" class data-key="lab-done-08-10"><span class="n">10</span><span>Snapshot a volume, destroy the source, restore from it</span></a></li><li><a href="/k8s-academy/labs/08/11-finalizer-deadlock/" class data-key="lab-done-08-11"><span class="n">11</span><span>A PVC that will not delete, cleared correctly</span></a></li><li><a href="/k8s-academy/labs/08/12-csi-driver-sanity/" class data-key="lab-done-08-12"><span class="n">12</span><span>A CSI driver that passes csi-sanity, with no Kubernetes anywhere</span></a></li><li><a href="/k8s-academy/labs/08/13-csi-driver-in-cluster/" class="on" data-key="lab-done-08-13"><span class="n">13</span><span>Deploy the driver with its sidecars and provision a volume with it</span></a></li><li><a href="/k8s-academy/labs/08/14-chaos-slow-disk/" class data-key="lab-done-08-14"><span class="n">14</span><span>Chaos drill 8.C1 — a slow disk under a live workload</span></a></li><li><a href="/k8s-academy/labs/08/15-chaos-io-errors/" class data-key="lab-done-08-15"><span class="n">15</span><span>Chaos drill 8.C2 — I/O errors on a fraction of calls</span></a></li><li><a href="/k8s-academy/labs/08/16-chaos-detach-failure/" class data-key="lab-done-08-16"><span class="n">16</span><span>Chaos drill 8.C3 — make your own driver refuse to unstage</span></a></li><li><a href="/k8s-academy/labs/08/17-chaos-disk-fill/" class data-key="lab-done-08-17"><span class="n">17</span><span>Chaos drill 8.C5 — fill the disk</span></a></li><li><a href="/k8s-academy/labs/08/18-chaos-kubelet-restart/" class data-key="lab-done-08-18"><span class="n">18</span><span>Chaos drill 8.C6 — restart the kubelet with mounts held</span></a></li><li><a href="/k8s-academy/labs/08/19-chaos-node-loss/" class data-key="lab-done-08-19"><span class="n">19</span><span>Chaos drill 8.C4 — lose a node with a volume attached</span></a></li><li><a href="/k8s-academy/labs/08/20-cka-drill-block/" class data-key="lab-done-08-20"><span class="n">20</span><span>The CKA drill block, as a timed harness</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 8.13</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/08/13-csi-driver-in-cluster.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Deploy the driver with its sidecars and provision a volume with it</h1></div><div class="prose"><p><a id="csi-driver-in-cluster"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will build:</strong> a pod running on a PVC dynamically provisioned by <strong>your</strong> driver. The Controller service runs as a Deployment beside <code>csi-provisioner</code> and <code>csi-attacher</code>; the Node service runs as a DaemonSet beside <code>node-driver-registrar</code>. This is <a href="/k8s-academy/strands/build-mechanics/#two-stages">stage 2</a>.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>. Bring it back up if <a href="/k8s-academy/labs/08/12-csi-driver-sanity/">stage 1</a> ran after a teardown; otherwise it is still there from <a href="/k8s-academy/labs/08/11-finalizer-deadlock/">the finalizer deadlock</a>. You need the stage 1 driver passing <code>csi-sanity</code>, and <code>forge</code>’s registry reachable from the nodes.</p>
+<p><strong>Keep it running:</strong> the driver, in namespace <code>academy-build</code>: CSIDriver <code>toy.csi.academy</code>, Deployment <code>toy-csi-controller</code>, DaemonSet <code>toy-csi-node</code> (label <code>app=toy-csi-node</code>, driver container <code>toy-csi</code>), StorageClass <code>toy-csi</code>. <a href="/k8s-academy/labs/08/16-chaos-detach-failure/">8.C3</a> and <a href="/k8s-academy/phases/08-storage/#capstone">the capstone</a> use it.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Your binary never watches the API. The sidecars are Kubernetes controllers that turn Kubernetes objects into the RPCs you implemented in stage 1: <code>csi-provisioner</code> turns a PVC into <code>CreateVolume</code>, <code>csi-attacher</code> turns a <code>VolumeAttachment</code> into an attach, and <code>node-driver-registrar</code> tells the kubelet where your socket is. That separation is the architectural idea of the whole interface. This lab also makes you break <code>mountPropagation</code> on purpose, which is <a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/">lab 8</a>’s lesson from the other side.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-ship-a-scratch-image-through-forges-registry">1. Ship a <code>scratch</code> image through <code>forge</code>’s registry<a class="hl" href="#1-ship-a-scratch-image-through-forges-registry" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The image is a static binary in a <a href="/k8s-academy/strands/build-mechanics/#base-image"><code>scratch</code> image</a>, pushed to <a href="/k8s-academy/strands/build-mechanics/#registry"><code>forge</code>’s registry</a> and pulled by the nodes.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/src/k8s-academy/build/08-csi-driver</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">CGO_ENABLED</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> GOOS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">linux</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> GOARCH</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">amd64</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> go</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> build</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-csi</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ./cmd/toy-csi</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> Dockerfile</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">FROM scratch</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">COPY toy-csi /toy-csi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">ENTRYPOINT ["/toy-csi"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">docker</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> buildx</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> build</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --platform</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> linux/amd64</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -t</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> forge.lab:5000/academy/toy-csi:v1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --push</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> .</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> http://forge.lab:5000/v2/academy/toy-csi/tags/list</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>{"name":"academy/toy-csi","tags":["v1"]}</code>.</p>
+</details>
+<p>⚠️ <strong>If your driver mounts with <code>k8s.io/mount-utils</code>,</strong> it runs <code>/bin/mount</code>, which a <code>scratch</code> image doesn’t have. Call <code>unix.Mount(source, target, "", unix.MS_BIND, "")</code> and <code>unix.Unmount</code> from <code>golang.org/x/sys/unix</code> instead.</p>
+<h3 id="2-give-each-half-its-own-identity">2. Give each half its own identity<a class="hl" href="#2-give-each-half-its-own-identity" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Each half gets <a href="/k8s-academy/strands/build-mechanics/#identity">its own ServiceAccount</a>. The controller’s sidecars need a hand-written ClusterRole. The node half needs <strong>no</strong> API access at all: the registrar talks to the kubelet over a socket, and your driver never calls the API. That is as different as two identities get.</p>
+<p>The manifests in this lab go in <code>build/08-csi-driver/deploy/</code>, next to the code. Apply them wherever you run <code>kubectl</code> against <code>pair</code>.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/rbac.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Namespace</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: academy-build}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ServiceAccount</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: toy-csi-controller, namespace: academy-build}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ServiceAccount</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: toy-csi-node, namespace: academy-build}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: rbac.authorization.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ClusterRole</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: toy-csi-controller}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"># csi-provisioner</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- apiGroups: [""]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: [persistentvolumes]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  verbs: [get, list, watch, create, patch, delete]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- apiGroups: [""]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: [persistentvolumeclaims]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  verbs: [get, list, watch, update]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- apiGroups: [storage.k8s.io]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: [storageclasses]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  verbs: [get, list, watch]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- apiGroups: [""]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: [events]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  verbs: [list, watch, create, update, patch]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- apiGroups: [""]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: [nodes]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  verbs: [get, list, watch]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- apiGroups: [snapshot.storage.k8s.io]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: [volumesnapshots]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  verbs: [get, list, watch, update]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- apiGroups: [snapshot.storage.k8s.io]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: [volumesnapshotcontents]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  verbs: [get, list]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"># both sidecars</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- apiGroups: [storage.k8s.io]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: [csinodes]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  verbs: [get, list, watch]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- apiGroups: [storage.k8s.io]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: [volumeattachments]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  verbs: [get, list, watch, patch]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"># csi-attacher</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- apiGroups: [storage.k8s.io]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: [volumeattachments/status]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  verbs: [patch]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: rbac.authorization.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ClusterRoleBinding</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: toy-csi-controller}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">subjects:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">- {kind: ServiceAccount, name: toy-csi-controller, namespace: academy-build}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">roleRef: {kind: ClusterRole, name: toy-csi-controller, apiGroup: rbac.authorization.k8s.io}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/rbac.yaml</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">SA</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">system:serviceaccount:academy-build</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> persistentvolumes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SA</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">:toy-csi-controller</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> list</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SA</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">:toy-csi-controller</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> persistentvolumes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$SA</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">:toy-csi-node</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>yes</code>, then <code>no</code>, then <code>no</code>.</p>
+</details>
+<h3 id="3-deploy-the-csidriver-object-and-the-controller-service">3. Deploy the CSIDriver object and the Controller service<a class="hl" href="#3-deploy-the-csidriver-object-and-the-controller-service" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>attachRequired: true</code> makes the kubelet wait for a <code>VolumeAttachment</code>. Your driver doesn’t advertise <code>PUBLISH_UNPUBLISH_VOLUME</code>, so <code>csi-attacher</code> marks each attachment <code>attached</code> without calling it. The object still exists, and drills <a href="/k8s-academy/labs/08/16-chaos-detach-failure/">8.C3</a> and 8.C4 read it.</p>
+<p>Both halves keep volumes in the same host directory, <code>/var/lib/toy-csi</code>. That works only because <code>pair</code> has one schedulable node; mount it at whatever path your store uses. The memory requests are placeholders until step 8.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/controller.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: CSIDriver</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: toy.csi.academy}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  attachRequired: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  podInfoOnMount: false</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  volumeLifecycleModes: [Persistent]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Deployment</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: toy-csi-controller, namespace: academy-build}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  replicas: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: {matchLabels: {app: toy-csi-controller}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: {labels: {app: toy-csi-controller}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      serviceAccountName: toy-csi-controller</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: toy-csi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        image: forge.lab:5000/academy/toy-csi:v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        args: [--endpoint=unix:///csi/csi.sock, --node-id=$(NODE_NAME)]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        env: [{name: NODE_NAME, valueFrom: {fieldRef: {fieldPath: spec.nodeName}}}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: {requests: {memory: 32Mi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        volumeMounts:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - {name: socket-dir, mountPath: /csi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - {name: store, mountPath: /var/lib/toy-csi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: csi-provisioner</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        image: registry.k8s.io/sig-storage/csi-provisioner:v6.4.0</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        args: [--csi-address=/csi/csi.sock, --v=2]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: {requests: {memory: 32Mi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        volumeMounts: [{name: socket-dir, mountPath: /csi}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: csi-attacher</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        image: registry.k8s.io/sig-storage/csi-attacher:v4.13.0</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        args: [--csi-address=/csi/csi.sock, --v=2]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: {requests: {memory: 32Mi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        volumeMounts: [{name: socket-dir, mountPath: /csi}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      volumes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - {name: socket-dir, emptyDir: {}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - {name: store, hostPath: {path: /var/lib/toy-csi, type: DirectoryOrCreate}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/controller.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-build</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-csi-controller</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> csidrivers</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the controller pod <code>3/3 Running</code> on <code>pair-worker</code>, and <code>toy.csi.academy</code> listed with <code>ATTACHREQUIRED true</code>.</p>
+</details>
+<h3 id="4-deploy-the-node-service-without-mount-propagation">4. Deploy the Node service, without mount propagation<a class="hl" href="#4-deploy-the-node-service-without-mount-propagation" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The node plugin needs <code>/var/lib/kubelet</code> from the host: the publish targets live under <code>pods/</code>, staging paths and its socket under <code>plugins/</code>. Deploy it <strong>without</strong> <code>mountPropagation</code> first. <code>toy-csi</code> stays the first container; <a href="/k8s-academy/labs/08/16-chaos-detach-failure/">8.C3</a> patches it by index.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/node.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: DaemonSet</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: toy-csi-node, namespace: academy-build}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: {matchLabels: {app: toy-csi-node}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: {labels: {app: toy-csi-node}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      serviceAccountName: toy-csi-node</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      automountServiceAccountToken: false</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: toy-csi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        image: forge.lab:5000/academy/toy-csi:v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        args: [--endpoint=unix:///var/lib/kubelet/plugins/toy.csi.academy/csi.sock, --node-id=$(NODE_NAME)]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        env: [{name: NODE_NAME, valueFrom: {fieldRef: {fieldPath: spec.nodeName}}}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        securityContext: {privileged: true}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: {requests: {memory: 32Mi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        volumeMounts:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - {name: kubelet-dir, mountPath: /var/lib/kubelet}   # step 7 adds Bidirectional here</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - {name: store, mountPath: /var/lib/toy-csi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: node-driver-registrar</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        image: registry.k8s.io/sig-storage/csi-node-driver-registrar:v2.18.0</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        args:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - --csi-address=/csi/csi.sock</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - --kubelet-registration-path=/var/lib/kubelet/plugins/toy.csi.academy/csi.sock</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: {requests: {memory: 16Mi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        volumeMounts:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - {name: plugin-dir, mountPath: /csi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - {name: registration-dir, mountPath: /registration}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      volumes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - {name: kubelet-dir, hostPath: {path: /var/lib/kubelet, type: Directory}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - {name: plugin-dir, hostPath: {path: /var/lib/kubelet/plugins/toy.csi.academy, type: DirectoryOrCreate}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - {name: registration-dir, hostPath: {path: /var/lib/kubelet/plugins_registry, type: Directory}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - {name: store, hostPath: {path: /var/lib/toy-csi, type: DirectoryOrCreate}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/node.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-build</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ds</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-csi-node</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> csinodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> csinode</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pair-worker</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.drivers[*].name}{"\n"}'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>one <code>toy-csi-node</code> pod, <code>2/2 Running</code>, on <code>pair-worker</code> only (the control plane’s taint keeps it off <code>pair-cp</code>). The worker’s <code>CSINode</code> now lists <code>toy.csi.academy</code>.</p>
+</details>
+<p><strong>Why:</strong> the registrar put a socket in <code>/var/lib/kubelet/plugins_registry</code>. The kubelet found it, called <code>NodeGetInfo</code> on your driver, and wrote the <code>CSINode</code> entry.</p>
+<h3 id="5-provision-a-volume-and-watch-createvolume-arrive">5. Provision a volume and watch <code>CreateVolume</code> arrive<a class="hl" href="#5-provision-a-volume-and-watch-createvolume-arrive" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>In two more terminals:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-build</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=toy-csi-controller</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-csi</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-build</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=toy-csi-node</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-csi</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span></span></code></pre>
+<p>Then create the class, a PVC and a pod:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/demo.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: StorageClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: toy-csi}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">provisioner: toy.csi.academy</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">reclaimPolicy: Delete</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">volumeBindingMode: Immediate</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: toy-pvc}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  storageClassName: toy-csi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes: [ReadWriteOnce]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources: {requests: {storage: 100Mi}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: toy-pod}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: app</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    image: busybox:1.37</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    command: [sh, -c, 'echo hello-from-toy > /data/hello; sleep 3600']</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    volumeMounts: [{name: data, mountPath: /data}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  volumes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: data</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    persistentVolumeClaim: {claimName: toy-pvc}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/demo.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/toy-pod</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-pvc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> volumeattachment</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>The controller log shows <code>CreateVolume</code> as soon as the PVC exists. <code>toy-pvc</code> is <code>Bound</code>.</li>
+<li>A <code>VolumeAttachment</code> for <code>toy.csi.academy</code> on <code>pair-worker</code> with <code>ATTACHED true</code>.</li>
+<li>The node log shows <code>NodeStageVolume</code>, then <code>NodePublishVolume</code>. <code>toy-pod</code> is <code>Running</code>.</li>
+</ul>
+<h3 id="6-find-what-broke-without-mountpropagation">6. Find what broke without <code>mountPropagation</code><a class="hl" href="#6-find-what-broke-without-mountpropagation" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The pod runs, but look where its data went:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">UID_</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.uid}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">PV</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pvc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-pvc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.volumeName}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> findmnt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -R</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $PV</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/pods/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$UID_</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/volumes/kubernetes.io~csi/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$PV</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/mount</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> find</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/toy-csi</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> hello</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">pid</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> inspect</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -q</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-csi</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --pod</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -q</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --label</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=toy-csi-node</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> .info.pid</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nsenter</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -t</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $pid </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-m</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> findmnt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -R</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $PV</span></span></code></pre>
+<p>(Set <code>UID_</code> and <code>PV</code> on the worker too, or paste the values.)</p>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>The host’s <code>findmnt</code> shows <strong>no</strong> mount at the publish path.</li>
+<li><code>hello</code> sits in the host’s publish directory, on the node’s root filesystem, and <strong>not</strong> in your store under <code>/var/lib/toy-csi</code>.</li>
+<li>Inside the node plugin’s mount namespace, the bind mount is there.</li>
+</ul>
+<p><strong>Why:</strong> your driver made the mount inside its own container’s mount namespace. Without propagation, the mount stayed there. The container runtime then bind-mounted the host’s plain, empty directory into <code>toy-pod</code>, so the pod wrote to the wrong place and nothing failed. It is <a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/">lab 8</a>’s divergence again.</p>
+<p>Now delete the pod and watch the node log:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=false</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>NodeUnpublishVolume</code> arrives. What happens next depends on your code: it unmounts the mount in its own namespace, and then finds the pod’s file in the host directory. If it can’t remove the directory, or the kubelet can’t, the pod stays <code>Terminating</code> and the kubelet log says so. Write down what yours did.</p>
+</details>
+<h3 id="7-add-bidirectional-and-try-again">7. Add <code>Bidirectional</code> and try again<a class="hl" href="#7-add-bidirectional-and-try-again" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>Bidirectional</code> is allowed only in a privileged container, which the node plugin already is.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/demo.yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=false</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --force</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --grace-period=0</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's|- {name: kubelet-dir, mountPath: /var/lib/kubelet}.*|- {name: kubelet-dir, mountPath: /var/lib/kubelet, mountPropagation: Bidirectional}|'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/node.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/node.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-build</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ds</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-csi-node</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy/demo.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/toy-pod</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo findmnt -R /var/lib/kubelet | grep kubernetes.io~csi; sudo find /var/lib/toy-csi -name hello'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the host now shows the publish mount, sourced from <code>/var/lib/toy-csi/…</code>, and <code>hello</code> is inside your store.</p>
+</details>
+<p>⚠️ <strong>If step 6 left a pod stuck <code>Terminating</code></strong> or a stray directory under <code>/var/lib/kubelet/pods/</code>, clear it before this step: force-delete the pod, then remove the leftover <code>…/volumes/kubernetes.io~csi/&#x3C;pv></code> directory on the worker by hand.</p>
+<h3 id="8-set-memory-requests-from-kubectl-top">8. Set memory requests from <code>kubectl top</code><a class="hl" href="#8-set-memory-requests-from-kubectl-top" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Each container gets <a href="/k8s-academy/strands/build-mechanics/#sizing">a memory request taken from <code>kubectl top pod</code></a>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-build</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> top</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --containers</span></span></code></pre>
+<p>Replace the placeholder requests in <code>deploy/controller.yaml</code> and <code>deploy/node.yaml</code> with what you measured plus some headroom, and apply both again.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>a reading for every container, and requests in the manifests that match them. Both pods roll and come back <code>Running</code>.</p>
+</details>
+<h3 id="9-get-into-a-container-with-no-shell">9. Get into a container with no shell<a class="hl" href="#9-get-into-a-container-with-no-shell" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-build</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ds/toy-csi-node</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> toy-csi</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-build</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> debug</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -it</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-build</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=toy-csi-node</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">) </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--image=busybox:1.37</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --target=toy-csi</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the <code>exec</code> fails because there is no <code>sh</code>: <code>executable file not found in $PATH</code>. The <code>debug</code> command gives you a busybox shell where <code>ps</code> shows your <code>toy-csi</code> process.</p>
+</details>
+<p><strong>Why:</strong> a <code>scratch</code> image has no shell. An ephemeral container that shares the target’s process namespace is the way in.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>The sidecars watch the API and your driver answers RPCs. The node plugin’s mounts must propagate to the host, or the kubelet and the pod see different filesystems.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> What broke in step 6 without <code>mountPropagation: Bidirectional</code>, and why, in terms of mount namespaces. <a href="/k8s-academy/phases/08-storage/#checklist">Checklist item</a>; the best answer to it is the one you got the hard way.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Which sidecar turned which object into which RPC.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why the node ServiceAccount needs no permissions.</li>
+</ul>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Leave the driver deployed. <a href="/k8s-academy/labs/08/16-chaos-detach-failure/">8.C3</a> needs it, and <a href="/k8s-academy/phases/08-storage/#capstone">the capstone</a> needs one of its two traces to run through your own <code>CreateVolume</code>.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-08-13" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/08/12-csi-driver-sanity/">← 12. A CSI driver that passes csi-sanity, with no Kubernetes anywhere</a><a href="/k8s-academy/labs/08/14-chaos-slow-disk/">14. Chaos drill 8.C1 — a slow disk under a live workload →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

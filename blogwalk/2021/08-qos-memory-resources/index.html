@@ -1,0 +1,568 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fifteen releases in alpha, beta on the newest release the pin carries, a throttling formula replaced by a different one, a default factor documented twice with two different answers, and the memory.min this post is built around is now set only by a field the post never names · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2021/" style="color:inherit">2021</a><span>11</span></div><ol><li><a href="/k8s-academy/blogwalk/2021/01-kubernetes-release-1-21-cronjob-ga/" class>The census row promises a manifest this post does not contain, the one API claim in it is the only thing here that did not move, and the command it closes with is wrong twice over: a flag name the pin has never spelled that way, and a gate that was deleted for winning</a></li><li><a href="/k8s-academy/blogwalk/2021/02-evolving-kubernetes-networking-with-the-gateway-api/" class>Every kind in this post has to be re-grouped before the apiserver will look at it, and then it refuses all of them anyway, because the pin ships none of this: the API is an add-on whose version the tree never names, and the one relationship that reversed kept the word the post gave it</a></li><li><a href="/k8s-academy/blogwalk/2021/03-using-finalizers-to-control-deletion/" class>Nine tenths of this tutorial still runs exactly as printed, which is what makes the rest worth an hour: one sentence was already false on the day it published, one field stopped being printed, and the one modern switch that promises to ignore finalizer constraints refuses this object</a></li><li><a href="/k8s-academy/blogwalk/2021/04-upcoming-changes-in-kubernetes-1-22/" class>The announcement lists eight removals where the guide it links to at the anchor it links to records twelve, its rehearsal recipe omits exactly the three of those it forgot, and the API version at the top of its own list is still what the apiserver sends to webhooks by default</a></li><li><a href="/k8s-academy/blogwalk/2021/05-run-nodes-with-swap-alpha/" class>The one configuration value this post documents does not parse at the pin, the default it names in parentheses is not the default any more, and both rows of its cgroups table are void</a></li><li><a href="/k8s-academy/blogwalk/2021/06-seccomp-default/" class>The gate reached stable and left the tree in seven releases, the default it was built to change is still Unconfined at the pin, and the post&#39;s two-step recipe now works only if you skip step one</a></li><li><a href="/k8s-academy/blogwalk/2021/07-read-write-once-pod-access-mode-alpha/" class>The access mode&#39;s own gate was deleted after v1.30, its migration recipe was promoted into a task page with the cat pictures intact, the eighty-seven lines written for storage vendors left no trace anywhere, and a second gate named after it went stable one release before the pin</a></li><li><a href="/k8s-academy/blogwalk/2021/08-qos-memory-resources/" class="on">Fifteen releases in alpha, beta on the newest release the pin carries, a throttling formula replaced by a different one, a default factor documented twice with two different answers, and the memory.min this post is built around is now set only by a field the post never names</a></li><li><a href="/k8s-academy/blogwalk/2021/09-pod-security-admission-beta/" class>The gate that switched this on is gone, the configuration file this post builds will not start an API server on the pin, an unlabelled namespace is still privileged because the plan quoted here never shipped, and the control the version pin exists for moved again eleven releases later</a></li><li><a href="/k8s-academy/blogwalk/2021/10-prevent-persistentvolume-leaks/" class>The gate this post tells you to set in two places is gone from the half Kubernetes owns, the transcript of the bug still reproduces step for step on the only volume a single node can make by hand, and the fix the post says will never reach in-tree storage arrived eight releases later</a></li><li><a href="/k8s-academy/blogwalk/2021/11-statefulset-pvc-auto-deletion/" class>Three lines under a shortcode that reads stable since v1.32, the page still tells you to switch this on in two components, the half of the matrix that deletes a claim does it by making the doomed Pod the claim&#39;s owner, and the beta announcement seventeen months later is this post again</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2021/08-qos-memory-resources.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Fifteen releases in alpha, beta on the newest release the pin carries, a throttling formula replaced by a different one, a default factor documented twice with two different answers, and the memory.min this post is built around is now set only by a field the post never names</h1></div><div class="prose"><p><a id="qos-memory-resources"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2021/11/26/qos-memory-resources/">Quality-of-Service for Memory
+Resources</a>, 2021-11-26, by Tim Xu
+(Tencent Cloud) — 118 lines, 8,366 bytes, plus five SVG images that carry the arithmetic. An alpha
+feature in v1.22 that makes the kubelet write a Pod’s memory requests and limits into the cgroup v2
+memory controller, so that memory requests stop being a scheduling hint and start being a
+kernel-enforced reservation.</p>
+<p><strong>As written</strong></p>
+<p>The complaint comes first. <code>:12</code> says that in prior releases <code>Kubernetes did not support memory quality guarantees</code>, and <code>:30-34</code> explains why. <code>spec.containers[].resources.requests</code> <code>is designed for scheduling</code>; <code>spec.containers[].resources.limits</code> <code>is passed to the container runtime when the kubelet starts a container</code>. CPU is <code>compressible</code> — hit the limit and you are throttled, not
+killed. Memory is not: <code>:34</code> says that in cgroup v1 <code>the container runtime never took into account and effectively ignored spec.containers[].resources.requests["memory"]</code>, and that <code>memory actually can't be compressed in cgroup v1. Because there is no way to throttle memory usage, if a container goes past its memory limit it will be terminated by the kernel with an OOM (Out of Memory) kill.</code> So
+a memory request bought you a place on a node and nothing after that.</p>
+<p><code>:36</code> names the fix: cgroup v2, whose memory controller can do both reservation and throttling, and
+with it <code>quality-of-service for pods and containers extends to cover not just CPU time but memory as well</code>. That sentence links the QoS <em>task</em> page, which matters later.</p>
+<p><code>## How does it work?</code> (<code>:38-90</code>) is the mechanism, and it is two files. <code>:39</code> states the mapping:
+<code>Memory requests and limits of containers in pod are used to set specific interfaces memory.min and memory.high provided by the memory controller. When memory.min is set to memory requests, memory resources are reserved and never reclaimed by the kernel; this is how Memory QoS ensures the availability of memory for Kubernetes pods.</code> A two-row table at <code>:45-66</code> defines both files from the
+kernel’s own documentation, and the italic lines under each are the Kubernetes half: under
+<code>memory.min</code>, <code>We map it to the container's memory request</code> (<code>:55</code>); under <code>memory.high</code>, <code>We use a formula to calculate memory.high, depending on container's memory limit or node allocatable memory (if container's memory limit is empty) and a throttling factor. Please refer to the KEP for more details on the formula.</code> (<code>:63</code>).</p>
+<p>The formula the post does give in prose is at <code>:85</code>: <code>A throttling factor is introduced as a multiplier (default is 0.8). If the result of multiplying memory limits by the factor is greater than memory requests, kubelet will set memory.high to the value and use Unified via CRI. And if the container does not specify memory limits, kubelet will use node allocatable memory instead.</code> Limit
+times factor, with the request as a floor.</p>
+<p><code>:68</code> and <code>:73-83</code> are the plumbing. The kubelet passes <code>memory.min</code> to the CRI runtime <code>via the Unified field in CRI during container creation</code>; because <code>the memory.min interface requires that the ancestor cgroup directories are all set, the pod and node cgroup directories need to be set correctly</code>; and <code>Kubelet will manage the cgroup hierarchy of the pod level and node level cgroups directly using runc libcontainer library, while container cgroup limits are managed by the container runtime.</code> Four of the post’s five images are the summations that follow from that — container, pod
+and node level <code>memory.min</code>, and container level <code>memory.high</code> — which means the post’s arithmetic
+is not text. It is in SVG files, so no search of the blog archive will ever find it.</p>
+<p><code>## How do I use it?</code> (<code>:92-102</code>) is four prerequisites: Kubernetes since v1.22; runc since
+v1.0.0-rc93, containerd since 1.4, cri-o since 1.20; <code>Linux kernel minimum version: 4.15, recommended version: 5.2+</code>; and a cgroup v2 image. <code>:100</code> adds a status report with a shelf life —
+the containerd PR <code>has been merged and will be released in containerd 1.6</code>, while the CRI-O one <code>is still in WIP</code> — and <code>:102</code> ends the operator’s half by pointing at the kubelet config file. <code>:107</code>
+names KEP-2570.</p>
+<p><strong>As it runs now</strong> — the feature shipped, four years late, and almost none of the detail survived
+the wait.</p>
+<p><strong>The gate finally moved, on the newest release the pin carries.</strong> <code>MemoryQoS</code> ran alpha from v1.22
+to v1.36 and beta, defaulting to <code>true</code>, from v1.37. Fifteen releases on the first rung. The gate’s
+own body text at the pin is worth reading beside the post, because it describes a feature with two
+switches where the post had one: the kubelet sets <code>memory.high</code> <code>when memoryThrottlingFactor is set</code>, and sets <code>memory.min</code> and <code>memory.low</code> <code>for tiered memory protection when memoryReservationPolicy is set to TieredReservation</code>, and the whole thing <code>requires both - feature gate enablement and kubelet configuration setting</code>. Turning the gate on, which v1.37 does for you,
+changes nothing by itself.</p>
+<p><strong>The throttling formula is not the post’s formula.</strong> <code>concepts/workloads/pods/pod-qos.md:119-121</code>
+gives it as a single line:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>memory.high = requests + memoryThrottlingFactor * (limits - requests)</span></span></code></pre>
+<p>That is an interpolation between the request and the limit. The post’s is a multiplication of the
+limit alone, floored at the request. They agree only when the request is zero. <code>:123-124</code> works an
+example — factor <code>0.9</code>, a <code>256 MiB</code> request and a <code>1 GiB</code> limit give <code>memory.high</code> <code>set to roughly 947 MiB</code> — and the post’s rule on the same inputs gives 921.6 MiB. Twenty-five and a half mebibytes
+apart, on numbers the documentation chose. A reader who took the arithmetic from the blog post and
+went looking for it in a cgroup file would not find it.</p>
+<p><strong>The default factor is documented twice at the pin, with two different answers.</strong>
+<code>pod-qos.md:110-113</code> says <code>memoryThrottlingFactor</code> <code>Its default value is nil, which means that the kubelet does not set memory.high. To enable memory throttling, set memoryThrottlingFactor to a value greater than 0 and less than or equal to 1.</code> The generated config reference for the same field,
+<code>reference/config-api/kubelet-config.v1beta1.md:1714-1723</code>, ends <code>Default: 0.9</code>. One of those pages
+says the feature is off until you configure it and the other says it has a value out of the box.
+They cannot both be right, and the kubelet’s own effective configuration is the arbiter, which is
+why this exercise asks it before it asks anything else. The post’s <code>0.8</code> is neither answer.</p>
+<p><strong><code>memory.min</code> is no longer part of the default behaviour at all.</strong> The post’s central claim is that
+memory requests become <code>memory.min</code>. At the pin that happens only when the kubelet is given
+<code>memoryReservationPolicy: TieredReservation</code>, a field the post never mentions, whose default is
+<code>None</code> — under which, per <code>pod-qos.md:138-139</code>, <code>the kubelet does not set memory.min or memory.low for containers and pods. No memory is hard-locked by the kernel.</code> Three of the post’s five images
+are <code>memory.min</code> summations for a configuration nobody gets by default.</p>
+<p><strong>And when it is switched on, it is not the mapping the post describes.</strong> <code>pod-qos.md:140-146</code>
+splits by QoS class: Guaranteed Pods get <code>memory.min</code> set to memory requests, <code>Burstable</code> Pods get
+<code>memory.low</code> set to memory requests — <code>the kernel preferentially retains this memory but may reclaim it under extreme pressure</code> — and <code>BestEffort</code> Pods get nothing. <code>memory.low</code> is a third cgroup file
+the post never names, and the tiering it implements is a v1.36 addition. The post said <code>memory.min</code>
+is the container’s memory request, full stop, for every container.</p>
+<p><strong>The ancestor rule was promoted into documentation almost unchanged.</strong> The post’s <code>:73</code> said the
+<code>memory.min</code> interface requires the ancestor directories to be set. <code>pod-qos.md:162-167</code> now says
+<code>Because cgroup v2 memory protection is hierarchical, the kubelet also configures the ancestor cgroups. It sets memory.min on the kubepods root cgroup to the sum of the memory requests for Guaranteed and Burstable Pods. It sets memory.low on the kubepods root cgroup and the Burstable QoS cgroup to the sum of the memory requests for Burstable Pods. Without this ancestor coverage, the per-Pod and per-container protection would be ineffective.</code> The post’s three summation images are
+the only part of its arithmetic that survived, and they survived as prose.</p>
+<p><strong>The selling point acquired a warning.</strong> <code>pod-qos.md:169-176</code> is a caution: for a Guaranteed Pod
+requests equal limits, so with <code>TieredReservation</code> <code>memory.min therefore equals memory.max</code>, and
+<code>For a workload that uses a large page cache, the kernel might be unable to reclaim enough page cache before the cgroup reaches memory.max, which can result in an OOM kill. Size the memory limit to include sufficient headroom for page cache.</code> The post sold <code>never reclaimed by the kernel</code> as the
+guarantee. The documentation now sells the same sentence as the hazard, on exactly the QoS class the
+post’s own example Pod at <code>:14-29</code> belongs to.</p>
+<p><strong>The kernel floor moved, for a reason the post could not have known.</strong> The post asked for 4.15
+minimum and 5.2+ recommended. <code>concepts/architecture/cgroups.md:52-61</code> now requires kernel 5.8 or
+later for cgroup v2 at all, and <code>pod-qos.md:193-199</code> recommends 5.9 or higher specifically <code>because memory.high throttling on older kernels can trigger a known livelock bug</code>, with a link to the kernel
+mailing list thread. The mechanism the post recommends had a livelock in it on the kernels the post
+recommends, and the kubelet now logs a warning at startup if you enable the gate on one.</p>
+<p><strong>The rollback path is documented, and it is not symmetric.</strong> <code>pod-qos.md:178-191</code> says that on
+restart the kubelet resets <code>memory.min</code> and <code>memory.low</code> on the kubepods root cgroup and
+<code>memory.low</code> on the Burstable QoS cgroup to zero, but that <code>Pod-level and container-level memory.min and memory.low values can remain, but they are ineffective because the corresponding ancestor protection is zero</code>; and that <code>memory.high</code> returns to <code>max</code> only when the runtime next applies a
+resource configuration, so <code>An already running container that is not restarted or resized can retain its previous memory.high value</code>. Turning the feature off leaves numbers behind in the cgroup tree.
+That is a claim with a file you can <code>cat</code>, which is what step 9 does.</p>
+<p><strong>The CRI half left no trace.</strong> The field itself is never named at the pin:
+<code>LinuxContainerResources</code> appears zero times under <code>content/en/docs</code>, and the two occurrences of
+<code>Unified</code> in the tree — <code>concepts/architecture/cgroups.md:36</code> on memory accounting and
+<code>concepts/scheduling-eviction/podgroup-scheduling.md:165</code> on scheduler snapshots — are ordinary
+English with no connection to CRI. The runtime-spec field, the CRI change, the containerd PR and the
+CRI-O PR that was <code>still in WIP</code> are all outside what kubernetes.io documents, and nothing at the
+pin records how that WIP ended. What did survive is one sentence in
+<code>concepts/configuration/manage-resources-containers.md:276-278</code>, hedged to the point of being a
+different claim: on a cgroups v2 node <code>the container runtime might use the memory request as a hint to set memory.min and memory.low</code>.</p>
+<p><strong>The feature landed on a different page than the post pointed at.</strong> <code>:36</code> links
+<code>tasks/configure-pod-container/quality-service-pod.md</code>. That page is 302 lines long at the pin and
+mentions Memory QoS, <code>MemoryQoS</code> and <code>memory.high</code> a combined zero times. All of it went to the
+concept page, <code>concepts/workloads/pods/pod-qos.md:96-199</code>, as a section appended after the three QoS
+class definitions.</p>
+<p><strong>Two things at the pin exist that the post has no room for.</strong>
+<code>reference/instrumentation/metrics.md:2576-2577</code> and <code>:2583-2584</code> define
+<code>kubelet_memory_qos_node_memory_low_bytes</code> and <code>kubelet_memory_qos_node_memory_min_bytes</code> — <code>Total cgroup v2 memory.low in bytes for Burstable pods</code> and <code>Total cgroup v2 memory.min in bytes for Guaranteed pods</code> — both <code>ALPHA</code>, both kubelet-only, and both instrumenting the tiered policy rather
+than the throttling the post was about. And
+<code>reference/node/kubelet-config-directory-merging.md:99-155</code> uses <code>MemoryQoS</code> as its worked example
+of how <code>featureGates</code> maps merge across configuration files: <code>:113</code> sets it <code>true</code> in the main file,
+<code>:128</code> sets it <code>false</code> in a drop-in, and <code>:145</code> shows the drop-in winning. The gate this post
+announced is now best known, on that page, as the value being turned off.</p>
+<p><strong>The diff, and why</strong> — the feature arrived; the post’s description of it did not.</p>
+<p><strong>Broke: the arithmetic.</strong> Both numbers a reader would carry away — the <code>0.8</code> default and <code>limit × factor</code> — are wrong at the pin, and they are wrong independently, so correcting one does not rescue
+the other. This is the most concrete kind of drift in the archive: not a flag that no longer parses,
+but a formula that still parses and produces a different answer. The only place the post warns you
+is <code>:63</code>, which sends you to the KEP for the formula. That sentence turned out to be the most
+durable line in the post.</p>
+<p><strong>Overtaken by a redesign.</strong> The two-switch shape at the pin — <code>memoryThrottlingFactor</code> for
+throttling, <code>memoryReservationPolicy</code> for reservation, both off by default, the gate gating only
+whether either can be used — is not a refinement of the post’s design. In the post, reservation and
+throttling are one feature with one switch, and <code>memory.min</code> follows automatically from every
+container’s memory request. At the pin they are separable, and the reservation half is tiered by QoS
+class across two kernel files instead of one. Fifteen releases in alpha is the visible cost of that
+rework, and it is not a gate that sat forgotten: it is a gate that was rebuilt underneath its own
+name while the announcement stayed up.</p>
+<p><strong>Retired by being agreed with.</strong> The ancestor-cgroup requirement and the <code>memory.min</code> summations
+are now the project’s own prose, and the mapping from the memory controller’s files to Kubernetes
+concepts — which the post had to invent a table for — is a standing section of the QoS concept page.
+The post’s structural insight was right; only its numbers aged.</p>
+<p><strong>Turned into a caution.</strong> <code>never reclaimed by the kernel</code> is the same fact in the post and in the
+pin, and its sign is reversed. This is a pattern worth naming, because it is not the documentation
+disagreeing with the post: it is four years of people running the thing. An announcement gets to say
+what a mechanism is for. Documentation has to say what it does to you.</p>
+<p><strong>Never absorbed: the runtime plumbing.</strong> The <code>Unified</code> paragraph and the two PR status lines are
+the most perishable kind of content a release announcement carries, and they perished completely. No
+page at the pin mentions the field; no page records whether CRI-O finished. This is not a boundary
+of ownership like a specification in another repository — it is a status report, true on the day,
+and nothing inherits a status report.</p>
+<p><strong>The ladder</strong></p>
+<p>One gate, transcribed from its <code>stages:</code> list parsed as YAML.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>MemoryQoS  alpha false 1.22 - 1.36</span></span>
+<span class="line"><span>           beta  true  1.37 -</span></span></code></pre>
+<p>Fifteen releases alpha, then beta and on by default on v1.37, which is the newest release the pin
+carries. <code>locked</code> does not appear and there is no <code>removed: true</code>. Two things are worth measuring
+rather than assuming about that fifteen. First, across the pin’s feature-gate directory, 401 gates
+have an alpha stage and <strong>eight</strong> of them sat alpha for longer than <code>MemoryQoS</code> did — <code>QOSReserved</code>
+(27 releases, alpha since v1.11 and still alpha), <code>CustomCPUCFSQuotaPeriod</code> (26, still alpha),
+<code>HPAScaleToZero</code> (21), <code>WinDSR</code> (19), <code>ProcMountType</code> (19), <code>StorageVersionAPI</code> (18, still alpha),
+<code>CSIVolumeHealth</code> (17, still alpha) and <code>LocalStorageCapacityIsolationFSQuotaMonitoring</code> (16). Four
+of the eight eventually graduated. So fifteen is the longest first rung this census walks, not the
+longest in the tree; the honest claim is that it is the longest belonging to a feature that a blog
+post announced and this archive then had to wait out. Second, v1.37 is where several of these were
+cleared at once: nineteen gates begin a beta stage at v1.37, <code>HPAScaleToZero</code> and
+<code>KubeletInUserNamespace</code> among them. <code>MemoryQoS</code> was not promoted alone.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>: one node at <code>10.10.10.180</code>, 4096MB, 4
+CPUs, 25G, brought up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>.
+One node is enough and a second would be noise: every value this exercise reads is a file in the
+node’s own cgroup tree, written by that node’s kubelet. The 4096MB matters twice — node allocatable
+is the stand-in for a missing memory limit, so it appears in the <code>BestEffort</code> arithmetic, and the
+three workload Pods together ask for well under a quarter of it, so nothing here is under memory
+pressure while you measure. The node must be on cgroup v2; <a href="/k8s-academy/blogwalk/2021/05-run-nodes-with-swap-alpha/">the swap
+exercise</a> establishes that it is, and the same guest serves both.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Establish the four things this post’s prerequisites are about, before touching anything. The last
+command asks the kubelet itself whether it knows the gate and at what stage:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">NODE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].metadata.name}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print("server:", json.load(sys.stdin)["serverVersion"]["gitVersion"])'</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">stat</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -fc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> %T</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">uname</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubernetes_feature_enabled{name="MemoryQoS"'</span></span></code></pre>
+</li>
+<li>
+<p>Settle the contradiction between the two pages that document the same field. <code>configz</code> returns
+the kubelet’s effective configuration, so whatever it prints is the answer:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; c=json.load(sys.stdin)["kubeletconfig"];</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("memoryThrottlingFactor:", c.get("memoryThrottlingFactor"));</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("memoryReservationPolicy:", c.get("memoryReservationPolicy"));</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("featureGates:", c.get("featureGates"));</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("cgroupDriver:", c.get("cgroupDriver"))'</span></span></code></pre>
+</li>
+<li>
+<p>Create one Pod per QoS class and read the four cgroup files for each, before any configuration
+change. The <code>mq</code> function stays defined for the rest of the exercise:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: mq-guaranteed, labels: {app: mq}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox:1.36</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sh","-c","sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        requests: {memory: "256Mi", cpu: "100m"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        limits: {memory: "256Mi", cpu: "100m"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: mq-burstable, labels: {app: mq}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox:1.36</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sh","-c","sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        requests: {memory: "256Mi"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        limits: {memory: "1Gi"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: mq-besteffort, labels: {app: mq}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox:1.36</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sh","-c","sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=mq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=mq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns=NAME:.metadata.name,QOS:.status.qosClass</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#DCBDFB">mq</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">() {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  U</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.uid}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '-'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '_'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  P</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> find</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -type</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> d</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "*${</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">U</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}*"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  [ </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">-n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$P</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">||</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">: no cgroup found"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">return</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> D </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$P</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> find</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$P</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -mindepth</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -type</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> d</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">    echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "== ${</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">D</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">#/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">sys</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">fs</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">cgroup</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">/</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">    for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> k </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> memory.max</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> memory.high</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> memory.min</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> memory.low</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">      printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '   %-12s %s\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$k</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$k</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">" </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ABSENT)"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">    done</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  done</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-guaranteed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-burstable</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-besteffort</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "### </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$x</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mq</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $x; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>Turn on throttling the way the pin documents it — the gate and the factor together, in a kubelet
+configuration drop-in. <a href="/k8s-academy/blogwalk/2019/05-pid-limiting/">The PID limiting exercise</a> owns this
+mechanism, including what to do when <code>--config-dir</code> is not set:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '--config-dir=[^ ]*'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/kubeadm-flags.env</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "--config-dir is NOT set"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/kubelet.conf.d</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nfeatureGates:\n  MemoryQoS: true\nmemoryThrottlingFactor: 0.9\n'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/kubelet.conf.d/20-memory-qos.conf</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> is-active</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; c=json.load(sys.stdin)["kubeletconfig"]; print(c.get("memoryThrottlingFactor"), c.get("featureGates"))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=mq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/stdin</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: mq-burstable, labels: {app: mq}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox:1.36</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sh","-c","sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        requests: {memory: "256Mi"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        limits: {memory: "1Gi"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/mq-burstable</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-burstable</span></span></code></pre>
+</li>
+<li>
+<p>Do both arithmetics against the number the kernel actually holds. The first is the pin’s, the
+second is the post’s <code>:85</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">python3</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">req, lim, factor = 256*1024*1024, 1024*1024*1024, 0.9</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("pin  (pod-qos.md:120):  %d bytes  %.1f MiB" % (req + factor*(lim-req), (req + factor*(lim-req))/1048576))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("post (index.md:85):     %d bytes  %.1f MiB" % (factor*lim, (factor*lim)/1048576))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("difference:             %.1f MiB" % ((req + factor*(lim-req) - factor*lim)/1048576))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+</li>
+<li>
+<p>Bring back the other two Pods and read the two cases the post’s prose does not cover: a
+<code>Guaranteed</code> container, whose request equals its limit, and a <code>BestEffort</code> container, which has
+neither. Node allocatable is the second half of the <code>BestEffort</code> answer:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.allocatable.memory}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: mq-guaranteed, labels: {app: mq}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox:1.36</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sh","-c","sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        requests: {memory: "256Mi", cpu: "100m"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        limits: {memory: "256Mi", cpu: "100m"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: mq-besteffort, labels: {app: mq}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox:1.36</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sh","-c","sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=mq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-guaranteed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-besteffort</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "### </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$x</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mq</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $x; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>Now the half the post thought was the whole feature. Add the reservation policy, restart, and
+read the same files again — this time watching which of <code>memory.min</code> and <code>memory.low</code> each QoS
+class gets:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nmemoryReservationPolicy: TieredReservation\n'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/kubelet.conf.d/21-memory-reservation.conf</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> is-active</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print(json.load(sys.stdin)["kubeletconfig"].get("memoryReservationPolicy"))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=mq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: mq-guaranteed, labels: {app: mq}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox:1.36</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sh","-c","sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        requests: {memory: "256Mi", cpu: "100m"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        limits: {memory: "256Mi", cpu: "100m"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: mq-burstable, labels: {app: mq}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox:1.36</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sh","-c","sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        requests: {memory: "256Mi"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        limits: {memory: "1Gi"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: mq-besteffort, labels: {app: mq}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox:1.36</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sh","-c","sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=mq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-guaranteed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-burstable</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-besteffort</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "### </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$x</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mq</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $x; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>Read the ancestors the post said had to be set, and the two metrics that count them. The kubepods
+root and the Burstable QoS slice carry sums, not per-Pod values:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> D </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubepods.slice</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubepods.slice/kubepods-burstable.slice</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubepods.slice/kubepods-besteffort.slice</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "== </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> k </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> memory.min</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> memory.low</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> memory.max</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> memory.high</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">    printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '   %-12s %s\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$k</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat /sys/fs/cgroup/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$k</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ABSENT)"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  done</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/metrics"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^kubelet_memory_qos'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns=NS:.metadata.namespace,NAME:.metadata.name,QOS:.status.qosClass</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --no-headers</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -k3</span></span></code></pre>
+</li>
+<li>
+<p>Test the rollback claims at <code>pod-qos.md:178-191</code> one at a time: the ancestors reset, the per-Pod
+values linger, and a container that is neither restarted nor resized keeps its <code>memory.high</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/kubelet.conf.d/21-memory-reservation.conf</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nfeatureGates:\n  MemoryQoS: false\n'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/kubelet.conf.d/20-memory-qos.conf</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 25</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> is-active</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> k </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> memory.min</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> memory.low</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubepods.slice %-12s %s\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$k</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat /sys/fs/cgroup/kubepods.slice/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$k</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">)"</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'burstable      %-12s %s\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$k</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat /sys/fs/cgroup/kubepods.slice/kubepods-burstable.slice/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$k</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">)"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> x </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-guaranteed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-burstable</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "### </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$x</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> (not restarted, not resized)"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mq</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $x; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-burstable</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: mq-burstable, labels: {app: mq}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox:1.36</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sh","-c","sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        requests: {memory: "256Mi"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        limits: {memory: "1Gi"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/mq-burstable</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "### mq-burstable (recreated)"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mq-burstable</span></span></code></pre>
+</li>
+<li>
+<p>Offline, count what the post left in the tree and what it did not:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/kubernetes/website</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'Unified'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'LinuxContainerResources'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -v</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ':0$'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "LinuxContainerResources: 0 files"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'memoryThrottlingFactor'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'default'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'MemoryQoS\|memory\.high\|Memory QoS'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/tasks/configure-pod-container/quality-service-pod.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '99,155p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/reference/node/kubelet-config-directory-merging.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '52,61p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/concepts/architecture/cgroups.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">python3</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">import glob, os, re</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">G = "content/en/docs/reference/command-line-tools-reference/feature-gates"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">PIN, rows = 37, []</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">for p in sorted(glob.glob(G + "/*.md")):</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    if os.path.basename(p) == "index.md": continue</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    stages, cur = [], None</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    for line in open(p).read().split("---", 2)[1].split("\n"):</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        m = re.match(r'\s*- stage: "?(\w+)"?', line)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        if m: cur = {"stage": m.group(1)}; stages.append(cur); continue</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        m = re.match(r'\s+(fromVersion|toVersion): "?1\.(\d+)"?', line)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        if m and cur: cur[m.group(1)] = int(m.group(2))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    al = [x for x in stages if x["stage"] == "alpha" and "fromVersion" in x]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    if not al: continue</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    span = max(x.get("toVersion", PIN) for x in al) - min(x["fromVersion"] for x in al) + 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    rows.append((span, os.path.basename(p)[:-3], any(x["stage"] != "alpha" for x in stages)))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">rows.sort(key=lambda r: (-r[0], r[1]))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">mine = [r for r in rows if r[1] == "MemoryQoS"][0]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">longer = [r for r in rows if r[0] > mine[0]]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("gates with an alpha stage:", len(rows))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("MemoryQoS:", mine[0], "releases; longer:", len(longer),</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      "of which graduated:", sum(1 for r in longer if r[2]))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">for r in longer: print("%3d  %-46s graduated=%s" % r)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">print("tied at %d:" % mine[0], [r[1] for r in rows if r[0] == mine[0]])</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 prints your server version, <code>cgroup2fs</code>, a kernel release, and one
+<code>kubernetes_feature_enabled</code> series for <code>MemoryQoS</code>. The stage label is the interesting part and it
+depends on what you installed: on v1.37 the gate is <code>BETA</code> and enabled without you asking, on
+anything older it is <code>ALPHA</code> and disabled. Check the kernel against both numbers the pin gives —
+<code>cgroups.md:57</code> requires 5.8 for cgroup v2 and <code>pod-qos.md:195-197</code> recommends 5.9 for <code>memory.high</code>
+throttling — and note which side of the post’s <code>4.15 minimum, 5.2+ recommended</code> you are on. Any
+current distribution image clears all of them; the point is that the post’s floor would not have.</p>
+<p>Step 2 is the arbiter. Expect <code>memoryThrottlingFactor: None</code> and <code>memoryReservationPolicy: None</code> on
+a default kubeadm node, which makes <code>pod-qos.md:111</code> right and <code>kubelet-config.v1beta1.md:1723</code>’s
+<code>Default: 0.9</code> wrong — the value is a pointer that is nil until set, and the generated reference is
+describing the constant the kubelet would use if the field were populated. Record whichever you get,
+with your version; this is the exercise’s one live documentation defect and it is cheap to re-check.</p>
+<p>Step 3 shows three Pods, one per QoS class, and the <code>QOS</code> column confirms the classification the
+manifests were built for. In the cgroup dump, <code>memory.max</code> is <code>268435456</code> for the Guaranteed
+container, <code>1073741824</code> for the Burstable one and <code>max</code> for the BestEffort one — the limit, working
+exactly as it did before this feature existed. Every <code>memory.high</code> is <code>max</code>, and every <code>memory.min</code>
+and <code>memory.low</code> is <code>0</code>. That is the post’s <code>:34</code> complaint, still true on a cgroup v2 node in 2026:
+the memory request is in the API, the scheduler used it, and the kernel has not been told.</p>
+<p>Step 4 restarts the kubelet with the gate and the factor, and <code>configz</code> echoes <code>0.9</code> back. The
+Burstable container’s <code>memory.high</code> should now be about <code>993210368</code> — roughly <code>947 MiB</code>, the
+documentation’s own worked example at <code>:123-124</code>. If <code>--config-dir</code> is not set on your node, the
+drop-in is ignored and <code>configz</code> still says <code>None</code>; append the same two keys to
+<code>/var/lib/kubelet/config.yaml</code> instead, with a backup first, the way <a href="/k8s-academy/blogwalk/2021/05-run-nodes-with-swap-alpha/">the swap
+exercise</a> does.</p>
+<p>Step 5 prints the two candidate answers: <code>993211187</code> bytes (947.2 MiB) from the pin’s formula and
+<code>966367641</code> bytes (921.6 MiB) from the post’s. Compare both with the number step 4 read out of the
+kernel. The kernel’s value will be rounded down to a page boundary, so match on the mebibyte, not
+the byte. The pin’s formula wins, and the post’s is off by 25.6 MiB — about 2.5% of the limit, which
+is small enough to look like rounding and large enough to be the difference between a container that
+throttles when you expect and one that does not.</p>
+<p>Step 6 gives the two cases the post’s prose skips. The Guaranteed container has no <code>memory.high</code> —
+it stays <code>max</code> — because <code>pod-qos.md:130-131</code> says requests equal limits leaves nothing to
+interpolate. The BestEffort container gets a <code>memory.high</code> computed from a request of zero and node
+allocatable in place of the limit, so on a 4096MB guest with allocatable around <code>3.7Gi</code> expect
+roughly <code>3.3Gi</code>. Notice what that means: the Pod that asked for nothing is the one that got a
+throttling threshold, and the Pod that asked for exactly what it needs got none.</p>
+<p>Step 7 is the tiering. With <code>memoryReservationPolicy: TieredReservation</code> the Guaranteed Pod’s
+<code>memory.min</code> becomes <code>268435456</code> and the Burstable Pod’s <code>memory.low</code> becomes <code>268435456</code>, while the
+BestEffort Pod gets neither. Put the Guaranteed Pod’s two numbers side by side: <code>memory.min</code> and
+<code>memory.max</code> are the same value, which is the caution at <code>pod-qos.md:169-176</code> in one <code>cat</code>. Nothing
+will OOM here — a <code>sleep</code> has no page cache — but the shape of the hazard is visible, and it is the
+direct consequence of the post’s <code>memory.min</code> equals memory request rule meeting the Guaranteed
+class where requests equal limits.</p>
+<p>Step 8 reads the ancestors. <code>kubepods.slice/memory.min</code> should equal the sum of memory requests
+across Guaranteed <em>and</em> Burstable Pods, and <code>memory.low</code> on both the root and the Burstable slice
+should equal the Burstable sum. On a single-node cluster the control plane’s static Pods are in
+those sums, so the numbers will be well above your three workload Pods — the last command lists
+every Pod’s QoS class so you can do the addition. Then the two metrics: expect
+<code>kubelet_memory_qos_node_memory_min_bytes</code> and <code>kubelet_memory_qos_node_memory_low_bytes</code> to agree
+with the files you just read. If a metric is absent, the kubelet build predates them; they are
+<code>ALPHA</code> and arrived with the tiered policy.</p>
+<p>Step 9 tests three claims. The ancestors go to zero — <code>kubepods.slice/memory.min</code>,
+<code>kubepods.slice/memory.low</code> and the Burstable slice’s <code>memory.low</code> all read <code>0</code> after the restart.
+The two untouched Pods keep their per-container <code>memory.min</code>, <code>memory.low</code> and <code>memory.high</code> values,
+because nothing reapplied a resource configuration to them; the documentation says so explicitly and
+it is the surprising half. And the recreated Burstable Pod comes back with <code>memory.high</code> at <code>max</code>,
+because the runtime applied a fresh configuration with the feature off. Leftover numbers in a cgroup
+tree are harmless here precisely because the ancestors are zero, which is the argument
+<code>pod-qos.md:183-185</code> makes.</p>
+<p>Step 10 gives the counts. The first search returns two lines and neither is the CRI field —
+<code>cgroups.md:36</code> on memory accounting and <code>podgroup-scheduling.md:165</code> on scheduler snapshots are
+ordinary English — while <code>LinuxContainerResources</code> returns nothing at all, so the post’s plumbing
+paragraph has no descendant in the documentation. The <code>memoryThrottlingFactor</code> grep prints the one
+line that says <code>Default: 0.9</code>, which you can now set against what <code>configz</code> told you. The task page
+the post linked scores <code>0</code>. The merging reference prints its worked example with <code>MemoryQoS</code> as the
+gate being toggled. And the census should report 401 gates with an alpha stage, eight of them longer
+than fifteen releases and four of those eight since graduated, with <code>CPUManagerPolicyAlphaOptions</code>
+and <code>KubeletInUserNamespace</code> tied with <code>MemoryQoS</code> at fifteen — the measurement behind this
+exercise’s claim that fifteen is the longest first rung this archive walks rather than the longest
+anywhere.</p>
+<p><strong>Read on</strong></p>
+<ol>
+<li>
+<p><code>concepts/workloads/pods/pod-qos.md:96-199</code> is the whole feature in one section, and it is short
+enough to read against the post line by line. The three subsections that have no counterpart in
+the post — <code>Configuring memory reservation</code>, <code>Disabling or rolling back Memory QoS</code> and <code>System requirements</code> — are where four years went.</p>
+</li>
+<li>
+<p><code>reference/config-api/kubelet-config.v1beta1.md:1714-1737</code> is the two fields as the API declares
+them, with the <code>MemoryReservationPolicy</code> type spelled out at <code>:2377</code> onward. Read it beside
+<code>pod-qos.md:104-113</code> and decide for yourself which page you would trust about a default; then
+check <code>reference/command-line-tools-reference/kubelet.md</code>, which has no flag for either field, so
+the kubelet configuration file is the only way in.</p>
+</li>
+<li>
+<p><code>concepts/architecture/cgroups.md</code> is 148 lines and is the prerequisite the post compressed into
+one bullet: the requirements at <code>:52-61</code>, the distribution list at <code>:63-73</code>, and at <code>:39-42</code> the
+project’s own statement that Memory QoS is one of the features that exist only on cgroup v2. It
+also carries the check for which version a node is on, which is the first thing to run on any
+node where this exercise behaves unexpectedly.</p>
+</li>
+<li>
+<p>Three pieces of machinery here belong to earlier rows. <a href="/k8s-academy/blogwalk/2021/05-run-nodes-with-swap-alpha/">The swap
+exercise</a> owns QoS classes as an eligibility rule, the cgroup
+version check, and editing the kubelet’s configuration in place. <a href="/k8s-academy/blogwalk/2019/05-pid-limiting/">The PID limiting
+exercise</a> owns the <code>--config-dir</code> drop-in and what to do when it is
+absent. <a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/">The CRI exercise</a> owns the
+interface this post passes <code>Unified</code> across. Release timing is in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+</li>
+<li>
+<p>Unanswerable from the pin: why fifteen releases. The documentation records the end state and none
+of the argument — no page says why <code>memory.min</code> for every container became <code>memory.min</code> for
+Guaranteed Pods and <code>memory.low</code> for Burstable ones, or why throttling and reservation were split
+into two independently-settable fields. KEP-2570, named at <code>index.md:107</code> and again at
+<code>kubelet-config.v1beta1.md:1722</code>, is where that history lives, and it is outside the pin. Two
+smaller ones go the same way: whether the CRI-O work the post called <code>still in WIP</code> was ever
+finished, and whether the kernel livelock the pin cites is the reason the feature waited.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong></p>
+<p>This exercise wrote two kubelet configuration drop-ins and left one of them holding <code>MemoryQoS: false</code>, so the teardown is to remove both and restart — the kubelet then falls back to whatever your
+version’s default is, which is the state step 1 measured:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/kubelet.conf.d/20-memory-qos.conf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/kubelet.conf.d/21-memory-reservation.conf</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 25</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">systemctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> is-active</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubelet</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=mq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">NODE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].metadata.name}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$NODE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; c=json.load(sys.stdin)["kubeletconfig"]; print(c.get("memoryThrottlingFactor"), c.get("memoryReservationPolicy"))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/kubepods.slice/memory.min</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /sys/fs/cgroup/kubepods.slice/memory.low</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span></span></code></pre>
+<p>The <code>configz</code> read should print the pair you saw in step 2 and both kubepods files should read <code>0</code>.
+No swap file, no storage and no API objects were created beyond three Pods, so a <code>Ready</code> node with
+those two zeroes is a complete teardown. Leave the guest up for the next exercise in this year.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

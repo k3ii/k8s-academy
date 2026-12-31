@@ -1,0 +1,478 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The gate reached stable and left the tree in seven releases, the default it was built to change is still Unconfined at the pin, and the post&#39;s two-step recipe now works only if you skip step one — because step one enables a gate that no longer exists, and the kubelet refuses to start · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2021/" style="color:inherit">2021</a><span>11</span></div><ol><li><a href="/k8s-academy/blogwalk/2021/01-kubernetes-release-1-21-cronjob-ga/" class>The census row promises a manifest this post does not contain, the one API claim in it is the only thing here that did not move, and the command it closes with is wrong twice over: a flag name the pin has never spelled that way, and a gate that was deleted for winning</a></li><li><a href="/k8s-academy/blogwalk/2021/02-evolving-kubernetes-networking-with-the-gateway-api/" class>Every kind in this post has to be re-grouped before the apiserver will look at it, and then it refuses all of them anyway, because the pin ships none of this: the API is an add-on whose version the tree never names, and the one relationship that reversed kept the word the post gave it</a></li><li><a href="/k8s-academy/blogwalk/2021/03-using-finalizers-to-control-deletion/" class>Nine tenths of this tutorial still runs exactly as printed, which is what makes the rest worth an hour: one sentence was already false on the day it published, one field stopped being printed, and the one modern switch that promises to ignore finalizer constraints refuses this object</a></li><li><a href="/k8s-academy/blogwalk/2021/04-upcoming-changes-in-kubernetes-1-22/" class>The announcement lists eight removals where the guide it links to at the anchor it links to records twelve, its rehearsal recipe omits exactly the three of those it forgot, and the API version at the top of its own list is still what the apiserver sends to webhooks by default</a></li><li><a href="/k8s-academy/blogwalk/2021/05-run-nodes-with-swap-alpha/" class>The one configuration value this post documents does not parse at the pin, the default it names in parentheses is not the default any more, and both rows of its cgroups table are void</a></li><li><a href="/k8s-academy/blogwalk/2021/06-seccomp-default/" class="on">The gate reached stable and left the tree in seven releases, the default it was built to change is still Unconfined at the pin, and the post&#39;s two-step recipe now works only if you skip step one</a></li><li><a href="/k8s-academy/blogwalk/2021/07-read-write-once-pod-access-mode-alpha/" class>The access mode&#39;s own gate was deleted after v1.30, its migration recipe was promoted into a task page with the cat pictures intact, the eighty-seven lines written for storage vendors left no trace anywhere, and a second gate named after it went stable one release before the pin</a></li><li><a href="/k8s-academy/blogwalk/2021/08-qos-memory-resources/" class>Fifteen releases in alpha, beta on the newest release the pin carries, a throttling formula replaced by a different one, a default factor documented twice with two different answers, and the memory.min this post is built around is now set only by a field the post never names</a></li><li><a href="/k8s-academy/blogwalk/2021/09-pod-security-admission-beta/" class>The gate that switched this on is gone, the configuration file this post builds will not start an API server on the pin, an unlabelled namespace is still privileged because the plan quoted here never shipped, and the control the version pin exists for moved again eleven releases later</a></li><li><a href="/k8s-academy/blogwalk/2021/10-prevent-persistentvolume-leaks/" class>The gate this post tells you to set in two places is gone from the half Kubernetes owns, the transcript of the bug still reproduces step for step on the only volume a single node can make by hand, and the fix the post says will never reach in-tree storage arrived eight releases later</a></li><li><a href="/k8s-academy/blogwalk/2021/11-statefulset-pvc-auto-deletion/" class>Three lines under a shortcode that reads stable since v1.32, the page still tells you to switch this on in two components, the half of the matrix that deletes a claim does it by making the doomed Pod the claim&#39;s owner, and the beta announcement seventeen months later is this post again</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2021/06-seccomp-default.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The gate reached stable and left the tree in seven releases, the default it was built to change is still Unconfined at the pin, and the post&#39;s two-step recipe now works only if you skip step one — because step one enables a gate that no longer exists, and the kubelet refuses to start</h1></div><div class="prose"><p><a id="seccomp-default"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2021/08/25/seccomp-default/">Enable seccomp for all workloads with a new v1.22 alpha
+feature</a>, 2021-08-25, by Sascha Grunert (Red
+Hat) — 267 lines, 11,409 bytes. Two kubelet settings that move every workload on a node from
+<code>Unconfined</code> to the container runtime’s default seccomp profile, plus an upgrade strategy for doing
+it without breaking the applications. One of the two settings has been deleted, the other works
+exactly as written, and the thing the post says <code>should be fixed in the long term</code> is still not
+fixed.</p>
+<p><strong>As written</strong></p>
+<p>The post opens on the state of seccomp in Kubernetes after its graduation to GA in v1.19. The
+<code>securityContext</code> gained dedicated seccomp fields (<code>:19-23</code>), and a Pod or container can name one of
+three profile types (<code>:29-33</code>): <code>Unconfined</code> — <code>seccomp will not be enabled</code>; <code>RuntimeDefault</code> —
+<code>the container runtimes default profile will be used</code>; and <code>Localhost</code> — <code>a node local profile will be applied, which is being referenced by a relative path to the seccomp profile root (&#x3C;kubelet-root-dir>/seccomp) of the kubelet</code>. Then the sentence the rest of the post exists to
+answer, at <code>:35-39</code>: <code>With the graduation of seccomp, nothing has changed from an overall security perspective, because Unconfined is still the default. This is totally fine if you consider this from the upgrade path and backwards compatibility perspective of Kubernetes releases. But it also means that it is more likely that a workload runs without seccomp at all, which should be fixed in the long term.</code></p>
+<p><code>## SeccompDefault to the rescue</code> (<code>:41-60</code>) introduces the v1.22 kubelet feature gate, <code>added in alpha state as every other new feature</code>, disabled by default and <code>enabled manually for every single Kubernetes node</code>. What it does is one sentence at <code>:50-51</code>: <code>it just changes the default seccomp profile from Unconfined to RuntimeDefault</code>. <code>:53-57</code> warns that the runtime default differs between
+CRI-O and containerd and between hardware architectures, while <code>generally speaking, those default profiles allow a common amount of syscalls while blocking the more dangerous ones</code>.</p>
+<p><code>### Enabling the feature</code> (<code>:62-74</code>) is the operational core, and it is a numbered list of exactly
+two items. <strong>One</strong>: <code>Enable the feature gate by setting the SeccompDefault=true via the command line (--feature-gates) or the kubelet configuration file.</code> <strong>Two</strong>: <code>Turn on the feature by enabling the feature by adding the --seccomp-default command line flag or via the kubelet configuration file (seccompDefault: true).</code> Then the sentence that makes the pair a pair, at <code>:74</code>: <code>The kubelet will error on startup if only one of the above steps have been done.</code></p>
+<p><code>### Trying it out</code> (<code>:76-176</code>) is four manifests and four readings. A one-container Pod with no
+<code>securityContext</code> at all (<code>:81-90</code>), then the verification recipe (<code>:99-102</code>): <code>CONTAINER_ID=$(sudo crictl ps -q --name=test-container)</code> followed by <code>sudo crictl inspect $CONTAINER_ID | jq .info.runtimeSpec.linux.seccomp</code>, whose output (<code>:104-116</code>) shows <code>defaultAction: SCMP_ACT_ERRNO</code>,
+three x86 architectures, and a <code>syscalls</code> array with an <code>SCMP_ACT_ALLOW</code> entry. <code>:118-121</code> reads
+that back as CRI-O and runc having applied the default profile, which <code>denies all syscalls per default, while allowing commonly used ones</code>. <code>:128-131</code> adds the limitation: <code>the feature will not influence any Kubernetes API for now. Therefore, it is not possible to retrieve the used seccomp profile via kubectl get or describe if the SeccompProfile field is unset within the SecurityContext.</code> Then a two-container Pod (<code>:138-152</code>) where <code>test-container-nginx</code> sets <code>type: Unconfined</code> and <code>test-container-redis</code> sets nothing, and three <code>jq</code> assertions (<code>:156-176</code>) proving
+the first is unprofiled, the second is not, and the sandbox itself runs with the default.</p>
+<p><code>### Upgrade strategy</code> (<code>:178-252</code>) is the half of the post that is advice rather than mechanism, in
+four stages. Turning on the gate changes nothing observable — <code>Enabling the feature gate at the kubelet level will not turn on the feature, but will make it possible</code> (<code>:185-188</code>). Testing the
+application offers five bullets, two <code>_Recommended_</code> and three <code>_Optional_</code>: analyse the code or run
+it under <code>strace</code> (<code>:197-203</code>); set the profile manually and roll it out (<code>:205-207</code>); run an
+end-to-end suite with <code>RuntimeDefault</code> (<code>:209-211</code>); build a custom profile whose <code>defaultAction</code> is
+<code>SCMP_ACT_LOG</code> rather than <code>SCMP_ACT_ERRNO</code> so blocked syscalls are logged instead of denied, then
+read them out of <code>/var/log/audit/audit.log</code> or <code>/var/log/syslog</code> by <code>type=SECCOMP</code> or <code>type=1326</code>
+(<code>:213-224</code>); or use the Security Profiles Operator, which <code>makes the above mentioned manual log investigation obsolete</code> (<code>:226-229</code>). Deploying follows from the test result (<code>:237-242</code>), and the
+last stage enables the kubelet setting <code>on a per-node basis to reduce the overall risk of missing a syscall</code> (<code>:244-252</code>).</p>
+<p><strong>As it runs now</strong> — the mechanism is stable, one of the two switches has been deleted, and the
+default has not moved.</p>
+<p><strong>The gate is gone, and the post’s first instruction is the one that breaks the kubelet.</strong> The
+<code>SeccompDefault</code> gate file is still on disk at the pin, but it declares <code>removed: true</code> and <code>_build: {list: never, render: false}</code>, so it is one of the 230 gate files that exist without being published
+as pages. Its stages end at v1.28. A kubelet at v1.37 does not know the name, and a <code>featureGates</code>
+entry naming it is a startup error rather than a no-op — which inverts <code>:74</code> exactly. The post says
+the kubelet errors if you do only one of the two steps; at the pin the kubelet errors if you do
+<em>both</em>, and starts cleanly if you do only the second.</p>
+<p><strong>The second switch works verbatim.</strong> <code>seccompDefault</code> is a live <code>bool</code> in the kubelet configuration
+(<code>reference/config-api/kubelet-config.v1beta1.md:1706-1711</code>), described in the post’s own words —
+<code>SeccompDefault enables the use of RuntimeDefault as the default seccomp profile for all workloads</code>
+— and <code>--seccomp-default</code> is a live flag
+(<code>reference/command-line-tools-reference/kubelet.md:823-826</code>), notable for <em>not</em> carrying the
+<code>(DEPRECATED: This parameter should be set via the config file…)</code> marker that 100 of that page’s 126
+flag rows carry. The post’s second instruction can be pasted into a v1.37 node unchanged.</p>
+<p><strong>The default is still <code>Unconfined</code>.</strong> <code>kubelet-config.v1beta1.md:1711</code> reads <code>Default: false</code>, and
+<code>tasks/administer-cluster/kubelet-config-file.md:285</code> shows <code>"seccompDefault": false</code> in a kubelet’s
+own dumped configuration. The project’s security checklist puts it in the imperative at
+<code>concepts/security/security-checklist.md:165-167</code>: <code>Since Kubernetes 1.27, you can enable the use of RuntimeDefault as the default seccomp profile for all workloads</code> — <em>can enable</em>, with the
+corresponding checklist item at <code>:106</code> still unticked by default. The gate went alpha, beta, stable
+and out of the tree; the behaviour it gated is still opt-in per node. That is the whole finding:
+what graduated was the <em>ability to change the default</em>, not the default.</p>
+<p><strong>The post’s API limitation is now documentation, and it names the same tool.</strong>
+<code>tutorials/security/seccomp.md:440-447</code>: <code>Enabling the feature will neither change the Kubernetes securityContext.seccompProfile API field nor add the deprecated annotations of the workload. This provides users the possibility to rollback anytime without actually changing the workload configuration. Tools like crictl inspect can be used to verify which seccomp profile is being used by a container.</code> The post’s warning at <code>:128-131</code> and its verification recipe at <code>:99-102</code> were both
+absorbed, the second one by name. Four years on there is still no way to ask the API what profile a
+container actually got.</p>
+<p><strong>That invisibility has a consequence the post could not have seen.</strong> Pod Security admission reads
+the spec, not the node, and the Restricted standard at
+<code>concepts/security/pod-security-standards.md:435-443</code> requires that the <code>Seccomp profile must be explicitly set to one of the allowed values. Both the Unconfined profile and the absence of a profile are prohibited.</code> So a node with <code>seccompDefault: true</code> running a Pod with no seccomp field
+gives that Pod the <code>RuntimeDefault</code> profile <em>and</em> fails Restricted — the node default cannot satisfy
+an admission rule that is written against the manifest. The refusal itself is walked by <a href="/k8s-academy/blogwalk/2019/02-runc-cve-2019-5736/">the runc
+CVE exercise</a>; what belongs here is the asymmetry: this feature
+makes a cluster more secure without making a single Pod compliant.</p>
+<p><strong>Three of the post’s five testing bullets have become documentation; two have not.</strong> The
+<code>Unconfined</code> override and the custom profile survive as <code>tutorials/security/seccomp.md:453-456</code>, the
+per-node rollout as <code>:458-460</code>, and the <code>SCMP_ACT_LOG</code> idea is now an entire tutorial step rather
+than an optional bullet — <code>:201-306</code> builds a Pod around an <code>audit.json</code> profile for exactly that
+purpose. What did not survive is the tooling. <code>strace</code> appears zero times under <code>content/en/docs</code> at
+the pin. The Security Profiles Operator is named in three documentation files —
+<code>concepts/security/linux-kernel-security-constraints.md:229</code>,
+<code>concepts/security/security-checklist.md:168-169</code> and <code>tutorials/security/apparmor.md:239</code> — none of
+which is the seccomp tutorial or the seccomp reference. The operator the post recommends for
+profiling is still recommended, from pages about other things.</p>
+<p><strong>And the advice underneath those bullets was reversed.</strong>
+<code>concepts/security/linux-kernel-security-constraints.md:100-114</code> is a section titled <code>Considerations for seccomp</code> which opens <code>seccomp is a low-level security configuration that you should only configure yourself if you require fine-grained control over Linux syscalls</code>, lists three risks of
+doing it at scale — <code>Configurations might break during application updates</code>, <code>Attackers can still use allowed syscalls to exploit vulnerabilities</code>, <code>Profile management for individual applications becomes challenging at scale</code> — and then states a <strong>Recommendation</strong>: <code>Use the default seccomp profile that's bundled with your container runtime. If you need a more isolated environment, consider using a sandbox, such as gVisor.</code> The post’s answer to a workload that <code>RuntimeDefault</code>
+breaks is a hand-built profile, twice. The pin’s answer is: do not hand-build profiles, and if the
+runtime default is not enough, change the sandbox instead of the filter.</p>
+<p><strong>The documentation the post points at grew a page that did not exist, and kept talking about the
+gate.</strong> Seccomp now has a reference page of its own, <code>reference/node/seccomp.md</code>, which lists</p>
+<p><strong>four</strong> places a profile can be specified (<code>:19-25</code>) against the post’s two — adding init
+containers and ephemeral containers — and states two things the post never mentions: that
+container-level fields beat the Pod-level value while unset containers inherit it (<code>:36-38</code>), and
+that <code>It is not possible to apply a seccomp profile to a Pod or container running with privileged: true set in the container's securityContext. Privileged containers always run as Unconfined.</code>
+(<code>:40-44</code>). Meanwhile the tutorial the docs send readers to still speaks of the removed gate in four
+places: <code>the SeccompDefault feature</code> at <code>:454</code> and <code>:476</code>, and <code>this feature gate</code> at <code>:459</code> and
+<code>:475</code>, the last inside a <code>kind</code> example pinned to <code>kindest/node:v1.28.0</code> — the last release in
+which the gate existed.</p>
+<p><strong>The lab’s runtime is not the post’s.</strong> The output at <code>:104-116</code> is CRI-O and runc, as <code>:118-119</code>
+says. This lab runs containerd, and both the post at <code>:53-54</code> and <code>reference/node/seccomp.md:55-59</code>
+warn that the defaults differ between runtimes and between their releases. The profile you read in
+step 5 will not match the post’s byte for byte, and that is the post being right rather than wrong.
+The runtime itself, the socket and <code>crictl</code> are <a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/">the CRI
+exercise</a>’s subject; the kubelet
+drop-in directory used here to make a one-node change is <a href="/k8s-academy/blogwalk/2019/05-pid-limiting/">the PID-limiting
+exercise</a>’s. Setting the seccomp field explicitly, as part of a
+Restricted-compliant Pod, is <a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/">the eleven-ways exercise</a>’s.
+Release dates and the pressure behind each are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+<p><strong>The diff, and why</strong> — four cases, and the interesting one is the stasis.</p>
+<p><strong>Broke: step one of a two-step recipe.</strong> The gate was removed after v1.28 and the kubelet no longer
+recognises the name, so a configuration that follows the post exactly does not start. This is the
+ordinary fate of an alpha-era instruction and the post could not have written it differently. What
+makes it worth a measurement is the shape of the failure: the post’s own safety sentence at <code>:74</code>
+promised an error for the half-configured case, and the pin delivers an error for the
+fully-configured one. A reader following the post and reading its warning would conclude they had
+done <em>too little</em>, when they had done one thing too many.</p>
+<p><strong>Overtaken by stasis: the default.</strong> The post’s premise is that <code>Unconfined</code> is the default and
+<code>should be fixed in the long term</code>. Sixteen versions later the gate that was created to fix it has
+completed its whole life cycle — alpha at v1.22, beta and on at v1.25, stable at v1.27, deleted
+after v1.28 — and <code>seccompDefault</code> still defaults to <code>false</code>. Nothing regressed and nothing was
+abandoned: the graduation was real, the feature works, and the project simply never took the step of
+changing what happens to a node where nobody has configured anything. Set beside the other stasis
+case in this year — the scheduler that still <code>currently does not</code> account for swap, walked by <a href="/k8s-academy/blogwalk/2021/05-run-nodes-with-swap-alpha/">the
+swap exercise</a> — the pattern is that Kubernetes graduates
+<em>capabilities</em> readily and changes <em>defaults</em> almost never, because a default is the one thing an
+upgrade cannot opt out of.</p>
+<p><strong>Retired by being agreed with.</strong> The verification recipe, the API-invisibility warning, the
+per-node rollout, the <code>Unconfined</code> escape hatch and the <code>SCMP_ACT_LOG</code> trick are all in the
+documentation now, in some places nearly word for word, and <code>crictl inspect</code> is still the only way
+to answer the question the post asks. An alpha announcement whose <em>mechanics</em> were absorbed this
+completely is unusual in this archive; compare it with the same year’s swap post, where the caveats
+were absorbed and the configuration was replaced.</p>
+<p><strong>Never absorbed: the tooling, and the strategy underneath it.</strong> <code>strace</code> is nowhere in the
+documentation, the Security Profiles Operator is named only from pages about other subjects, and the
+pin’s own recommendation section argues against the custom-profile path that two of the post’s five
+bullets recommend. This is not the documentation disagreeing with a fact; it is the documentation
+having changed its mind about what an operator should do when <code>RuntimeDefault</code> breaks an
+application. The post says profile it and fix the profile. The pin says use the runtime’s profile,
+and if that is not enough, use a stronger sandbox.</p>
+<p><strong>The ladder</strong></p>
+<p>One gate, transcribed from its <code>stages:</code> list parsed as YAML, plus the file-level flag that ends it.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SeccompDefault  alpha  false  1.22 - 1.24</span></span>
+<span class="line"><span>                beta   true   1.25 - 1.26</span></span>
+<span class="line"><span>                stable true   1.27 - 1.28</span></span>
+<span class="line"><span>                removed: true</span></span></code></pre>
+<p>Seven releases end to end, and the second row is the one to read carefully. From v1.25 the gate
+defaulted to <code>true</code>, and nothing observable changed on any node — because, as the post itself says
+at <code>:185-188</code>, <code>Enabling the feature gate at the kubelet level will not turn on the feature, but will make it possible</code>. A gate defaulting to <code>true</code> while the behaviour stayed off is the clearest
+example in this year of why a gate’s <code>defaultValue</code> is not the feature’s default: the gate governed
+<em>availability</em>, and <code>seccompDefault</code> governed <em>behaviour</em>. When the gate went stable at v1.27 and
+was deleted after v1.28, availability became unconditional and the behaviour did not move at all.
+The gate’s body text says what it always said: <code>Enables the use of RuntimeDefault as the default seccomp profile for all workloads.</code> <code>locked</code> never appears in this file — it never needed to,
+because the whole ladder is about whether the option exists, and the option is now simply a field.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control-plane node at
+<code>10.10.10.130</code> and a worker at <code>10.10.10.131</code>, brought up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision
+steps</a>. Two nodes are the subject, not a convenience. The
+post’s whole upgrade strategy is per-node — <code>:244-252</code> says to enable the kubelet setting <code>on a per-node basis</code>, and <code>tutorials/security/seccomp.md:458-460</code> still recommends <code>a subset of your nodes</code> — and a claim about a subset of nodes cannot be shown on one node. Here the setting goes on
+the worker only, so the same manifest with no <code>securityContext</code> at all gets <code>RuntimeDefault</code> on one
+node and <code>Unconfined</code> on the other, and the difference is invisible to the API on both. Everything
+is driven from the control-plane host; the worker is reached over <code>ssh zain@10.10.10.131</code> for the
+kubelet’s own files, and <code>crictl</code> is needed on both nodes.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Establish that neither node has this feature on, from the kubelet’s own view rather than from a
+file. Do it for both nodes, because the rest of the exercise is a comparison:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> N </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[*].metadata.name}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "== </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">    |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; c=json.load(sys.stdin)["kubeletconfig"]; print(" seccompDefault:", c.get("seccompDefault")); print(" featureGates:", c.get("featureGates", {}))'</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '--seccomp-default[^ ]*'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/lib/kubelet/kubeadm-flags.env</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "flag not set on the control plane"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "sudo grep -o -- '--seccomp-default[^ ]*' /var/lib/kubelet/kubeadm-flags.env || echo 'flag not set on the worker'"</span></span></code></pre>
+</li>
+<li>
+<p>Apply the post’s first manifest exactly as <code>:81-90</code> gives it, then read the effective profile
+with the post’s own recipe from <code>:99-102</code>, on whichever node the scheduler chose:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: test-pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: test-container</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: nginx:1.21</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/test-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.nodeName}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --runtime-endpoint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> unix:///run/containerd/containerd.sock</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> inspect</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl ps </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-q</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name=test-container</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">)"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> .info.runtimeSpec.linux.seccomp</span></span></code></pre>
+</li>
+<li>
+<p>Now do the post’s step 1 on the worker, and only step 1. A drop-in file keeps the change to one
+node and one line, the way <a href="/k8s-academy/blogwalk/2019/05-pid-limiting/">the PID-limiting exercise</a> does it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo mkdir -p /etc/kubernetes/kubelet.conf.d &#x26;&#x26; \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nfeatureGates:\n  SeccompDefault: true\n" \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  | sudo tee /etc/kubernetes/kubelet.conf.d/20-seccomp-gate.conf'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo journalctl -u kubelet --since "-2min" --no-pager | grep -i -m5 "feature\|seccomp\|unrecognized"'</span></span></code></pre>
+</li>
+<li>
+<p>Take the gate away and do the post’s step 2 on its own. One file replaces the other, and this is
+the configuration the post says is incomplete:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo rm -f /etc/kubernetes/kubelet.conf.d/20-seccomp-gate.conf &#x26;&#x26; \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  printf "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nseccompDefault: true\n" \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  | sudo tee /etc/kubernetes/kubelet.conf.d/21-seccomp-default.conf'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get nodes </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[?(@.spec.taints)]}' </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node2)/proxy/configz"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 0</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">WORKER</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{range .items[*]}{.metadata.name}{" "}{end}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ' '</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -v</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get nodes </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node-role.kubernetes.io/control-plane </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].metadata.name}')"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$WORKER</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print("seccompDefault:", json.load(sys.stdin)["kubeletconfig"].get("seccompDefault"))'</span></span></code></pre>
+</li>
+<li>
+<p>Run the post’s manifest again, pinned to the worker this time, and read what the runtime actually
+applied. The post printed CRI-O’s profile; this is containerd’s:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: test-pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nodeName: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$WORKER</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: test-container</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: nginx:1.21</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/test-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo crictl inspect "$(sudo crictl ps -q --name=test-container)" \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  | jq "{defaultAction: .info.runtimeSpec.linux.seccomp.defaultAction, architectures: .info.runtimeSpec.linux.seccomp.architectures, rules: (.info.runtimeSpec.linux.seccomp.syscalls | length), allowed: (.info.runtimeSpec.linux.seccomp.syscalls[0].names | length)}"'</span></span></code></pre>
+</li>
+<li>
+<p>The same manifest on the control-plane node, and the same question asked of the API on both. This
+is the per-node claim and the invisibility claim in one step:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">CP</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node-role.kubernetes.io/control-plane</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].metadata.name}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: test-pod-cp</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nodeName: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$CP</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  tolerations: [{operator: "Exists"}]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: test-container-cp</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: nginx:1.21</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/test-pod-cp</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> inspect</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crictl ps </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-q</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --name=test-container-cp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">)"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.info.runtimeSpec.linux.seccomp == null'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test-pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test-pod-cp</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{range .items[*]}{.metadata.name}{": "}{.spec.securityContext}{" / "}{.spec.containers[0].securityContext}{"\n"}{end}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test-pod</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> seccomp</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "describe says nothing about seccomp"</span></span></code></pre>
+</li>
+<li>
+<p>The post’s two-container manifest from <code>:138-152</code>, pinned to the worker, with its three <code>jq</code>
+assertions from <code>:156-176</code>. One container opts out, one inherits the node default, and the
+sandbox has a profile of its own:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: test-pod-multi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nodeName: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$WORKER</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: test-container-nginx</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: nginx:1.21</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      securityContext:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        seccompProfile:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          type: Unconfined</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: test-container-redis</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: redis:6.2</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/test-pod-multi</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=180s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo crictl inspect $(sudo crictl ps -q --name=test-container-nginx) | jq ".info.runtimeSpec.linux.seccomp == null"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">sudo crictl inspect $(sudo crictl ps -q --name=test-container-redis) | jq ".info.runtimeSpec.linux.seccomp != null"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">sudo crictl inspectp $(sudo crictl pods -q --name test-pod-multi) | jq ".info.runtimeSpec.linux.seccomp != null"'</span></span></code></pre>
+</li>
+<li>
+<p>The exception the post does not mention, which <code>reference/node/seccomp.md:40-44</code> states flatly.
+One field defeats the node default silently, with nothing in the Pod’s seccomp configuration to
+show for it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: test-pod-priv</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nodeName: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$WORKER</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: test-container-priv</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: nginx:1.21</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      securityContext:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        privileged: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/test-pod-priv</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo crictl inspect $(sudo crictl ps -q --name=test-container-priv) \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  | jq "{seccomp: .info.runtimeSpec.linux.seccomp, privileged: .info.config.linux.security_context.privileged}"'</span></span></code></pre>
+</li>
+<li>
+<p>Inheritance, on the field surface the pin lists as four and the post lists as two. A Pod-level
+<code>Unconfined</code> with an init container that overrides it — the shape of the pin’s own <code>fields.yaml</code>
+example, minus the <code>ephemeralContainers</code> block that example admits cannot be set at create time:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: test-pod-inherit</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nodeName: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$WORKER</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  securityContext:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    seccompProfile:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      type: Unconfined</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  initContainers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: init-container</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: nginx:1.21</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sleep", "300"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      restartPolicy: Always</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      securityContext:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        seccompProfile:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          type: RuntimeDefault</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: main-container</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: nginx:1.21</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/test-pod-inherit</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=120s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'for c in init-container main-container; do printf "%s: " "$c"; sudo crictl inspect $(sudo crictl ps -q --name=$c) | jq -c ".info.runtimeSpec.linux.seccomp.defaultAction // \"none\""; done'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod.spec.securityContext.seccompProfile</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -8</span></span></code></pre>
+</li>
+<li>
+<p>Offline, read the paper trail this feature left. Two spellings of one switch, a gate file that
+exists without being a page, and a recommendation that points away from the post’s advice:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/kubernetes/website</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rln</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '--seccomp-default'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rln</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'seccompDefault'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'removed: true'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/reference/command-line-tools-reference/feature-gates/SeccompDefault.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'removed: true'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/reference/command-line-tools-reference/feature-gates/</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">*</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">.md</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'SeccompDefault\|feature gate\|kindest/node'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/tutorials/security/seccomp.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --include=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'*.md'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'strace'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '100,114p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> content/en/docs/concepts/security/linux-kernel-security-constraints.md</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 prints <code>seccompDefault: False</code> and an empty <code>featureGates</code> map for both nodes, and no
+<code>--seccomp-default</code> in either <code>kubeadm-flags.env</code>. A cluster installed by <code>kubeadm</code> at v1.37 gives
+every workload <code>Unconfined</code>, which is the state the post set out to change and the state the project
+has left in place. Note that <code>configz</code> answers this question directly: the effective kubelet
+configuration is readable through the API even though the resulting <em>profile</em> is not.</p>
+<p>Step 2 prints a node name and then <code>null</code>. The post’s manifest, unmodified, on a current cluster,
+produces a container with no seccomp filter at all — the same result it would have produced in 2021
+before enabling anything. Keep the node name: if the scheduler put this Pod on the worker, steps 5
+and 6 will still be a clean comparison because the setting is not on yet.</p>
+<p>Step 3 is the measurement. <code>systemctl is-active kubelet</code> should print something other than <code>active</code>,
+and the journal should name <code>SeccompDefault</code> as an unrecognised or unsupported feature gate — the
+exact wording varies by release, so copy it down. If your build instead logs a warning and starts,
+record that instead; either way what you have is a configuration that follows the post’s numbered
+list precisely and leaves the node worse than not following it at all. The worker will go <code>NotReady</code>
+a minute or two later, which is the visible cost of the post’s step 1 at the pin.</p>
+<p>Step 4 starts cleanly and prints <code>seccompDefault: True</code>. The post’s <code>:74</code> — <code>The kubelet will error on startup if only one of the above steps have been done</code> — is now false in the most direct way
+available: doing only one of the two steps is the only configuration that works. The <code>WORKER</code> shell
+variable is worth keeping for the rest of the exercise; the first <code>kubectl get --raw</code> line in that
+step exists only to fail harmlessly if your node names differ from the derivation that follows.</p>
+<p>Step 5 prints a <code>defaultAction</code> of <code>SCMP_ACT_ERRNO</code>, a list of architectures, a <code>rules</code> count and an
+<code>allowed</code> count. The architecture list and both counts will differ from the post’s output, which
+came from CRI-O and runc; containerd’s default profile is its own file with its own history. What
+matches is the structure and the meaning: deny by default, allow a named set. This is the whole
+feature, and it took one line in one file on one node.</p>
+<p>Step 6 prints <code>true</code> for the control-plane container’s profile being <code>null</code>, and then the comparison
+that makes the point: the same image, the same empty <code>securityContext</code>, two nodes, two different
+seccomp postures. The <code>jsonpath</code> line prints nothing for either Pod’s <code>securityContext</code>, and
+<code>describe</code> says nothing about seccomp for either. Everything the API can tell you about these two
+Pods is identical, and the thing that differs is not in the API. That is <code>:128-131</code> holding four
+years later, and it is also why Pod Security admission cannot credit this node for the profile it is
+applying.</p>
+<p>Step 7 prints <code>true</code>, <code>true</code>, <code>true</code> — the post’s three assertions, unchanged, on a containerd
+cluster with the gate it names deleted. The container that asked for <code>Unconfined</code> got <code>Unconfined</code>,
+the container that asked for nothing got the node default, and the sandbox got the node default too.
+The precedence rule behind the middle result is <code>reference/node/seccomp.md:36-38</code>: container fields
+beat the Pod-level value, and unset containers inherit.</p>
+<p>Step 8 prints a <code>seccomp</code> of <code>null</code> next to <code>privileged: true</code>. A privileged container on a node
+with <code>seccompDefault: true</code> is unfiltered, and nothing in the Pod’s seccomp configuration says so —
+there is no field to inspect, no event, and no warning. The post’s <code>it just changes the default seccomp profile from Unconfined to RuntimeDefault</code> has one exception it does not name, and this is
+the cheapest possible demonstration that a node-level default is not a guarantee.</p>
+<p>Step 9 prints <code>SCMP_ACT_ERRNO</code> for the init container and <code>none</code> for the main one, then <code>kubectl explain</code> describing <code>seccompProfile</code>. The Pod-level <code>Unconfined</code> propagated to the main container,
+the init container’s own field won, and the node default never entered into it — an explicit
+Pod-level setting beats <code>seccompDefault</code> everywhere it appears. The init container has to carry
+<code>restartPolicy: Always</code> to still be running when you inspect it; that is the sidecar form, and it is
+one of the two field locations the pin lists that the post’s era did not have.</p>
+<p>Step 10 is a count of the feature’s footprint. The hyphenated flag appears in two files, the
+camel-case field in three, and only <code>tutorials/security/seccomp.md</code> contains both; the gate file
+declares <code>removed: true</code> and is one of 230 that do; the last release in which that gate existed was
+v1.28; the tutorial names the removed gate at <code>:454</code> and <code>:476</code> and calls it a feature gate twice
+more at <code>:459</code> and <code>:475</code>, with its <code>kind</code> example pinned to <code>kindest/node:v1.28.0</code> at <code>:484</code> and
+<code>:492</code> (the <code>v1.18.2</code> image at <code>:145</code> is an unrelated <code>docker ps</code> printout); <code>strace</code> returns a
+count of <code>0</code>; and the <code>sed</code> prints a recommendation to use the runtime’s bundled profile or a
+sandbox rather than a profile of your own. Read that last block against the post’s <code>_Optional_</code>
+bullets and you are reading a change of strategy, not a change of fact.</p>
+<p><strong>Read on</strong></p>
+<ol>
+<li>
+<p><code>tutorials/security/seccomp.md:201-306</code> is the post’s fourth testing bullet promoted to a
+tutorial step: an <code>audit.json</code> profile whose <code>defaultAction</code> is <code>SCMP_ACT_LOG</code>, applied to a Pod,
+with the resulting syscall log read off the node. It is the only place in the tree that does what
+the post suggests, and it needs <code>Localhost</code> profiles on disk — which is a different mechanism
+from everything this exercise touched.</p>
+</li>
+<li>
+<p><code>reference/node/seccomp.md:69-146</code> is the profile format itself: the OCI JSON scheme,
+<code>defaultErrnoRet</code>, and the eight action entries from <code>SCMP_ACT_ERRNO</code> to <code>SCMP_ACT_LOG</code>, with the
+note at <code>:128-135</code> that several of them may not work depending on the runtime, the OCI runtime or
+the kernel version. Read it next to the pin’s own <code>fields.yaml</code> example, whose comment at <code>:9-10</code>
+admits that the <code>ephemeralContainers</code> block it contains cannot be used when creating a Pod.</p>
+</li>
+<li>
+<p><code>concepts/security/linux-kernel-security-constraints.md</code> is the page that did not exist when this
+post was written and now frames the whole subject: seccomp beside capabilities, AppArmor and
+SELinux, with a table at <code>:175-213</code> setting out what each mechanism is for. Its seccomp
+considerations at <code>:100-114</code> are the strategic reversal named above; read <code>:221-230</code> after them,
+where the Security Profiles Operator is recommended for managing custom configurations of all
+three mechanisms at scale — the post’s own recommendation, arrived at from the opposite
+direction.</p>
+</li>
+<li>
+<p>Three pieces of this exercise’s machinery belong to other rows. <a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/">The CRI
+exercise</a> installs <code>crictl</code> and
+explains the socket and the RPCs behind every reading in this file. <a href="/k8s-academy/blogwalk/2019/05-pid-limiting/">The PID-limiting
+exercise</a> is the kubelet drop-in directory and the per-node
+configuration change as a subject in itself. <a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/">The eleven-ways
+exercise</a> sets <code>seccompProfile: RuntimeDefault</code>
+explicitly in every manifest, which is the other half of this story: the field, rather than the
+node default.</p>
+</li>
+<li>
+<p>Unanswerable from the pin: why the default never moved. The gate completed its ladder, the
+documentation has recommended the behaviour since v1.27, and nothing in the tree argues against
+flipping <code>seccompDefault</code> to <code>true</code> — but nothing in the tree explains why it was not flipped
+either, and a gate file records stages, not reasons. Two smaller questions go the same way:
+whether the <code>privileged</code> exception at <code>reference/node/seccomp.md:40-44</code> held in v1.22, which the
+pin states without dating; and why the Security Profiles Operator, the post’s own recommendation,
+is absent from both seccomp pages while being linked from three other security pages.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong></p>
+<p>This exercise left five Pods and one kubelet drop-in file. The drop-in is the only durable change,
+and it is on the worker:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test-pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test-pod-cp</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test-pod-multi</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test-pod-priv</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> test-pod-inherit</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo rm -f /etc/kubernetes/kubelet.conf.d/20-seccomp-gate.conf /etc/kubernetes/kubelet.conf.d/21-seccomp-default.conf'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo systemctl restart kubelet; sleep 20; systemctl is-active kubelet'</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> N </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[*].metadata.name}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$N</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/proxy/configz"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">     |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print("seccompDefault:", json.load(sys.stdin)["kubeletconfig"].get("seccompDefault"))'</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span></span></code></pre>
+<p>Both nodes should report <code>seccompDefault: False</code> again and both should be <code>Ready</code>. Nothing was
+installed and no API object outlived the Pods, so this returns the cluster to the state step 1
+measured — a cluster where every workload runs <code>Unconfined</code> unless its author says otherwise. Leave
+the two guests up if the next exercise in this year wants them; otherwise <a href="/k8s-academy/strands/lab-topologies/#teardown">destroy
+them</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

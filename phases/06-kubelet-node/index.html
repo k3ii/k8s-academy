@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 6 — kubelet, the node, and observability · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class="on">Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-61-the-map-and-pleg-4-days">Module 6.1 — The map, and PLEG (~4 days)</a></li><li class="d3"><a href="#module-62-qos-and-the-kernels-oom-killer-3-days">Module 6.2 — QoS and the kernel’s OOM killer (~3 days)</a></li><li class="d3"><a href="#module-63-the-eviction-manager-1-week">Module 6.3 — The eviction manager (~1 week)</a></li><li class="d3"><a href="#module-64-cgroups-v2-and-node-allocatable-4-days">Module 6.4 — cgroups v2 and node-allocatable (~4 days)</a></li><li class="d3"><a href="#module-65-the-node-reports-itself-4-days">Module 6.5 — The node reports itself (~4 days)</a></li><li class="d3"><a href="#module-66-observability-3-days">Module 6.6 — Observability (~3 days)</a></li><li class="d2"><a href="#3-chaos-drills">3. Chaos drills</a></li><li class="d2"><a href="#4-talks">4. Talks</a></li><li class="d2"><a href="#5-ecosystem">5. Ecosystem</a></li><li class="d2"><a href="#6-capstone">6. Capstone</a></li><li class="d2"><a href="#7-checklist">7. Checklist</a></li><li class="d2"><a href="#8-gate">8. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/06-kubelet-node.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 6 — kubelet, the node, and observability</h1></div><div class="prose"><blockquote>
+<p><strong>3–4 weeks.</strong> The hardest area to read in the whole tree — <code>kubelet.go</code> is over 140 KB with no readable main loop — so the approach changes: enter through the SIG doc and the archived design proposals, then through the small sub-managers, with <strong>exactly one function</strong> assigned from <code>kubelet.go</code>. This is also where <strong>Chaos Mesh arrives</strong>, deliberately after four phases of hand-driven failure, and where observability lands because eviction is only legible with a time series in front of you.
+The range is planning information. <strong>The gate at the bottom decides when the phase is finished.</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><a href="/k8s-academy/phases/05-scheduler/">P5</a> — the scheduler <em>decided</em> the node; the kubelet makes it real, picking up the pod the instant the <code>Binding</code> is POSTed. The eviction manager here is <a href="/k8s-academy/phases/05-scheduler/">P5’s preemption seen from below</a>: both remove a running pod under pressure — one from the queue, one from the node. <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> — Chaos Mesh’s fault mechanisms <em>are</em> the Linux primitives (cgroups, <code>setns</code>, <code>ptrace</code>, <code>netem</code>) met there; the tool reads as a scripted wrapper over them, not a magic fault box.</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td><a href="/k8s-academy/phases/07-networking/">P7</a> — this phase’s capstone trace stops at the node’s edge (<code>kubectl</code>/<code>nft</code>-observable but not yet read in source); P7 opens the EndpointSlice/kube-proxy far end whose <code>file:line</code> this phase deliberately defers. <code>kubelet-cri-networking.md</code> is the exact seam.</td>
+</tr>
+<tr>
+<td><strong>Source area</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-7-kubelet">Area 7 — kubelet</a>, entry point <code>pleg/generic.go</code>. <strong>The one area where the source is genuinely too hostile</strong> — design docs and sub-managers first, <code>syncLoopIteration</code> the only function read from <code>kubelet.go</code>.</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Go — read only. <strong>No build artifact this phase</strong> (the build track resumes at <a href="/k8s-academy/phases/07-networking/">P7</a>); the hands-on is the observability stack and the trace.</td>
+</tr>
+<tr>
+<td><strong>Chaos</strong></td>
+<td><strong>Chaos Mesh is introduced here</strong>, <a href="/k8s-academy/strands/chaos/#install">minimised to 582 Mi</a> (dashboard off, one controller replica) — its <a href="/k8s-academy/strands/chaos/#mechanisms">per-fault Linux primitive</a> is the point, not its CRDs.</td>
+</tr>
+<tr>
+<td><strong>Lab</strong></td>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> — DaemonSet-heavy phases pay per node, so two nodes beat three here. <strong>The worker’s 2048MB is this phase’s instrument</strong>, not its constraint: eviction, OOMKill and disk pressure are all produced deliberately on it.</td>
+</tr>
+<tr>
+<td><strong>Labs</strong></td>
+<td><a href="/k8s-academy/labs/06/"><code>labs/06/</code></a> — 29 exercises, in order. One topology for 28 of them, and <strong>no build artifact</strong> — <code>forge</code> never changes size this phase.</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-7-kubelet">source reading</a> · <a href="/k8s-academy/strands/chaos/#install">chaos</a> · <a href="/k8s-academy/strands/talks/#node">talks</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every one is falsifiable — an artifact, a timed production, or a claim a hostile reader could check against source or a running node. <em>understand</em> and <em>know</em> appear nowhere.</p>
+<p>By the end you can:</p>
+<ol>
+<li><strong>Explain PLEG’s <code>relist</code></strong> — why per-pod polling didn’t scale, what relist replaced it with, and the origin of the <code>PLEG is not healthy</code> error — citing <code>pleg/generic.go</code> and the PLEG design doc.</li>
+<li><strong>Classify any pod</strong> as Guaranteed / Burstable / BestEffort from its spec and predict its OOM-score-adj, citing <code>GetPodQOS</code> in <code>qos.go</code> and <code>qos/policy.go</code>.</li>
+<li><strong>Read the eviction manager’s <code>synchronize()</code></strong> and name the signal, threshold and victim-ranking that fired, citing <code>eviction_manager.go</code> and the actual defaults in <code>defaults_linux.go</code>.</li>
+<li><strong>Do OOMKill forensics</strong> — from <code>dmesg</code> and cgroup <code>memory.events</code>, name the killer (kernel vs kubelet) and <em>why that pod</em>, citing the OOM-score mechanism.</li>
+<li><strong>Compute <code>allocatable</code> for <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>’s 2048MB worker</strong> (<code>capacity − kube-reserved − system-reserved − eviction-hard</code>) and say where the RAM went, citing <code>node-allocatable.md</code>.</li>
+<li><strong>Read <code>syncLoopIteration</code> alone</strong> — the ~100-line channel-multiplexing core — and name the channels it selects over. The only function assigned from <code>kubelet.go</code>.</li>
+<li><strong>Stand up Prometheus + Grafana + node-exporter</strong> and read one eviction as a time series — the reason observability lands in this phase.</li>
+<li><strong>Trace corpus trace #2</strong> — a pod dies and a Service stops sending it traffic — end to end with <code>nft list ruleset</code> evidence and Area-7 <code>file:line</code> citations. <strong>This is the capstone.</strong></li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Reading is <a href="/k8s-academy/strands/source-reading/#area-7-kubelet">Area 7</a>, and its rule is the strongest in the corpus: <strong>the design docs before the code, the small sub-managers before the big files, and <code>kubelet.go</code> only for <code>syncLoopIteration</code>.</strong> Each cited item carries a question to answer — no bare links.</p>
+<p><a id="m6-1"></a></p>
+<h3 id="module-61-the-map-and-pleg-4-days">Module 6.1 — The map, and PLEG (~4 days)<a class="hl" href="#module-61-the-map-and-pleg-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The kubelet has no readable entry loop; PLEG is the one part that reduces to one file, one loop, one idea.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sig-node/kubelet.md</code> (item 1, <strong>read first</strong>) + <code>container-runtime-interface.md</code> (item 2)</td>
+<td>The SIG’s map of the sub-managers, and the CRI RuntimeService/ImageService split. What is the sandbox (pause) container <em>for</em>?</td>
+</tr>
+<tr>
+<td><code>cri-api/.../v1/api.proto</code> (item 3)</td>
+<td><strong>The CRI contract as protobuf</strong> — <code>RunPodSandbox</code>, <code>CreateContainer</code>, <code>StartContainer</code>. Reading the proto is far easier than the Go that consumes it; which calls does starting one pod make, in order?</td>
+</tr>
+<tr>
+<td><code>node/pod-lifecycle-event-generator.md</code> (item 4) then <code>pleg/pleg.go</code> → <code>pleg/generic.go</code> (item 5, ⭐)</td>
+<td><strong>The entry point.</strong> Why did per-pod polling not scale, and what does <code>relist</code> emit instead? Where in <code>generic.go</code> is the <code>PLEG is not healthy</code> threshold? <strong>Objective 1.</strong></td>
+</tr>
+<tr>
+<td>KEP-3386 Evented PLEG (item 6)</td>
+<td>Runtime-pushed CRI events replacing polling, relist kept as a safety net. Why keep relist at all once events exist?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/06/01-the-sub-managers-named/">1</a> the sub-manager map · <a href="/k8s-academy/labs/06/02-one-pod-is-how-many-cri-calls/">2</a> the CRI calls one pod makes · <a href="/k8s-academy/labs/06/03-relist-and-the-threshold-it-checks/">3</a> relist and its threshold · <a href="/k8s-academy/labs/06/04-pleg-is-not-healthy/">4</a> <code>PLEG is not healthy</code>, produced · <a href="/k8s-academy/labs/06/05-what-the-node-actually-runs-for-pleg/">5</a> generic or evented on this node.</p>
+<p><a id="m6-2"></a></p>
+<h3 id="module-62-qos-and-the-kernels-oom-killer-3-days">Module 6.2 — QoS and the kernel’s OOM killer (~3 days)<a class="hl" href="#module-62-qos-and-the-kernels-oom-killer-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The mechanism by which the kernel — not Kubernetes — kills your BestEffort pod first. Directly load-bearing on a deliberately memory-pressured host.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node/resource-qos.md</code> (item 7) + <code>qos/qos.go</code> <code>ComputePodQOS</code> (item 8; <code>GetPodQOS</code> now only returns the stored status)</td>
+<td><strong>The classification algorithm in one short function.</strong> What exact combination of requests/limits yields each class? Classify three pods by hand, then check against the function.</td>
+</tr>
+<tr>
+<td><code>pkg/kubelet/qos/policy.go</code> (item 9)</td>
+<td>OOM-score-adj per class. What score does each class get, and why does that make the kernel pick BestEffort first under global pressure?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/06/06-three-pods-three-classes/">6</a> five pods classified from the algorithm · <a href="/k8s-academy/labs/06/07-oom-score-adj-from-the-formula/">7</a> the score predicted, then read from <code>/proc</code> · <a href="/k8s-academy/labs/06/08-chaos-mesh-at-582mi/">8</a> Chaos Mesh installed and its capabilities read · <a href="/k8s-academy/labs/06/09-6c3-who-killed-the-pod/">9</a> drill 6.C3.</p>
+<p><a id="m6-3"></a></p>
+<h3 id="module-63-the-eviction-manager-1-week">Module 6.3 — The eviction manager (~1 week)<a class="hl" href="#module-63-the-eviction-manager-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The heart of the phase: how the kubelet reclaims a node <em>before</em> the kernel has to, and who it picks.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node/kubelet-eviction.md</code> (item 10, <strong>before the code</strong>)</td>
+<td>Signals (<code>memory.available</code>, <code>nodefs.available</code>, <code>imagefs.available</code>, <code>pid.available</code>), hard vs soft thresholds, grace periods, <code>evictionMinimumReclaim</code>, victim ranking. Which signal has no grace period, and why?</td>
+</tr>
+<tr>
+<td><code>eviction/types.go</code> then <code>eviction_manager.go</code> <code>synchronize()</code> (item 11)</td>
+<td>The threshold-evaluation and pod-ranking loop. In what order are pods ranked for eviction, and how does QoS enter that order? <strong>Objective 3.</strong></td>
+</tr>
+<tr>
+<td><code>eviction/defaults_linux.go</code> (item 12)</td>
+<td><strong>The actual default thresholds.</strong> What is the default <code>memory.available</code> hard threshold? (Treat <code>helpers.go</code> as reference only.)</td>
+</tr>
+<tr>
+<td><code>eviction/memory_threshold_notifier.go</code> (item 13) + KEP-4205 PSI metrics (item 14)</td>
+<td>cgroup pressure notification via <code>eventfd</code>, and PSI as a first-class signal. Can the kubelet react <em>faster</em> than its housekeeping interval on this node? (On cgroup v2 the <code>eventfd</code> notifier is a stub, so here it cannot; PSI is reported, not acted on.)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/06/10-the-signals-before-the-code/">10</a> the signals predicted before the code · <a href="/k8s-academy/labs/06/11-synchronize-and-the-ranking/">11</a> <code>synchronize()</code> and the comparator order · <a href="/k8s-academy/labs/06/12-an-eviction-you-configured/">12</a> an eviction you configured and drove · <a href="/k8s-academy/labs/06/13-faster-than-housekeeping/">13</a> why it is no faster than housekeeping here · <a href="/k8s-academy/labs/06/14-evicted-or-oomkilled/">14</a> evicted or OOMKilled, told apart.</p>
+<p><a id="m6-4"></a></p>
+<h3 id="module-64-cgroups-v2-and-node-allocatable-4-days">Module 6.4 — cgroups v2 and node-allocatable (~4 days)<a class="hl" href="#module-64-cgroups-v2-and-node-allocatable-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Where the RAM went on a 9.9 GB host, and the tree that enforces it. <strong>cgroups v2 only</strong> — Debian 13 is v2 by default and v1 is being removed (KEP-5573).</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node/pod-resource-management.md</code> (item 15) + <code>cm/cgroup_manager_linux.go</code> (item 16)</td>
+<td>The <code>kubepods → QoS-class → pod → container</code> hierarchy. Pair with reading <code>/sys/fs/cgroup/kubepods.slice/</code> on a live node — <strong>that pairing is the lab.</strong> Which directory holds a Burstable pod’s limit?</td>
+</tr>
+<tr>
+<td>KEP-2254 cgroups v2 (item 17) + KEP-2570 Memory QoS (item 19)</td>
+<td><code>memory.max</code>/<code>memory.high</code>, <code>cpu.max</code>, and <code>memory.high</code> throttling instead of a straight OOM-kill. What does <code>memory.high</code> do that <code>memory.max</code> doesn’t?</td>
+</tr>
+<tr>
+<td><code>node/node-allocatable.md</code> (item 20)</td>
+<td><code>capacity − kube-reserved − system-reserved − eviction-hard = allocatable</code>. <strong>Compute it for the 2048MB worker</strong> and account for every missing MB. <strong>Objective 5.</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/06/15-the-cgroup-tree-under-one-pod/">15</a> the cgroup tree under one pod · <a href="/k8s-academy/labs/06/16-throttled-instead-of-killed/">16</a> <code>memory.high</code> written by hand · <a href="/k8s-academy/labs/06/17-where-the-ram-went/">17</a> the allocatable arithmetic, proved by changing a term · <a href="/k8s-academy/labs/06/18-cpu-max-and-the-throttle-counter/">18</a> <code>cpu.max</code> and the throttle counter.</p>
+<p><a id="m6-5"></a></p>
+<h3 id="module-65-the-node-reports-itself-4-days">Module 6.5 — The node reports itself (~4 days)<a class="hl" href="#module-65-the-node-reports-itself-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Static pods, node-level admission, status, heartbeats — and the single <code>kubelet.go</code> read.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubelet/config/file.go</code> (item 21)</td>
+<td><strong>Static pods</strong>: three pod sources merged into one stream, and why a static pod has a mirror pod. Every kubeadm control plane depends on this — which directory does <code>file.go</code> watch? (P1’s kubeadm static-pod manifests, now explained.)</td>
+</tr>
+<tr>
+<td><code>kubelet/lifecycle/predicate.go</code> (item 22)</td>
+<td><strong>Node-level admission</strong>: the kubelet’s last-chance check <em>after</em> the scheduler decided. What produces an <code>OutOfmemory</code>/<code>OutOfcpu</code> pod failure, and why can the node reject what the scheduler accepted?</td>
+</tr>
+<tr>
+<td><code>status/status_manager.go</code> (item 23) + <code>component-helpers/.../lease/controller.go</code> + KEP-589 (items 25–26)</td>
+<td>The write side of <code>kubectl get pod</code>, and <strong>why <code>Lease</code> objects exist</strong> — full NodeStatus every 10 s was an etcd write-amplification disaster. What is the real node-failure detection latency (lease duration vs <code>node-status-update-frequency</code>)?</td>
+</tr>
+<tr>
+<td><code>kubelet.go</code> <code>syncLoopIteration</code> <strong>only</strong> (item 29)</td>
+<td>The ~120-line channel-multiplexing core — the single function assigned from the 140-plus KB file. Which channels does the <code>select</code> read, and what does each deliver? <strong>Objective 6. Never read this file linearly.</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/06/19-the-mirror-pod-that-will-not-die/">19</a> the static pod that will not die · <a href="/k8s-academy/labs/06/20-the-node-refuses-what-the-scheduler-allowed/">20</a> node-level admission refusing a scheduled pod · <a href="/k8s-academy/labs/06/21-two-heartbeats-two-frequencies/">21</a> the detection latency computed first · <a href="/k8s-academy/labs/06/22-6c2-the-kubelet-stops-the-pods-do-not/">22</a> drill 6.C2 · <a href="/k8s-academy/labs/06/23-6c1-the-node-vanishes/">23</a> drill 6.C1 · <a href="/k8s-academy/labs/06/24-one-hundred-lines-of-select/">24</a> <code>syncLoopIteration</code>, alone.</p>
+<p><a id="m6-6"></a></p>
+<h3 id="module-66-observability-3-days">Module 6.6 — Observability (~3 days)<a class="hl" href="#module-66-observability-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The layer that makes eviction legible. Detailed as ecosystem in <a href="#ecosystem">§6</a> — this is its hands-on.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/06/25-the-stack-that-must-not-be-evicted/">25</a> the stack installed and pinned away from the node it measures · <a href="/k8s-academy/labs/06/26-the-metric-is-the-file/">26</a> node-exporter’s number against the kubelet’s · <a href="/k8s-academy/labs/06/27-an-eviction-as-a-slope/">27</a> an eviction read as a slope · <a href="/k8s-academy/labs/06/28-6c4-disk-pressure-cascade/">28</a> drill 6.C4.</p>
+<p>The drill is <strong>deliberately out of module order</strong>: 6.C4 belongs to <a href="#m6-3">module 6.3</a> and is run here because a disk-pressure cascade is only legible on a time series.</p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="3-chaos-drills">3. Chaos drills<a class="hl" href="#3-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Chaos Mesh is introduced here</strong> — <a href="/k8s-academy/strands/chaos/#install">installed minimised at 582 Mi</a>, dashboard off (that switch is also the <a href="/k8s-academy/phases/10-security/">P10</a> CVE surface — you re-enable it there deliberately). It arrives now, after four phases of hand-driven failure, so it reads as <strong>a scripted wrapper over the <a href="/k8s-academy/strands/chaos/#mechanisms">Linux primitives</a> met in <a href="/k8s-academy/phases/00-linux-primitives/">P0</a></strong> — <code>StressChaos</code> is <code>stress-ng</code> (CPU) or <code>memStress</code> (memory) in the target’s cgroup (so the OOMKill is <em>real</em>), <code>PodChaos</code> is three different layers of “the pod died,” and the daemon enters the target with <code>setns(2)</code>. Reading <em>why <code>chaos-daemon</code> needs each capability</em> is a better privilege lesson than any policy exercise. <code>KernelChaos</code> is a <a href="/k8s-academy/strands/chaos/#verify-first">verify-first stretch goal</a>, not required.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>What you must produce afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/k8s-academy/labs/06/23-6c1-the-node-vanishes/">6.C1</a></td>
+<td><strong>Hard node failure</strong></td>
+<td>The node-failure detection latency, explained from the lease mechanism (KEP-589)</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/06/22-6c2-the-kubelet-stops-the-pods-do-not/">6.C2</a></td>
+<td><strong>kubelet stopped under load</strong></td>
+<td>Why pods keep running while the node is <code>NotReady</code>, and when eviction begins</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/06/09-6c3-who-killed-the-pod/">6.C3</a></td>
+<td><strong>OOMKill forensics</strong></td>
+<td>From <code>dmesg</code> + cgroup <code>memory.events</code>: the killer (kernel vs kubelet) and <strong>which QoS victim, and why</strong></td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/06/28-6c4-disk-pressure-cascade/">6.C4</a></td>
+<td><strong>Disk-pressure eviction cascade</strong></td>
+<td>The eviction manager’s ranking and the <code>imagefs.available</code> threshold that fired, read on the Grafana time series</td>
+</tr>
+</tbody>
+</table>
+<p>6.C3 is the forensic drill the <em>Who Killed My Pod?</em> talk models directly.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="4-talks">4. Talks<a class="hl" href="#4-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Full entries with runtimes under <a href="/k8s-academy/strands/talks/#node">Node</a>.</p>
+<ul>
+<li><strong>★ Evicted! All the Ways Kubernetes Kills Your Pods</strong> (Balkan, NA 2025) — the definitive taxonomy of pod death: node-pressure eviction vs the eviction API vs preemption vs OOMKill vs graceful shutdown vs taint-eviction, and <em>which component to blame for each</em>. The map for this whole phase; watch it first. Recent enough to reflect the current eviction surface.</li>
+<li><strong>★ Who Killed My Pod? #Whodunit</strong> (Mall, NA 2021) — the node-level forensic <em>method</em>: from a dead pod, work backwards through kubelet logs, runtime state, exit codes, kernel OOM messages and cgroup accounting to name the killer. This is drill 6.C3’s procedure.</li>
+<li><strong>★ Cgroupv2 Is Coming Soon To a Cluster Near You</strong> (Porter &#x26; Patel, NA 2022) — the v1→v2 mechanics from the maintainers: the unified hierarchy, <code>memory.high</code>/<code>memory.max</code>, PSI, and how QoS maps onto cgroup trees. <strong>The talk that makes <code>/sys/fs/cgroup</code> readable</strong> — watch it against module 6.4.</li>
+</ul>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="5-ecosystem">5. Ecosystem<a class="hl" href="#5-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Prometheus + Grafana + node-exporter, and OpenTelemetry</strong> — observability lands here because eviction is only legible with a time series in front of you.</p>
+<ul>
+<li><strong>Hands-on:</strong> <a href="#m6-6">module 6.6</a> — stand up <code>kube-prometheus-stack</code> and read a real eviction as a time series, the <code>memory.available</code> slope into the threshold and out.</li>
+<li><strong>Internals note (required, not “install and look at the dashboard”):</strong> <strong>node-exporter reads the same <code>/proc</code> and <code>/sys/fs/cgroup</code> files you read by hand in module 6.4</strong> — the metric <em>is</em> the file, scraped on an interval. Prometheus is a pull-based TSDB (it scrapes targets; targets do not push), which is why a dead node’s metrics simply stop rather than reporting failure. OpenTelemetry unifies traces/metrics/logs behind one collector — the vendor-neutral wire format, distinct from Prometheus’s storage.</li>
+<li><strong>Maturity:</strong> Prometheus — CNCF <strong>graduated</strong> (2018), the second project to graduate. <strong>OpenTelemetry — graduated 2026-05-11</strong> (<a href="https://github.com/k3ii/k8s-academy/issues/6">per #6</a>), now the default instrumentation layer. node-exporter is a first-party Prometheus component. All three are single-big-rock-safe alongside the kubelet work; Cilium/Istio/Falco are not co-resident with this stack (<a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a>).</li>
+</ul>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="6-capstone">6. Capstone<a class="hl" href="#6-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Corpus trace #2 — a pod dies and a Service stops sending it traffic — traced end to end</strong>, <a href="/k8s-academy/strands/source-reading/#trace-pod-dies">the corpus’s flagged best mid-curriculum exercise</a> because every hop is directly observable.</p>
+<p>The full path is <code>PLEG relist → status manager → apiserver → EndpointSlice reconciler → kube-proxy endpointschangetracker → syncProxyRules</code>, ending in <code>nft list ruleset</code>. It crosses Areas 7, 4 and 5 — and <strong>Area 5 is <a href="/k8s-academy/phases/07-networking/">P7</a>, not yet read.</strong> So the trace splits by design:</p>
+<ul>
+<li><strong>The near half is source-cited</strong> (Area 7, this phase): the <code>ContainerDied</code> emission in <code>pleg/generic.go</code>, and the version-bookkeeping write in <code>status_manager.go</code> that pushes the new status to the apiserver. <code>file:line</code>, a hostile reader could check.</li>
+<li><strong>The far half is observed, not yet read</strong> (Area 5, deferred to P7): watch the <code>EndpointSlice</code> lose the endpoint (<code>kubectl get endpointslice -w</code>) and the nftables rule disappear (<code>nft list ruleset</code> before/after). The <code>file:line</code> for the EndpointSlice reconciler and <code>syncProxyRules</code> is <strong>P7’s to demand</strong> — naming that seam as owed is part of the exercise.</li>
+</ul>
+<p>This is deliberate: the trace proves the seam <em>by observation now</em>, and P7 comes back to cite the far end in source. Every Area-7 path verified live per <a href="/k8s-academy/strands/source-archaeology/#drills">P2’s archaeology standard</a>.</p>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/06/29-the-capstone-trace/">exercise 29</a>, which is also where the topology goes.</p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="7-checklist">7. Checklist<a class="hl" href="#7-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete, demonstrable, grouped by evidence type. No item says <em>understand</em> or <em>know</em>.</p>
+<p><strong>Live against a running node:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> <code>PLEG is not healthy</code> reproduced and traced to the <code>generic.go</code> latency check.</li>
+<li class="task-list-item"><input type="checkbox" disabled> One pod of each QoS class deployed; <code>oom_score_adj</code> read and matched to <code>policy.go</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> An eviction driven to completion and read against <code>synchronize()</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The worker’s allocatable computed and reconciled against the node’s reported <code>allocatable</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Node-failure detection latency measured (kubelet stopped).</li>
+<li class="task-list-item"><input type="checkbox" disabled> <code>kube-prometheus-stack</code> up; an eviction read as a time series.</li>
+</ul>
+<p><strong>Written artifacts (each is a module’s Write-down):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The <code>relist</code> loop with the health-threshold <code>generic.go:line</code> (6.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The three QoS classes, their OOM-score-adj, and the assigning rule (6.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The eviction’s signal/threshold/victim-order with citations (6.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The worker’s allocatable arithmetic, every subtraction cited (6.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The node-failure detection latency vs the lease/status-frequency split (6.5).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The PromQL for approaching-eviction and the <code>/proc</code>|<code>/sys</code> file behind it (6.6).</li>
+</ul>
+<p><strong>Forensic fluency (the CKA Troubleshooting groundwork this phase banks toward <a href="/k8s-academy/phases/08-storage/">P8</a>):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Given a dead pod, name the killer from <code>dmesg</code> + cgroup <code>memory.events</code> + QoS.</li>
+<li class="task-list-item"><input type="checkbox" disabled> For each Chaos Mesh fault used, name the underlying <a href="/k8s-academy/strands/chaos/#mechanisms">Linux primitive</a>.</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="8-gate">8. Gate<a class="hl" href="#8-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/07-networking/">P7</a> when:</p>
+<ol>
+<li><strong>Corpus trace #2 is traced end to end</strong> — the near half cited to Area-7 <code>file:line</code>, the far half shown with <code>nft list ruleset</code> before/after, and the deferred P7 citations named as owed. If any hop is asserted rather than observed, the seam did not land — <strong>stay here</strong>.</li>
+<li><strong>OOMKill forensics is reflexive</strong> — given a dead pod, you name the killer (kernel vs kubelet) from <code>dmesg</code>, cgroup <code>memory.events</code> and QoS, without guessing. This is the CKA Troubleshooting fluency the <a href="/k8s-academy/strands/chaos/#install">chaos strand</a> has been building since <a href="/k8s-academy/phases/00-linux-primitives/">P0</a>.</li>
+<li><strong>Chaos Mesh is understood as a wrapper, not a black box</strong> — for every fault class you used, you can name the <a href="/k8s-academy/strands/chaos/#mechanisms">Linux primitive</a> underneath (<code>stress-ng</code> or <code>memStress</code> in a cgroup, <code>setns</code> into a namespace, <code>netem</code> on a qdisc). If the tool is magic, <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> did not land.</li>
+</ol>
+<p>The kubelet makes a scheduled pod real on the node. <a href="/k8s-academy/phases/07-networking/">P7</a> opens the wire between nodes — the CNI plugin the kubelet delegated to, the veth pair behind every pod IP, and the EndpointSlice/kube-proxy far end this phase’s trace could only <em>watch</em>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

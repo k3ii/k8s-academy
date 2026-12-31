@@ -1,0 +1,622 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four — a disagreement one kubectl explain settles and eight years of edits did not · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2018/" style="color:inherit">2018</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/" class>The manifest at the centre of this post cannot be pasted at all</a></li><li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/" class>Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed</a></li><li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/" class>Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm</a></li><li><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/" class>The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it</a></li><li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/" class>The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago</a></li><li><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/" class>The advice in this post is still the project&#39;s advice and the post can no longer be followed: four of its nine links into kubernetes.io are broken, nothing in the pinned tree redirects any of them, two of the dead paths survive nowhere in the whole checkout except inside this post, and the pin&#39;s own removal reference still says in the future tense that the object at the centre of it will be removed</a></li><li><a href="/k8s-academy/blogwalk/2018/07-health-checking-grpc/" class>The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost</a></li><li><a href="/k8s-academy/blogwalk/2018/08-volume-snapshot-alpha/" class>The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create</a></li><li><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/" class="on">The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2018/09-runtimeclass.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four — a disagreement one kubectl explain settles and eight years of edits did not</h1></div><div class="prose"><p><a id="runtimeclass"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2018/10/10/runtimeclass/">Kubernetes v1.12: Introducing
+RuntimeClass</a>, 10 October 2018, by Tim Allclair
+(Google). 47 lines, 5,399 bytes.</p>
+<p>It is the shortest walk in this year and it has a property no other walk in the archive has: it
+introduces an API resource and never shows it. There are no code fences in the file at all, and the
+strings <code>apiVersion</code> and <code>kind:</code> do not appear once. Everything the post says about the shape of the
+object is said in prose, in a single sentence, and that sentence is what this exercise is about.</p>
+<p><strong>As written</strong> — the post opens with history (<code>:9</code>): Docker first, then rkt in 1.3, then the
+Container Runtime Interface that followed from it, then Kata Containers and gVisor for stronger
+workload isolation and the Windows support progressing alongside them. From that it derives
+four problems (<code>:13-16</code>): how users find out which runtimes exist and pick one, how pods reach nodes
+that support the chosen runtime, which runtimes support which features and how incompatibilities
+surface, and how the differing resource overheads get accounted for. <em>“<strong>RuntimeClass</strong> aims to
+solve these issues”</em> (<code>:18</code>).</p>
+<p>Then the sentence, at <code>:24</code>:</p>
+<blockquote>
+<p>The RuntimeClass resource represents a container runtime supported in a Kubernetes cluster. The
+cluster provisioner sets up, configures, and defines the concrete runtimes backing the
+RuntimeClass. In its current form, a RuntimeClassSpec holds a single field, the
+<strong>RuntimeHandler</strong>. The RuntimeHandler is interpreted by the CRI implementation running on a node,
+and mapped to the actual runtime configuration. Meanwhile the PodSpec has been expanded with a new
+field, <strong>RuntimeClassName</strong>, which names the RuntimeClass that should be used to run the pod.</p>
+</blockquote>
+<p>Two names, in Go casing, and a container for one of them. <code>:26</code> then answers why the choice is
+per-pod rather than per-container: the resource model expects some resources to be shareable between
+containers in a pod, and <em>“it is extremely difficult to support a loopback (localhost) interface
+across a VM boundary”</em>.</p>
+<p>The rest of the post is forward-looking, and it is worth separating into two lists because they have
+had two different fates. <code>:30</code> names two things the project <em>might</em> do — add
+<code>NodeAffinity</code> terms to the RuntimeClass definition so the scheduler can handle heterogeneous nodes,
+and pursue the Pod Overhead proposal for the varying resource requirements. Then <code>:32</code> says many
+other extensions have been proposed and <em>“will be revisited as the feature continues to develop and
+mature”</em>, and <code>:34-38</code> lists five:</p>
+<blockquote>
+<ul>
+<li>Surfacing optional features supported by runtimes, and better visibility into errors caused by
+incompatible features.</li>
+<li>Automatic runtime or feature discovery, to support scheduling decisions without manual
+configuration.</li>
+<li>Standardized or conformant RuntimeClass names that define a set of properties that should be
+supported across clusters with RuntimeClasses of the same name.</li>
+<li>Dynamic registration of additional runtimes, so users can install new runtimes on existing
+clusters with no downtime.</li>
+<li>“Fitting” a RuntimeClass to a pod’s requirements. For instance, specifying runtime properties
+and letting the system match an appropriate RuntimeClass, rather than explicitly assigning a
+RuntimeClass by name.</li>
+</ul>
+</blockquote>
+<p><code>:40</code> closes: RuntimeClass <em>“will be under active development at least through 2019”</em>, and names
+the v1.12 alpha as the start of it.</p>
+<p>Finally, four links under Learn More (<code>:44-47</code>). The first is the one a reader acts on — <em>“Take it
+for a spin!”</em> — and it points at <code>/docs/concepts/containers/runtime-class/#runtime-class</code>. The
+second points at <code>keps/sig-node/runtime-class.md</code> in the enhancements repository. Both are checked
+below.</p>
+<p><strong>As it runs now</strong> — the resource is <code>node.k8s.io/v1</code>, cluster-scoped, and the only kind in its
+group. <code>group-versions.md:29</code> lists <code>node.k8s.io</code> with <code>v1</code> and nothing else, which is the trace of
+the v1beta1 removal that <code>deprecation-guide.md:158-162</code> records for v1.25. The version the post
+announced is not in that guide, because an alpha version leaves no removal to document.</p>
+<p>The generated reference has one page for the whole group, <code>node/runtime-class-v1.md</code>. Its field
+table has six rows (<code>:39-60</code>): <code>apiVersion</code>, <code>handler</code>, <code>kind</code>, <code>metadata</code>, <code>overhead</code>,
+<code>scheduling</code>. Four of those are not boilerplate. There is no <code>spec</code> and there is no <code>status</code>, so of
+the two Go type names the post gave you, <code>RuntimeClassSpec</code> names nothing and <code>RuntimeClassName</code>
+survives verbatim as <code>spec.runtimeClassName</code> on the Pod (<code>runtime-class.md:94</code>). The field that was
+inside the spec is now <code>handler</code>, a sibling of <code>metadata</code>, and it is the only required field on the
+object (<code>:43</code>). Its description adds two constraints the post does not mention: <em>“The Handler must
+be lowercase, conform to the DNS Label (RFC 1123) requirements, and is immutable”</em> (<code>:44</code>).</p>
+<p>The concept page states the object’s size at <code>:59-60</code>:</p>
+<blockquote>
+<p>The RuntimeClass resource currently only has 2 significant fields: the RuntimeClass name
+(<code>metadata.name</code>) and the handler (<code>handler</code>).</p>
+</blockquote>
+<p>That sentence is contradicted by its own page twice. <code>:140-141</code> documents <code>scheduling</code> — <em>“By
+specifying the <code>scheduling</code> field for a RuntimeClass, you can set constraints to ensure that Pods
+running with this RuntimeClass are scheduled to nodes that support it”</em> — and <code>:165</code> documents
+<code>overhead</code>: <em>“Pod overhead is defined in RuntimeClass through the <code>overhead</code> field.”</em> Both are
+fields of this resource, both have their own generated sub-tables (<code>Overhead</code> at reference <code>:95</code>,
+<code>Scheduling</code> at <code>:112</code>), and both are eighty and a hundred lines below the sentence that says there
+are two.</p>
+<p>The page also cannot settle when the resource grew up. It carries three <code>feature-state</code> shortcodes:</p>
+<table>
+<thead>
+<tr>
+<th>line</th>
+<th>subject</th>
+<th>shortcode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>:13</code></td>
+<td>the page, and so the resource</td>
+<td>stable, v1.20</td>
+</tr>
+<tr>
+<td><code>:138</code></td>
+<td>the <code>scheduling</code> field</td>
+<td><strong>beta, v1.16</strong></td>
+</tr>
+<tr>
+<td><code>:160</code></td>
+<td>the <code>overhead</code> field</td>
+<td>stable, v1.24</td>
+</tr>
+</tbody>
+</table>
+<p>The middle one is the problem, and the ladder below is what settles it: <code>scheduling</code> never had a
+gate of its own. It rode the <code>RuntimeClass</code> gate, which went stable at v1.20 and was deleted after
+v1.24. There is no switch at v1.37 that can make <code>scheduling</code> beta, and there has not been one for
+thirteen releases.</p>
+<p>One more sentence dates the same way. <code>:104-105</code> reads: <em>“If no <code>runtimeClassName</code> is specified, the
+default RuntimeHandler will be used, which is equivalent to the behavior when the RuntimeClass
+feature is disabled.”</em> The behaviour is right and the comparison is to a state no v1.37 cluster can
+be put into.</p>
+<p>What <em>is</em> still switched on is the admission plugin, and it is the reason two of the steps below
+work with no configuration at all. <code>admission-controllers.md:130</code> lists nineteen plugins enabled by
+default and <code>RuntimeClass</code> is one of them; <code>:841-854</code> gives it as <em>“Mutating and Validating”</em>, says
+it <em>“rejects any Pod create requests that have the overhead already set”</em> (<code>:847-848</code>), and says it
+<em>“sets <code>.spec.overhead</code> in the Pod based on the value defined in the corresponding RuntimeClass”</em>
+(<code>:849-851</code>). The feature gate was removed. The controller it gated was not.</p>
+<p>Against the post’s two lists, the outcome divides cleanly. Both items at <code>:30</code> landed, and neither
+in the form the post floated. The scheduler support arrived as <code>scheduling.nodeSelector</code> plus
+<code>scheduling.tolerations</code> (reference <code>:122</code>, <code>:126</code>), which is not <code>NodeAffinity</code> — a <code>nodeSelector</code>
+is an equality map, and the merge semantics are stated per field: the selector is intersected and a
+conflict rejects the pod, the tolerations are unioned. Pod Overhead landed as <code>overhead.podFixed</code>
+(reference <code>:105</code>) with its own concept page and its own gate.</p>
+<p>None of the five at <code>:34-38</code> landed, and for three of them the pinned documentation now states the
+opposite as a standing assumption rather than an open problem:</p>
+<ul>
+<li><strong>Automatic runtime or feature discovery.</strong> <code>runtime-class.md:46-48</code>: <em>“RuntimeClass assumes a
+homogeneous node configuration across the cluster by default.”</em> Reference <code>:44</code>: <em>“It is assumed
+that all handlers are available on every node, and handlers of the same name are equivalent on
+every node.”</em></li>
+<li><strong>Standardized or conformant RuntimeClass names.</strong> Reference <code>:44</code> again: <em>“The possible values
+are specific to the node &#x26; CRI configuration.”</em> There is no conformant handler name anywhere in
+the pinned tree.</li>
+<li><strong>Surfacing optional features, and better visibility into errors.</strong> <code>runtime-class.md:98-102</code>:
+the pod enters the <code>Failed</code> terminal phase and <em>“Look for a corresponding event for an error
+message.”</em> That is the same visibility the post was writing to improve.</li>
+</ul>
+<p>The other two are absent rather than contradicted. Installing a new runtime still means editing a
+file on the node and restarting the runtime (<code>:113-118</code>), which is not dynamic registration; and a
+pod still names its RuntimeClass, which is not fitting.</p>
+<p>The Learn More links have both rotted, in two different ways. <code>:44</code> sends you to
+<code>/docs/concepts/containers/runtime-class/#runtime-class</code>; the page is there, and the fragment is
+not — the page’s headings are Motivation, Setup, Usage, CRI Configuration, Scheduling and Pod
+Overhead, and nothing defines <code>runtime-class</code>. <code>:45</code> sends you to <code>keps/sig-node/runtime-class.md</code>;
+the pinned page’s own version of the same link (<code>:171</code>) is
+<code>keps/sig-node/585-runtime-class/README.md</code>, so the KEP acquired a number and a directory. Note
+where that number comes from: the pinned tree, at <code>:171</code> and again at <code>:175</code> for pod overhead. It is
+not written from memory here and should not be.</p>
+<p><strong>What this exercise does not cover, and where it lives.</strong> The <code>pod-overhead.md</code> page verifies its
+own worked example by reading <code>/sys/fs/cgroup/memory/kubepods/…/memory.limit_in_bytes</code> (<code>:186</code>),
+which is a cgroup v1 path; cgroups have three census rows of their own in later years and the
+version question belongs to them, so step 9 stops at the API object. Migrating <code>node.k8s.io/v1beta1</code>
+manifests is owned by a later year’s removal exercise. The 2019 post that builds an end-to-end
+system on RuntimeClass is <code>dated</code> in its own census and not walkable in this lab. And the
+containerd major-version question raised by <code>:113-118</code> is <a href="/k8s-academy/blogwalk/2017/08-containerd-container-runtime-options-kubernetes/">already
+measured</a>; step 6 uses its result
+rather than re-deriving it.</p>
+<p><strong>The diff, and why</strong> — the post is right about everything it asserts and the object it describes
+cannot be written down.</p>
+<p>That is not the post breaking. <code>RuntimeClassSpec</code> existed, held exactly one field, and was described
+accurately. What happened is that the resource was promoted, and promotion in this case meant
+deletion: the alpha’s <code>spec</code> wrapper went away and its one field moved up beside <code>metadata</code>. The
+name <code>RuntimeClassName</code> came through untouched. So a reader following <code>:24</code> at the pin gets one
+sentence half right, and the half that fails is the half about structure rather than about
+behaviour.</p>
+<p>The interesting part is what happened next, because the resource is one of very few in Kubernetes
+that got <em>simpler</em> on its way to stable and then grew back by exactly two fields — both of them
+from the post’s own paragraph of maybes, and neither in the shape the paragraph proposed. <code>:30</code>
+guessed <code>NodeAffinity</code> and got a <code>nodeSelector</code> with published merge semantics. It guessed a
+proposal document and got <code>overhead.podFixed</code> with an admission controller that will reject a pod
+for setting the field itself. Meanwhile the five extensions listed as under active consideration
+produced nothing in eight years, and the documentation quietly converted three of them from open
+problems into stated assumptions. <em>“under active development at least through 2019”</em> (<code>:40</code>) turned out to be a ceiling rather than
+a floor: the gate went stable in v1.20 and was
+deleted in v1.24, and the only new gate in this neighbourhood since is
+<code>RuntimeClassInImageCriApi</code>, which is about pulling images and not about any of the four problems at
+<code>:13-16</code>.</p>
+<p>So the reading to carry is about the documentation rather than the API. The API is small, stable and
+easy to measure — one kind, one required field, two optional structs, nine operations. The page that
+describes it has a field count from an earlier version of the object, a maturity marker from an
+earlier version of the gate, and a comparison to a switch that no longer exists, all three of which
+are settled by a command the page never suggests running. A resource that stops changing stops
+getting read, and a page that stops getting read keeps its arithmetic.</p>
+<p><strong>The ladder</strong> — two removed gates and one live one.</p>
+<p><code>RuntimeClass</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.12 – v1.13</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.14 – v1.19</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.20 – v1.24</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>, with a <code># Removed from Kubernetes</code> comment above the title. Body: “Enable the
+RuntimeClass feature for selecting container runtime configurations.” Alpha in the release this post
+announces, and gone four releases after going stable. This is the gate that <code>runtime-class.md:104-105</code>
+still compares against and that <code>:138</code> still describes as beta.</p>
+<p><code>PodOverhead</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.16 – v1.17</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.18 – v1.23</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.24 – v1.25</td>
+</tr>
+</tbody>
+</table>
+<p>Also <code>removed: true</code>. Body: “Enable the PodOverhead feature to account for pod overheads.” Its
+stable row starts at v1.24, which is exactly the version in the <code>feature-state</code> shortcode at
+<code>runtime-class.md:160</code> — so of the page’s three maturity markers, this is the one that matches a
+gate file. Note also that the second thing <code>:30</code> hedged on took four releases to appear as a gate
+and eight to reach stable.</p>
+<p><code>RuntimeClassInImageCriApi</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.29 –</td>
+</tr>
+</tbody>
+</table>
+<p>One row, no <code>toVersion</code>, no <code>removed</code>, so it is live and off by default at the pin. Body: “Enables
+images to be pulled based on the runtime class of the pods that reference them.” Seven years after
+the post, the only new switch in this neighbourhood is about which image gets pulled for a handler —
+adjacent to the post’s third problem about feature compatibility, and not an answer to it.</p>
+<p>There is no gate for <code>scheduling</code>. That absence is the finding, and the reason <code>:138</code> cannot be
+right.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control-plane node at
+<code>10.10.10.130</code> and a worker at <code>10.10.10.131</code>. Two nodes are load-bearing here for one reason: the
+<code>scheduling</code> field is about placing pods on the subset of nodes that support a handler, and a subset
+needs something to be a subset of. Steps 10 and 11 label and taint the worker and watch admission
+merge those constraints into a pod. Bring it up with <a href="/k8s-academy/strands/lab-topologies/#provision">the five provision
+steps</a>, substituting <code>topology=pair</code>, then
+<code>ssh zain@10.10.10.130</code>. Steps 3, 4, 12 and 13 read the pinned checkout and need no cluster.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Establish the group, the kind and the scope:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --api-group=node.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-versions</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtimeclass</span></span></code></pre>
+<p>One kind, one version, cluster-scoped, and no objects. Compare the version list against
+<code>group-versions.md:29</code> and note that <code>v1beta1</code> is not offered — <code>deprecation-guide.md:158-162</code>
+is the entry that records why, and there is no corresponding entry for the <code>v1alpha1</code> the post
+announced.</p>
+</li>
+<li>
+<p>Ask the server for the shape, and then for the thing the post named:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtimeclass</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtimeclass.spec</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtimeclass.handler</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod.spec.runtimeClassName</span></span></code></pre>
+<p>The second command is the exercise. Record its exact response. Then read <code>:24</code> of the post again
+and mark which of its two Go names still resolves to something.</p>
+</li>
+<li>
+<p>Count the fields three ways and find the disagreement. No cluster needed for the last two:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtimeclass</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --recursive</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">W</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en/docs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '&#x3C;td>&#x3C;code>'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/kubernetes-api/node/runtime-class-v1.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '29,60p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/kubernetes-api/node/runtime-class-v1.md</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '&#x3C;code>[a-zA-Z]*&#x3C;/code>'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '59,60p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/concepts/containers/runtime-class.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '140,141p;165p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/concepts/containers/runtime-class.md</span></span></code></pre>
+<p>The first <code>grep -c</code> counts every field cell on the page including the list, the sub-structs and
+the operation parameters, so use the <code>sed</code> after it for the object’s own six. Then the sentence
+that says two, then the two fields the same page documents later. Write down the number you would
+put in that sentence.</p>
+</li>
+<li>
+<p>Find the three maturities, and decide which can be true:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'feature-state'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/concepts/containers/runtime-class.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'feature-state'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/concepts/scheduling-eviction/pod-overhead.md</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">G</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en/docs/reference/command-line-tools-reference/feature-gates</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $G </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'runtime\|overhead'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -il</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtimeclass</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $G</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">*</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">.md</span></span></code></pre>
+<p>Three shortcodes on one page. Then the three gate files that exist in this neighbourhood, and the
+two gate files whose subject is RuntimeClass itself — neither of them about the <code>scheduling</code>
+field. Match each shortcode to a gate file and say which one has no gate to justify it.</p>
+</li>
+<li>
+<p>The gate is gone and the controller is not. Ask the API server what it has enabled:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-apiserver</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].spec.containers[0].command}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'admission\|feature'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '130p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/access-authn-authz/admission-controllers.md</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> RuntimeClass</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '841,854p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/access-authn-authz/admission-controllers.md</span></span></code></pre>
+<p>A kubeadm API server usually names no plugins at all, which means it runs the defaults. Find
+<code>RuntimeClass</code> in the default list and its position, then read what the plugin does. Both halves
+— the mutation and the rejection — get tested in steps 9 and 10. If you want the distinction
+between a compiled-in plugin and a webhook, <a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/">the extensible admission
+exercise</a> is where it lives.</p>
+</li>
+<li>
+<p>Create a RuntimeClass for a handler the node actually has, and one for a handler it does not.
+Find the real handler name on the node first, in the runtime’s own configuration:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo grep -n containerd.runtimes /etc/containerd/config.toml | head'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: node.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: RuntimeClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house-runc</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">handler: runc</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: node.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: RuntimeClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house-absent</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">handler: notinstalled</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtimeclass</span></span></code></pre>
+<p>Both objects are accepted. The API server does not check handlers against nodes, and reference
+<code>:44</code> says why: it assumes every handler is on every node. Whether the table name in your
+<code>config.toml</code> matches <code>runtime-class.md:117</code> is a containerd major-version question with <a href="/k8s-academy/blogwalk/2017/08-containerd-container-runtime-options-kubernetes/">its own
+exercise</a>; here you only need the
+handler name, which is the last component of the table key.</p>
+</li>
+<li>
+<p>Run a pod under each, and read the difference:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> rc </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house-runc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house-absent</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $rc </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">    --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"{</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:{</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">runtimeClassName</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$rc</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}}"</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 300</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 20</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house-absent</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.phase}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house-absent</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/Events/,$p'</span></span></code></pre>
+<p><code>runtime-class.md:98-102</code> predicts the failing case exactly: the pod enters the <code>Failed</code> terminal
+phase and the reason is in an event, not in the object. Read the event text and then re-read the
+post’s third problem at <code>:15</code> — <em>“how can we surface incompatibilities to the user?”</em> — and say
+whether an event on a <code>Failed</code> pod is a surface.</p>
+</li>
+<li>
+<p>The object has two different naming rules, one for the name and one for the handler. Reference
+<code>:44</code> says the handler must be a DNS <em>label</em> and immutable; <code>runtime-class.md:74-75</code> says the
+name must be a DNS <em>subdomain</em>. Test both, and the immutability:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: node.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: RuntimeClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house.dotted.name</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">handler: runc</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: node.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: RuntimeClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house-dotted-handler</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">handler: house.dotted.handler</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtimeclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house-runc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"handler":"somethingelse"}'</span></span></code></pre>
+<p>One dot is legal in the name and illegal in the handler, on the same object, in the same request.
+Then the patch: the field the post called the whole of the spec cannot be changed once set. Record
+the error, and note that immutability is stated only in the generated reference — <code>grep -c immutable</code> the concept page and see.</p>
+</li>
+<li>
+<p><code>overhead</code>, the second of the post’s two maybes. Create a class that declares some, run a pod
+that declares none, and read back what admission did:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: node.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: RuntimeClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house-overhead</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">handler: runc</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">overhead:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  podFixed:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    memory: "120Mi"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    cpu: "250m"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> overhead-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'{"spec":{"runtimeClassName":"house-overhead"}}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 300</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> overhead-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; s=json.load(sys.stdin)["spec"]; print("overhead:", s.get("overhead")); print("runtimeClassName:", s.get("runtimeClassName"))'</span></span></code></pre>
+<p>The pod’s manifest never mentioned <code>overhead</code> and the object has it. That is
+<code>admission-controllers.md:849-851</code> happening. Read the value with <code>-o json</code> and not with
+<code>jsonpath</code>: <code>pod-overhead.md:98</code> uses jsonpath and <code>:104</code> prints the result as
+<code>map[cpu:250m memory:120Mi]</code>, which is Go’s rendering of a map and not JSON, and is a shape you
+cannot feed to anything.</p>
+</li>
+<li>
+<p>The validating half of the same plugin. Set the field by hand and keep the RuntimeClass:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: overhead-by-hand</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  runtimeClassName: house-overhead</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  overhead:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    podFixed:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      memory: "1Gi"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sleep", "300"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span></code></pre>
+<p><code>admission-controllers.md:847-848</code> says this is refused: the plugin <em>“rejects any Pod create
+requests that have the overhead already set.”</em> Record the message. Then consider what it implies
+about who owns the field, and compare that with <code>pod-overhead.md:33</code>, which tells you the
+prerequisite is a RuntimeClass that defines <code>overhead</code> and does not mention that you are
+forbidden from setting it yourself.</p>
+</li>
+<li>
+<p><code>scheduling.nodeSelector</code>, merged by intersection, conflict rejected. Label the worker, then
+send a pod whose own selector disagrees:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> label</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-worker</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house.io/sandbox=yes</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: node.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: RuntimeClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house-sandboxed</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">handler: runc</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">scheduling:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nodeSelector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    house.io/sandbox: "yes"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sel-ok</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'{"spec":{"runtimeClassName":"house-sandboxed"}}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 300</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sel-ok</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print(json.load(sys.stdin)["spec"].get("nodeSelector"))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: sel-conflict</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  runtimeClassName: house-sandboxed</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nodeSelector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    house.io/sandbox: "no"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: c</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      image: busybox</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      command: ["sleep", "300"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span></code></pre>
+<p>The first pod sent no <code>nodeSelector</code> and has one. The second sent a contradicting value for the
+same key. Reference <code>:122-123</code> states both outcomes — merged with the pod’s, <em>“Any conflicts
+will cause the pod to be rejected in admission”</em> — and <code>runtime-class.md:146-148</code> says the same
+in prose. This is what <code>:30</code>’s <code>NodeAffinity</code> became; write down one behavioural difference
+between an equality selector merged at admission and a node affinity term evaluated by the
+scheduler.</p>
+</li>
+<li>
+<p><code>scheduling.tolerations</code>, unioned rather than intersected. Taint the worker so that nothing
+ordinary lands there, then let the class carry the toleration:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> taint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-worker</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house.io/sandbox=yes:NoSchedule</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: node.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: RuntimeClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: house-tolerant</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">handler: runc</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">scheduling:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nodeSelector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    house.io/sandbox: "yes"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  tolerations:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - key: house.io/sandbox</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      operator: Equal</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      value: "yes"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      effect: NoSchedule</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tol-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'{"spec":{"runtimeClassName":"house-tolerant"}}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 300</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tol-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tol-pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; [print(t) for t in json.load(sys.stdin)["spec"]["tolerations"]]'</span></span></code></pre>
+<p>The pod declared no tolerations and runs on a tainted node. Print the full list and count how
+many of the tolerations on the object you actually asked for — reference <code>:126-127</code> says the
+class’s are <em>“appended (excluding duplicates)”</em>, and the rest are the defaults every pod gets.</p>
+</li>
+<li>
+<p>Resolve the post’s two lists against the pin. This is reading, and it is the point of the
+exercise:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">E</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '30p;34,38p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/blog/_posts/2018/runtimeclass.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '46,48p;98,102p;113,118p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/docs/concepts/containers/runtime-class.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '44p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/docs/reference/kubernetes-api/node/runtime-class-v1.md</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'assum\|specific'</span></span></code></pre>
+<p>Take the five extensions one at a time and mark each as absent or contradicted. Three of the
+five have a sentence at the pin that assumes the opposite of the thing the post wanted to build;
+find all three. Then the two at <code>:30</code> that did land, and for each one name the difference between
+what was floated and what shipped.</p>
+</li>
+<li>
+<p>The two Learn More links. Check the fragment first, then the KEP path:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^##\|{#'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/docs/concepts/containers/runtime-class.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '171,175p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/docs/concepts/containers/runtime-class.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '44,45p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/blog/_posts/2018/runtimeclass.md</span></span></code></pre>
+<p>The post’s <code>:44</code> names a fragment; list the page’s anchors and say whether it exists. The post’s
+<code>:45</code> names a flat KEP file; <code>:171</code> names a numbered directory. Take the number from <code>:171</code> and
+from <code>:175</code>, and do not take either from memory.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 shows one row for <code>node.k8s.io</code>, <code>runtimeclasses</code>, <code>false</code> under NAMESPACED, and one served
+version. No objects yet.</p>
+<p>Step 2 is the whole exercise in one command. <code>kubectl explain runtimeclass.spec</code> cannot describe a
+field that does not exist, and whatever <code>kubectl</code> says about that is your answer to <code>:24</code>. The other
+three explains all resolve: <code>handler</code> on the RuntimeClass, <code>runtimeClassName</code> on the Pod.</p>
+<p>Step 3: six field rows for the object itself, four of them not boilerplate, no <code>spec</code> and no
+<code>status</code>. The concept page’s sentence says two. Step 4: three <code>feature-state</code> shortcodes on
+<code>runtime-class.md</code> and one on <code>pod-overhead.md</code>; three gate files matching runtime or overhead; and
+no gate file anywhere whose subject is RuntimeClass scheduling.</p>
+<p>Step 5: no <code>--enable-admission-plugins</code> on a kubeadm API server, <code>RuntimeClass</code> present in the
+nineteen defaults, and a plugin section describing one mutation and one rejection.</p>
+<p>Step 6 accepts both classes, including the one naming a handler that exists nowhere. Step 7 gives
+you a running pod and a <code>Failed</code> one; the failure is visible in an event and nowhere in the pod’s
+own fields.</p>
+<p>Step 8: the dotted name is accepted and the dotted handler is not, and the patch is refused for
+immutability. Expect <code>grep -c immutable</code> on the concept page to be zero.</p>
+<p>Step 9 prints an <code>overhead</code> the pod never declared. Step 10 is rejected for declaring it. Step 11
+prints a <code>nodeSelector</code> the first pod never declared and rejects the second for disagreeing with it.
+Step 12 places a pod on a tainted node and prints more tolerations than you wrote — the class’s one,
+plus the two <code>node.kubernetes.io</code> defaults every pod is given.</p>
+<p>Steps 13 and 14 produce notes rather than output: five extensions, three of them contradicted by an
+explicit assumption; two predictions, both landed in a different shape; one dead fragment; one KEP
+that acquired a number.</p>
+<p><strong>Read on</strong></p>
+<ul>
+<li><a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/">The CRI exercise</a> — for the interface
+that interprets <code>handler</code>, and for what became of the two switches that first turned it on.</li>
+<li><a href="/k8s-academy/blogwalk/2017/08-containerd-container-runtime-options-kubernetes/">The containerd exercise</a> — for
+<code>/etc/containerd/config.toml</code>, the major-version question step 6 leans on, and where a handler
+name comes from.</li>
+<li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/">The extensible admission exercise</a> — for the difference
+between the compiled-in plugin that does the work in steps 9 to 12 and a webhook that could do the
+same work from outside.</li>
+<li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/">The dynamic kubelet configuration exercise</a> — for the other
+2018 node feature whose fields the API still carries after the machinery behind them was removed.
+There the surviving field does nothing; here the surviving controller does all the work.</li>
+</ul>
+<p><strong>Teardown</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rtc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtimeclass</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house-runc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house-absent</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house-overhead</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house-sandboxed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house-tolerant</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> taint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-worker</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house.io/sandbox=yes:NoSchedule-</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> label</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-worker</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> house.io/sandbox-</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> runtimeclass</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-worker</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'taints\|house.io'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span></code></pre>
+<p>Remove the taint before the label, and check both with the last line. A worker left tainted
+<code>NoSchedule</code> will silently refuse to run anything for every later exercise on this cluster, and
+RuntimeClasses are cluster-scoped, so deleting the namespace does not remove any of the five
+objects.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

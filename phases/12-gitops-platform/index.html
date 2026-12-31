@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 12 — GitOps &amp; platform engineering · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class="on">Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#group-a-delivery">Group A — delivery</a></li><li class="d3"><a href="#module-121-gitops-as-a-delivery-model-15-wk">Module 12.1 — GitOps as a delivery model (~1.5 wk)</a></li><li class="d3"><a href="#module-122-progressive-delivery-05-wk">Module 12.2 — Progressive delivery (~0.5 wk)</a></li><li class="d3"><a href="#module-123-golden-paths-portals-and-platform-as-product-1-wk">Module 12.3 — Golden paths, portals, and platform-as-product (~1 wk)</a></li><li class="d3"><a href="#teardown">— teardown —</a></li><li class="d3"><a href="#group-b-platform-api-tenancy">Group B — platform API &amp; tenancy</a></li><li class="d3"><a href="#module-124-multi-tenancy-1-wk">Module 12.4 — Multi-tenancy (~1 wk)</a></li><li class="d3"><a href="#module-125-platform-apis-15-wk">Module 12.5 — Platform APIs (~1.5 wk)</a></li><li class="d2"><a href="#3-chaos-drills">3. Chaos drills</a></li><li class="d2"><a href="#4-talks">4. Talks</a></li><li class="d2"><a href="#5-ecosystem">5. Ecosystem</a></li><li class="d2"><a href="#6-capstone">6. Capstone</a></li><li class="d2"><a href="#7-checklist">7. Checklist</a></li><li class="d2"><a href="#8-gate">8. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/12-gitops-platform.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 12 — GitOps &amp; platform engineering</h1></div><div class="prose"><blockquote>
+<p><strong>5–6 weeks.</strong> The only phase that climbs <em>up</em>. Eleven phases removed abstraction until <code>kubectl run nginx</code> was a cited path from terminal to syscall; this one builds abstraction back — deliberately, for people who will never read that path. It is structurally the cheapest phase to cut and the last one written, and its real deliverable is not the platform but the <strong>critique of the platform</strong>: naming what your abstraction costs the developer who consumes it. Nothing here is new machinery — a platform API is <a href="/k8s-academy/phases/04-controllers/">a CRD plus a controller</a>, which you have now written twice by hand. What is new is judgement.
+The range is planning information. <strong>The gate at the bottom decides when the phase is finished.</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><a href="/k8s-academy/phases/04-controllers/">P4 Controllers</a> — Flux <em>is</em> the reconcile loop you hand-wrote, and Crossplane’s composition engine is a controller that emits managed resources; without P4 both are magic. <a href="/k8s-academy/phases/03-api-machinery/">P3</a> — vcluster ships its own apiserver, and an XRD is a CRD with a structural schema whose admission you already read. <a href="/k8s-academy/phases/05-scheduler/">P5</a> — a vcluster tenant’s pods are <strong>real pods on the host, scheduled by the host scheduler</strong>; P5 is what lets you see which half is real. <a href="/k8s-academy/phases/08-storage/">P8</a> — the capstone provisions real storage. <a href="/k8s-academy/phases/09-service-mesh/">P9</a> — Flagger drives canaries <strong>through the mesh</strong>; cut P9 and progressive delivery degrades to Argo Rollouts or is cut with it.</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td><strong>Nothing — this is the summit.</strong> There is no P13. The curriculum ends by <em>using</em> the mastery it spent eleven phases building, which is a better close than demonstrating it once more.</td>
+</tr>
+<tr>
+<td><strong>Source</strong></td>
+<td><strong>No new <code>k/k</code> area</strong> — the machinery is all <a href="/k8s-academy/strands/source-reading/#area-4-controllers">Area 4</a> (controllers) and <a href="/k8s-academy/strands/source-reading/#area-2-api-machinery">Area 2</a> (apiserver), already read. What is new is reading the <strong>platform tools’ own</strong> Go at pinned tags — <code>helm-controller</code>’s drift mode, Crossplane’s composition <code>mode</code> enum, the vcluster syncer — and re-reading your own <a href="/k8s-academy/phases/04-controllers/">P4</a> operator as the thing every one of them is a variation of.</td>
+</tr>
+<tr>
+<td><strong>Build track</strong></td>
+<td><strong>None</strong> (<a href="/k8s-academy/strands/build-mechanics/#artifact-table">artifact table</a> lists no P12 artifact) — but the platform you assemble is CRD-plus-controller, and <a href="/k8s-academy/strands/build-mechanics/#sizing"><code>build-mechanics#sizing</code></a> applies to <strong>your own output</strong>: Crossplane’s function pods ship <code>resources: {}</code>, so a <code>DeploymentRuntimeConfig</code> override is mandatory, not a footnote. The platform you build has a pod-sizing problem of its own.</td>
+</tr>
+<tr>
+<td><strong>Ecosystem</strong></td>
+<td><strong>The heaviest phase — and it does not all fit at once.</strong> Flux · Helm · SOPS · sealed-secrets · Flagger · KRO · Crossplane · 2×vcluster, plus Istio and Prometheus reused from earlier. Run as <a href="#ecosystem"><strong>two lab groups with a teardown between</strong></a> (<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>), because both co-resident is unmeasured and unwise.</td>
+</tr>
+<tr>
+<td><strong>Cert</strong></td>
+<td><strong>None.</strong> Nothing in CKAD/CKA/CKS covers this. The last exam was CKS at <a href="/k8s-academy/phases/10-security/">P10</a>.</td>
+</tr>
+<tr>
+<td><strong>Lab</strong></td>
+<td><a href="/k8s-academy/strands/lab-topologies/#platform"><strong><code>platform</code></strong></a> — a topology added <em>for this phase</em> (<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>, not #8). <a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a>’s “prefer <code>pair</code>” rule is for DaemonSet-heavy phases; <strong>nothing here is a DaemonSet</strong>, so a second node would only pay the OS+kubelet tax twice and fragment 5GB into two buckets. One node, one bucket. <strong>First lab step: <code>kubectl top pod</code>.</strong></td>
+</tr>
+<tr>
+<td><strong>Labs</strong></td>
+<td><a href="/k8s-academy/labs/12/"><code>labs/12/</code></a> — 18 exercises, in order; two lab groups with a teardown between, on the single <code>platform</code> node.</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/build-mechanics/#sizing">build</a> · <a href="/k8s-academy/strands/talks/#controllers">talks</a> · <a href="/k8s-academy/strands/chaos/#principle">chaos</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every one is falsifiable — a running platform, a cited line, a timed production, or a critique a hostile reader could hold against the artifact. <em>understand</em> and <em>know</em> appear nowhere; the whole phase turns on the difference between driving a tool and naming what it costs.</p>
+<p>By the end you can:</p>
+<ol>
+<li><strong>Run a change through GitOps end to end</strong> — commit → Flux <code>Source</code> → <code>Kustomization</code>/<code>HelmRelease</code> → applied — and state, from the controller’s source, what happens to a hand-edited resource between reconciles with drift detection off versus on.</li>
+<li><strong>Compare the three secret mechanisms on mechanism</strong> — SOPS (envelope encryption, decrypted in-process), sealed-secrets (a controller holding a private key), ESO (a controller reading a store) — and ship the SOPS half at <strong>zero in-cluster cost</strong>.</li>
+<li><strong>Expose one vcluster tenant</strong> and point at the <em>same pod</em> twice — as a tenant pod in the virtual apiserver and as a real pod in a host namespace — naming which component is real and which is a shim.</li>
+<li><strong>Publish a platform API</strong> as a CRD + controller (KRO first, then a Crossplane Composition) that a developer consumes with a <code>create</code> on one kind, and cite the <code>DeploymentRuntimeConfig</code> line that stops your own function pod from running unbounded.</li>
+<li><strong>Drive a metric-gated canary</strong> with Flagger through the <a href="/k8s-academy/phases/09-service-mesh/">P9</a> mesh, with automated rollback on an SLO breach — the same rollout as <a href="/k8s-academy/phases/01-operate-shallow/">P1</a>’s blunt <code>maxSurge</code>, seen from the other end ten months on.</li>
+<li><strong>Write the critique</strong> — what your abstraction hides, where it leaks, what a real developer would hate, and which of the eleven prior phases’ hard-won skill it makes <em>unnecessary</em> versus merely <em>invisible</em>. This is the deliverable; the platform is the evidence.</li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>No new corpus reading — the machinery is <a href="/k8s-academy/strands/source-reading/#area-4-controllers">Area 4</a> and <a href="/k8s-academy/strands/source-reading/#area-2-api-machinery">Area 2</a>, read. The reading here is the <strong>tools’ own source at pinned tags</strong>, held to the <a href="/k8s-academy/strands/source-archaeology/#drills">archaeology drill standard</a>: every mechanism claim resolves to a line a hostile reader could open, and platform tooling moves fast, so <a href="/k8s-academy/strands/source-archaeology/#stale-paths">live-verify before trusting</a>. The modules run as <strong>two lab groups with a teardown between them</strong> (<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>, <a href="#ecosystem">§5</a>): Group A (delivery) is modules 12.1–12.3, Group B (platform API &#x26; tenancy) is 12.4–12.5. The order is a phase-file decision the research left open (<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>); the group boundary settles it.</p>
+<h3 id="group-a-delivery">Group A — delivery<a class="hl" href="#group-a-delivery" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><a id="m12-1"></a></p>
+<h3 id="module-121-gitops-as-a-delivery-model-15-wk">Module 12.1 — GitOps as a delivery model (~1.5 wk)<a class="hl" href="#module-121-gitops-as-a-delivery-model-15-wk" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The <a href="/k8s-academy/phases/04-controllers/">mechanism was P4</a>; this is running a delivery model on the reconcile loop already read.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> in <code>helm-controller</code>, which function returns the drift mode, and what does it return when the field is unset? Cite the line — the default is the whole lab beat. Then: <code>HelmChart.spec.sourceRef.kind</code> accepts <code>GitRepository</code> in source-controller’s enum — cite it, and state why that means <strong>no chart registry is needed</strong> on the isolated bridge (the git revision <em>is</em> the chart version).</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/12/01-gitops-the-reconcile-loop-you-already-wrote/"><code>commit → Source → Kustomization → applied</code></a> · <a href="/k8s-academy/labs/12/02-drift-detection-off-by-default/">Drift detection off by default</a> · <a href="/k8s-academy/labs/12/03-12c1-a-commit-is-a-deploy-to-everything/">12.C1 — a commit is a deploy to everything</a> · <a href="/k8s-academy/labs/12/04-three-ways-to-not-commit-a-secret/">Three ways to not commit a secret</a></p>
+<p><a id="m12-2"></a></p>
+<h3 id="module-122-progressive-delivery-05-wk">Module 12.2 — Progressive delivery (~0.5 wk)<a class="hl" href="#module-122-progressive-delivery-05-wk" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Flagger against the <a href="/k8s-academy/phases/09-service-mesh/">P9</a> mesh — the same operation as <a href="/k8s-academy/phases/01-operate-shallow/">P1</a>’s rollout, from the other end.</p>
+<blockquote>
+<p><strong>Question to answer from observation and source:</strong> which metric query gates the promotion, and where does Flagger read it? Contrast the blast radius with <a href="/k8s-academy/phases/01-operate-shallow/">P1</a>’s <code>maxSurge</code>/<code>maxUnavailable</code>: the same “replace pods gradually,” but one is blind to whether the new pods are <em>healthy by your definition</em> and one is not. State the exact difference in what each can express.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/12/05-a-canary-gated-on-a-metric/">A canary gated on a metric</a> · <a href="/k8s-academy/labs/12/06-12c2-the-metric-dies-mid-canary/">12.C2 — the metric dies mid-canary</a></p>
+<p><a id="m12-3"></a></p>
+<h3 id="module-123-golden-paths-portals-and-platform-as-product-1-wk">Module 12.3 — Golden paths, portals, and platform-as-product (~1 wk)<a class="hl" href="#module-123-golden-paths-portals-and-platform-as-product-1-wk" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The judgement module. The most valuable content is the <strong>failure mode</strong>, so it is taught through postmortems, not a lab.</p>
+<blockquote>
+<p><strong>Question to answer (from the tools against each other):</strong> a Backstage scaffolder template and a Flux-reconciled CRD both “create an app from a form.” One converges continuously and one runs once. Which failure does each hide from the developer, and which does it expose? Name a concrete case where the difference bites.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/12/07-a-golden-path-with-no-portal/">A golden path with no portal</a> · <a href="/k8s-academy/labs/12/08-backstage-read-never-installed/">Backstage, read and never installed</a> · <a href="/k8s-academy/labs/12/09-12c5-the-leak-in-the-golden-path/">12.C5 — the leak in the golden path</a></p>
+<p><a id="teardown"></a></p>
+<h3 id="teardown">— teardown —<a class="hl" href="#teardown" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Tear the delivery stack down before Group B. Istio + Prometheus alone are ~1.15GB; the platform node does not hold both groups honestly (<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>). The teardown is itself a GitOps test: if the cluster does not come back from git, Group A did not actually make git the source of truth.</p>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/12/10-the-teardown-that-proves-git/">The teardown that proves git</a></p>
+<h3 id="group-b-platform-api-tenancy">Group B — platform API &#x26; tenancy<a class="hl" href="#group-b-platform-api-tenancy" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><a id="m12-4"></a></p>
+<h3 id="module-124-multi-tenancy-1-wk">Module 12.4 — Multi-tenancy (~1 wk)<a class="hl" href="#module-124-multi-tenancy-1-wk" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Where a tenancy boundary is, and precisely where it leaks.</p>
+<blockquote>
+<p><strong>Question to answer from the source and the cluster:</strong> the vcluster syncer is a <code>kube-apiserver</code> + <code>kube-controller-manager</code> + kine/SQLite in <strong>one Go process</strong> — which half of a tenant pod is real (the container, on the host, scheduled by the <a href="/k8s-academy/phases/05-scheduler/">P5</a> host scheduler) and which is a shim (the tenant’s apiserver view)? Point at the pod in both apiservers. And: what does the 4Gi→1Gi limit convert unbounded growth <em>into</em>, and why is that OOMKill the better failure?</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/12/11-a-tenancy-boundary-and-where-it-leaks/">A tenancy boundary and where it leaks</a> · <a href="/k8s-academy/labs/12/12-the-same-pod-in-two-apiservers/">The same pod in two apiservers</a> · <a href="/k8s-academy/labs/12/13-12c3-the-syncer-dies-the-host-pods-live/">12.C3 — the syncer dies, the host pods live</a></p>
+<p><a id="m12-5"></a></p>
+<h3 id="module-125-platform-apis-15-wk">Module 12.5 — Platform APIs (~1.5 wk)<a class="hl" href="#module-125-platform-apis-15-wk" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The module the whole build track prepared for. <strong>KRO first, Crossplane second</strong> — the numbers force the order (<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>).</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> in Crossplane at its pinned tag, the Composition <code>mode</code> enum — enumerate its values (there is one) and confirm <code>Resources</code> is <strong>absent from the schema</strong>, not deprecated. Then find where the default <code>DeploymentRuntimeConfig</code> is created and show its spec is empty — the line that makes your function pod BestEffort. Cite both. This is the phase’s thesis in miniature: <em>the platform you build has the pod-sizing problem you spent P8 learning to see.</em></p>
+</blockquote>
+<blockquote>
+<p><strong>Second question (Helm vs Composition, mechanism-level):</strong> a chart is client-side templating that produces a manifest; a Composition publishes an API — <code>kubectl get webapp</code> <em>works</em>, there is a controller, a status, and one RBAC verb behind it. Under Helm, <code>kubectl get webapp</code> simply fails, and self-service needs the <strong>union of every permission the chart applies</strong>. State the four consequences (drift, whether a live API object exists, who can self-service, what each can express) — the last being that Helm structurally cannot depend on state that does not exist yet, because it renders once.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/12/14-kro-custom-resource-in-children-out/">KRO: custom resource in, children out</a> · <a href="/k8s-academy/labs/12/15-crossplane-the-two-lines-that-size-your-pod/">Crossplane: the two lines that size your pod</a> · <a href="/k8s-academy/labs/12/16-helm-cannot-publish-an-api/">Helm cannot publish an API</a> · <a href="/k8s-academy/labs/12/17-12c4-the-function-pod-with-no-limits/">12.C4 — the function pod with no limits</a></p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="3-chaos-drills">3. Chaos drills<a class="hl" href="#3-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Anchored in <a href="/k8s-academy/strands/chaos/#principle"><code>chaos.md#principle</code></a>. GitOps changes what chaos <em>means</em>: for the first time the failure can be <strong>committed</strong>, so the blast radius is every cluster watching the repo. Every drill here is by hand — the fault is a commit, a rotation, a broken syncer — because recognising your own change’s consequence from the system’s behaviour is the skill.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>What you must produce afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12.C1</td>
+<td><a href="/k8s-academy/labs/12/03-12c1-a-commit-is-a-deploy-to-everything/"><strong>Drift, then a bad commit</strong></a></td>
+<td>Flux reverting the hand-edit once drift is on; the bad commit reconciling <em>everywhere at once</em></td>
+</tr>
+<tr>
+<td>12.C2</td>
+<td><a href="/k8s-academy/labs/12/06-12c2-the-metric-dies-mid-canary/"><strong>Kill the metric mid-canary</strong></a></td>
+<td>Flagger’s decision with no data — promote, hold, or roll back — named</td>
+</tr>
+<tr>
+<td>12.C3</td>
+<td><a href="/k8s-academy/labs/12/13-12c3-the-syncer-dies-the-host-pods-live/"><strong>Break the vcluster syncer</strong></a></td>
+<td>Host pods still running (real) while the tenant view goes dark (shim)</td>
+</tr>
+<tr>
+<td>12.C4</td>
+<td><a href="/k8s-academy/labs/12/17-12c4-the-function-pod-with-no-limits/"><strong>Function pod with <code>resources: {}</code></strong></a></td>
+<td>The BestEffort pod’s unbounded growth and what reclaimed it</td>
+</tr>
+<tr>
+<td>12.C5</td>
+<td><a href="/k8s-academy/labs/12/09-12c5-the-leak-in-the-golden-path/"><strong>A leak in the golden path</strong></a></td>
+<td>Time-to-leak for a fresh consumer — the failure-mode evidence for the critique</td>
+</tr>
+</tbody>
+</table>
+<p>12.C1’s second half is the phase’s signature drill: <strong>a mistake you commit is a mistake you deploy to everything.</strong> The rest each attack one platform guarantee (metric-gating, tenant isolation, pod bounds, abstraction) at the seam it actually breaks.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="4-talks">4. Talks<a class="hl" href="#4-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The controller talks from <a href="/k8s-academy/strands/talks/#controllers">Area 4</a> are the mechanism under every tool here; the failure-mode content of module 12.3 leans on the <a href="/k8s-academy/strands/talks/#debugging">debugging postmortems</a>.</p>
+<ul>
+<li><strong>★ The Life of a Kubernetes Watch Event</strong> (<a href="/k8s-academy/strands/talks/#controllers">controllers</a>) — the watch → informer → workqueue pipeline that Flux, Crossplane, KRO and Flagger <em>all</em> are. Re-watched here as the one mechanism behind four tools: every “GitOps engine” is this loop with a git <code>Source</code> in front.</li>
+<li><strong>★ Don’t Write Controllers Like Charlie Don’t Does</strong> (<a href="/k8s-academy/strands/talks/#controllers">controllers</a>) — status-vs-spec confusion, non-idempotent reconciles, requeue misuse. The catalogue of ways the composition engine you’re driving can misbehave, and the checklist for critiquing your own CRD’s controller.</li>
+<li><strong>★ Kubernetes Failure Stories</strong> (<a href="/k8s-academy/strands/talks/#debugging">debugging</a>) — read here for the platform-failure angle: how much of the pain is a platform abstraction that hid the wrong thing at the wrong moment. The evidence base for module 12.3’s failure-mode catalogue.</li>
+</ul>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="5-ecosystem">5. Ecosystem<a class="hl" href="#5-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>The ecosystem-heaviest phase — and the one that states its tooling’s immaturity out loud.</strong> Everything is minimised and split into two groups with a teardown between, because the <a href="https://github.com/k3ii/k8s-academy/issues/8"><code>platform</code></a> node holds either group but not both honestly (<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>).</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Contents</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A — delivery</strong></td>
+<td>Flux (4 controllers) · Helm · <strong>SOPS</strong> (0 pods — decrypts in-process in <code>kustomize-controller</code>) · sealed-secrets · Flagger + loadtester + podinfo · Istio (<a href="/k8s-academy/phases/09-service-mesh/">P9</a> pattern) · Prometheus (<a href="/k8s-academy/phases/06-kubelet-node/">P6</a>)</td>
+<td>Helm appears as a <strong>delivery/abstraction layer</strong>, not chart authoring (<a href="/k8s-academy/phases/01-operate-shallow/">P1</a> owns that). <code>helm-controller</code> renders a chart as <em>desired state</em>.</td>
+</tr>
+<tr>
+<td><strong>B — platform API &#x26; tenancy</strong></td>
+<td>KRO · Crossplane v2 + 1 function · 2 × vcluster</td>
+<td>KRO <strong>first</strong>; Crossplane needs no provider but its function pods need a <code>DeploymentRuntimeConfig</code>; vcluster limit dropped 4Gi→1Gi.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Backstage — read, don’t install.</strong> The disqualifier is the <strong>build</strong> (<code>yarn tsc</code> OOMs at ~4GB, no <code>--set</code> fixes it), not the runtime (<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>). Build the golden path from Flux + a CRD + a template repo — on the mechanism axis that is <em>strictly more</em> interesting, because the scaffolder has no reconcile loop.</li>
+<li><strong>Internals note (required):</strong> nothing in this phase adds machinery to Kubernetes. Flux, KRO and Crossplane are controllers; a Composition/XRD is a CRD with a structural schema; vcluster is an apiserver-plus-syncer whose pods are real host pods. <strong>Every piece is machinery you already read, applied — which is why the phase lands as synthesis, and why its risk is judgement, not mechanism.</strong></li>
+<li><strong>Maturity, stated out loud (<a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>):</strong> <strong>KRO has no CNCF tier</strong> (a Kubernetes SIG subproject, <code>v0.9.x</code>, <code>v1alpha1</code>, its central CRD recently <em>renamed</em>); <strong>vcluster is not a CNCF project</strong> (vendor OSS; the chart’s default image is the commercial build, so <code>repository: loft-sh/vcluster-oss</code> is an explicit lab choice); <strong>sealed-secrets is absent from the landscape entirely</strong>. The pattern is the lesson: <strong>platform engineering’s tooling is markedly less mature than the layers below it</strong> — <a href="/k8s-academy/phases/08-storage/">P8</a>’s CSI is a stable contract; this stack is an alpha API, a vendor product and a non-foundation controller. That is a fact about the field, not an artifact of selection.</li>
+<li><strong>Three stale levers</strong> to recognise, not try: <code>mode: Resources</code> in a Crossplane Composition (removed); “use k3s in the vcluster, it’s lighter” (distro removed); “ESO requires an external secret store” (its <code>kubernetes</code> provider reads the local cluster).</li>
+</ul>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="6-capstone">6. Capstone<a class="hl" href="#6-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>A working internal platform, plus the critique of it — and the critique is the actual deliverable.</strong></p>
+<p>Reassemble a <strong>lean</strong> co-resident set (Flux + KRO/Crossplane + one vcluster tenant — Istio/Prometheus/Flagger torn down) and build the platform:</p>
+<ol>
+<li>A developer commits a <em>small</em> manifest — “I want an app, a database, and an ingress” — to a git repo.</li>
+<li>Your CRD + Crossplane Composition + Flux provisions it into a <strong>tenant namespace</strong> with <code>ResourceQuota</code> and <code>NetworkPolicy</code> enforced, storage from the <a href="/k8s-academy/phases/08-storage/">P8</a> CSI path, drift corrected automatically.</li>
+<li>The developer <strong>never touches Kubernetes directly</strong> — one <code>kubectl get webapp</code>, one <code>create</code> verb, no Deployment, no Service, no PVC in their view.</li>
+</ol>
+<p><strong>Cite <code>file:line</code> a hostile reader could check</strong> — this phase’s citations are the tools’ own source at your pinned tags: the <code>helm-controller</code> drift-mode default that makes reconciliation continuous, the Crossplane <code>mode</code>-enum line and the empty-<code>DeploymentRuntimeConfig</code> line that made your own function pod need sizing, and the vcluster syncer’s translation. A reader clones each at your stated tag and opens every line; “Crossplane composes it” fails, <code>runtime/*.go:NNN@tag</code> passes. The <a href="/k8s-academy/strands/source-archaeology/#drills">archaeology standard</a> applies to tools, not just <code>k/k</code>.</p>
+<p><strong>Then the critique</strong> — a written document, the real deliverable:</p>
+<ul>
+<li>What the abstraction <strong>hides</strong> (correctly) and where it <strong>leaks</strong> (the value that shows through at the worst moment — your 12.C5 evidence).</li>
+<li>What a real developer would <strong>hate</strong> about it — the failure-mode catalogue from 12.3, turned on your own platform.</li>
+<li>Which of the eleven prior phases’ hard-won skill your abstraction makes <strong>unnecessary</strong> versus merely <strong>invisible</strong> — the distinction that separates a platform engineer from someone who writes CRDs. A developer who never needs to look is served; a developer who <em>can’t</em> look when it breaks is trapped.</li>
+</ul>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/12/18-the-platform-and-its-critique/">The platform, and its critique</a></p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="7-checklist">7. Checklist<a class="hl" href="#7-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete, demonstrable, grouped by evidence type. No item says <em>understand</em> or <em>know</em>.</p>
+<p><strong>Live against a running cluster:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> An app under Flux with the drift beat shown both ways — hand-edit ignored (off), then corrected (on) (12.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> A secret shipped via SOPS at zero in-cluster cost, with sealed-secrets and ESO compared on mechanism (12.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> A Flagger canary promoted on an SLO and auto-rolled-back on a breach (12.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> One vcluster tenant pod shown in both apiservers, host namespace named, syncer limit at ~1Gi (12.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> A KRO <code>ResourceGraphDefinition</code> and a Crossplane Composition each provisioning children, the function pod sized by <code>DeploymentRuntimeConfig</code> (12.5).</li>
+</ul>
+<p><strong>Written artifacts (each is a module’s Write-down):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The <code>commit → Source → Kustomization → applied</code> path with drift-mode + reconcile-interval lines cited (12.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The canary metric query + thresholds and the two-line contrast with P1’s <code>maxSurge</code> (12.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The golden path (template + CRD + Flux) and the platform-failure-mode catalogue (12.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The tenant pod in both apiservers + the <code>top pod</code> number + the boundary-leak inventory (12.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The two cited Crossplane lines + the Helm-vs-Composition four-consequence table (12.5).</li>
+</ul>
+<p><strong>Falsifiable claims — write, then verify:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Why a mistake you commit is a mistake you deploy everywhere (12.C1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Which half of a vcluster tenant is real and which is a shim (12.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why Helm structurally cannot depend on state that does not exist yet (12.5).</li>
+</ul>
+<p><strong>The deliverable:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The platform critique — what it hides, where it leaks, what a developer would hate, and which prior-phase skill it makes unnecessary versus invisible (Capstone).</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="8-gate">8. Gate<a class="hl" href="#8-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The curriculum ends when:</p>
+<ol>
+<li><strong>The platform works from the developer’s side</strong> — a small committed manifest becomes an app + database + ingress in a quota-and-NetworkPolicy-bounded tenant, drift corrected, with the developer touching no Kubernetes object directly. If provisioning works but the developer still has to <code>kubectl edit</code> a Deployment, the abstraction failed and the phase is not done.</li>
+<li><strong>Every mechanism claim is cited to the tool’s own source</strong> — the drift-mode default, the Crossplane <code>mode</code> enum and empty runtime config, the vcluster syncer — each a <code>file:line</code> at a stated tag a hostile reader opens. A platform you can drive but not read is a platform you cannot debug at 3am.</li>
+<li><strong>The critique exists and is honest</strong> — it names a real leak, a thing a real developer would hate, and at least one prior-phase skill the abstraction makes <em>invisible</em> rather than <em>unnecessary</em>. If the critique is “it’s great,” you built a platform and learned nothing; the critique is the phase.</li>
+</ol>
+<p>This is the end. Twelve phases ago <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> made a container by hand from <code>clone</code>, <code>unshare</code> and cgroups, and named <code>kubectl run nginx</code> as the target to build toward; <a href="/k8s-academy/phases/11-synthesis/">P11</a> traced that command to exactly those syscalls, cited. This phase hides all of it behind one <code>create</code> — and the last thing the curriculum asks is not whether you can build the abstraction, but whether you can say, precisely and against your own work, what it costs the person who trusts it. You have read the whole machine. Now you can say what you are hiding, and from whom.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

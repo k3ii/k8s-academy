@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 11 — Synthesis · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class>Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class="on">Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-111-the-trace-on-paper-before-the-cluster-3-days">Module 11.1 — The trace on paper, before the cluster (~3 days)</a></li><li class="d3"><a href="#module-112-seam-a-client-apiserver-etcd-4-days">Module 11.2 — Seam A: client → apiserver → etcd (~4 days)</a></li><li class="d3"><a href="#module-113-seam-b-watch-cache-scheduler-binding-3-days">Module 11.3 — Seam B: watch cache → scheduler → Binding (~3 days)</a></li><li class="d3"><a href="#module-114-seam-c-kubelet-cri-cni-the-syscalls-4-days">Module 11.4 — Seam C: kubelet → CRI → CNI → the syscalls (~4 days)</a></li><li class="d3"><a href="#module-115-the-postmortems-re-read-with-the-internals-in-hand-3-days">Module 11.5 — The postmortems, re-read with the internals in hand (~3 days)</a></li><li class="d2"><a href="#3-chaos-drills">3. Chaos drills</a></li><li class="d2"><a href="#4-talks">4. Talks</a></li><li class="d2"><a href="#5-capstone">5. Capstone</a></li><li class="d3"><a href="#capstone-1-corpus-trace-1-kubectl-run-nginx-to-a-running-container">Capstone 1 — corpus trace #1, kubectl run nginx to a running container</a></li><li class="d3"><a href="#capstone-2-a-minor-version-upgrade-with-nothing-dropped-then-scale-under-load">Capstone 2 — a minor-version upgrade with nothing dropped, then scale under load</a></li><li class="d2"><a href="#6-checklist">6. Checklist</a></li><li class="d2"><a href="#7-gate">7. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/11-synthesis.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 11 — Synthesis</h1></div><div class="prose"><blockquote>
+<p><strong>2–3 weeks.</strong> No new subsystem, no new tool, no new area. This phase reads <em>across</em> everything already read: it walks one request — <code>kubectl run nginx</code> — from the terminal to a running container, through every area entered in P2–P10, and it cites each seam to source. Then it uses the whole picture for the two operations that only make sense once you have it: a live minor-version upgrade with nothing dropped, and scaling under real load. This is the loop <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> opened in week one, closed.
+The range is planning information. <strong>The gate at the bottom decides when the phase is finished.</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><strong>All of P2–P10</strong> — this is the only phase that is prerequisite on the whole descent. The trace crosses <a href="/k8s-academy/strands/source-reading/#area-2-api-machinery">Area 2</a> (P3), <a href="/k8s-academy/strands/source-reading/#area-1-etcd">Area 1</a> (P2), <a href="/k8s-academy/strands/source-reading/#area-3-scheduler">Area 3</a> (P5), <a href="/k8s-academy/strands/source-reading/#area-7-kubelet">Area 7</a> (P6) and <a href="/k8s-academy/strands/source-reading/#area-5-networking">Area 5</a> (P7) in a single request, and lands on the <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> syscalls. An unentered area is an unreadable seam.</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td><a href="/k8s-academy/phases/12-gitops-platform/">P12</a> — the climb back up. Everything before this phase asks <em>how does Kubernetes work</em>; having answered it end-to-end, P12 asks what you build on top so other people don’t have to. The synthesis is the last thing that must be true before abstraction is honest.</td>
+</tr>
+<tr>
+<td><strong>Source</strong></td>
+<td><strong>The whole corpus</strong>, re-read along one path rather than by subsystem — <a href="/k8s-academy/strands/source-reading/#traces">the three cross-area traces</a>, of which this phase attempts <a href="/k8s-academy/strands/source-reading/#trace-pod-create">trace #1</a>. No new file is opened that a prior phase didn’t already read; what is new is reading them <em>in the order a single pod-create visits them</em>, which is the order no single phase could.</td>
+</tr>
+<tr>
+<td><strong>Build track</strong></td>
+<td><strong>None</strong> — <a href="/k8s-academy/strands/build-mechanics/#artifact-table">build mechanics</a> lists no P11 artifact. Everything this phase runs was built or installed earlier; synthesis produces a trace and two incident write-ups, not a binary.</td>
+</tr>
+<tr>
+<td><strong>Ecosystem</strong></td>
+<td><strong>None</strong> — this phase installs nothing new. The <a href="https://github.com/k3ii/k8s-academy/issues/10">ecosystem distribution</a> gives P11 no big rock by design: it is synthesis, not another tool. The distribution <em>comparison</em> that does appear (kubeadm vs k0s upgrade paths) is a property of the cluster you already run, folded into the upgrade capstone, not a new install.</td>
+</tr>
+<tr>
+<td><strong>Lab</strong></td>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> for the trace — two nodes are enough to watch scheduling pick one. <strong><a href="/k8s-academy/strands/lab-topologies/#workhorse"><code>workhorse</code></a> (3 nodes) for the upgrade-and-scale beat</strong>, because a zero-downtime upgrade means draining one node at a time while the other two keep serving, which two nodes cannot demonstrate honestly. Switching topology mid-phase is itself the point: the trace needs a pod, the upgrade needs a quorum-plus-spare.</td>
+</tr>
+<tr>
+<td><strong>Labs</strong></td>
+<td><a href="/k8s-academy/labs/11/"><code>labs/11/</code></a> — 12 exercises, in order. The unit is the seam, not the hop; the trace half runs on <code>pair</code>, then one switch to <code>workhorse</code> for the upgrade-and-scale capstones, and the index says which two exercises need no cluster.</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/talks/#debugging">talks</a> · <a href="/k8s-academy/strands/chaos/#manual-drills">chaos</a> · <a href="/k8s-academy/strands/source-archaeology/#drills">archaeology</a></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every one is falsifiable — a cited trace, a timed production, or a claim a hostile reader could check against source or a running cluster. <em>understand</em> and <em>know</em> appear nowhere; a trace you cannot cite is not a trace.</p>
+<p>By the end you can:</p>
+<ol>
+<li><strong>Walk <code>kubectl run nginx</code> from the terminal to a running container</strong>, naming every area boundary it crosses and citing a <code>file:line</code> (or commit sha) at each — the six seams, not the endpoints.</li>
+<li><strong>Name the exact handoff at each seam</strong> — how the object leaves the client and enters the apiserver, leaves the apiserver and enters etcd, leaves etcd and reaches the scheduler, leaves the scheduler and reaches the kubelet, leaves the kubelet and becomes a container — as a mechanism, not a diagram label.</li>
+<li><strong>Run a minor-version cluster upgrade with zero workload downtime</strong>, proven by a load generator that records <strong>0 dropped requests / 0 5xx</strong> across the whole upgrade window, not by “it looked fine.”</li>
+<li><strong>Scale a workload under real load</strong> and name, from observation, which component acted at each step (metrics → HPA → scheduler → kubelet) and the measured latency of each hop.</li>
+<li><strong>Re-watch the DNS postmortem</strong> and, at each layer it descends, name the phase that taught that layer — the talk’s four-week descent is the curriculum’s spine read backwards.</li>
+<li><strong>Produce a one-page incident write-up</strong> in the format <a href="/k8s-academy/phases/01-operate-shallow/">P1</a>/<a href="/k8s-academy/phases/06-kubelet-node/">P6</a>/<a href="/k8s-academy/phases/08-storage/">P8</a> escalated: symptom, objects inspected in order, mechanism cited to source, fix.</li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The corpus offers no new reading here — every file below was opened in an earlier phase. The rule is unchanged and now at its strictest: <strong>every hop resolves to a <code>file:line</code> a hostile reader could open</strong>, and the deliverable <em>is</em> those citations. The <a href="/k8s-academy/strands/source-archaeology/#drills">archaeology drill standard</a> applies with no slack: a seam you can describe but not cite is a seam you did not actually cross. Live-verify every path before trusting it — the tree moves (<a href="/k8s-academy/strands/source-archaeology/#stale-paths">stale paths</a>).</p>
+<p><a id="m11-1"></a></p>
+<h3 id="module-111-the-trace-on-paper-before-the-cluster-3-days">Module 11.1 — The trace on paper, before the cluster (~3 days)<a class="hl" href="#module-111-the-trace-on-paper-before-the-cluster-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>You assemble the map from eight phases of notes <em>before</em> instrumenting anything, so the live trace confirms a prediction rather than discovers a path.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> the trace crosses five areas. At each of the four <em>internal</em> seams, which single function hands the object to the next area — the last frame in area N and the first frame in area N+1? Name both.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/11/01-the-paper-trace-before-the-cluster/">The map drawn from notes, before a single command</a></p>
+<p><a id="m11-2"></a></p>
+<h3 id="module-112-seam-a-client-apiserver-etcd-4-days">Module 11.2 — Seam A: client → apiserver → etcd (~4 days)<a class="hl" href="#module-112-seam-a-client-apiserver-etcd-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Areas <a href="/k8s-academy/strands/source-reading/#area-2-api-machinery">2</a> (P3) and <a href="/k8s-academy/strands/source-reading/#area-1-etcd">1</a> (P2), read as one continuous handoff.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> <code>handlers/create.go</code> runs admission <em>before</em> the object reaches <code>registry/generic/registry/store.go</code>. Cite the line where admission is invoked, and the line in <code>storage/etcd3/store.go</code> where the object becomes an etcd <code>Txn</code> — and state what guarantees the object is validated <em>before</em> it is durable, not after.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/11/02-seam-a-client-apiserver-etcd/">Seam A: <code>kubectl</code> to an etcd <code>Txn</code>, cited</a> · <a href="/k8s-academy/labs/11/03-11c1-wedge-a-create-at-admission/">11.C1 — a create wedged at admission</a></p>
+<p><a id="m11-3"></a></p>
+<h3 id="module-113-seam-b-watch-cache-scheduler-binding-3-days">Module 11.3 — Seam B: watch cache → scheduler → Binding (~3 days)<a class="hl" href="#module-113-seam-b-watch-cache-scheduler-binding-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Area <a href="/k8s-academy/strands/source-reading/#area-3-scheduler">3</a> (P5) — how the persisted-but-unscheduled pod becomes a scheduled one.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> the scheduler does not mutate the pod’s node field directly — it POSTs a <code>Binding</code>. Cite the line in <code>schedule_one.go</code> that issues the bind, and explain why binding is a separate write and not an in-place update of the pod the scheduler already holds in cache.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/11/04-seam-b-watch-cache-scheduler-binding/">Seam B: <code>spec.nodeName</code> empty to set, and the <code>Binding</code></a></p>
+<p><a id="m11-4"></a></p>
+<h3 id="module-114-seam-c-kubelet-cri-cni-the-syscalls-4-days">Module 11.4 — Seam C: kubelet → CRI → CNI → the syscalls (~4 days)<a class="hl" href="#module-114-seam-c-kubelet-cri-cni-the-syscalls-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Areas <a href="/k8s-academy/strands/source-reading/#area-7-kubelet">7</a> (P6) and <a href="/k8s-academy/strands/source-reading/#area-5-networking">5</a> (P7) — the pod becomes a process, and the loop closes on <a href="/k8s-academy/phases/00-linux-primitives/">P0</a>.</p>
+<blockquote>
+<p><strong>Question to answer from the source:</strong> <code>computePodActions</code> decides <em>what</em> to do; cite the line where it decides a container must be created, and follow it to the CRI call. Then name the CNI ADD result — the veth/netns — and point at the P0 syscall (<code>clone</code>/<code>setns</code>/<code>unshare</code>) it corresponds to. The whole trace ends on a syscall you once made yourself.</p>
+</blockquote>
+<p>The three sub-paths (11.2/11.3/11.4) joined are <a href="#capstone">the capstone</a>.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/11/05-seam-c-kubelet-cri-cni-the-syscalls/">Seam C: kubelet → CRI → CNI → the syscalls</a> · <a href="/k8s-academy/labs/11/06-11c4-kill-one-trace-component-mid-flight/">11.C4 — kill one component, read the frame it owns</a></p>
+<p><a id="m11-5"></a></p>
+<h3 id="module-115-the-postmortems-re-read-with-the-internals-in-hand-3-days">Module 11.5 — The postmortems, re-read with the internals in hand (~3 days)<a class="hl" href="#module-115-the-postmortems-re-read-with-the-internals-in-hand-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The debugging corpus watched differently now. The <a href="/k8s-academy/strands/talks/#debugging">DNS talk</a> was planted in <a href="/k8s-academy/phases/01-operate-shallow/">P1</a> for its <em>method</em>; you re-watch it here for its <em>mechanism</em>, because you have now read every layer it descends into.</p>
+<p><strong>Read/watch</strong> — the <a href="/k8s-academy/strands/talks/#debugging">debugging strand</a>, the DNS four-week-incident talk first. Map its descent — apparent DNS failure → conntrack overflow → martian-packet drops → kernel source → a gRPC reconnect bug — onto the phases: conntrack is <a href="/k8s-academy/phases/07-networking/">P7</a>, the kernel drop is <a href="/k8s-academy/phases/00-linux-primitives/">P0</a>, the reconnect is a client the apiserver work in <a href="/k8s-academy/phases/03-api-machinery/">P3</a> made legible.</p>
+<blockquote>
+<p><strong>Question to answer (from the talk against your own trace):</strong> the talk’s resolution was three lines of code, found four layers below the symptom. For each layer it descended, name the phase that taught you to read it — and name the one layer, if any, this curriculum still leaves you unable to read.</p>
+</blockquote>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/11/08-the-dns-postmortem-re-read/">The DNS talk, re-read for mechanism</a> · <a href="/k8s-academy/labs/11/09-11c3-a-rolling-update-under-conntrack-watch/">11.C3 — the conntrack table filling under a rollout</a></p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="3-chaos-drills">3. Chaos drills<a class="hl" href="#3-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Anchored in <a href="/k8s-academy/strands/chaos/#manual-drills"><code>chaos.md#manual-drills</code></a>. These are the drills the strand marks <strong>permanently manual</strong> — upgrade, botched rollout, drain — because the failure modes are <em>procedural</em>, not injected, and each needs the whole picture the earlier phases could not yet supply. They are the rehearsals the <a href="#capstone">§5</a> upgrade-and-scale capstone assembles.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>What you must produce afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11.C1</td>
+<td><a href="/k8s-academy/labs/11/03-11c1-wedge-a-create-at-admission/"><strong>Wedge a create at admission</strong></a></td>
+<td>The create failing <em>at the admission line cited in 11.2</em>, diagnosed from apiserver logs alone</td>
+</tr>
+<tr>
+<td>11.C2</td>
+<td><a href="/k8s-academy/labs/11/10-11c2-a-botched-rollout-and-the-incident-note/"><strong>Botched rollout during the upgrade window</strong></a></td>
+<td>The rollout wedged, recognised from the controller’s behaviour, rolled back with <code>kubectl rollout undo</code></td>
+</tr>
+<tr>
+<td>11.C3</td>
+<td><a href="/k8s-academy/labs/11/09-11c3-a-rolling-update-under-conntrack-watch/"><strong>Rolling update under conntrack watch</strong></a></td>
+<td>The conntrack table filling — the DNS-talk mechanism, observed on your cluster</td>
+</tr>
+<tr>
+<td>11.C4</td>
+<td><a href="/k8s-academy/labs/11/06-11c4-kill-one-trace-component-mid-flight/"><strong>Kill one trace component mid-flight</strong></a></td>
+<td>The pod stuck at the exact frame the missing component owns — <code>Pending</code>, <code>ContainerCreating</code> — cited</td>
+</tr>
+</tbody>
+</table>
+<p>Every drill here is <strong>by hand</strong> and stays that way (<a href="/k8s-academy/strands/chaos/#manual-drills">manual-drills</a>): the skill is recognising your own procedure’s failure from the system’s behaviour, and injecting the fault externally removes exactly that skill. The drain drill lives in the capstone because it <em>is</em> the upgrade.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="4-talks">4. Talks<a class="hl" href="#4-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Full entries under <a href="/k8s-academy/strands/talks/#debugging">Cluster debugging and postmortems</a> — the strand weights these most generously, and this is the phase they were saved for.</p>
+<ul>
+<li><strong>★ Logs Told Us It Was DNS… It Wasn’t DNS</strong> (Bernaille &#x26; Andrews, EU 2022) — <strong>the best debugging talk in the corpus</strong>, planted in <a href="/k8s-academy/phases/01-operate-shallow/">P1</a> for method, re-watched here for mechanism. A four-week incident descended four layers to three lines of code; you can now read every layer. The module 11.5 spine.</li>
+<li><strong>★ How the OOM-Killer Deleted My Namespace</strong> (Bernaille, NA 2020) — a node-level event cascading into a control-plane outcome. The lesson is coupling and blast radius across components that <em>look</em> independent — which, having traced them as one path, you can now see are not.</li>
+<li><strong>★ Kubernetes Failure Stories and How to Crash Your Clusters</strong> (Jacobs, EU 2019) — the breadth-first survey of how clusters actually fail, from the curator of <code>k8s.af</code>. The pattern-catalogue against which your own two incidents are single data points.</li>
+<li><strong>★ 10 Ways to Shoot Yourself in the Foot with Kubernetes</strong> (Bernaille &#x26; Boll, EU 2019) — ten production failures, each traced to a specific mechanism (conntrack, limits, DNS, controller assumptions). Effectively a failure-mode catalogue with root causes attached — read it as a checklist of seams to distrust.</li>
+</ul>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="5-capstone">5. Capstone<a class="hl" href="#5-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Two capstones. The first proves you can read the whole machine; the second proves you can operate it without stopping it.</strong></p>
+<h3 id="capstone-1-corpus-trace-1-kubectl-run-nginx-to-a-running-container">Capstone 1 — corpus trace #1, <code>kubectl run nginx</code> to a running container<a class="hl" href="#capstone-1-corpus-trace-1-kubectl-run-nginx-to-a-running-container" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Join the three sub-paths from modules 11.2–11.4 into one cited trace, terminal to container:</p>
+<p><code>kubectl</code> → request filters → <code>handlers/create.go</code> → admission chain → <code>registry/generic/registry/store.go</code> → <code>storage/etcd3/store.go</code> → etcd <code>Txn</code> → watch cache → scheduler informer → <code>schedule_one.go</code> → <strong>Binding</strong> → kubelet <code>config/apiserver.go</code> → <code>pod_workers.go</code> → <code>computePodActions</code> → <strong>CRI</strong> → <strong>CNI</strong> → the <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> namespaces and cgroups.</p>
+<p><strong>Cite <code>file:line</code> a hostile reader could check at every seam</strong> — this is <a href="/k8s-academy/strands/source-reading/#trace-pod-create">trace #1’s spec</a>, and the deliverable is the <em>citations</em>, not the diagram. A reader clones <code>k/k</code> at your stated commit and opens every line. “The apiserver validates it” fails the gate; <code>create.go:NNN</code> (at sha <code>abc123</code>) passes. Attempted only now, after every area is behind you — and named in <a href="/k8s-academy/phases/00-linux-primitives/">P0</a> as the target from week one, so this closes the loop the curriculum opened.</p>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/11/07-the-joined-trace-terminal-to-container/">Capstone 1: the three sub-paths joined, terminal to container</a></p>
+<h3 id="capstone-2-a-minor-version-upgrade-with-nothing-dropped-then-scale-under-load">Capstone 2 — a minor-version upgrade with nothing dropped, then scale under load<a class="hl" href="#capstone-2-a-minor-version-upgrade-with-nothing-dropped-then-scale-under-load" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>On <code>workhorse</code>, with a load generator running against a Service the whole time:</p>
+<ol>
+<li><strong>Upgrade</strong> one minor version — <code>kubeadm upgrade plan</code>/<code>apply</code> (and note where <strong>k0s</strong> differs), draining one node at a time so the other two keep serving, watching <code>kubectl drain</code> fight PDBs (<a href="/k8s-academy/strands/chaos/#manual-drills">manual-drills #4/#7</a>). <strong>Prove 0 dropped requests / 0 5xx</strong> across the window from the load generator’s own log — a re-readable artifact, the “file:line” of an operation with no source line.</li>
+<li><strong>Scale under load</strong> — drive load past the HPA threshold and name each component as it acts: metrics → HPA decision → new pod persisted (Seam A) → scheduled (Seam B) → running (Seam C) → in the Service’s EndpointSlice (<a href="/k8s-academy/phases/07-networking/">P7</a>). Record the measured latency of each hop; when a node can’t satisfy the request, name the <code>Pending</code> frame.</li>
+</ol>
+<p>The two capstones are one claim from two sides: you can read the machine top to bottom, and you can change it underneath a running load without it noticing.</p>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/11/11-the-upgrade-that-drops-nothing/">The upgrade that drops nothing</a> · <a href="/k8s-academy/labs/11/12-scale-under-load-narrated-by-component/">Scale under load, narrated by component</a></p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="6-checklist">6. Checklist<a class="hl" href="#6-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete, demonstrable, grouped by evidence type. No item says <em>understand</em> or <em>know</em>.</p>
+<p><strong>The trace (cited to source):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Seam A — <code>kubectl → filters → create.go → admission → store.go → etcd3/store.go → Txn</code> with a line at each arrow + the raw etcd key (11.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Seam B — <code>watch cache → informer → schedule_one.go → Binding</code> with the bind line + <code>spec.nodeName</code> before/after (11.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Seam C — <code>config/apiserver.go → pod_workers.go → computePodActions → CRI → CNI</code> with the P0 syscall it ends on (11.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The three sub-paths joined into one trace, every seam cited at a stated commit sha (Capstone 1).</li>
+</ul>
+<p><strong>Operations (proven by artifact):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> A minor-version upgrade with the load generator showing <strong>0 5xx</strong> across the window (Capstone 2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> A scale-under-load run with per-hop component and latency named, including the <code>Pending</code> frame when a node is full (Capstone 2).</li>
+</ul>
+<p><strong>Written artifacts (each is a module’s Write-down):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The paper trace-map, corrected in red against the live run (11.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The DNS talk’s descent as a layer-to-phase table + the transferable method one-liner (11.5).</li>
+<li class="task-list-item"><input type="checkbox" disabled> A one-page incident write-up from 11.C2, in the escalated <a href="/k8s-academy/phases/01-operate-shallow/">P1</a>/<a href="/k8s-academy/phases/06-kubelet-node/">P6</a>/<a href="/k8s-academy/phases/08-storage/">P8</a> format.</li>
+</ul>
+<p><strong>Falsifiable claims — write, then verify:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Why admission runs before the object is durable, not after (11.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why the scheduler POSTs a <code>Binding</code> instead of updating the pod in place (11.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The one layer, if any, this curriculum still leaves you unable to read (11.5).</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="7-gate">7. Gate<a class="hl" href="#7-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/12-gitops-platform/">P12</a> when:</p>
+<ol>
+<li><strong>The full trace is cited, terminal to container</strong> — every one of the six seams resolves to a <code>file:line</code> at a stated commit that a hostile reader opens and confirms. If any seam is a description rather than a citation, the area behind it did not land — <strong>go back to that phase, not forward.</strong> This is the gate the whole curriculum was built to reach.</li>
+<li><strong>The upgrade dropped nothing</strong> — the load generator’s own log shows 0 5xx across a real minor-version upgrade on <code>workhorse</code>, and you can name which node was draining at each moment. “It seemed fine” is not the artifact; the log is.</li>
+<li><strong>You scaled under load and narrated it by component</strong> — metrics → HPA → Seam A → B → C → EndpointSlice, with the frame that stalls when a node is full. If scaling is still “Kubernetes handled it,” the trace did not transfer to operations.</li>
+</ol>
+<p>The descent is over. <a href="/k8s-academy/phases/12-gitops-platform/">P12</a> is the inverse of everything before it — eleven phases removed abstraction; the last one builds it back, deliberately, for people who will never read the trace you just cited. You can only hide a machine well once you have seen all of it, which is why this gate comes first.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,465 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The first of this post&#39;s two manifests is still exactly right, the second stopped being right in the release the post was written to announce, and on the cluster this curriculum builds neither of them does anything at all — the object is stored, the command reports success, and the API has no field anywhere in which to say that nothing is enforcing it · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2017/" style="color:inherit">2017</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2017/01-dynamic-provisioning-and-storage-classes-kubernetes/" class>The four cases in this post are now five, the fifth is described by two reference pages that contradict each other about whether it can happen, and the whole table of cloud defaults died on one schedule</a></li><li><a href="/k8s-academy/blogwalk/2017/02-advanced-scheduling-in-kubernetes/" class>Two of this post&#39;s four affinity examples cannot be applied, the word &quot;slightly&quot; hides the whole difference between a filter and a score, and the page that replaced it still tells you to switch off a field through a gate that is locked on</a></li><li><a href="/k8s-academy/blogwalk/2017/03-configuring-private-dns-zones-upstream-nameservers-kubernetes/" class>Every JSON value in this post carries typographic quotation marks, so none of the four configurations could ever have been parsed, the last code fence is never closed so the post ends inside it, and the only name that survived the rewrite is the one that stopped describing what answers</a></li><li><a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/" class>The two sentences this post is most emphatic about are still printed almost word for word on the task pages that replaced it, both were made false by the concept pages next door, and the symmetry it claims between the two controllers is now an asymmetry documented in two places that never mention each other</a></li><li><a href="/k8s-academy/blogwalk/2017/05-kubeadm-v18-released/" class>Every forecast in this post has been answered and none of them in its own terms: the feature it wanted to make the default is gone so completely that its name now belongs to the mechanism it was built to replace, the command it promised for v1.9 arrived four times under four other verbs, and the one-command upgrade is one command inside sixteen spread across two pages</a></li><li><a href="/k8s-academy/blogwalk/2017/06-using-rbac-generally-available-18/" class>The rule at the centre of this post names an API group that now serves nothing and the API server accepts it without a warning, two of the post&#39;s other manifests never worked and kubectl rather than the API server is what catches them, and the one property the post praises</a></li><li><a href="/k8s-academy/blogwalk/2017/07-enforcing-network-policies-in-kubernetes/" class="on">The first of this post&#39;s two manifests is still exactly right, the second stopped being right in the release the post was written to announce, and on the cluster this curriculum builds neither of them does anything at all</a></li><li><a href="/k8s-academy/blogwalk/2017/08-containerd-container-runtime-options-kubernetes/" class>The project this post announces survives in the pinned documentation as a tab id, a PNG filename and an AppArmor profile; the runtime it was written to displace has six migration pages, a glossary entry and a note saying it does not implement CRI at all; and of this curriculum&#39;s two hand-edits to config.toml one is gone because two defaults agreed, and the other is the answer the kubelet now asks for instead of reading its own setting</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2017/07-enforcing-network-policies-in-kubernetes.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The first of this post&#39;s two manifests is still exactly right, the second stopped being right in the release the post was written to announce, and on the cluster this curriculum builds neither of them does anything at all — the object is stored, the command reports success, and the API has no field anywhere in which to say that nothing is enforcing it</h1></div><div class="prose"><p><a id="enforcing-network-policies-in-kubernetes"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2017/10/enforcing-network-policies-in-kubernetes/">Enforcing Network Policies in Kubernetes</a>,
+2017-10-30, Kubernetes v1.7 by the post’s own sentence and v1.8 by its editor’s note. Ahmet Alp
+Balkan (Google). 119 lines, two manifests, two diagrams hosted on <code>googleusercontent.com</code>, and
+another instalment of the same <em>Five Days of Kubernetes 1.8</em> series that carried
+<a href="/k8s-academy/blogwalk/2017/06-using-rbac-generally-available-18/">the RBAC post</a> two days earlier.</p>
+<p>The census row for this post promises the <code>net.beta.kubernetes.io/network-policy</code> annotation. That
+divergence is <a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/">the 2016 network policy exercise</a>’s
+whole subject and it is finished there; this post never mentions the annotation, which is the
+correct behaviour for a post written a release after the annotation model was retired. See the
+<a href="#loose-row">loose row</a> note at the end.</p>
+<p><strong>As written</strong> — the post is short and its shape is four claims and two examples.</p>
+<p>The claim about the default: <em>“In a Kubernetes cluster configured with default settings, all pods can
+discover and communicate with each other without any restrictions”</em> (line 17), and NetworkPolicy is
+the object <em>“lets you allow and block traffic to pods.”</em> Then the analogy the whole post rests on:
+<em>“Networking policy corresponds to the Security Groups concepts in the Virtual Machines world”</em>
+(line 19).</p>
+<p>The claim about installation (line 24): <em>“Networking Policies are implemented by networking plugins.
+These plugins typically install an overlay network in your cluster to enforce the Network Policies
+configured.”</em> Three plugins are named and linked — Calico, Romana, Weave Net — and then GKE, whose
+one-line recipe sits unfenced in the running text at line 28:
+<code>gcloud beta container clusters create --enable-network-policy</code>. Line 30 is an empty <code>##</code>.</p>
+<p>The claim about selectors (line 36), two clauses about the peer field: <em>“If you omit this field, it
+matches to no pods; therefore, no pods are allowed. If you specify an empty pod selector, it matches
+to all pods; therefore, all pods are allowed.”</em></p>
+<p>Then the two examples. The first <em>“blocks all in-cluster traffic to a set of web server pods, except
+the pods allowed by the policy configuration”</em> (line 39) and prints a NetworkPolicy named
+<code>access-nginx</code> at <code>networking.k8s.io/v1</code>, selecting <code>app: nginx</code>, with one ingress rule admitting
+<code>app: foo</code>. The second (line 80): <em>“If you specify the spec.podSelector field as empty, the set of
+pods the network policy matches to all pods in the namespace, blocking all traffic between pods by
+default.”</em> Its manifest is five lines and ends at a bare <code>podSelector:</code> with no value; the fence
+closes there.</p>
+<p>The post closes with five further capabilities, of which the first is <em>“Egress network policies:
+Introduced in Kubernetes 1.8, you can restrict your workloads from establishing connections to
+resources outside specified IP ranges”</em> (line 108), and four links, two of them to the author’s own
+material.</p>
+<p><strong>As it runs now</strong> — sort the outcomes, because this post sorts unusually for this tree.</p>
+<p><em>Nothing errors.</em> Not one command, not one manifest. <code>networking.k8s.io/v1</code> is the group-version a
+v1.37 API server still serves, and both manifests apply into it without translation. This is the
+first post in 2017’s walk whose YAML needs no repair at all, and the reason it is interesting is
+that acceptance is the whole problem.</p>
+<p><em>The first manifest is the pinned documentation’s own example.</em> <code>nginx-policy.yaml</code>, applied by
+<code>docs/tasks/administer-cluster/declare-network-policy.md:88</code>, is the post’s manifest with one label
+changed: the peer selector reads <code>access: "true"</code> where the post writes <code>app: foo</code>. The quotation
+marks in the pin’s version are load-bearing — a label value is a string and unquoted <code>true</code> is a
+YAML boolean — and the post’s <code>app: foo</code> sidesteps that by accident. Everything else is identical,
+down to the object’s name.</p>
+<p><em>The second manifest is valid, and shorter than it looks.</em> A reader today sees a truncated fence and
+reaches to repair it, and there is nothing to repair.
+<code>docs/reference/kubernetes-api/networking/network-policy-v1.md:77</code> says of <code>podSelector</code>: <em>“This
+field is optional. If it is not specified, it defaults to an empty selector.”</em> And an empty selector
+<em>“matches all pods in the policy’s namespace”</em>, which is what the post’s sentence wants. The post’s
+five lines mean what the post says they mean, up to the comma.</p>
+<p><em>After the comma, the sentence is wrong, and it went wrong in v1.8.</em>
+<code>docs/concepts/services-networking/network-policies.md:109-114</code> sets out the default for the field
+the post’s manifest does not write: <em>“If no <code>policyTypes</code> are specified on a NetworkPolicy then by
+default <code>Ingress</code> will always be set and <code>Egress</code> will be set if the NetworkPolicy has any egress
+rules.”</em> The API reference (<code>network-policy-v1.md:81</code>) spells out the consequence for exactly this
+manifest: a policy with no egress section <em>“would otherwise default to just [ “Ingress” ]”</em>. So the
+post’s <code>default-deny</code> isolates its namespace for ingress and leaves every outbound connection
+untouched, while the sentence above it says <em>“blocking all traffic between pods by default.”</em> In
+v1.7, the release the post says made this feature stable, there was no egress to block and the
+sentence was accurate. Egress arrived in v1.8 — the post’s own line 108 announces it, three
+paragraphs below the manifest it invalidated.</p>
+<p><em>And the rule at line 36 is wrong by a namespace.</em> The post’s second clause — <em>“If you specify an
+empty pod selector, it matches to all pods; therefore, all pods are allowed”</em> — is describing the
+peer field, and <code>network-policies.md:147</code> says what a <code>podSelector</code> in a <code>from</code> section selects:
+<em>“particular Pods in the same namespace as the NetworkPolicy”</em>. All pods in one namespace, not all
+pods. The pin resolves the whole omit-versus-empty question the post’s two clauses gesture at by
+keeping two files side by side — <code>network-policy-allow-all-ingress.yaml</code>, which is <code>podSelector: {}</code>
+with <code>ingress: - {}</code>, against <code>network-policy-default-deny-ingress.yaml</code>, which is the same object
+with the <code>ingress</code> list absent. Neither of them is what line 36 describes, because line 36 is about
+the inner selector and both of those are about the outer one.</p>
+<p><em>Nothing enforces either of them.</em> <code>network-policies.md:49</code>, the third sentence of the concept
+page’s Prerequisites: <em>“Creating a NetworkPolicy resource without a controller that implements it
+will have no effect.”</em> The note at <code>:92-95</code> repeats it for the page’s own example: <em>“POSTing this to
+the API server for your cluster will have no effect unless your chosen networking solution supports
+network policy.”</em> This curriculum installs Flannel, and
+<code>docs/concepts/cluster-administration/addons.md:55-56</code> says of it, complete: <em>“[Flannel] is an
+overlay network provider that can be used with Kubernetes.”</em> Read that bullet against its
+neighbours in the same list. Calico (<code>:25</code>) <em>“is a networking and network policy provider”</em>. Cilium
+(<code>:33</code>) <em>“can enforce network policies on L3-L7”</em>. Weave Net (<code>:94</code>) <em>“provides networking and
+network policy”</em>. Romana (<code>:86</code>) <em>“also supports the NetworkPolicy API”</em>. Canal (<code>:31-32</code>) <em>“unites
+Flannel and Calico, providing networking and network policy”</em>. Flannel’s is the bullet in that list
+that makes no policy claim, and the omission is the entire behaviour this exercise observes.</p>
+<p>That same list refutes both halves of the post’s line 24. An overlay is not necessary — Calico’s
+bullet advertises <em>“non-overlay and overlay networks, with or without BGP”</em>. And an overlay is not
+sufficient: Flannel is the pin’s canonical overlay provider and enforces nothing. The two properties
+the post welds together with the word <em>typically</em> are independent.</p>
+<p><em>Three of the post’s four documentation links are gone.</em> All three provider pages —
+<code>docs/tasks/configure-pod-container/calico-network-policy.md</code>, <code>…/romana-network-policy.md</code>,
+<code>…/weave-network-policy.md</code> — are absent from the pin. The directory <code>configure-pod-container/</code>
+exists and is large; it holds none of them. They moved to
+<code>docs/tasks/administer-cluster/network-policy-provider/</code>, which holds exactly four pages: Antrea,
+Calico, Cilium and Kube-router. <code>declare-network-policy.md:20-25</code> lists those same four as <em>“a
+number of network providers that support NetworkPolicy”</em>. Neither Romana nor Weave Net is among
+them, and neither has a page anywhere else in the tree. Romana survives as one bullet,
+<code>addons.md:86-87</code>, linking to <code>github.com/romana</code>; Weave Net as <code>addons.md:94-96</code>, linking to
+<code>github.com/rajch/weave</code>. Two of the post’s three named providers now exist in the pinned
+documentation only as entries in a list that <code>declare-network-policy.md:13</code> marks
+<code>{{% thirdparty-content %}}</code>. The post’s one surviving link is the one it files last, under
+<em>Learn more</em>: the hands-on walkthrough.</p>
+<p><em>And the surviving provider page has almost nothing local in it.</em>
+<code>network-policy-provider/calico-network-policy.md:15</code> opens by offering a choice — <em>“Decide whether
+you want to deploy a cloud or local cluster”</em> — as though both were documented. The GKE half runs
+<code>:19-41</code>: two shell examples, a verification command, and what to look for in its output. The local
+half is <code>:43-46</code>, and this is all of it:</p>
+<blockquote>
+<p>To get a local single-host Calico cluster in fifteen minutes using kubeadm, refer to the
+<a href="https://projectcalico.docs.tigera.io/getting-started/kubernetes/">Calico Quickstart</a>.</p>
+</blockquote>
+<p>Fifteen words and a hyperlink off the site. That is the pinned documentation’s complete instruction
+for getting policy enforcement onto the cluster you built by hand. This exercise therefore does not
+demonstrate enforcement, and says so in its steps rather than sending you off-site mid-exercise to
+get it.</p>
+<p><strong>The diff, and why</strong> — four of the template’s seven cases land in this post, which is one more than
+<a href="/k8s-academy/blogwalk/2017/06-using-rbac-generally-available-18/">the previous exercise</a> managed, and they land on different
+sentences.</p>
+<p><em>Still right.</em> The first manifest, the group-version, and the port rule at line 111 — <em>“If you omit
+this field, the policy matches all ports by default”</em> — which <code>network-policy-v1.md</code> still
+describes the same way. A post can be nine years old and need no edit.</p>
+<p><em>Broke — and broke in the release it was written to announce.</em> Line 80’s second clause. This is not
+drift; drift takes years and arrives from outside. The editor’s note files this post under <em>what’s
+new in Kubernetes 1.8</em>, and <code>policyTypes</code> and <code>egress</code> are what was new in Kubernetes 1.8. The
+feature the post is celebrating is the feature that made the post’s own sentence wrong, and the
+post announces it at line 108 without noticing that line 80 is now half a claim. Nothing in the
+tree ever corrected it, because a blog post is not corrected; the manifest simply keeps meaning
+something narrower than the words above it every year that passes.</p>
+<p><em>A plan the project abandoned.</em> The obvious question a reader asks after step 4 below — <em>is anything
+enforcing this?</em> — is one the API was briefly going to answer. <code>NetworkPolicyStatus</code> enabled <em>“the
+<code>status</code> subresource for NetworkPolicy objects”</em>:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.24 – v1.27</td>
+</tr>
+</tbody>
+</table>
+<p>The gate file declares <code>removed: true</code> and no <code>former_titles</code>. Alpha for four releases, off by
+default in all four, never beta, gone. Search the pinned content tree for the string
+<code>NetworkPolicyStatus</code> and there is exactly one hit: that gate file, which carries
+<code>_build: {list: never, render: false}</code> and so is not published as a page at all. The object today
+has four fields — <code>network-policy-v1.md:29-54</code> lists <code>apiVersion</code>, <code>kind</code>, <code>metadata</code>, <code>spec</code> — and
+the Operations section that follows offers create, patch, put, delete, get and watch on a named
+policy and no <code>status</code> subresource among them. So the question has no field to be asked in, and the
+attempt to give it one is a stub the site does not render.</p>
+<p>The concept page states the consequence in prose at <code>:386-387</code>: <em>“Every created NetworkPolicy will
+be handled by a network plugin eventually, but there is no way to tell from the Kubernetes API when
+exactly that happens.”</em> And the whole section that sentence sits in opens, at <code>:364-365</code>, by scoping
+itself: <em>“The following applies to clusters with a conformant networking plugin and a conformant
+implementation of NetworkPolicy.”</em> A concept page in the Kubernetes documentation, describing a
+stable Kubernetes API, conditions one of its sections on the conformance of a component Kubernetes
+does not ship and cannot inspect.</p>
+<p><em>Overtaken by stasis.</em> Two sentences in the generated API reference, at a v1.37 pin, end with the
+words <em>“This field is beta-level in 1.8”</em>: the description of <code>egress</code> (<code>:69</code>) and the description of
+<code>policyTypes</code> (<code>:81</code>). Both fields live in <code>networking.k8s.io/v1</code>, a stable group-version, and both
+have been there since the release this post was written for. Thirty minor releases have shipped
+since and the fields’ own reference text still dates itself to 2017. The same shape appears one
+heading over: <code>network-policies.md:444</code> is titled <em>“What you can’t do with network policies (at
+least, not yet)”</em> and its first line is <em>“As of Kubernetes {{&#x3C; skew currentVersion >}}”</em> — a list
+that re-dates itself to the current release on every build while its contents stay put, so <em>not
+yet</em> renders as <em>not yet in v1.37</em> without anyone having looked.</p>
+<p>The fifth thing is not one of the template’s cases and is the reason the post reads oddly today. It
+is titled <em>Enforcing</em> Network Policies in Kubernetes, and the pinned documentation’s position is
+that Kubernetes enforces nothing: <code>:49</code> again. Of the title’s five words, <em>enforcing</em> is the one
+Kubernetes does not supply.</p>
+<p><a id="stable"></a>
+<strong>And then the word <em>stable</em> itself.</strong> <code>NetworkPolicyEndPort</code> gated the <code>endPort</code> field, which lets
+one rule cover a port range:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.21 – v1.21</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.22 – v1.24</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.25 – v1.26</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>, no <code>former_titles</code>. A clean ladder: one release at alpha, three at beta, stable in
+v1.25, gate retired after v1.26. <code>network-policies.md:289</code> marks the section
+<code>state="stable"</code> for v1.25, and it is the only <code>feature-state</code> shortcode on the entire page —
+NetworkPolicy itself carries none. And then the note at <code>:307-314</code>:</p>
+<blockquote>
+<p>Your cluster must be using a CNI plugin that supports the <code>endPort</code> field in NetworkPolicy
+specifications. If your network plugin does not support the <code>endPort</code> field and you specify a
+NetworkPolicy with that, the policy will be applied only for the single <code>port</code> field.</p>
+</blockquote>
+<p>A stable field, its gate removed, which a conforming-enough plugin may silently ignore — not by
+rejecting the policy but by narrowing it, so a rule you wrote for 32000–32768 protects one port and
+reports nothing. Put that beside the two manifests below and the shape is the same at both scales.
+<em>Stable</em> in Kubernetes names what the API server serves. It has never named what your cluster does.</p>
+<p><strong>No gate</strong> — NetworkPolicy has none. There is no <code>feature-gates/NetworkPolicy.md</code>; the six files
+under <code>feature-gates/</code> whose names match <em>network</em> are <code>DefaultHostNetworkHostPortsInPodTemplates</code>,
+<code>NetworkPolicyEndPort</code>, <code>NetworkPolicyStatus</code>, <code>PodHasNetworkCondition</code>,
+<code>UserNamespacesHostNetworkSupport</code> and <code>WindowsHostNetwork</code>, and the two that name NetworkPolicy
+gate <em>fields</em> of it, not the API. Both of those are transcribed above, because both are
+load-bearing here: one is the abandoned answer to this exercise’s central question, the other is
+what <em>stable</em> turns out to mean.</p>
+<p><strong>The instrument for dating this post’s subject is the API reference’s two beta-level clauses</strong>
+(<code>network-policy-v1.md:69</code> and <code>:81</code>), and they are the wrong instrument pointed at the right
+release: they date the v1.8 fields, not the v1.7 graduation the post announces. Nothing in the
+pinned tree dates NetworkPolicy’s graduation at all. The nearest thing is
+<code>declare-network-policy.md:6</code>, whose frontmatter reads <code>min-kubernetes-server-version: v1.8</code> — the
+hands-on page for the feature requires a release later than the one the post says made it stable,
+and gives no reason.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control-plane node at
+<code>10.10.10.130</code> and one worker at <code>10.10.10.131</code>. One node would carry every command below, and two
+are wanted for two reasons. The first is that pod-to-pod traffic across nodes is what the overlay
+actually forwards, so the probe that succeeds is succeeding over the thing the post claims does the
+enforcing. The second is <code>network-policy-v1.md:73</code>, which allows traffic to a pod <em>“if the traffic
+source is the pod’s local node”</em> regardless of policy — an exemption restated as a limitation at
+<code>network-policies.md:467-468</code> (<em>“nor do they have the ability to block access from their resident
+node”</em>). Probing from the wrong place would be exempt even on a cluster that enforces, so which
+node the target sits on is part of probing at all.</p>
+<p>Provision with the five steps at <a href="/k8s-academy/strands/lab-topologies/#provision"><code>#provision</code></a>, then the
+node baseline at <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps"><code>#node-baseline-steps</code></a> on
+both nodes, then <code>ssh zain@10.10.10.130</code>. Take the current minor; nothing below depends on the
+version. The CNI is Flannel, this curriculum’s default, and here it is also the subject — the
+deviation <a href="/k8s-academy/blogwalk/2017/05-kubeadm-v18-released/">the previous exercise but one</a> makes for its own purposes does
+not carry forward.</p>
+<p>Everything runs in <code>default</code>. The post names no namespace and the pin’s walkthrough uses <code>default</code>
+throughout.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Stand up the target the pinned walkthrough uses, and find out where it landed:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=nginx</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> expose</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --port=80</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span></code></pre>
+<p>These are <code>declare-network-policy.md:29-48</code> verbatim. Write down the <code>NODE</code> column. Call the
+other node the far node.</p>
+</li>
+<li>
+<p>Put a probe pod on the far node and confirm the default the post describes at line 17:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  --overrides=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'{"spec":{"nodeName":"&#x3C;the far node>"}}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 3600</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -ti</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wget</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --spider</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span></span></code></pre>
+<p>Expect <code>remote file exists</code>, matching the output printed at <code>declare-network-policy.md:79-82</code>.
+The connection crossed a node boundary over Flannel’s overlay, and the probe pod carries no
+label any policy will look for. Keep this pod; every probe below reuses it.</p>
+</li>
+<li>
+<p>Apply the post’s first manifest exactly as printed. The post’s fence puts a blank line between
+every line of YAML; leave them in, a blank line inside a mapping is legal:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">NetworkPolicy</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">access-nginx</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  podSelector</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    matchLabels</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      app</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">nginx</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  ingress</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">from</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">    - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">podSelector</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        matchLabels</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">          app</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">foo</span></span></code></pre>
+<p>Expect <code>networkpolicy.networking.k8s.io/access-nginx created</code>.</p>
+</li>
+<li>
+<p>Probe again, changing nothing else:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -ti</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wget</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --spider</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span></span></code></pre>
+<p>This is the step at which the pinned walkthrough prints <code>wget: download timed out</code>
+(<code>declare-network-policy.md:122-125</code>). Its policy and yours differ only in which label the peer
+selector names, and <code>probe</code> carries neither. Record what you actually get, and record that the
+Kubernetes documentation’s own hands-on task, run verbatim against a cluster built from the
+Kubernetes documentation’s own kubeadm instructions, produces the opposite of its printed output.</p>
+</li>
+<li>
+<p>Read what the server stored, and how it read it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> networkpolicy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> access-nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> networkpolicy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> access-nginx</span></span></code></pre>
+<p><code>network-policies.md:190</code> recommends the second of these: <em>“When in doubt, use <code>kubectl describe</code>
+to see how Kubernetes has interpreted the policy.”</em> Two things in the output you did not write:
+<code>policyTypes</code> came back as a one-element list, and there is no <code>status:</code> block. Note also that
+<code>describe</code> reports the rule, in full, with no reference to whether anything acts on it.</p>
+</li>
+<li>
+<p>Ask the cluster the question step 4 raises, and find there is nowhere to ask it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> networkpolicy</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /apis/networking.k8s.io/v1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -m</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json.tool</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A2</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> networkpolicies</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> events</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --field-selector</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> involvedObject.kind=NetworkPolicy</span></span></code></pre>
+<p>From the first, list the top-level fields and compare against the four at
+<code>network-policy-v1.md:29-54</code>. From the second, say whether a <code>networkpolicies/status</code> resource
+appears beside <code>networkpolicies</code>. From the third, expect no rows. Then, in the pinned checkout:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "NetworkPolicyStatus"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/pinned/website/content/en</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span></code></pre>
+<p>One hit. Open it and read its <code>stages:</code> list and its <code>_build:</code> block against the ladder above.</p>
+</li>
+<li>
+<p>Apply the post’s second manifest exactly as printed, ending where the post’s fence ends:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">NetworkPolicy</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">default-deny</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  podSelector</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span></code></pre>
+<p>Expect it to be created, then read it back:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> networkpolicy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> default-deny</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span></span></code></pre>
+<p>The bare <code>podSelector:</code> came back as <code>podSelector: {}</code> — the null was defaulted, per
+<code>network-policy-v1.md:77</code> — and <code>policyTypes</code> came back with one element. Write down which one.</p>
+</li>
+<li>
+<p>Put the post’s sentence beside the two manifests the pinned documentation keeps for the two
+things that sentence could mean. <code>network-policy-default-deny-ingress.yaml</code>, used at
+<code>network-policies.md:214-222</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">NetworkPolicy</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">default-deny-ingress</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  podSelector</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: {}</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  policyTypes</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  - </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Ingress</span></span></code></pre>
+<p>and <code>network-policy-default-deny-all.yaml</code>, used at <code>:260-268</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">networking.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">NetworkPolicy</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">default-deny-all</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  podSelector</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: {}</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  policyTypes</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  - </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Ingress</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  - </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Egress</span></span></code></pre>
+<p>The object you created in step 7 is the first of these, field for field. The sentence above it in
+the post describes the second. <code>:222</code> says of the first, in one clause, what the post’s sentence
+omits: <em>“This policy does not affect isolation for egress from any pod.”</em> Find the line in the
+post that announces the release which opened that gap, and note how far it is from line 80.</p>
+</li>
+<li>
+<p>Confirm that the gap between the objects and the behaviour is the documented design and not a
+fault in your cluster:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> daemonset</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> networkpolicy</span></span></code></pre>
+<p>The first names what is providing your pod network. The second lists two policies. Read
+<code>network-policies.md:45-49</code> and <code>:92-95</code> against the two of them, then follow the post’s three
+provider links into the pinned checkout:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/pinned/website/content/en/docs/tasks/configure-pod-container/</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> policy</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/pinned/website/content/en/docs/tasks/administer-cluster/network-policy-provider/</span></span></code></pre>
+<p>Expect nothing from the first command and four filenames from the second. Say which two of the
+post’s three named providers are missing from that list, then find each of them in
+<code>addons.md</code> and say what is left of them there.</p>
+</li>
+<li>
+<p>Delete both policies and probe a fourth time:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> networkpolicy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> access-nginx</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> default-deny</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -ti</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wget</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --spider</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span></span></code></pre>
+<p>Write the four outputs — step 2, step 4, step 7’s cluster with a default-deny in it, and this
+one — in a column. The cluster passed through four configurations: no policy, an allow-list
+policy naming a label nothing carries, a namespace-wide default-deny, and no policy again. Put
+a fifth column beside them for what <code>kubectl</code> reported at each transition.</p>
+</li>
+</ol>
+<p><strong>Expect</strong> — every command in every step exits zero and every manifest is accepted. The probe
+returns <code>remote file exists</code> at steps 2, 4 and 10, and would at step 7 too; four cluster
+configurations, one output, and four success messages from <code>kubectl</code> reporting the four changes that
+made no difference. <code>kubectl get networkpolicy</code> lists two objects that exist, are valid, are stored,
+are readable, and are inert. <code>kubectl describe</code> prints their rules in detail and says nothing about
+whether the rules apply. <code>kubectl explain networkpolicy</code> shows four fields and no <code>status</code>; the
+discovery document lists <code>networkpolicies</code> and no <code>networkpolicies/status</code>; the event stream for the
+kind is empty. The stored form of the post’s second manifest differs from what the post’s sentence
+claims by exactly one absent element of <code>policyTypes</code>, which the server supplied on your behalf. The
+pinned checkout returns no provider page at the three paths the post links, four pages at the path
+they moved to, and one hit for <code>NetworkPolicyStatus</code> in a file the site does not render.</p>
+<p>Nothing in this exercise shows a packet being dropped, and nothing in the pinned documentation shows
+you how to make one drop on this cluster in more than fifteen words.</p>
+<p><strong>Read on</strong> — five questions, four answerable from the pin.</p>
+<p><code>network-policy-v1.md:73</code> allows ingress <em>“if the traffic source is the pod’s local node”</em>, and
+<code>network-policies.md:467-468</code> restates it from the other side. Of the probes you ran, which would
+that exemption have covered on a cluster that enforces, and which would not? Then read
+<code>:402-442</code> on <code>hostNetwork</code> pods — where behaviour is <em>“undefined, but it should be limited to 2
+possibilities”</em> and the pin names which of the two is <em>“the most common implementation”</em> — and say
+what <code>--overrides</code> you would have had to write in step 2 to make the probe exempt by accident.</p>
+<p>The <a href="#stable">note above</a> has <code>endPort</code> stable since v1.25 with its gate retired, and a plugin that
+ignores it narrowing the policy rather than rejecting it. Which of the two components does <em>stable</em>
+describe there? Find one other field in the pinned tree whose reference text carries a caveat of the
+same shape, and say whether the caveat is on the field or on the plugin.</p>
+<p><code>network-policies.md:444-468</code> lists eleven things the API cannot do. The post’s line 19 offers
+Security Groups as the analogy for what NetworkPolicy is. Walk the eleven entries against that
+analogy and say how many of them the analogy promises — start with <code>:464</code>, <code>:465</code> and <code>:463</code>, which
+are logging, explicit deny, and asking whether it works at all.</p>
+<p><code>network-policies.md:361-400</code> says a pod may start unprotected, that allow rules may arrive after
+isolation rules so that <em>“in the worst case, a newly created pod may have no network connectivity at
+all when it is first started”</em>, and that there is no way to ask the API when handling completed.
+Read it against the <code>NetworkPolicyStatus</code> ladder and say precisely which of those three sentences a
+<code>status</code> subresource would have addressed and which it would not have touched.</p>
+<p>The fifth is not answerable from the pin, and the pin’s own answer to it is
+<code>calico-network-policy.md:43-46</code>. If you take that off-site quickstart and get a policy-capable
+plugin onto a cluster of your own, the question to carry with you is not whether step 4 changes —
+it does — but which of the four outputs in step 10 changes, and whether the post’s line 80 becomes
+true or only half true.</p>
+<p><strong>Teardown</strong> — <a href="/k8s-academy/strands/lab-topologies/#teardown"><code>#teardown</code></a>. Step 10 already removed both
+policies, and there was never anything to restore: nothing in this exercise altered how a single
+packet was handled. What is left is an nginx Deployment, a Service, and the <code>probe</code> pod, which will
+keep sleeping for an hour. <code>kubectl delete deployment nginx</code>, <code>kubectl delete service nginx</code> and
+<code>kubectl delete pod probe</code> return the cluster to where step 1 found it, and the cluster is
+reusable as it stands.</p>
+<p><a id="loose-row"></a>
+<strong>One note on the census.</strong> 2017’s row for this post reads <em>“the <code>net.beta.kubernetes.io/network-policy</code>
+namespace annotation that used to switch isolation on is gone”</em> and offers that as the divergence to
+walk. The annotation is the subject of
+<a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/">the 2016 exercise</a>, which carries it in full and
+finds that it still applies cleanly and has never done anything. This post does not mention the
+annotation, because by v1.7 there was nothing left to mention. Census rows are immutable, so the row
+stands as written and this file walks the post rather than the row.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

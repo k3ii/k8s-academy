@@ -1,0 +1,518 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The rule at the centre of this post names an API group that now serves nothing and the API server accepts it without a warning, two of the post&#39;s other manifests never worked and kubectl rather than the API server is what catches them, and the one property the post praises — that RBAC rules are purely additive — is why one flag on your own control plane makes every Role here decoration · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2017/" style="color:inherit">2017</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2017/01-dynamic-provisioning-and-storage-classes-kubernetes/" class>The four cases in this post are now five, the fifth is described by two reference pages that contradict each other about whether it can happen, and the whole table of cloud defaults died on one schedule</a></li><li><a href="/k8s-academy/blogwalk/2017/02-advanced-scheduling-in-kubernetes/" class>Two of this post&#39;s four affinity examples cannot be applied, the word &quot;slightly&quot; hides the whole difference between a filter and a score, and the page that replaced it still tells you to switch off a field through a gate that is locked on</a></li><li><a href="/k8s-academy/blogwalk/2017/03-configuring-private-dns-zones-upstream-nameservers-kubernetes/" class>Every JSON value in this post carries typographic quotation marks, so none of the four configurations could ever have been parsed, the last code fence is never closed so the post ends inside it, and the only name that survived the rewrite is the one that stopped describing what answers</a></li><li><a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/" class>The two sentences this post is most emphatic about are still printed almost word for word on the task pages that replaced it, both were made false by the concept pages next door, and the symmetry it claims between the two controllers is now an asymmetry documented in two places that never mention each other</a></li><li><a href="/k8s-academy/blogwalk/2017/05-kubeadm-v18-released/" class>Every forecast in this post has been answered and none of them in its own terms: the feature it wanted to make the default is gone so completely that its name now belongs to the mechanism it was built to replace, the command it promised for v1.9 arrived four times under four other verbs, and the one-command upgrade is one command inside sixteen spread across two pages</a></li><li><a href="/k8s-academy/blogwalk/2017/06-using-rbac-generally-available-18/" class="on">The rule at the centre of this post names an API group that now serves nothing and the API server accepts it without a warning, two of the post&#39;s other manifests never worked and kubectl rather than the API server is what catches them, and the one property the post praises</a></li><li><a href="/k8s-academy/blogwalk/2017/07-enforcing-network-policies-in-kubernetes/" class>The first of this post&#39;s two manifests is still exactly right, the second stopped being right in the release the post was written to announce, and on the cluster this curriculum builds neither of them does anything at all</a></li><li><a href="/k8s-academy/blogwalk/2017/08-containerd-container-runtime-options-kubernetes/" class>The project this post announces survives in the pinned documentation as a tab id, a PNG filename and an AppArmor profile; the runtime it was written to displace has six migration pages, a glossary entry and a note saying it does not implement CRI at all; and of this curriculum&#39;s two hand-edits to config.toml one is gone because two defaults agreed, and the other is the answer the kubelet now asks for instead of reading its own setting</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2017/06-using-rbac-generally-available-18.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The rule at the centre of this post names an API group that now serves nothing and the API server accepts it without a warning, two of the post&#39;s other manifests never worked and kubectl rather than the API server is what catches them, and the one property the post praises — that RBAC rules are purely additive — is why one flag on your own control plane makes every Role here decoration</h1></div><div class="prose"><p><a id="using-rbac-generally-available-18"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2017/10/using-rbac-generally-available-18/">Using RBAC, Generally Available in Kubernetes v1.8</a>,
+2017-10-28, Kubernetes v1.8. Written by Eric Chiang (CoreOS), co-lead of SIG Auth, three days after
+<a href="/k8s-academy/blogwalk/2017/05-kubeadm-v18-released/">the kubeadm release post</a>. An editor’s note at the top places it in a
+<em>Five Days of Kubernetes 1.8</em> series.</p>
+<p><strong>As written</strong> — the post is a tutorial in three movements, and each movement ends in a manifest or
+a terminal transcript you are meant to copy.</p>
+<p>It opens on the default ClusterRoles. <em>“All Kubernetes clusters install a default set of
+ClusterRoles, representing common buckets users can be placed in”</em> — <code>admin</code>, <code>cluster-admin</code>,
+<code>edit</code>, <code>view</code> — and it prints <code>kubectl get clusterroles</code> with those four and a <code># ...</code> where the
+rest would be. Before any of that it states the premise the whole post rests on:</p>
+<blockquote>
+<p>Users start with no permissions and must explicitly be granted access by an administrator.</p>
+</blockquote>
+<p>Then the bindings, demonstrated rather than described:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl create clusterrolebinding jane --clusterrole=edit --user=jane</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>$ kubectl get namespaces --as=jane</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>NAME          STATUS    AGE</span></span>
+<span class="line"><span>default       Active    43m</span></span>
+<span class="line"><span>kube-public   Active    43m</span></span>
+<span class="line"><span>kube-system   Active    43m</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>$ kubectl auth can-i create deployments --namespace=dev --as=jane</span></span>
+<span class="line"><span>yes</span></span></code></pre>
+<p>And the namespaced case, with the denial spelled out in full:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl get deployments --as=dave --as-group=infra --namespace prod</span></span>
+<span class="line"><span>Error from server (Forbidden): deployments.extensions is forbidden: User "dave" cannot list deployments.extensions in the namespace "prod".</span></span></code></pre>
+<p>The second movement is custom roles. <em>“Each ClusterRole holds a list of permissions specifying
+‘rules.’ Rules are purely additive and allow specific HTTP verb to be performed on a set of
+resource.”</em> A <code>deployer</code> ClusterRole follows, at <code>rbac.authorization.k8s.io/v1</code>, granting seven verbs
+on <code>apps</code> <code>deployments</code>, seven on core <code>configmaps</code> and <code>secrets</code>, and three on core <code>pods</code>.</p>
+<p>Then the sentence the exercise turns on. <em>“Verbs correspond to the HTTP verb of the request, while
+the resource and API groups refer to the resource being referenced. Consider the following Ingress
+resource:”</em></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>apiVersion: extensions/v1beta1</span></span>
+<span class="line"><span>kind: Ingress</span></span>
+<span class="line"><span>metadata:</span></span>
+<span class="line"><span>  name: test-ingress</span></span>
+<span class="line"><span>spec:</span></span>
+<span class="line"><span>  backend:</span></span>
+<span class="line"><span>    serviceName: testsvc</span></span>
+<span class="line"><span>    servicePort: 80</span></span></code></pre>
+<p><em>“To POST the resource, the user would need the following permissions:”</em></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>rules:</span></span>
+<span class="line"><span>- apiGroups: ["extensions"] # "apiVersion" without version</span></span>
+<span class="line"><span>  resources: ["ingresses"]  # Plural of "kind"</span></span>
+<span class="line"><span>  verbs: ["create"]         # "POST" maps to "create"</span></span></code></pre>
+<p>Three inline comments, one per line, teaching the reader how to derive a rule from a manifest. This
+is the post’s method, stated as a rule of thumb and shown once.</p>
+<p>The third movement is roles for applications. <em>“When deploying containers that require access to the
+Kubernetes API, it’s good practice to ship an RBAC Role with your application manifests.”</em> A Role for
+a Prometheus instance in the <code>dev</code> namespace:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kind: Role</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>metadata:</span></span>
+<span class="line"><span>  name: prometheus-role</span></span>
+<span class="line"><span>  namespace: dev</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>rules:</span></span>
+<span class="line"><span>- apiGroups: [""] # "" refers to the core API group</span></span>
+<span class="line"><span>  Resources: ["services", "endpoints", "pods"]</span></span>
+<span class="line"><span>  verbs: ["get", "list", "watch"]</span></span></code></pre>
+<p>Then service accounts. <em>“To run a pod with a custom service account, create a ServiceAccount
+resource in the same namespace and specify the <code>serviceAccountName</code> field of the manifest.”</em></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>apiVersion: apps/v1beta2 # Abbreviated, not a full manifest</span></span>
+<span class="line"><span>kind: Deployment</span></span>
+<span class="line"><span>metadata:</span></span>
+<span class="line"><span>  name: prometheus-deployment</span></span>
+<span class="line"><span>  namespace: dev</span></span>
+<span class="line"><span>spec:</span></span>
+<span class="line"><span>  replicas: 1</span></span>
+<span class="line"><span>  template:</span></span>
+<span class="line"><span>    spec:</span></span>
+<span class="line"><span>      containers:</span></span>
+<span class="line"><span>      - name: prometheus</span></span>
+<span class="line"><span>        image: prom/prometheus:v1.8.0</span></span>
+<span class="line"><span>        command: ["prometheus", "-config.file=/etc/prom/config.yml"]</span></span>
+<span class="line"><span>    # Run this pod using the "prometheus-sa" service account.</span></span>
+<span class="line"><span>    serviceAccountName: prometheus-sa</span></span>
+<span class="line"><span>---</span></span>
+<span class="line"><span>apiVersion: v1</span></span>
+<span class="line"><span>kind: ServiceAccount</span></span>
+<span class="line"><span>metadata:</span></span>
+<span class="line"><span>  name: prometheus-sa</span></span>
+<span class="line"><span>  namespace: dev</span></span></code></pre>
+<p>Five manifests, two transcripts, and one premise. Take them in that order.</p>
+<p><strong>As it runs now</strong> — the three outcomes the rest of this tree keeps insisting are different are all
+present in this one post, one per manifest, and the post gives you no way to tell them apart.</p>
+<p><em>The manifests that error.</em> The Prometheus Role fails twice. It carries no <code>apiVersion</code> at all, so
+there is no group-version for <code>kubectl</code> to map <code>kind: Role</code> onto and nothing is sent to the cluster;
+and once you add <code>rbac.authorization.k8s.io/v1</code> it fails again on <code>Resources:</code> with a capital R,
+because <code>kubectl --validate</code> defaults to <code>strict</code>
+(<code>docs/reference/kubectl/generated/kubectl_create/kubectl_create_namespace.md:105</code> and every other
+generated <code>kubectl</code> page carry <code>--validate string[="strict"]  Default: "strict"</code>) and
+<code>docs/concepts/overview/working-with-objects/_index.md:142</code> defines strict as <em>“Strict field
+validation, errors on validation failure”</em>. The Deployment errors too, on <code>apps/v1beta2</code>, which
+<code>docs/reference/using-api/deprecation-guide.md:334</code> records as <em>no longer served as of v1.16</em>.</p>
+<p><em>The manifest that succeeds and does nothing.</em> The Ingress rule — the one with the three teaching
+comments — applies cleanly. No error, no warning, no event. At the pin it grants nothing at all,
+because there is nothing left in the <code>extensions</code> group to grant. Every resource that group ever
+served has been withdrawn: Ingress as of v1.22 (<code>deprecation-guide.md:259</code>), and NetworkPolicy,
+DaemonSet, Deployment, ReplicaSet and PodSecurityPolicy all as of v1.16 (<code>:314</code>, <code>:321</code>, <code>:334</code>,
+<code>:363</code>, <code>:372</code>). <code>extensions</code> is a name with an empty body, and a Role naming it is accepted at
+<code>--validate=strict</code> by an API server that will never match it against a request. Ingress now lives
+in <code>networking.k8s.io</code>; the post’s rule and the post’s Ingress manifest were consistent with each
+other in 2017 and are both wrong now, in the same direction, for the same reason — and only one of
+them tells you.</p>
+<p><em>The manifest that is accepted and then quietly does the wrong thing.</em> The Deployment’s
+<code>serviceAccountName</code> is indented one level too shallow. Load it with a YAML parser and the field
+lands at <code>spec.template.serviceAccountName</code>, a sibling of <code>spec.template.spec</code> rather than a key
+inside it: <code>spec.template</code> comes back with the keys <code>['spec', 'serviceAccountName']</code> and
+<code>spec.template.spec</code> comes back with <code>['containers']</code> alone. <code>PodTemplateSpec</code> has no
+<code>serviceAccountName</code>, so at strict validation this is an unknown field and errors; drop to
+<code>--validate=warn</code> — or POST it from anything that is not <code>kubectl</code> — and the field is pruned, the
+Deployment is created, the Pod runs, and it runs as the service account the post wrote three
+manifests to avoid. <code>docs/reference/access-authn-authz/rbac.md:1103</code> states the consequence in one
+sentence: <em>“If an application does not specify a <code>serviceAccountName</code>, it uses the ‘default’ service
+account.”</em> The comment immediately above the misplaced line reads <em>“Run this pod using the
+‘prometheus-sa’ service account.”</em> The <code># Abbreviated, not a full manifest</code> disclaimer on the first
+line covers the missing <code>selector</code> and <code>labels</code>. It does not cover indentation.</p>
+<p><em>The transcripts.</em> Both still run and both print something different from what the post printed.
+<code>kubectl get namespaces --as=jane</code> returns <strong>four</strong> namespaces, not three: <code>kube-node-lease</code> joined
+the initial set and <code>docs/concepts/overview/working-with-objects/namespaces.md:44</code> now opens
+<em>“Kubernetes starts with four initial namespaces”</em>, listing it as the holder of the Lease objects the
+kubelet heartbeats through. And the Forbidden message names a resource that no longer exists —
+<code>deployments.extensions</code> — because in 2017 <code>kubectl</code> resolved <code>deployments</code> through the <code>extensions</code>
+group. Today the same command produces the same denial about <code>deployments.apps</code>. The post’s error
+text is evidence for the era, not a string to match against.</p>
+<p><em>The premise.</em> <em>“Users start with no permissions”</em> is not true of an authenticated user on a fresh
+cluster, and was not true in 2017 either. <code>rbac.md</code>’s discovery-roles table binds
+<strong><code>system:basic-user</code></strong> and <strong><code>system:discovery</code></strong> to the <code>system:authenticated</code> group, and
+<strong><code>system:public-info-viewer</code></strong> to both <code>system:authenticated</code> and <code>system:unauthenticated</code>, all by
+default, all before any administrator does anything. The table dates the third to v1.14 and notes
+that the first two were bound to <code>system:unauthenticated</code> as well prior to v1.14 — so the direction
+of travel since the post has been to grant <em>less</em> by default, and the floor is still not zero.
+<code>rbac.md:581</code> calls this <em>“read-only access to API information that is deemed safe to be publicly
+accessible”</em>, and the way to switch it off is <code>--anonymous-auth=false</code>, which is an authentication
+flag rather than an authorization one.</p>
+<p><strong>The diff, and why</strong> — two of the template’s cases land in this post at once, and the interesting
+thing is that they land on different manifests of the same tutorial. Three manifests were <strong>wrong
+when they were published</strong>: the Role with no <code>apiVersion</code>, the Role with <code>Resources:</code>, and the
+Deployment with <code>serviceAccountName</code> at the wrong depth. None of the three has ever worked, on any
+release. A reader who assumes they did will spend the first ten minutes of this exercise blaming
+their cluster, which is why those corrections come first below and the translation comes after. The
+Ingress example is the other case: it <strong>broke</strong>, in v1.22, and the release that broke it is recorded
+in a page about API removals that does not mention RBAC.</p>
+<p>Take the corrections first, because they are the ones that say something about the tooling rather
+than about 2017.</p>
+<p><code>kubectl</code> catches two of the three. It catches <code>Resources:</code> and it catches the misindented
+<code>serviceAccountName</code>, and in both cases it catches them because they are <strong>unknown fields in a typed
+schema</strong>. It does not catch them because they are wrong; it catches them because they are not in the
+Go struct. The distinction is not academic, because <code>kubectl</code>’s strictness is <code>kubectl</code>’s, not the
+cluster’s. <code>docs/reference/kubernetes-api/rbac/cluster-role-binding-v1.md:128</code> documents the
+<code>fieldValidation</code> request parameter and states the server-side default plainly: <code>Warn</code> <em>“is the
+default in v1.23+”</em>, and <code>Warn</code> <em>“will send a warning via the standard warning response header for
+each unknown field that is dropped from the object … The request will still succeed if there are no
+other errors.”</em> So the API server’s own posture toward the post’s two never-worked manifests is to
+accept them, drop the fields it does not recognise, and mention it in a header. The thing standing
+between this post and a silently pruned Role is a client-side default in one command-line tool.</p>
+<p>Now the third manifest, the one nothing catches, and the reason is the whole point of the exercise.
+A rule’s <code>apiGroups</code>, <code>resources</code> and <code>verbs</code> are lists of <strong>strings</strong>. There is no group-version to
+map, no struct field to be absent from, and no discovery lookup at admission time — an RBAC rule
+naming a group that does not exist is a syntactically perfect object, and the API server stores it
+without complaint. <code>rbac.md:239</code> prints one on purpose, in the <em>Referring to resources</em> section: a
+<code>example.com-superuser</code> ClusterRole over <code>apiGroups: ["example.com"]</code>, captioned
+<code># DO NOT USE THIS ROLE, IT IS JUST AN EXAMPLE</code>. The pin therefore demonstrates, in passing and
+without saying so, that a rule for an API group no cluster serves is a legal object. It never states
+the rule that makes the demonstration safe.</p>
+<p>That asymmetry runs one way through the whole of <code>rbac.md</code> and through
+<code>docs/concepts/security/rbac-good-practices.md</code>. Both warn at length about rules that grant <strong>too
+much</strong>: avoid wildcards, because <em>“providing wildcard access gives rights not just to all object
+types that currently exist in the cluster, but also to all object types which are created in the
+future”</em> (<code>rbac-good-practices.md:34</code>); avoid <code>cluster-admin</code>; avoid <code>system:masters</code>, whose
+membership <em>“cannot be revoked by removing RoleBindings or ClusterRoleBindings”</em> (<code>:41-43</code>). And
+<em>Periodic review</em> tells you to review <em>“for redundant entries and possible privilege escalations”</em>
+(<code>:79</code>). Nothing anywhere tells you to review for rules that grant <strong>nothing</strong>, and nothing in the
+API will ever tell you either. A Role whose rules are all misspelled and a Role whose rules are all
+correct are the same object to every instrument the cluster offers. The post’s method — read the
+<code>apiVersion</code>, strip the version, pluralise the <code>kind</code> — is a good method, and it produces an
+undetectably dead rule the moment a resource changes groups.</p>
+<p>Which brings the second half, and the census row’s trap. The post says <em>“Rules are purely
+additive”</em>; <code>rbac.md:58</code> still says it, in almost the same words: <em>“Permissions are purely additive
+(there are no ‘deny’ rules).”</em> The post presents this as simplicity. The pin presents the same fact
+as a warning, in the box beside <code>AlwaysAllow</code> at <code>docs/reference/access-authn-authz/authorization.md:151</code>:</p>
+<blockquote>
+<p>Activating the <code>AlwaysAllow</code> means that if all other authorizers return “no opinion”, the request
+is allowed. For example, <code>--authorization-mode=AlwaysAllow,RBAC</code> has the same effect as
+<code>--authorization-mode=AlwaysAllow</code> because Kubernetes RBAC does not provide negative (deny) access
+rules.</p>
+</blockquote>
+<p>One property, two readings, nine years apart. Because RBAC can only ever say <em>allow</em> or <em>no
+opinion</em>, it cannot overrule anything, and an authorizer chain is only as restrictive as its most
+permissive member. Every Role in this post — the correct ones included — becomes decoration the
+moment <code>AlwaysAllow</code> appears anywhere in the chain. And the flag still defaults to it:
+<code>docs/reference/command-line-tools-reference/kube-apiserver.md:363</code> reads <em>“Ordered list of
+plug-ins to do authorization on secure port. Defaults to AlwaysAllow if —authorization-config is not
+used.”</em> Note where that default lives. The flag’s header cell carries no <code>Default:</code> annotation the
+way <code>--anonymous-auth   Default: true</code> does; the default is stated only inside the description, and
+only conditionally.</p>
+<p>The pressure that moved it is the second flag in that sentence. <code>--authorization-config</code> replaced the
+comma-separated list with a file, and the two are mutually exclusive:
+<code>authorization.md:358-360</code> says <em>“You cannot combine the <code>--authorization-mode</code> command line argument
+with the <code>--authorization-config</code> command line argument”</em>, and <code>:179</code> says what happens if you
+try — <em>“the API server reports an error message during startup, then exits immediately.”</em> That
+sentence at <code>:358</code> also contains the page’s one broken self-reference: it links
+<code>#using-configuration-file-for-authorization-mode</code>, while the heading it means declares
+<code>{#using-configuration-file-for-authorization}</code> and is linked correctly from <code>:173</code>. The same page
+links its own section twice, once right and once wrong, and the wrong one is in the paragraph a
+reader reaches after their control plane has exited at startup.</p>
+<p>Two other things the post could not have said, both consequences of releases after it. Its claim at
+<em>“as new resources are added to Kubernetes, the default ClusterRoles are updated to automatically
+grant the correct permissions to RoleBinding subjects within their namespace”</em> is now served by two
+distinct mechanisms rather than one: <strong>auto-reconciliation</strong>, which <code>rbac.md:567</code> describes as the
+API server updating default cluster roles <em>“at each start-up … with any missing permissions”</em>, and
+<strong>ClusterRole aggregation</strong> (<code>rbac.md:256</code>), a control-plane controller that watches for an
+<code>aggregationRule</code> label selector and fills in <code>rules</code> from the ClusterRoles it matches. The first
+covers what Kubernetes ships; the second is what makes the post’s sentence true for a <em>custom</em>
+resource, and it is how <code>admin</code>, <code>edit</code> and <code>view</code> acquire rules today —
+<code>rbac.md:633</code> says those three <em>“use ClusterRole aggregation to allow admins to include rules for
+custom resources”</em>. Aggregation also inverts the post’s mental model of a Role as a thing you write:
+<code>rbac.md:266</code> cautions that <em>“the control plane overwrites any values that you manually specify in
+the <code>rules</code> field of an aggregate ClusterRole”</em>.</p>
+<p>And the four default roles are still four, still named what the post names them, with one of the
+post’s one-line descriptions now carrying a caveat the post had no reason to print. The post says
+<em>“‘view’ lets a user observe non-sensitive resources”</em>; the pin’s table spells out which resource it
+means and why — <code>view</code> <em>“does not allow viewing Secrets, since reading the contents of Secrets
+enables access to ServiceAccount credentials in the namespace, which would allow API access as any
+ServiceAccount in the namespace (a form of privilege escalation)”</em>. The post says <em>“the ‘edit’ role
+lets users perform basic actions like deploying pods”</em>; the pin’s row for <code>edit</code> says that role
+<em>“allows accessing Secrets and running Pods as any ServiceAccount in the namespace, so it can be used
+to gain the API access levels of any ServiceAccount in the namespace”</em>. Both rows also carve out
+write access to EndpointSlices <em>“in clusters created using Kubernetes v1.22+”</em>. The buckets did not
+change; what changed is that the documentation now says out loud what being in one of them buys you.</p>
+<p><strong>No gate</strong> — RBAC has none, and this is a <code>"now Generally Available"</code> post, so the absence is worth
+naming rather than skipping. There is no <code>feature-gates/RBAC.md</code>; a built-in authorizer selected by a
+flag was never gated, and the five files under <code>feature-gates/</code> whose names match <em>rbac</em> or
+<em>author</em> — <code>AuthorizeNodeWithSelectors</code>, <code>AuthorizePodWebsocketUpgradeCreatePermission</code>,
+<code>AuthorizeWithSelectors</code>, <code>DRAResourceClaimGranularStatusAuthorization</code>,
+<code>StructuredAuthorizationConfiguration</code> — are all later and none is RBAC itself.</p>
+<p><strong>The instrument, then, is <code>deprecation-guide.md</code></strong>, and what it can tell you is thin. Its entry
+<em>RBAC resources</em> (<code>:279-286</code>) records that <code>rbac.authorization.k8s.io/v1beta1</code> is <em>no longer served as
+of v1.22</em> and, in the migration bullet beneath, that <code>rbac.authorization.k8s.io/v1</code> has been
+<em>“available since v1.8”</em>. That clause is the only place in the pinned documentation tree that dates
+this post’s subject, and it is a parenthesis inside a removal notice for the version RBAC’s GA
+replaced. A graduation that got a five-day blog series leaves, nine years on, one date in a footnote
+about something else. It is also the only version claim in the post that is still exactly right: the
+<code>deployer</code> ClusterRole is written at <code>rbac.authorization.k8s.io/v1</code>, and of the post’s five manifests
+it is the one whose <code>apiVersion</code> needs no translation at all. Search the tree for
+<code>rbac.authorization.k8s.io/v1alpha1</code> and you get two hits, both in
+<code>docs/concepts/overview/kubernetes-api.md</code> (<code>:141</code>, <code>:295</code>), both as illustrations of what a discovery
+URL looks like rather than as a served version.</p>
+<p>Two gates <em>are</em> load-bearing below, and each gets its ladder. Neither is RBAC’s.</p>
+<p><code>StructuredAuthorizationConfiguration</code> is why the <code>AlwaysAllow</code> default is stated conditionally:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.29 – v1.29</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.30 – v1.31</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.32 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>ComponentFlagz</code> is the instrument step 7 uses to read the running authorizer chain without opening a
+file:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.32 – v1.35</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.36 –</td>
+</tr>
+</tbody>
+</table>
+<p>Neither file declares <code>removed</code> or <code>former_titles</code>. The second ladder matters to this exercise in one
+specific way: beta and on by default from v1.36 means the endpoint is there on a cluster you install
+today without enabling anything, and <code>docs/tasks/administer-cluster/configure-feature-gates.md:222-234</code>
+tells you it exists — <em>“you can inspect the command-line flags that were used to start the
+component by visiting the <code>/flagz</code> endpoint”</em> — without ever printing a command for doing so.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control-plane node at <code>10.10.10.130</code>
+and one worker at <code>10.10.10.131</code>. RBAC is entirely an API-server concern and one node would carry
+every authorization check below, but the post’s third movement ends in a Deployment, and the only way
+to see what the misindented <code>serviceAccountName</code> cost is to read the service account off a Pod that
+is actually running. The worker is there so that Pod schedules without the control-plane taint
+entering the exercise.</p>
+<p>Provision with the five steps at <a href="/k8s-academy/strands/lab-topologies/#provision"><code>#provision</code></a>, then the
+node baseline at <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps"><code>#node-baseline-steps</code></a> on both
+nodes, then <code>ssh zain@10.10.10.130</code>. Take the current minor here — the deviation
+<a href="/k8s-academy/blogwalk/2017/05-kubeadm-v18-released/">the previous exercise</a> makes for its own subject does not carry forward,
+and nothing below depends on the version except the two ladders above.</p>
+<p>Create the namespace the post assumes before step 1: <code>kubectl create namespace dev</code>. Every manifest in
+the post’s third movement names <code>namespace: dev</code> and the post never creates it.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Save the post’s Prometheus Role exactly as printed and run
+<code>kubectl apply -f prometheus-role.yaml</code>. Record the error verbatim. Then add
+<code>apiVersion: rbac.authorization.k8s.io/v1</code> as the first line — change nothing else — and apply
+again. Record the second error verbatim. Two defects, two messages, and they come from different
+places: name which of the two errors could have been produced without a cluster to talk to, and
+how you can tell from the text alone.</p>
+</li>
+<li>
+<p>Fix <code>Resources:</code> to <code>resources:</code> and apply. It is accepted. Now go back to the version from the end
+of step 1 — <code>apiVersion</code> present, capital <code>R</code> still there — and apply it with
+<code>kubectl apply --validate=warn -f prometheus-role.yaml</code>. Read what comes back, then run
+<code>kubectl get role prometheus-role -n dev -o yaml</code> and count the entries under <code>rules</code>. Compare
+against the three resources the post’s Role names.</p>
+</li>
+<li>
+<p>Write out the post’s Ingress rule as a real Role in <code>dev</code> — <code>apiGroups: ["extensions"]</code>,
+<code>resources: ["ingresses"]</code>, <code>verbs: ["create"]</code>, named <code>ingress-creator</code> — and apply it with the
+default validation. Then create a ServiceAccount <code>ingress-maker</code> in <code>dev</code> and a RoleBinding tying
+it to that Role. Everything applies. Nothing warns. Note that before moving on.</p>
+</li>
+<li>
+<p>Ask the cluster whether the binding did anything:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> auth</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> can-i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingresses</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dev</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --as=system:serviceaccount:dev:ingress-maker</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --api-group=extensions</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ingresses</span></span></code></pre>
+<p>The three outputs together are the exercise. Say which one of them the API server would have used
+to reject the Role in step 3, if it checked rules against served resources at all.</p>
+</li>
+<li>
+<p>Now do the same thing correctly — a second Role over <code>apiGroups: ["networking.k8s.io"]</code>, same
+resource, same verb, bound to the same ServiceAccount — and re-run the first <code>can-i</code> from step 4.
+Then run <code>kubectl auth can-i --list -n dev --as=system:serviceaccount:dev:ingress-maker</code> and find
+both Roles’ contributions in the output. The dead rule appears in that listing too. What does that
+tell you about using <code>--list</code> to audit a namespace?</p>
+</li>
+<li>
+<p>Test the post’s premise. Before creating any binding for <code>jane</code>, run
+<code>kubectl auth can-i --list --as=jane</code> and count the lines. Then follow the post:
+<code>kubectl create clusterrolebinding jane --clusterrole=edit --user=jane</code>, then
+<code>kubectl get namespaces --as=jane</code>, then
+<code>kubectl auth can-i create deployments --namespace=dev --as=jane</code>. Compare the namespace list
+against the post’s three rows. Then reproduce the post’s denial —
+<code>kubectl create namespace prod</code>, <code>kubectl create rolebinding infra --clusterrole=edit --group=infra --namespace=dev</code>,
+and <code>kubectl get deployments --as=dave --as-group=infra --namespace prod</code> — and compare the
+resource name inside the <code>Forbidden</code> message against the one the post printed.</p>
+</li>
+<li>
+<p>Save the post’s Deployment and ServiceAccount pair. Apply it: <code>apps/v1beta2</code> fails. Change the
+<code>apiVersion</code> to <code>apps/v1</code>, add the <code>metadata.labels</code> and <code>spec.selector</code> the post’s own
+<code># Abbreviated, not a full manifest</code> note excuses, and leave the indentation of
+<code>serviceAccountName</code> untouched. Apply. Record the error and the exact field path it names. Then
+apply the same file with <code>--validate=warn</code>, wait for the Pod, and run</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dev</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> app=prometheus</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].spec.serviceAccountName}'</span></span></code></pre>
+<p>Then fix the indentation, re-apply at default validation, and run the same <code>jsonpath</code> against the
+new Pod. Three outcomes from one file: name them in the vocabulary this section header uses.</p>
+</li>
+<li>
+<p>Read the authorizer chain your own cluster is running, two ways, and notice that only one of them
+is documented:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /flagz</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> authorization</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> authorization</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/kubernetes/manifests/kube-apiserver.yaml</span></span></code></pre>
+<p>One of the two flags in <code>authorization.md</code>’s mutually-exclusive pair is in that manifest and the
+other is not. Say which, and then search <code>docs/reference/setup-tools/kubeadm/</code> for the string
+<code>authorization-mode</code>: the page that claims to list the API server flags kubeadm <em>“set[s]
+unconditionally”</em> does not mention it. Where in the pinned tree does <code>Node,RBAC</code> appear as
+kubeadm’s value at all?</p>
+</li>
+<li>
+<p>Make the census row’s trap real, using the mechanism from
+<a href="/k8s-academy/blogwalk/2017/05-kubeadm-v18-released/">the previous exercise</a>: edit
+<code>/etc/kubernetes/manifests/kube-apiserver.yaml</code> and change the authorization mode to
+<code>AlwaysAllow,Node,RBAC</code>. Do not restart anything — the kubelet is watching that directory. Wait
+for the API server to come back (<code>crictl ps</code> on the node while <code>kubectl</code> is down), then confirm the
+change through <code>kubectl get --raw /flagz</code> and re-run every <code>can-i</code> from steps 4, 5 and 6,
+including the <code>--as=jane</code> one <em>before</em> you delete her binding. Then delete
+<code>clusterrolebinding jane</code> and ask again.</p>
+</li>
+<li>
+<p>Put the flag back, wait for the API server again, and confirm the denials return. That restart
+also exercises auto-reconciliation, so use it: before restoring the flag, run
+<code>kubectl patch clusterrole view --type=json -p '[{"op":"remove","path":"/rules/0"}]'</code> and count
+the rules; after the API server is back, count them again. <code>rbac.md:567</code> says when this happens
+and <code>rbac.md:572</code> says how to stop it — which annotation, on which object?</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1’s first error is produced without any request reaching the cluster: with no <code>apiVersion</code>
+there is no group-version to map <code>kind: Role</code> onto, and the mapping happens client-side. The second
+error does reach the cluster, and names the unknown field. Record both strings rather than matching
+them against ones written here; the point of the step is that the two messages have different
+origins, and that is legible from the text.</p>
+<p>Step 2: at <code>--validate=warn</code> the Role is created with <strong>zero</strong> rules. <code>Resources:</code> is pruned as an
+unknown field, and what is left of the rule is <code>apiGroups</code> and <code>verbs</code> with nothing to apply them to.
+A Role that grants nothing, created successfully, with a warning in a header you had to ask for.</p>
+<p>Step 3: three objects created, exit 0, no warnings.</p>
+<p>Step 4: <code>can-i create ingresses</code> answers <strong>no</strong>. <code>kubectl api-resources --api-group=extensions</code>
+returns an empty list — the group is served by nothing. <code>kubectl api-resources -o name | grep ingresses</code> returns <code>ingresses.networking.k8s.io</code>. The Role from step 3 is a valid, stored,
+permanently inert object, and the third command is the only one of the three that would have caught
+it. Nothing in the admission path runs it.</p>
+<p>Step 5: <code>can-i create ingresses</code> now answers <strong>yes</strong>. <code>can-i --list</code> shows both Roles’ rules,
+including <code>ingresses</code> under <code>extensions</code>, because <code>--list</code> reports what the RBAC objects say and not
+what the API server can serve. It is a rule inventory, not an audit.</p>
+<p>Step 6: <code>can-i --list --as=jane</code> before any binding is <strong>not empty</strong> — <code>jane</code> authenticates into
+<code>system:authenticated</code>, which the discovery bindings already cover, so she arrives with read access
+to <code>/api</code>, <code>/apis</code>, <code>/version</code>, <code>/healthz</code> and the rest of the non-resource discovery set. That is
+the post’s premise failing on a fresh cluster. <code>kubectl get namespaces --as=jane</code> prints <strong>four</strong>
+rows: <code>default</code>, <code>kube-node-lease</code>, <code>kube-public</code>, <code>kube-system</code>. <code>can-i create deployments</code> prints
+<code>yes</code>, as the post says. The <code>Forbidden</code> message names <code>deployments.apps</code>, not
+<code>deployments.extensions</code>.</p>
+<p>Step 7: <code>apps/v1beta2</code> errors on the version. With <code>apps/v1</code> and default validation, the error names
+the unknown field at <code>spec.template.serviceAccountName</code> — the path itself is the finding, because it
+is a sibling of <code>spec.template.spec</code>, not a child. At <code>--validate=warn</code> the Deployment is created and
+the <code>jsonpath</code> returns <strong><code>default</code></strong>. With the indentation fixed it returns <strong><code>prometheus-sa</code></strong>. The
+post’s comment was right about the intent and the manifest under it was wrong about the depth, and
+the only cluster-side symptom of the difference is which service account’s token is mounted into the
+container.</p>
+<p>Step 8: <code>/flagz</code> prints <code>authorization-mode=[Node,RBAC]</code>, bracketed, because it is a list flag.
+<code>--authorization-config</code> is absent from the manifest. <code>implementation-details.md</code> never mentions the
+authorization mode in any of its unconditional-flag lists; the only places in the pinned tree that
+show <code>Node,RBAC</code> as kubeadm’s value are the two generated config-API pages
+(<code>kubeadm-config.v1beta3.md:199</code> and <code>kubeadm-config.v1beta4.md:258</code>), and both show it as an example
+of <em>overriding</em> an extra argument rather than as a statement of the default. The value your cluster
+runs on is documented nowhere in prose; it is only in the manifest and in <code>/flagz</code>.</p>
+<p>Step 9: every <code>can-i</code> answers <strong>yes</strong>, including for <code>jane</code> after her ClusterRoleBinding is deleted
+and including <code>create ingresses</code> for a service account bound only to the dead <code>extensions</code> Role.
+<code>/flagz</code> shows <code>authorization-mode=[AlwaysAllow,Node,RBAC]</code>. The Roles are all still there; they
+have simply stopped meaning anything, which is the difference between an authorization <em>decision</em> and
+an authorization <em>object</em> and the reason <code>AlwaysAllow</code> is the one mode with a warning box beside it.</p>
+<p>Step 10: the denials come back. <code>view</code> has its removed rule back after the API server restarts,
+because reconciliation runs at start-up and adds missing permissions to default cluster roles.</p>
+<p><strong>Read on</strong> — three questions, all answerable from the pin, and one that is not.</p>
+<p><code>docs/reference/using-api/deprecation-guide.md:279-286</code> is the only dated record of this post’s
+subject in the whole tree. Read the entry and answer two things: which release stopped serving
+<code>rbac.authorization.k8s.io/v1beta1</code>, and where in that entry the date of RBAC’s graduation appears.
+Then ask why the graduation has no page of its own, when the removal of the version it replaced does.</p>
+<p><code>docs/reference/access-authn-authz/authorization.md:170-183</code> and <code>:340-363</code> describe the two ways to
+configure the authorizer chain. Read both, then settle which of the page’s two links to its own
+configuration-file section resolves and which does not — they are at <code>:173</code> and <code>:360</code> — and what the
+broken one costs a reader whose API server has just <em>“report[ed] an error message during startup, then exit[ed] immediately”</em>. The
+answer is three characters long.</p>
+<p><code>docs/reference/kubernetes-api/rbac/cluster-role-binding-v1.md:128</code> documents <code>fieldValidation</code> and
+gives the server-side default. Read it against
+<code>docs/concepts/overview/working-with-objects/_index.md:130-152</code>, which gives <code>kubectl</code>’s. The two
+defaults differ. Which of this post’s three never-worked manifests would be created rather than
+rejected by a client that took the server’s default, and what would each one do afterwards?</p>
+<p>And the one that is not in the pin: <code>StructuredAuthorizationConfiguration</code> reached stable in v1.32
+and the pinned tree carries <strong>no KEP link for it</strong> — not in <code>authorization.md</code>, not in the gate file,
+not in the 2024 blog post that announced its beta. The number is not written here, because a KEP
+number written from memory is not evidence. Find it from
+<code>docs/reference/command-line-tools-reference/feature-gates/StructuredAuthorizationConfiguration.md</code>
+and the enhancements repository, then answer from the KEP itself what problem the ordered
+comma-separated list could not express — the answer is why the flag that still defaults to
+<code>AlwaysAllow</code> now has a rival that cannot.</p>
+<p><strong>Teardown</strong> — <a href="/k8s-academy/strands/lab-topologies/#teardown"><code>#teardown</code></a>. Take it down. Step 9 put
+<code>AlwaysAllow</code> in front of the authorizer chain of a cluster on a routable lab address, and step 10
+restores the flag but not the certainty: the API server was restarted twice by hand, <code>view</code> was
+patched, and four Roles, two RoleBindings, a ClusterRoleBinding and two namespaces are left behind.
+None of that is worth carrying into the next exercise.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>19. One compaction, four layers, and the relist at the top · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/02/" style="color:inherit">Phase 2 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/02/01-two-blobless-clones/" class data-key="lab-done-02-1"><span class="n">1</span><span>Two clones, and an entry point that resolves</span></a></li><li><a href="/k8s-academy/labs/02/02-date-the-mvcc-move/" class data-key="lab-done-02-2"><span class="n">2</span><span>The release that moved mvcc/ under server/</span></a></li><li><a href="/k8s-academy/labs/02/03-prove-the-raft-extraction/" class data-key="lab-done-02-3"><span class="n">3</span><span>Raft is a second repository, and here is when it became one</span></a></li><li><a href="/k8s-academy/labs/02/04-refute-a-published-path/" class data-key="lab-done-02-4"><span class="n">4</span><span>Break one published citation, on purpose</span></a></li><li><a href="/k8s-academy/labs/02/05-three-members-by-hand/" class data-key="lab-done-02-5"><span class="n">5</span><span>Three members, wired together by hand</span></a></li><li><a href="/k8s-academy/labs/02/06-ten-writes-and-a-compaction/" class data-key="lab-done-02-6"><span class="n">6</span><span>Predict which historical reads survive a compaction</span></a></li><li><a href="/k8s-academy/labs/02/07-decode-a-bbolt-key/" class data-key="lab-done-02-7"><span class="n">7</span><span>One raw bbolt key, decoded back to revision{main, sub}</span></a></li><li><a href="/k8s-academy/labs/02/08-what-sub-is-for/" class data-key="lab-done-02-8"><span class="n">8</span><span>The transaction that puts two revisions inside one</span></a></li><li><a href="/k8s-academy/labs/02/09-what-a-read-consults-first/" class data-key="lab-done-02-9"><span class="n">9</span><span>The index is in memory, and it is not free</span></a></li><li><a href="/k8s-academy/labs/02/10-linearizable-versus-serializable/" class data-key="lab-done-02-10"><span class="n">10</span><span>A stale read you caused on purpose</span></a></li><li><a href="/k8s-academy/labs/02/11-find-the-leader-and-move-it/" class data-key="lab-done-02-11"><span class="n">11</span><span>One leader, three logs, and a handover you asked for</span></a></li><li><a href="/k8s-academy/labs/02/12-kill-the-leader-read-the-term/" class data-key="lab-done-02-12"><span class="n">12</span><span>An election you did not ask for</span></a></li><li><a href="/k8s-academy/labs/02/13-the-ready-advance-contract/" class data-key="lab-done-02-13"><span class="n">13</span><span>What the library obliges its caller to do, in order</span></a></li><li><a href="/k8s-academy/labs/02/14-where-the-fsync-sits/" class data-key="lab-done-02-14"><span class="n">14</span><span>The leader write path, with the fsync in the right place</span></a></li><li><a href="/k8s-academy/labs/02/15-partition-one-member/" class data-key="lab-done-02-15"><span class="n">15</span><span>2.C5 — cut one member off the peer port</span></a></li><li><a href="/k8s-academy/labs/02/16-resume-a-watch-from-a-revision/" class data-key="lab-done-02-16"><span class="n">16</span><span>A watch that starts in the past</span></a></li><li><a href="/k8s-academy/labs/02/17-synced-unsynced-victim/" class data-key="lab-done-02-17"><span class="n">17</span><span>Three sets a watcher can be in, and how it moves between them</span></a></li><li><a href="/k8s-academy/labs/02/18-compact-under-a-live-watcher/" class data-key="lab-done-02-18"><span class="n">18</span><span>Delete the history a watcher is still standing in</span></a></li><li><a href="/k8s-academy/labs/02/19-the-chain-four-layers-up/" class="on" data-key="lab-done-02-19"><span class="n">19</span><span>One compaction, four layers, and the relist at the top</span></a></li><li><a href="/k8s-academy/labs/02/20-compaction-frees-no-disk/" class data-key="lab-done-02-20"><span class="n">20</span><span>Compaction moves one number and not the other</span></a></li><li><a href="/k8s-academy/labs/02/21-defrag-frees-disk-and-blocks/" class data-key="lab-done-02-21"><span class="n">21</span><span>Defrag returns the disk and stops the member while it does</span></a></li><li><a href="/k8s-academy/labs/02/22-auto-compaction-runs-without-you/" class data-key="lab-done-02-22"><span class="n">22</span><span>History that disappears while you are not looking</span></a></li><li><a href="/k8s-academy/labs/02/23-fill-the-quota/" class data-key="lab-done-02-23"><span class="n">23</span><span>2.C4 — drive it into NOSPACE and get it back</span></a></li><li><a href="/k8s-academy/labs/02/24-the-on-disk-trio/" class data-key="lab-done-02-24"><span class="n">24</span><span>Three kinds of file, and which one you cannot lose</span></a></li><li><a href="/k8s-academy/labs/02/25-what-this-disk-violates/" class data-key="lab-done-02-25"><span class="n">25</span><span>Predict which timing this hardware breaks, then break it</span></a></li><li><a href="/k8s-academy/labs/02/26-corrupt-a-member/" class data-key="lab-done-02-26"><span class="n">26</span><span>2.C1 — write garbage into one page and find out who notices</span></a></li><li><a href="/k8s-academy/labs/02/27-lose-quorum/" class data-key="lab-done-02-27"><span class="n">27</span><span>2.C2 — stop two of three and meet a cluster that cannot decide anything</span></a></li><li><a href="/k8s-academy/labs/02/28-restore-from-snapshot/" class data-key="lab-done-02-28"><span class="n">28</span><span>2.C3 — put the cluster back, and count what you lost</span></a></li><li><a href="/k8s-academy/labs/02/29-the-capstone-writeup/" class data-key="lab-done-02-29"><span class="n">29</span><span>The capstone — one sitting, two artifacts, four citations</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 2.19</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/02/19-the-chain-four-layers-up.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>One compaction, four layers, and the relist at the top</h1></div><div class="prose"><p><a id="the-chain-four-layers-up"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will build:</strong> the causal chain <strong>etcd compaction → watcher eviction (<code>ErrCompacted</code>) → apiserver <code>410 Gone</code> → client-go relist</strong>, with a <code>file:line</code> or a documented error string at each arrow, in a form you can state from memory. <strong><a href="/k8s-academy/phases/02-etcd/#gate">Gate condition 1</a> is this chain recited without notes.</strong> The phase doesn’t end until you can.</p>
+<p><strong>Before you start:</strong> you have done <a href="/k8s-academy/labs/02/17-synced-unsynced-victim/">lab 17</a>, which gives the first arrow, and <a href="/k8s-academy/labs/02/18-compact-under-a-live-watcher/">lab 18</a>, which gives the second. No topology is needed: this is written work. If <code>etcd-only</code> is still up from lab 18, leave it up.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Two later phases use this chain as a building block and neither teaches it again. It sits at the end of <a href="/k8s-academy/phases/02-etcd/#m2-3">module 2.3</a>, not at the end of the phase, because the two arrows you <em>can</em> show are fresh now.</p>
+<p>The last two arrows <strong>can’t be observed in this phase</strong>. There is no Kubernetes on <a href="/k8s-academy/strands/lab-topologies/#etcd-only"><code>etcd-only</code></a>, and there won’t be. You establish them from source, and from the <code>410</code> you met in <a href="/k8s-academy/labs/01/06-resourceversion-moves/">P1</a>.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-write-arrow-1-compaction-eviction">1. Write arrow 1: compaction → eviction<a class="hl" href="#1-write-arrow-1-compaction-eviction" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Write one sentence on what compaction removes, and one on why a watcher that is behind can’t be served without it. Add the <code>file:line</code> from <a href="/k8s-academy/labs/02/18-compact-under-a-live-watcher/">lab 18’s</a> step 8.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>compaction removes every revision below the compaction point. A behind watcher needs events from those revisions, so the next <code>syncWatchers</code> pass cancels it. The site is <code>chooseAll</code> in <code>server/storage/mvcc/watcher_group.go</code>, which sends a response carrying <code>CompactRevision</code>, called from <code>syncWatchers</code> in <code>watchable_store.go</code>.</p>
+</details>
+<h3 id="2-write-arrow-2-eviction-what-the-etcd-client-sees">2. Write arrow 2: eviction → what the etcd client sees<a class="hl" href="#2-write-arrow-2-eviction-what-the-etcd-client-sees" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Write the exact error text you captured in lab 18, and say what happens to the stream.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>etcdserver: mvcc: required revision has been compacted</code>, built by the client from <code>CompactRevision</code> in <code>WatchResponse.Err()</code>. The stream <strong>ends</strong>. It doesn’t degrade or skip ahead.</p>
+</details>
+<h3 id="3-establish-arrow-3-errcompacted-410-gone">3. Establish arrow 3: <code>ErrCompacted</code> → <code>410 Gone</code><a class="hl" href="#3-establish-arrow-3-errcompacted-410-gone" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>You have no apiserver here, so this is a citation, not a measurement. Search the Kubernetes tree if you have it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/src/kubernetes</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ErrCompacted'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> staging/src/k8s.io/apiserver/pkg/storage/etcd3/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span></code></pre>
+<p>Name the HTTP status, the <code>Reason</code> on the <code>Status</code> object, and the message text. <strong>Mark this arrow as cited-not-observed in your write-up.</strong> <a href="/k8s-academy/phases/03-api-machinery/">P3</a> opens the apiserver’s storage layer, and that is where you replace the citation with a trace.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>etcd3/errors.go</code> turns <code>ErrCompacted</code> on a watch into <code>NewResourceExpired("The resourceVersion for the provided watch is too old.")</code>. That is HTTP <code>410</code>, <code>Reason: Expired</code>. The client gets it as an <code>ERROR</code> event on the watch stream, carrying that <code>Status</code>.</p>
+</details>
+<h3 id="4-establish-arrow-4-410-relist">4. Establish arrow 4: <code>410</code> → relist<a class="hl" href="#4-establish-arrow-4-410-relist" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>What does a client-go reflector do when its watch returns that status? Name the two calls it makes, in order, and say what happens to the informer’s cache in between. <a href="/k8s-academy/phases/04-controllers/">P4</a> builds this from the other side.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/src/kubernetes</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 6</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'func isExpiredError'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> staging/src/k8s.io/client-go/tools/cache/reflector.go</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li><code>isExpiredError</code> is true for <code>IsResourceExpired</code> or <code>IsGone</code>. The reflector stops the watch and goes back to the top of its loop.</li>
+<li>It <strong>LISTs</strong> again, then <strong>WATCHes</strong> from the list’s <code>resourceVersion</code>.</li>
+<li>In between, the informer’s store is <strong>replaced</strong> with the list result. Handlers see adds, updates and deletes worked out from the difference.</li>
+</ul>
+<p>Newer client-go versions can use a streaming watch-list instead of a plain LIST. The effect is the same: a full fresh read before watching resumes.</p>
+<h3 id="5-find-where-the-chain-isnt-a-straight-line">5. Find where the chain isn’t a straight line<a class="hl" href="#5-find-where-the-chain-isnt-a-straight-line" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>A chain you can only recite forwards isn’t a model yet. Answer two questions:</p>
+<ul>
+<li>The apiserver doesn’t pass every watch straight through to etcd. What sits in between? Can it serve a request etcd would refuse?</li>
+<li>Not every <code>410</code> a client sees comes from a compaction. Name one other cause.</li>
+</ul>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li>The <strong>watch cache</strong> (the <code>cacher</code>). It keeps a window of recent events in memory, so it can serve a watch from a revision etcd has already compacted, as long as the revision is still in its window.</li>
+<li>The watch cache’s own window. When a requested <code>resourceVersion</code> is older than the window, it answers <code>410</code> with <code>too old resource version: X (Y)</code>. That’s the <code>410</code> you most likely saw in <a href="/k8s-academy/labs/01/06-resourceversion-moves/">P1</a>, and etcd compaction had nothing to do with it.</li>
+</ul>
+<p><strong>Why:</strong> most people miss the first answer, and it is the reason <a href="/k8s-academy/phases/03-api-machinery/">P3</a> is a separate phase.</p>
+<h3 id="6-recite-it">6. Recite it<a class="hl" href="#6-recite-it" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Close the notes. Say the four arrows out loud, then check. Repeat until it comes out whole.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>four arrows and about six sentences.</p>
+</details>
+<p><strong>Why:</strong> this is the only lab in the curriculum whose success condition is recall. The compression is the value. Written long, it’s a paragraph anyone could produce. Written short, it makes an unexplained controller resync at 3am readable straight away: <em>someone compacted, or something was slow enough to fall behind.</em></p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>Compaction removes history, the behind watcher is cancelled, the apiserver says <code>410 Gone</code>, and the reflector relists. Every arrow is a refusal to skip events silently.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The chain in your journal. The two shown arrows carry their <code>file:line</code>. The two cited arrows are marked as cited.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The one-line operational form: <em>what an operator sees when this happens on a real cluster, and which metric would have warned them.</em></li>
+</ul>
+<details class="admonition question">
+<summary>Check yourself</summary>
+<p>A controller relists every few minutes. Etcd compaction runs every 5 minutes. Is compaction the cause?</p>
+<details class="admonition success">
+<summary>Answer</summary>
+<p>Not necessarily. Compaction only hurts a watcher that is behind the compaction point, and the apiserver’s watch cache usually stands between them. Check whether the <code>410</code> message is the etcd one (<code>The resourceVersion for the provided watch is too old.</code>) or the watch cache one (<code>too old resource version</code>), and check whether the watcher was slow.</p>
+</details>
+</details>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Nothing was created. If the topology is still up from <a href="/k8s-academy/labs/02/18-compact-under-a-live-watcher/">lab 18</a>, <strong>it stays up</strong>. <a href="/k8s-academy/phases/02-etcd/#m2-4">Module 2.4</a> starts on the same cluster and wants the <code>/sync/</code> keys still in it.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-02-19" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/02/18-compact-under-a-live-watcher/">← 18. Delete the history a watcher is still standing in</a><a href="/k8s-academy/labs/02/20-compaction-frees-no-disk/">20. Compaction moves one number and not the other →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>24. The same delete, three times, with three different meanings · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/04/" style="color:inherit">Phase 4 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/04/01-draw-it-before-you-read-it/" class data-key="lab-done-04-1"><span class="n">1</span><span>Draw the pipeline before you open any of it</span></a></li><li><a href="/k8s-academy/labs/04/02-the-line-that-enqueues-a-key/" class data-key="lab-done-04-2"><span class="n">2</span><span>The line that enqueues a key, and the line that pays for it</span></a></li><li><a href="/k8s-academy/labs/04/03-sample-controller-against-a-real-cluster/" class data-key="lab-done-04-3"><span class="n">3</span><span>The Rosetta Stone, running against a cluster you can break</span></a></li><li><a href="/k8s-academy/labs/04/04-five-log-lines-five-stages/" class data-key="lab-done-04-4"><span class="n">4</span><span>One log line per stage, and the order they fire in</span></a></li><li><a href="/k8s-academy/labs/04/05-stomp-it-back/" class data-key="lab-done-04-5"><span class="n">5</span><span>Two edits: one gets stomped, one survives</span></a></li><li><a href="/k8s-academy/labs/04/06-the-same-key-a-hundred-times/" class data-key="lab-done-04-6"><span class="n">6</span><span>Add one key a hundred times, count the reconciles</span></a></li><li><a href="/k8s-academy/labs/04/07-the-hot-loop-and-the-backoff-that-hides-it/" class data-key="lab-done-04-7"><span class="n">7</span><span>The gap between retries, measured against the limiter that sets it</span></a></li><li><a href="/k8s-academy/labs/04/08-deltas-are-per-key/" class data-key="lab-done-04-8"><span class="n">8</span><span>One Pop, one key, several deltas</span></a></li><li><a href="/k8s-academy/labs/04/09-force-a-relist/" class data-key="lab-done-04-9"><span class="n">9</span><span>The delete you never saw, delivered anyway</span></a></li><li><a href="/k8s-academy/labs/04/10-the-410-under-your-own-informer/" class data-key="lab-done-04-10"><span class="n">10</span><span>The third layer of a failure you have met twice</span></a></li><li><a href="/k8s-academy/labs/04/11-what-hassynced-actually-promises/" class data-key="lab-done-04-11"><span class="n">11</span><span>HasSynced is a promise about one moment, not about being current</span></a></li><li><a href="/k8s-academy/labs/04/12-4c4-act-before-the-cache-is-synced/" class data-key="lab-done-04-12"><span class="n">12</span><span>4.C4 — a controller with an empty cache concludes nothing should exist</span></a></li><li><a href="/k8s-academy/labs/04/13-the-same-drawing-corrected/" class data-key="lab-done-04-13"><span class="n">13</span><span>The same drawing, now with the file names checked</span></a></li><li><a href="/k8s-academy/labs/04/14-generate-the-clientset/" class data-key="lab-done-04-14"><span class="n">14</span><span>The API type you write, and the four things generated from it</span></a></li><li><a href="/k8s-academy/labs/04/15-the-hand-wired-loop/" class data-key="lab-done-04-15"><span class="n">15</span><span>Build artifact 1: every moving part wired by hand</span></a></li><li><a href="/k8s-academy/labs/04/16-envtest-is-a-real-apiserver/" class data-key="lab-done-04-16"><span class="n">16</span><span>The gate: four assertions a fake client would pass and a real API server fails you on</span></a></li><li><a href="/k8s-academy/labs/04/17-4c1-kill-it-mid-reconcile/" class data-key="lab-done-04-17"><span class="n">17</span><span>4.C1 — SIGKILL mid-syncHandler, twice, with one flag changed</span></a></li><li><a href="/k8s-academy/labs/04/18-forget-to-requeue/" class data-key="lab-done-04-18"><span class="n">18</span><span>The error you returned, and the retry that never came</span></a></li><li><a href="/k8s-academy/labs/04/19-stage-2-and-the-role-you-write-yourself/" class data-key="lab-done-04-19"><span class="n">19</span><span>Stage 2: the same binary, and a ClusterRole discovered one 403 at a time</span></a></li><li><a href="/k8s-academy/labs/04/20-flux-is-your-loop-in-production/" class data-key="lab-done-04-20"><span class="n">20</span><span>Someone else&#39;s reconcile loop, read the day after you wrote yours</span></a></li><li><a href="/k8s-academy/labs/04/21-the-diff-is-the-easy-half/" class data-key="lab-done-04-21"><span class="n">21</span><span>manageReplicas: the subtraction, and the two policies wrapped around it</span></a></li><li><a href="/k8s-academy/labs/04/22-expectations-or-over-create/" class data-key="lab-done-04-22"><span class="n">22</span><span>Make your own operator over-create, then name the two defences against it</span></a></li><li><a href="/k8s-academy/labs/04/23-one-owner-may-be-the-controller/" class data-key="lab-done-04-23"><span class="n">23</span><span>Three things an owner reference will not do for you</span></a></li><li><a href="/k8s-academy/labs/04/24-three-propagation-policies/" class="on" data-key="lab-done-04-24"><span class="n">24</span><span>The same delete, three times, with three different meanings</span></a></li><li><a href="/k8s-academy/labs/04/25-4c2-a-finalizer-that-never-completes/" class data-key="lab-done-04-25"><span class="n">25</span><span>4.C2 — stuck in Terminating, cleared twice, once wrongly</span></a></li><li><a href="/k8s-academy/labs/04/26-a-namespace-stuck-in-terminating/" class data-key="lab-done-04-26"><span class="n">26</span><span>A namespace that will not go, and the condition that says why</span></a></li><li><a href="/k8s-academy/labs/04/27-the-uid-is-the-edge/" class data-key="lab-done-04-27"><span class="n">27</span><span>The garbage collector matches on UID, and it checks before it deletes</span></a></li><li><a href="/k8s-academy/labs/04/28-two-replicas-one-lease/" class data-key="lab-done-04-28"><span class="n">28</span><span>Two replicas, one Lease, and a failover you can time</span></a></li><li><a href="/k8s-academy/labs/04/29-why-the-renew-deadline-is-shorter/" class data-key="lab-done-04-29"><span class="n">29</span><span>Why the renew deadline is shorter than the lease, and the window it does not close</span></a></li><li><a href="/k8s-academy/labs/04/30-4c3-two-replicas-no-leader-election/" class data-key="lab-done-04-30"><span class="n">30</span><span>4.C3 — two replicas, no lease, and the fight you can measure</span></a></li><li><a href="/k8s-academy/labs/04/31-scaffold-the-same-operator/" class data-key="lab-done-04-31"><span class="n">31</span><span>Scaffold the same operator, and change nothing about the test</span></a></li><li><a href="/k8s-academy/labs/04/32-the-same-kill-a-different-graceful/" class data-key="lab-done-04-32"><span class="n">32</span><span>The same kill, and where the framework actually helps</span></a></li><li><a href="/k8s-academy/labs/04/33-the-diff/" class data-key="lab-done-04-33"><span class="n">33</span><span>The diff: every generated file against the line you wrote by hand</span></a></li><li><a href="/k8s-academy/labs/04/34-the-capstone-writeup/" class data-key="lab-done-04-34"><span class="n">34</span><span>The capstone: two operators, one proof, four citations</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 4.24</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/04/24-three-propagation-policies.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>The same delete, three times, with three different meanings</h1></div><div class="prose"><p><a id="three-propagation-policies"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will learn:</strong> <code>Orphan</code>, <code>Background</code> and <code>Foreground</code> differ in <em>what is deleted first</em>, and only one makes the parent’s disappearance mean anything about its children. For each, you’ll predict whether the parent is gone when <code>kubectl delete</code> returns, what the children look like a second later, and which finalizer the API server adds to make it work.</p>
+<p><strong>Before you start:</strong> <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, continued, with the operator running. You need <a href="/k8s-academy/labs/04/23-one-owner-may-be-the-controller/">the owner references</a> whose behaviour these policies govern. This is <a href="/k8s-academy/phases/04-controllers/#m4-4">module 4.4’s</a> <code>garbage-collection.md</code> reading question.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><code>kubectl delete</code> hides a choice. The propagation policy decides whether children go before the parent, after it, or never. Two of the three are implemented with finalizers on the parent, the same mechanism your operator uses. Seeing the cluster do the set-work-remove dance for you is what makes your own finalizer read as a convention, not an invention.</p>
+<h2 id="setup">Setup<a class="hl" href="#setup" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-create-three-identical-parents">1. Create three identical parents<a class="hl" href="#1-create-three-identical-parents" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Three identical <code>Ensemble</code> objects, so the three runs are comparable:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> n </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orphan</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> background</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foreground</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: academy.k3ii.dev/v1alpha1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Ensemble</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec: {voices: 3, registryNamespace: academy-registry}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmaps</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> voice</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>12: nine new children plus <code>alpha</code>’s three.</p>
+</details>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-predict-all-nine-cells">1. Predict all nine cells<a class="hl" href="#1-predict-all-nine-cells" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Fill this in before running anything:</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Parent gone when the command returns?</th>
+<th>Children a second later</th>
+<th>Finalizer added to the parent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--cascade=orphan</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>--cascade=background</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>--cascade=foreground</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<details class="expect">
+<summary>Expect</summary>
+<p>a filled table, written down, before step 2.</p>
+</details>
+<h3 id="2-run-the-three-deletes">2. Run the three deletes<a class="hl" href="#2-run-the-three-deletes" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Watch the parents in a second terminal, so you catch the intermediate states:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ensemble</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">        # terminal 2</span></span></code></pre>
+<p>In terminal 1. <code>--wait=false</code> makes <code>kubectl</code> return as soon as the request is accepted. Without it, <code>kubectl</code> waits until the object is gone, and the first column of your table can’t be answered:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ensemble</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orphan</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">     --cascade=orphan</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">     --wait=false</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ensemble</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> background</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --cascade=background</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=false</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ensemble</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foreground</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --cascade=foreground</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=false</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ensemble</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> foreground</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.finalizers}{"\n"}{.metadata.deletionTimestamp}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmaps</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li><code>foreground</code> is caught mid-delete: a <code>deletionTimestamp</code> and the <code>foregroundDeletion</code> finalizer. Your own <code>academy.k3ii.dev/registry-cleanup</code> may still be beside it, if the operator hasn’t removed it yet.</li>
+<li>A few seconds later, all three parents are gone. <code>orphan-voice-1..3</code> remain. The <code>background-</code> and <code>foreground-</code> children are gone.</li>
+</ul>
+<p>⚠️ <strong>If the <code>get</code> says <code>NotFound</code>,</strong> the foreground delete finished first. Create <code>foreground</code> again and repeat that one line.</p>
+<h3 id="3-read-what-each-policy-did">3. Read what each policy did<a class="hl" href="#3-read-what-each-policy-did" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<details class="expect">
+<summary>Expect</summary>
+</details>
+<ul>
+<li><strong><code>background</code></strong>: no extra finalizer. The parent goes as soon as your operator removes its own finalizer. The garbage collector then deletes the children on its own schedule.</li>
+<li><strong><code>orphan</code></strong>: the API server adds the <code>orphan</code> finalizer. The garbage collector strips the owner reference from each child, then removes the finalizer, and the parent goes. The children stay.</li>
+<li><strong><code>foreground</code></strong>: the API server adds <code>foregroundDeletion</code>. The parent <strong>stays visible with a <code>deletionTimestamp</code></strong> while the garbage collector deletes the children, and only then goes.</li>
+</ul>
+<p><strong>Why:</strong> foreground is the only one that isn’t fire-and-forget. It’s the same three-step dance your finalizer does in <a href="/k8s-academy/labs/04/15-the-hand-wired-loop/">lab 15</a>: set, do the work, remove. Here the cluster does it for you.</p>
+<h3 id="4-look-at-the-orphans-owner-references">4. Look at the orphans’ owner references<a class="hl" href="#4-look-at-the-orphans-owner-references" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> orphan-voice-1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.ownerReferences}{"\n"}'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>an empty line. The owner reference was <strong>removed</strong>.</p>
+</details>
+<p><strong>Why:</strong> they aren’t children of a missing parent. They aren’t children at all, and nothing will ever clean them up.</p>
+<h3 id="5-check-the-registry-in-all-three-runs">5. Check the registry in all three runs<a class="hl" href="#5-check-the-registry-in-all-three-runs" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-registry</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ensemble-registry</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>no <code>orphan</code>, <code>background</code> or <code>foreground</code> keys. Only <code>alpha</code> is left.</p>
+</details>
+<p><strong>Why:</strong> your finalizer ran in all three cases, because it’s triggered by the <code>deletionTimestamp</code>, not by the policy. It ran even for <code>orphan</code>, where the ConfigMap children survived. <strong>Your cleanup and the cluster’s cascade are independent mechanisms that fire at the same moment.</strong> Conflating them is how people write a finalizer that deletes children the GC was going to delete anyway, doing the work twice and racing itself.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p><code>foregroundDeletion</code> and your own finalizer are the same mechanism: a name on the parent that holds it until some work is done. Only the owner of the work differs.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><a href="/k8s-academy/phases/04-controllers/#checklist">The checklist’s</a> propagation half:</p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The nine-cell table, with predictions and outcomes.</li>
+<li class="task-list-item"><input type="checkbox" disabled> One sentence on the difference between <code>foregroundDeletion</code> and your own finalizer, given they’re the same mechanism.</li>
+</ul>
+<details class="admonition question">
+<summary>Check yourself</summary>
+<p>With <code>kubectl delete</code>’s default <code>--wait=true</code>, which policy makes the command take longest, and why?</p>
+<details class="admonition success">
+<summary>Answer</summary>
+<p><code>foreground</code>. <code>kubectl</code> waits until the parent is gone, and under <code>foregroundDeletion</code> the parent stays until the garbage collector has deleted its children.</p>
+</details>
+</details>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy.k3ii.dev/ensemble</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> academy-lab</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmaps</span></span></code></pre>
+<p>The orphans from the first run are the only litter this lab leaves, and they’re litter because nothing owns them. The topology stays up.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-04-24" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/04/23-one-owner-may-be-the-controller/">← 23. Three things an owner reference will not do for you</a><a href="/k8s-academy/labs/04/25-4c2-a-finalizer-that-never-completes/">25. 4.C2 — stuck in Terminating, cleared twice, once wrongly →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

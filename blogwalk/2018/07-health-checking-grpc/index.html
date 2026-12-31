@@ -1,0 +1,581 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2018/" style="color:inherit">2018</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/" class>The manifest at the centre of this post cannot be pasted at all</a></li><li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/" class>Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed</a></li><li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/" class>Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm</a></li><li><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/" class>The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it</a></li><li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/" class>The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago</a></li><li><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/" class>The advice in this post is still the project&#39;s advice and the post can no longer be followed: four of its nine links into kubernetes.io are broken, nothing in the pinned tree redirects any of them, two of the dead paths survive nowhere in the whole checkout except inside this post, and the pin&#39;s own removal reference still says in the future tense that the object at the centre of it will be removed</a></li><li><a href="/k8s-academy/blogwalk/2018/07-health-checking-grpc/" class="on">The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost</a></li><li><a href="/k8s-academy/blogwalk/2018/08-volume-snapshot-alpha/" class>The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create</a></li><li><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/" class>The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2018/07-health-checking-grpc.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost</h1></div><div class="prose"><p><a id="health-checking-grpc"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2018/10/01/health-checking-grpc/">Health checking gRPC servers on Kubernetes</a>,
+2018-10-01, by Ahmet Alp Balkan (Google). 101 lines and 5,064 bytes, the second-smallest <code>walk</code> in
+this year after <a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/">the dynamic kubelet configuration exercise</a>.
+<code>manifest.tsv</code> dates the v1.12 release announcement 2018-09-27, so the current Kubernetes was four
+days old when this went up.</p>
+<p>Like that post, the first line of the pinned copy is not the author’s. Unlike that post’s, it is not
+a retraction: “<strong>Update (December 2021):</strong> <em>Kubernetes now has built-in gRPC health probes starting
+in v1.23. To learn more, see <a href="...">Configure Liveness, Readiness and Startup Probes</a>. This article
+was originally written about an external tool to achieve the same task.</em>” (<code>:9-11</code>). A note added
+more than three years after publication, pointing at the thing the post spent its last paragraph
+asking for.</p>
+<p><strong>As written</strong> — a diagnosis, a standard, and a tool to carry the standard.</p>
+<p>The diagnosis is the durable part. “Kubernetes [does not support] gRPC health checks natively”
+(<code>:26-28</code>), where the link is to a Kubernetes issue rather than to documentation, because in 2018
+the absence was the subject. That absence leaves three options, each with an objection:</p>
+<ul>
+<li>“<strong>httpGet probe:</strong> Cannot be natively used with gRPC. You need to refactor your app to serve both
+gRPC and HTTP/1.1 protocols (on different port numbers).” (<code>:34-36</code>)</li>
+<li>“<strong>tcpSocket probe:</strong> Opening a socket to gRPC server is not meaningful, since it cannot read the
+response body.” (<code>:37-38</code>)</li>
+<li>“<strong>exec probe:</strong> This invokes a program in a container’s ecosystem periodically. In the case of
+gRPC, this means you implement a health RPC yourself, then write and ship a client tool with your
+container.” (<code>:39-41</code>)</li>
+</ul>
+<p>“Can we do better? Absolutely.” (<code>:43</code>)</p>
+<p>The post’s answer is to make the third option bearable by standardising both of its halves: “a
+<strong>standard</strong> health check “protocol” that can be implemented in any gRPC server easily” and “a
+<strong>standard</strong> health check “tool” that can query the health protocol easily” (<code>:49-51</code>). The protocol
+already existed, and the post links it at tag <code>v1.15.0</code> (<code>:53-54</code>). The tool is
+<code>grpc-health-probe</code>, and the post’s three instructions are to find the health module for your
+language, “Ship the [grpc_health_probe] binary in your container”, and configure a Kubernetes exec
+probe to invoke it (<code>:75-82</code>).</p>
+<p>Then the sentence this exercise turns on: “In this case, executing “grpc_health_probe” will call
+your gRPC server over <code>localhost</code>, since they are in the same pod.” (<code>:84-85</code>)</p>
+<p>The close is a request rather than a claim. The project “is still in its early days and it needs
+your feedback”, and “It supports a variety of features like communicating with TLS servers and
+configurable connection/RPC timeouts” (<code>:89-91</code>).</p>
+<p><strong>As it runs now</strong> — the request was granted. The tool the post asks you to ship is a field on the
+Pod, and the exercise is the difference between those two things.</p>
+<p><em>The list of three is a list of four.</em> <code>probes.md:149-152</code> opens the mechanisms section with
+“There are four different ways to check a container using a probe. Each probe must define exactly
+one of these four mechanisms”, and the fourth is <code>grpc</code>: “Performs a remote procedure call using
+gRPC. The target should implement gRPC health checks. The diagnostic is considered successful if the
+<code>status</code> of the response is <code>SERVING</code>” (<code>:158-162</code>). The post’s two objections to the other
+mechanisms are not merely still true, they are restated by the documentation as properties.
+<code>httpGet</code> “Performs an HTTP <code>GET</code> request against the Pod’s IP address on a specified port and path”
+(<code>:164-168</code>) — still HTTP/1.1 unless you opt in, of which more below. And <code>tcpSocket</code> “Performs a
+TCP check against the Pod’s IP address on a specified port. The diagnostic is considered successful
+if the port is open. If the remote system (the container) closes the connection immediately after it
+opens, this counts as healthy” (<code>:170-176</code>), which is the post’s “cannot read the response body”
+written as a guarantee. The one mechanism the page argues against is the one the post recommends:
+<code>:177-184</code> is a <code>caution</code> block saying that “Unlike the other mechanisms, <code>exec</code> probe’s
+implementation involves the creation/forking of multiple processes each time when executed”, that
+this “might introduce an overhead on the cpu usage of the node”, and that “In such scenarios,
+consider using the alternative probe mechanisms to avoid the overhead.”</p>
+<p><em>The field is not a superset of the tool.</em> Each mechanism is a distinct type in the generated Pod
+API reference, and the types are not the same size. Measured from
+<code>reference/kubernetes-api/core/pod-v1.md</code>, where <code>Probe</code> itself is at <code>:2341</code> and lists ten fields —
+the four mechanisms and six knobs:</p>
+<table>
+<thead>
+<tr>
+<th>mechanism</th>
+<th>type</th>
+<th>at</th>
+<th>fields</th>
+<th>port by name</th>
+<th>host</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exec</code></td>
+<td><code>ExecAction</code></td>
+<td><code>:1361</code></td>
+<td><code>command</code></td>
+<td>not applicable</td>
+<td>runs inside the container</td>
+</tr>
+<tr>
+<td><code>grpc</code></td>
+<td><code>GRPCAction</code></td>
+<td><code>:1440</code></td>
+<td><code>port</code>, <code>service</code></td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>httpGet</code></td>
+<td><code>HTTPGetAction</code></td>
+<td><code>:1513</code></td>
+<td><code>host</code>, <code>httpHeaders</code>, <code>path</code>, <code>port</code>, <code>scheme</code></td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>tcpSocket</code></td>
+<td><code>TCPSocketAction</code></td>
+<td><code>:2943</code></td>
+<td><code>host</code>, <code>port</code></td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p><code>GRPCAction</code> is the only one of the four that cannot be told where to connect. The reference says
+its <code>port</code> must be an integer — “Port number of the gRPC service. Number must be in the range 1 to
+65535” (<code>:1450-1451</code>) — while <code>httpGet</code> and <code>tcpSocket</code> both take the port “Name or number”
+(<code>:1535-1536</code>, <code>:2957-2958</code>). The task page states the consequence twice: “gRPC probes do not
+support named ports” (<code>:287</code>) and, in a note, “Unlike HTTP or TCP probes, you cannot specify the
+health check port by name, and you cannot configure a custom hostname” (<code>probes.md:465-468</code>).</p>
+<p><em>Where the check runs from is the whole of it.</em> <code>ExecAction</code>’s one-line description in the reference
+is <code>ExecAction describes a "run in container" action</code> (<code>:1363</code>), and its <code>command</code> field is
+documented as “the command line to execute inside the container” (<code>:1370-1371</code>). That is the post’s
+<code>localhost</code> sentence, restated by the API. Every other mechanism is the opposite: the task page’s
+first technical detail about the gRPC probe is “The probes run against the pod IP address or its
+hostname. Be sure to configure your gRPC endpoint to listen on the Pod’s IP address” (<code>:256-257</code>),
+and <code>probes.md:439-441</code> says of the TCP mechanism that “the kubelet makes the probe connection at
+the node, not in the Pod, which means that you can not use a service name in the <code>host</code> parameter
+since the kubelet is unable to resolve it.” The pin’s own gRPC example carries the same fact as a
+flag: <code>pods/probe/grpc-liveness.yaml:9</code> starts etcd with <code>--listen-client-urls http://0.0.0.0:2379</code>
+and advertises <code>http://127.0.0.1:2379</code>. A server that binds only the loopback address satisfies the
+post’s tool and fails the field that replaced it, and nothing in the post could have told you that,
+because when it was written the check ran in the same network namespace as the server.</p>
+<p><em>TLS was a feature of the tool in 2018 and is an alpha field at this pin.</em> The post’s closing
+paragraph lists “communicating with TLS servers” among the things <code>grpc-health-probe</code> already did.
+The field’s version of it is <code>GRPCContainerProbeTLS</code>, alpha and off from v1.37 — ten releases after
+the gRPC probe went stable at v1.27 — and it is narrower than the tool’s: “the <code>kubelet</code> connects
+over TLS with <code>InsecureSkipVerify</code> and does not verify the server certificate. This matches the
+behavior of HTTPS probes. Certificate verification is not supported” (<code>:277-279</code>). Turned off, which
+is the default, the API does not reject the field; “the <code>kube-apiserver</code> removes the <code>mode</code> field
+from new or updated Pods” (<code>:281-282</code>).</p>
+<p><em>The prose describes two probe fields the pin’s own reference does not list.</em> <code>GRPCAction</code> at
+<code>:1440</code> has exactly two rows, <code>port</code> and <code>service</code>; there is no <code>mode</code>. <code>HTTPGetAction</code> at <code>:1513</code>
+has exactly five, and there is no <code>protocol</code> — the field <code>H2CContainerProbe</code> adds, described at
+<code>probes.md:330-333</code> as “<code>protocol</code>: Protocol to use for the probe request. Defaults to <code>HTTP1</code>. Set
+to <code>HTTP2</code> to probe over HTTP/2 cleartext (h2c)”. Cite both and say they disagree: at this pin two
+pages of prose document two fields that the generated reference does not carry, and both are alpha
+and off. The post’s first objection — that using <code>httpGet</code> means serving “both gRPC and HTTP/1.1
+protocols” — is being answered from the other end twenty-five releases later, by teaching
+the HTTP probe to speak HTTP/2 instead.</p>
+<p><em>The tool survives in exactly one place, and it is a footnote about a gate.</em> Across the whole of
+<code>content/en/docs</code>, <code>grpc-health-probe</code> is named once, at
+<code>configure-liveness-readiness-startup-probes.md:261-262</code>: “If <code>ExecProbeTimeout</code> feature gate is set
+to <code>false</code>, grpc-health-probe does <strong>not</strong> respect the <code>timeoutSeconds</code> setting (which defaults to
+1s), while built-in probe would fail on timeout.” In the 767-post corpus it survives in two files:
+this post and the 2022 beta announcement. So the last documented trace of the post’s
+recommendation is a warning that the tool and the field disagree about a Pod field, and the
+disagreement only appears if you switch a gate off.</p>
+<p><em>That gate was born stable.</em> <code>ExecProbeTimeout</code>’s body is three sentences: “Ensure kubelet respects
+exec probe timeouts. This feature gate exists in case any of your existing workloads depend on a
+now-corrected fault where Kubernetes ignored exec probe timeouts.” A gate that is stable in its
+first row is not a feature being rolled out; it is an opt-out from a fix. Parse the <code>stages:</code> list of
+all 488 gate files in the pinned tree and exactly <strong>four</strong> of them start at <code>stable</code>:
+<code>ExecProbeTimeout</code> (v1.20), <code>ConsistentHTTPGetHandlers</code> (v1.25), <code>ExternalPolicyForExternalIP</code>
+(v1.18) and <code>VolumeSubpath</code> (v1.10). All four have a single stage. Three of the four declare
+<code>removed: true</code>, and two of those three say in their own bodies what they were for: “Fix a bug where
+ExternalTrafficPolicy is not applied to Service ExternalIPs” and “Normalize HTTP get URL and Header
+passing for lifecycle handlers with probers.” So two of the four born-stable gates in the tree are
+about probes, and <code>ExecProbeTimeout</code> is the only one of the four still live. It also reached
+<code>stable</code> earlier than any other live gate, by a distance: of the 96 gate files that end at <code>stable</code>
+with no <code>toVersion</code> and no <code>removed:</code> key, this one arrived at v1.20 and the next is
+<code>PodSchedulingReadiness</code> at v1.30, ten releases later. It is also the only single-stage gate among
+the 96; the other 95 have two, three or four. Seventeen releases after the timeout fix, the switch
+that undoes it is still shipped, still settable, and still the only documentation the post’s tool
+has.</p>
+<p><em>The addresses did not survive as well as the advice.</em> The post links Kubernetes documentation twice,
+at <code>:21</code> and <code>:100</code>, and both name
+<code>/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/</code>. The pinned file is
+<code>configure-liveness-readiness-startup-probes.md</code>, whose front matter carries no <code>aliases:</code> entry,
+and the old address is claimed by no page under <code>content/en/docs</code>. It does still appear in exactly
+one file there, and the choice of file is unkind: <code>contribute/style/write-new-topic.md:27</code>, the guide
+that teaches contributors how to write a task page, offers it as the example of “a longer task
+page”. The note added to the top of the post in 2021 links the current address and its fragment
+(<code>#define-a-grpc-liveness-probe</code>) resolves to the heading at <code>:228</code> — so the sentence that was added
+was written against a live address while the two sentences beneath it were left pointing at a dead
+one. The gate file has the same trouble one level down: <code>ExecProbeTimeout.md</code> ends by sending you to
+the task page at <code>#configure-probes</code>, and that fragment is defined at <code>probes.md:209</code>, on the
+concept page, not on the page the link names. This is the same failure as the one
+<a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/">the eleven ways exercise</a> is built on, and the pinned tree does it
+to itself as well: <code>:286</code> of this very task page links the Pod API reference at
+<code>/docs/reference/kubernetes-api/workload-resources/pod-v1/</code>, there is no <code>workload-resources</code>
+directory in the pinned tree at all — the file is at <code>reference/kubernetes-api/core/pod-v1.md</code>, with
+no <code>aliases:</code> — and 23 files under <code>content/en/docs</code> still link that path.</p>
+<p><em>The eight-year-old post is the more reproducible document.</em> Five of its links name an immutable
+ref: the protocol and the <code>health.proto</code> at tag <code>v1.15.0</code>, twice each (<code>:54</code>, <code>:60</code>, and both again
+on <code>:99</code>), and the configuration example at commit <code>1329d682b4232c102600b5e7886df8ffdcaf9e26</code>
+(<code>:80</code>). The pinned
+documentation links that same protocol file three times — <code>probes.md:448</code>,
+<code>configure-liveness-readiness-startup-probes.md:233</code>, and inside the description of <code>GRPCAction</code> at
+<code>pod-v1.md:1455</code> — and all three name <code>master</code>. The post pinned what it cited; the current
+documentation does not. One smaller mark of age: the post’s four image references sit under
+<code>/images/blog/2019-09-30-health-checking-grpc/</code>, a directory named for a date a year after
+publication, and no other post in the corpus references it.</p>
+<p><strong>What this exercise does not cover, and where it lives.</strong> A pending row in the 2022 census carries
+the beta announcement for this field, and with it the ladder for <code>GRPCContainerProbe</code> and the
+before-and-after of one binary leaving one image. That is the graduation story and it is not
+repeated here. This exercise starts where that one ends: from the field as it stands at the pin, and
+what it will not do.</p>
+<p><strong>The diff, and why</strong> — of the template’s seven cases only the sixth fits. The post did not break
+by being wrong: its diagnosis of the three mechanisms is intact, line by line, in the pin’s own
+descriptions of them. It is not <em>still right</em> in the way a hardening checklist is still right,
+because its three instructions are obsolete — nobody should ship that binary now. It was not a plan
+the project abandoned, and it has not been overtaken by stasis. It was <strong>retired by being agreed
+with</strong>: the post argued that health checking a gRPC server should be standard rather than
+per-application, and the project agreed so thoroughly that the tool became a field, the field went
+stable, and the gate that carried it was removed. The other instance of this shape in the same year
+is <a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/">the CSI beta exercise</a>, where the plan the post
+announced was carried out.</p>
+<p>What this post adds to that shape is that agreement is not absorption. Four things the post’s tool
+did that the field does not do, or does not yet do without a gate:</p>
+<ul>
+<li>the check ran <strong>inside</strong> the container, over <code>localhost</code>; the field runs from the node against the
+Pod IP, and a loopback-only server that passed then fails now;</li>
+<li>the tool was invoked with a command line, so the port could be whatever the author wrote; the
+field cannot take a port <strong>name</strong>;</li>
+<li>the tool could be pointed at a <strong>host</strong>; <code>GRPCAction</code> has no <code>host</code> field, and the note at
+<code>probes.md:465-468</code> says so explicitly;</li>
+<li>the tool spoke <strong>TLS</strong> in 2018; the field got a <code>mode: TLS</code> alpha at v1.37 that skips certificate
+verification, ten releases after the field itself went stable.</li>
+</ul>
+<p>Against that, one thing came across and it is the thing the post was actually arguing for: nothing
+has to be added to the image, and nobody has to write a health client. The trade is real in both
+directions, which is why the exec route was never removed — it still works at this pin, and the only
+thing the project did to it was add a <code>caution</code> recommending against the mechanism on CPU grounds.</p>
+<p><strong>The ladder</strong> — the gate that governs the field is not transcribed here, for the reason given
+above. The two that this exercise turns on are the gate in the tool’s last surviving mention, and
+the gate for the capability that came back last.</p>
+<p><code>ExecProbeTimeout</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.20 –</td>
+</tr>
+</tbody>
+</table>
+<p>One row is the whole history. There is no <code>alpha</code> row and no <code>beta</code> row, no <code>toVersion</code>, and no
+<code>removed:</code> key, so at v1.37 the gate is still there and still settable. A gate with this shape does
+not record a feature arriving; it records a fault being fixed and the fix being made optional for
+the workloads that had come to rely on it.</p>
+<p><code>GRPCContainerProbeTLS</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p>Also one row, and no older than the pin itself. Its body names the exact shape of the addition:
+“Enables TLS support for gRPC container probes. When enabled, you can add the <code>mode</code> field to the
+<code>grpc</code> field in gRPC probes.” Neither file declares <code>locked</code>, so both gates are settable in either
+direction. <code>H2CContainerProbe</code> is the third gate in this neighbourhood and has the same shape — alpha,
+<code>false</code>, from v1.37, no <code>toVersion</code> — and it is the one that answers the post’s first objection from
+the HTTP side rather than the gRPC side.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>. Steps 1 to 6 need no cluster, only the
+pinned checkout. Steps 7 to 12 need one worker: the control plane carries the usual <code>NoSchedule</code>
+taint, so every Pod here lands on <code>k8s-worker</code>, which matters for step 12 because that is the
+kubelet whose configuration gets edited.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Count the mechanisms, and measure how much each one can express. The first command is the
+sentence; the loop is the evidence:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">D</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en/docs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '149,152p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/concepts/workloads/pods/probes.md"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> t </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ExecAction</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> GRPCAction</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> HTTPGetAction</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> TCPSocketAction</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '%-16s '</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$t</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  awk</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/^## </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$t</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /,/&#x3C;\/table>/"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/kubernetes-api/core/pod-v1.md"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">    |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '&#x3C;td>&#x3C;code>[a-zA-Z]*&#x3C;/code>'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/.*&#x3C;code>//;s|&#x3C;/code>||'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ' '</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>Read what the pin says about the mechanism the post recommends, and about the one that replaced
+it. Both are opinions, stated in the documentation, about the same choice the post made:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">D</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en/docs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '177,184p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/concepts/workloads/pods/probes.md"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '254,262p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '284,287p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md"</span></span></code></pre>
+</li>
+<li>
+<p>Find every surviving mention of the post’s tool in the pinned tree, and then read the gate that
+the one mention is about:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">W</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'grpc-health-probe\|grpc_health_probe'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/docs"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rln</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'grpc-health-probe\|grpc_health_probe'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/blog/_posts"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/docs/reference/command-line-tools-reference/feature-gates/ExecProbeTimeout.md"</span></span></code></pre>
+</li>
+<li>
+<p>Ask how unusual that gate’s shape is. A gate whose first stage is <code>stable</code> was never rolled out;
+scan all 488 for the shape:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">G</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en/docs/reference/command-line-tools-reference/feature-gates</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$G</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> f </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$G</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"/*.md</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  s</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -m1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^  - stage:'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> awk</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{print $3}'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  [ </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> stable ] &#x26;&#x26; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">basename</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">" .md) stages=$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^  - stage:' "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">") removed=$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^removed: true' "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">")"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+</li>
+<li>
+<p>Resolve the post’s two documentation addresses, find out where the dead one still lives, and
+then follow the address the gate file in step 3 gave you:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">D</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en/docs</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">T</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/tasks/configure-pod-container/"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rln</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'configure-liveness-readiness-probes/'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^aliases'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$T</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'configure-probes'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$T</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{#configure-probes}'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/concepts/workloads/pods/probes.md"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/reference/kubernetes-api/"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> workload-resources</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'kubernetes-api/workload-resources'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span></code></pre>
+</li>
+<li>
+<p>Compare how the post cites the gRPC health protocol with how the pinned documentation cites it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">W</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'blob/v1.15.0'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/blog/_posts/2018/health-checking-grpc.md"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'doc/health-checking.md'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/docs"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'blob/master'</span></span></code></pre>
+</li>
+<li>
+<p>Now the cluster. Apply the pin’s own gRPC probe example, unedited, and look at what the Pod spec
+ended up holding:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/pinned/website/content/en/examples/pods/probe/grpc-liveness.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> etcd-with-grpc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> etcd-with-grpc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print(json.load(sys.stdin)["spec"]["containers"][0]["livenessProbe"])'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> etcd-with-grpc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.containers[0].image}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Ask the running cluster the two questions the pin’s own reference and prose disagree about: does
+the served schema carry <code>mode</code>, and can the port be named?</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod.spec.containers.livenessProbe.grpc</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod.spec.containers.livenessProbe.httpGet.port</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> 2</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">>&#x26;</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: grpc-named-port</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: etcd</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    image: registry.k8s.io/etcd:3.5.1-0</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    ports:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: client</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containerPort: 2379</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    livenessProbe:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      grpc:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        port: client</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+</li>
+<li>
+<p>Try to give the probe TLS without the gate, and watch what the API server does with the field.
+Apply, then read back what was stored:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: grpc-tls-attempt</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: etcd</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    image: registry.k8s.io/etcd:3.5.1-0</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    command: [ "/usr/local/bin/etcd", "--data-dir", "/var/lib/etcd",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">               "--listen-client-urls", "http://0.0.0.0:2379",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">               "--advertise-client-urls", "http://127.0.0.1:2379" ]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    livenessProbe:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      grpc:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        port: 2379</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        mode: TLS</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      initialDelaySeconds: 10</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grpc-tls-attempt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print(json.load(sys.stdin)["spec"]["containers"][0]["livenessProbe"]["grpc"])'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grpc-tls-attempt</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A4</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'grpc:'</span></span></code></pre>
+</li>
+<li>
+<p>Move the server off the Pod IP and onto the loopback address, changing nothing else. This is the
+post’s <code>localhost</code> made into an experiment. The watch does not end on its own; interrupt it once
+the restart count has moved twice:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/name: etcd-with-grpc/name: etcd-loopback/'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">    -e</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's|http://0.0.0.0:2379|http://127.0.0.1:2379|'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    /path/to/pinned/website/content/en/examples/pods/probe/grpc-liveness.yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> etcd-loopback</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> describe</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> etcd-loopback</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A2</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'liveness\|restart'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -20</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> etcd-loopback</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.containerStatuses[0].restartCount}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Now the gate in the footnote, on an exec probe of the kind the post asks you to configure. First
+with the gate at its default, which is on:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-exec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sleep 3600'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-exec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec":{"containers":[{"name":"slow-exec","livenessProbe":{"exec":{"command":["sh","-c","sleep 5"]},"timeoutSeconds":1,"periodSeconds":5,"failureThreshold":1}}]}}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -2</span></span></code></pre>
+<p>A probe cannot be patched onto a running Pod, so create it with the probe in place instead:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-exec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: slow-exec</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: app</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    image: busybox</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    command: ["sh", "-c", "sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    livenessProbe:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      exec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        command: ["sh", "-c", "sleep 5"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      timeoutSeconds: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      periodSeconds: 5</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      failureThreshold: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-exec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">   # interrupt once the restart count moves</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-exec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.containerStatuses[0].restartCount}{"\n"}'</span></span></code></pre>
+</li>
+<li>
+<p>Then switch the gate off on the worker’s kubelet and create the same Pod again. The kubelet
+reads its configuration from a file on the host, which is the subject of
+<a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/">the dynamic kubelet configuration exercise</a>; this is the
+plainest edit of it. The first command decides how to make the second one: if the file already
+has a <code>featureGates:</code> key, add the entry under it by hand instead of appending a second one,
+because two mappings with the same key is not a YAML document the kubelet will load. If your
+node sets <code>--config-dir</code>, put the entry in a drop-in file there instead.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'grep -n featureGates /var/lib/kubelet/config.yaml'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo cp /var/lib/kubelet/config.yaml /var/lib/kubelet/config.yaml.bak</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  printf "featureGates:\n  ExecProbeTimeout: false\n" | sudo tee -a /var/lib/kubelet/config.yaml >/dev/null</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  sudo systemctl restart kubelet'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/k8s-worker/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print(json.load(sys.stdin)["kubeletconfig"].get("featureGates"))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-exec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: slow-exec</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: app</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    image: busybox</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    command: ["sh", "-c", "sleep 3600"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    livenessProbe:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      exec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        command: ["sh", "-c", "sleep 5"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      timeoutSeconds: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      periodSeconds: 5</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      failureThreshold: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 60</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> slow-exec</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.containerStatuses[0].restartCount}{"\n"}'</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 1: <code>probes.md</code> says four, and the loop prints <code>command</code> for <code>ExecAction</code>, <code>port service</code> for <code>GRPCAction</code>, <code>host httpHeaders path port scheme</code> for <code>HTTPGetAction</code>, and <code>host port</code>
+for <code>TCPSocketAction</code>. One, two, five, two. The mechanism the project chose as the answer to this
+post is the second-poorest of the four in what it can be told, and the poorest is the one that
+cannot be told anything because it runs the command you wrote.</p>
+<p>Step 2: three opinions. The <code>caution</code> recommends against <code>exec</code> on the grounds that it forks
+processes; the gRPC technical details begin by telling you to bind the Pod IP and end with the
+<code>grpc-health-probe</code> footnote; and the named-port section says in one sentence that “gRPC probes do
+not support named ports.”</p>
+<p>Step 3: <code>1</code> from the first command — one mention in the whole of <code>content/en/docs</code>. The second
+prints two blog files, this post and the 2022 announcement. The gate file is sixteen lines, and its
+body is an apology for a bug rather than a description of a feature.</p>
+<p>Step 4: <code>488</code>, then four names — <code>ConsistentHTTPGetHandlers</code>, <code>ExecProbeTimeout</code>,
+<code>ExternalPolicyForExternalIP</code>, <code>VolumeSubpath</code> — each with <code>stages=1</code>, and <code>removed=1</code> on all but
+<code>ExecProbeTimeout</code>. Four in 488, three of them already gone, and the survivor is the one that
+belongs to this post.</p>
+<p>Step 5: the directory holds <code>configure-liveness-readiness-startup-probes.md</code> and nothing else that
+matches; the dead address appears in exactly one file, <code>contribute/style/write-new-topic.md</code>; the
+<code>aliases</code> count is <code>0</code>; the <code>configure-probes</code> count on the task page is also <code>0</code> while
+<code>probes.md:209</code> defines it; <code>ls</code> prints nothing for <code>workload-resources</code>; and 23 files link into
+that path anyway. Three separate addresses, three separate ways of being wrong: a page that moved
+and left no forwarding entry, a fragment that lives on a different page from the one linked, and a
+whole directory the pinned tree does not have. The style guide’s is the one worth stopping on,
+because a guide to writing task pages is the last place a rotted task-page link should survive.</p>
+<p>Step 6: <code>4</code> and <code>3</code>. The post’s citations name a tag and a commit; the documentation’s name a branch.
+Everything in the corpus this exercise belongs to — the pin, the manifest, the census — exists
+because of the difference between those two numbers.</p>
+<p>Step 7: the Pod goes <code>Running</code> and then stays <code>Running</code>, on <code>k8s-worker</code>. The stored probe prints as
+<code>{'grpc': {'port': 2379}, 'initialDelaySeconds': 10}</code> — note what is not in it: no <code>command</code>, no
+<code>service</code>, no <code>mode</code>, and no binary anywhere in the image, which is <code>registry.k8s.io/etcd:3.5.1-0</code>.
+Whatever else has changed, this part of the post’s argument was won.</p>
+<p>Step 8: <code>kubectl explain</code> on the <code>grpc</code> field lists <code>port</code> and <code>service</code>; whether it also lists
+<code>mode</code> depends on the gate, and this is the moment to record which answer your cluster gives,
+because the pinned reference does not list it and the pinned prose does. The <code>httpGet.port</code> field
+explains itself as accepting either a name or a number; record the type your <code>kubectl</code> prints for
+it, because the same field is the one <code>grpc</code> does not have. The server-side dry run fails: the port
+is declared as a named
+port on the container, the <code>httpGet</code> and <code>tcpSocket</code> mechanisms would both accept that name, and
+<code>grpc</code> rejects it before the Pod is ever scheduled. Read the message and note which field it names.</p>
+<p>Step 9: the Pod is created and the field is gone. Reading back the <code>grpc</code> object gives
+<code>{'port': 2379}</code> with no <code>mode</code>, and the YAML around <code>grpc:</code> shows the same, exactly as <code>:281-282</code>
+says. No error, no warning, no event. A probe you asked to speak TLS is now a probe that speaks
+plaintext, and the only way to find out is to look. Compare this with the rule shape that is
+accepted and never matches in
+<a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/">the admission webhook exercise</a>: the same failure mode, one
+release apart in publication and eight years apart in mechanism.</p>
+<p>Step 10: the Pod starts, passes nothing, and restarts. <code>describe</code> shows <code>Liveness probe failed</code>, the
+<code>restartCount</code> climbs, and the container is otherwise perfectly healthy — etcd is up and serving,
+on an address the kubelet cannot reach, because the kubelet is not in the Pod. One flag value is the
+difference between a server the post’s tool would have called successfully over <code>localhost</code> and a
+server the field it became declares dead.</p>
+<p>Step 11: the patch is rejected — probes are not mutable on a running Pod — which is worth seeing
+once, because it means the choice of mechanism is made at creation and never revised. The Pod
+created with the probe in place restarts on a cycle: the exec command sleeps five seconds,
+<code>timeoutSeconds</code> is one, <code>failureThreshold</code> is one, so every probe fails and <code>restartCount</code> climbs
+by roughly one per period. This is the corrected behaviour, and it has been the default since v1.20.</p>
+<p>Step 12: <code>configz</code> reports <code>ExecProbeTimeout</code> as <code>False</code> among the kubelet’s feature gates, and the
+same Pod now stays <code>Running</code> with <code>restartCount</code> at <code>0</code>. The kubelet no longer cuts the exec off at
+one second; it waits for the
+command to exit, the command exits <code>0</code> after five seconds, and the probe passes. Nothing about the
+Pod changed. The fault the post’s tool carried its own timeout flags to work around is one line in a
+file on one node, and it is still shipped, seventeen releases after it was corrected.</p>
+<p><strong>Read on</strong></p>
+<ul>
+<li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/">The CSI beta exercise</a> — the other post in this year that
+was retired by being agreed with, and the one to read next if the sixth diff case is the thing you
+came for.</li>
+<li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/">The dynamic kubelet configuration exercise</a> — for the
+kubelet configuration file, the drop-in directory, and <code>configz</code>, all of which step 12 uses and
+none of which it explains.</li>
+<li><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/">The eleven ways exercise</a> — for the same address rot at the scale
+of a whole checklist rather than two links.</li>
+</ul>
+<p><strong>Teardown</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.131</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo mv /var/lib/kubelet/config.yaml.bak /var/lib/kubelet/config.yaml</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  sudo systemctl restart kubelet'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "/api/v1/nodes/k8s-worker/proxy/configz"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import sys,json; print(json.load(sys.stdin)["kubeletconfig"].get("featureGates"))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probes</span></span></code></pre>
+<p>Restore the kubelet first and check <code>configz</code> before deleting anything: a node left with
+<code>ExecProbeTimeout: false</code> will quietly not time out an exec probe for every later exercise on this
+cluster, and that is exactly the class of fault this one is about.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

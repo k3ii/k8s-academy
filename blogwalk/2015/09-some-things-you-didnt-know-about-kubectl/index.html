@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nine features, six fates, and the one command in the post that never ran at all · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2015/" style="color:inherit">2015</a><span>10</span></div><ol><li><a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/" class>Every version in this post is dead, and every rename in it is still law</a></li><li><a href="/k8s-academy/blogwalk/2015/02-resource-usage-monitoring-kubernetes/" class>The pipeline in this post is gone; the sentence describing the kubelet&#39;s role is still exact</a></li><li><a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/" class>Both runtimes this post promises to support are gone, and the promise underneath them was kept</a></li><li><a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/" class>The manifest in this post never parsed, and the stack it describes is no longer shipped at all</a></li><li><a href="/k8s-academy/blogwalk/2015/05-the-distributed-system-toolkit-patterns/" class>Two of the three patterns are still patterns; one became a field</a></li><li><a href="/k8s-academy/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work/" class>Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process</a></li><li><a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/" class>Every line of this post still runs, and the sentence it quotes to justify itself is gone</a></li><li><a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/" class>The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters</a></li><li><a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/" class="on">Nine features, six fates, and the one command in the post that never ran at all</a></li><li><a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/" class>The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Nine features, six fates, and the one command in the post that never ran at all</h1></div><div class="prose"><p><a id="some-things-you-didnt-know-about-kubectl_28"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2015/10/some-things-you-didnt-know-about-kubectl_28/">Some things you didn’t know about
+kubectl</a>,
+2015-10-28, Kubernetes 1.0.</p>
+<p><strong>As written</strong> — Brendan Burns lists things kubectl could do that people were not using, one per
+section, and closes by calling them “nine new and exciting things”. They are:</p>
+<ol>
+<li><strong>Interactive run.</strong> <code>kubectl run -i --tty busybox --image=busybox --restart=Never -- sh</code>,
+equivalent to <code>docker run -i -t busybox sh</code>, with two lines of <code>Waiting for pod default/busybox-tv9rm to be running…</code> before the shell. Plus an apology and a promise: “Sadly
+we mistakenly used <code>-t</code> for template in kubectl 1.0, so we need to retain backwards
+compatibility with existing CLI user. But the existing use of <code>-t</code> is deprecated and we’ll
+eventually shorten <code>--tty</code> to <code>-t</code>.”</li>
+<li><strong>Logs.</strong> <code>kubectl logs -f redis-izl09</code>, “just like tail -f”.</li>
+<li><strong>Attach.</strong> <code>kubectl attach redis -i</code> — stderr, stdout, <em>and</em> stdin, “or even just sending
+ctrl-c to a misbehaving application”, illustrated with the Redis 3.0.3 startup banner.</li>
+<li><strong>Port forward.</strong> <code>kubectl port-forward redis-izl09 6379</code>, which “opens port 6379 on your local
+machine and forwards communication to that port to the Pod or Service in your cluster”, then
+<code>telnet localhost 6379</code> and two <code>INCR foo</code> commands.</li>
+<li><strong>Exec.</strong> <code>kubectl exec redis-izl09 -- ls /</code>, distinguished from <code>run</code> because it enters an
+<em>existing</em> container.</li>
+<li><strong>Label.</strong> <code>kubectl label pods redis-izl09 mylabel=awesome</code>.</li>
+<li><strong>Annotate.</strong> <code>kubectl annotate pods redis-izl09 icon-url=http://goo.gl/XXBTWq</code> — the example
+being “an icon for a GUI to use for displaying your pods”.</li>
+<li><strong>Custom output.</strong> A two-line template file and
+<code>kubectl get pods redis-izl09 -o=custom-columns-file --template=cols.tmpl</code>.</li>
+<li><strong>Contexts.</strong> <code>kubectl config use-context</code>, then <code>kubectl config view</code>, then — because that
+“outputs a lot of text” — <code>kubectl config view -o jsonpath="{.context[*].name}"</code>. “Ahh, that’s
+better.” No output is shown.</li>
+</ol>
+<p><strong>As it runs now</strong> — take them in order, because the whole point of this exercise is that the fates
+are all different and none of them is announced anywhere.</p>
+<ol>
+<li><strong>Still works, and the promise was kept.</strong> <code>kubectl run --help</code> at the pin lists <code>-t, --tty</code>.
+The short flag was taken away from <code>--template</code> and given to <code>--tty</code>, exactly as the post said
+it would be. But <code>kubectl run</code> itself is narrower than it was: the synopsis is
+<code>kubectl run NAME --image=image … -- [COMMAND]</code>, it creates a single Pod, and the generators
+that let it create replication controllers, deployments, jobs and services are gone. The
+<code>Waiting for pod …</code> lines are gone too.</li>
+<li><strong>Unchanged.</strong> <code>kubectl logs -f</code> is what it was.</li>
+<li><strong>Unchanged, and superseded in practice.</strong> <code>kubectl attach</code> is still there and still forwards
+stdin. What arrived beside it is <code>kubectl debug</code>, which the post could not have imagined,
+because it attaches a <em>new</em> container to a <em>running</em> pod — the thing <code>exec</code> cannot do when the
+image you need to debug with is not the image that is running.</li>
+<li><strong>Still works; the documented shape changed.</strong> The synopsis is now
+<code>kubectl port-forward TYPE/NAME [options] [LOCAL_PORT:]REMOTE_PORT</code>, and the examples are
+written <code>kubectl port-forward pod/mypod 5000 6000</code>. The post’s bare <code>redis-izl09</code> is not in the
+documented form any more, and the post’s parenthetical “the Pod or Service” has become an
+explicit <code>svc/</code> prefix.</li>
+<li><strong>Unchanged.</strong></li>
+<li><strong>Unchanged.</strong></li>
+<li><strong>Unchanged.</strong> Note what the <em>example</em> has become: <code>icon-url</code> pointing at a URL shortener, for a
+GUI to render. Annotations are now where controllers, admission policies and cloud providers
+keep configuration, and “an icon for a GUI” is the least load-bearing use anyone would think of
+today.</li>
+<li><strong>Still available, by a different spelling.</strong> <code>-o custom-columns-file</code> is still in the
+<code>kubectl get</code> output-format list. But the pin documents it as
+<code>-o custom-columns-file=&#x3C;filename></code> — the filename attached to the format — and the
+<code>--template</code> flag’s help now reads “Template string or path to template file to use when
+<code>-o=go-template</code>, <code>-o=go-template-file</code>”. The post’s <code>-o=custom-columns-file --template=cols.tmpl</code>
+pairs a format with a flag that no longer claims to serve it. Step 8 finds out what that means
+in practice.</li>
+<li><strong>This one never worked.</strong> kubeconfig’s field is <code>contexts</code>, not <code>context</code>, so
+<code>{.context[*].name}</code> selects nothing and prints nothing — which is why the post shows no
+output under it and says “Ahh, that’s better.” And <code>kubectl config use-context</code>, written bare
+with no context name, is not a command; it needs an argument. Two of the three commands in the
+post’s last section are wrong, in a section short enough to read in one breath.</li>
+</ol>
+<p>The pin publishes a working version of what section 9 was reaching for, inside its
+<code>kubectl-whoami</code> plugin example:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="shell"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> view</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --template=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'{{ range .contexts }}{{ if eq .name "'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> current-context</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">)</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'" }}Current user: {{ printf "%s\n" .context.user }}{{ end }}{{ end }}'</span></span></code></pre>
+<p>Note <code>.contexts</code> for the list and <code>.context</code> for the object inside each entry. The post’s
+expression is one letter and one nesting level away from correct, which is why nobody caught it.</p>
+<p><strong>The diff, and why</strong> — this is the post in 2015 where <strong>most things are still right</strong>, and it is
+also the post that contains the corpus’s clearest <strong>wrong when published</strong> case. Both readings
+matter and they point at different things.</p>
+<p>The stability is the real finding. Nine features, eleven years, and seven of them run today with
+the flags the post typed. That is not luck; it is a CLI whose surface was frozen deliberately. What
+changed is around the edges: a short flag reassigned as promised, a subcommand narrowed by removing
+generators, a documented spelling tightened, a new sibling (<code>debug</code>) added rather than an old one
+altered. If you were looking for the sweep’s usual payload — a removal, a rename, a silent
+behaviour change — kubectl is where you will not find it, and knowing which parts of Kubernetes
+are like that is worth as much as knowing which parts are not.</p>
+<p>Which throws the failure into relief. Section 9 was never tested. Not “worked then, broke later” —
+<code>{.context[*].name}</code> could not have printed a context name on the day it was published, because
+the field has always been <code>contexts</code>. The post hides it in the one way a blog post can: by
+narrating the result instead of pasting it. Every other section shows terminal output, some of it
+twenty lines of Redis ASCII art. Section 9 shows a command and then the words “Ahh, that’s
+better.”</p>
+<p>This is the third distinct shape of wrong-at-publication in the sweep so far, after the smart
+quotes and <a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/">the logging post’s unparseable manifest</a>,
+and it is the most dangerous of the three, because the other two fail loudly. A YAML parse error
+tells you it failed. A JSONPath expression that matches nothing exits 0 and prints an empty line,
+so a reader copying the command gets silence and assumes an empty kubeconfig. The lesson is narrow
+and reusable: <strong>in this corpus, prose is reviewed and pasted output is not, and a section with no
+pasted output is the section to distrust.</strong> Post 08’s invented IP address and this post’s section 9
+are the same failure seen from opposite sides — one pasted output that was edited into
+impossibility, one command whose output was never pasted at all.</p>
+<p>Release facts and the pressure behind each are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+<p><strong>No gate</strong> — none of the nine features is or ever was behind a feature gate; kubectl is a client
+and gates govern servers. The instruments for every claim above are the generated command reference
+at the pin — the synopsis line and the flag help for <code>kubectl run</code>, <code>kubectl get</code> and
+<code>kubectl port-forward</code> — and, on your own cluster, <code>kubectl &#x3C;command> --help</code> plus
+<code>kubectl version</code>. Where the reference and your binary disagree, your binary is the answer, and the
+version skew between them is the only thing that can make this exercise come out differently.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a> — the guest from
+<a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/">the namespaces exercise</a> is still up; keep it. If
+you are starting here, bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, then <code>ssh zain@10.10.10.180</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Give yourself the post’s subject, since every one of its examples is a Redis pod:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=redis:7-alpine</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wait</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for=condition=Ready</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --timeout=90s</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --short</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span></span></code></pre>
+</li>
+<li>
+<p>Run the post’s section 1 verbatim, then test the promise it makes about <code>-t</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --tty</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ls /; exit'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^\s+-[it],'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> generator</span></span></code></pre>
+</li>
+<li>
+<p>Sections 2, 3 and 5, in one pass — and note what each one gives you that the others do not:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --tail=5</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> redis</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 3</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">kill</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> %1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">timeout</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 5</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> attach</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "attach exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ls</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /</span></span></code></pre>
+</li>
+<li>
+<p>Section 4, both the post’s spelling and the pin’s:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> port-forward</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 6379</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 2</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'INCR foo\r\nINCR foo\r\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> timeout</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 3</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 127.0.0.1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 6379</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">kill</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> %1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> port-forward</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/redis</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 6380:6379</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 2</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">kill</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> %1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> port-forward</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc/redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 6379</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span></span></code></pre>
+</li>
+<li>
+<p>Sections 6 and 7, and then look at where annotations actually went:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> label</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> redis</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mylabel=awesome</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> annotate</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> redis</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> icon-url=http://goo.gl/XXBTWq</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.metadata.annotations}{"\n"}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span></span></code></pre>
+</li>
+<li>
+<p>Section 8. Write the post’s template file exactly as printed, then try its invocation and the
+pin’s:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'RESTARTS\tNAME\n.status.containerStatuses[0].restartCount\t.metadata.name\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cols.tmpl</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o=custom-columns-file</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --template=cols.tmpl</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "post form exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns-file=cols.tmpl</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "pin form exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '--template='</span></span></code></pre>
+</li>
+<li>
+<p>Section 9, the whole point of the exercise. Run all three of the post’s commands and read the
+exit codes as carefully as the output:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> use-context</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> view</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath="{.context[*].name}"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> config</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> view</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath="{.contexts[*].name}"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>Then find the two things kubectl grew that the post has no section for, and which cover the same
+ground better:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> debug</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -6</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> debug</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -it</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --target=redis</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ls /proc/1/root/; exit'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> events</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --for</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod/redis</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -5</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 2’s shell opens and lists busybox’s root, no <code>Waiting for pod …</code> lines. <code>--help</code>
+shows <code>-i, --stdin</code> and <code>-t, --tty</code>: the post’s promise, delivered. <code>grep -c generator</code> prints <code>0</code> —
+the flag that made <code>kubectl run</code> create controllers is gone, so <code>--restart=Never</code> is no longer a
+choice between object kinds but a <code>restartPolicy</code> on the only kind it makes.</p>
+<p>Step 3: <code>logs -f</code> streams and stops when you kill it. <code>attach -i</code> connects to redis’s stdout and
+prints nothing new, because the banner the post pasted was already emitted before you attached —
+attach is not <code>logs</code>, and this is the difference the post’s Redis screenshot obscures by having
+been taken at exactly the right moment. <code>exec</code> lists the container’s root.</p>
+<p>Step 4: the post’s bare-name form still forwards; <code>nc</code> gets <code>:1</code> and <code>:2</code> back from <code>INCR foo</code>,
+which is the post’s <code>telnet</code> transcript reproduced eleven years later. The <code>pod/redis</code> form works
+identically. <code>svc/redis</code> fails — you never created a service — and the error names what it looked
+for, which is the point: the prefix is not decoration, it selects a resource type.</p>
+<p>Step 5: both commands succeed and print <code>pod/redis labeled</code> / <code>pod/redis annotated</code>. The annotation
+dump shows <code>icon-url</code> sitting alongside whatever your CNI, your runtime and the control plane have
+written there. The post’s “icon for a GUI” is the only annotation in that list that no software
+reads.</p>
+<p>Step 6 is where you find out what “still supported” is worth. The pin’s form —
+<code>-o custom-columns-file=cols.tmpl</code> — prints the two columns. Record what the post’s form does, and
+compare it against <code>--template</code>’s own help text, which now names only <code>go-template</code> and
+<code>go-template-file</code>. Whatever your binary does with the post’s spelling, the documented contract no
+longer covers it, and a documented contract is the only thing that will still be true next release.</p>
+<p>Step 7 is the finding. <code>kubectl config use-context</code> with no argument exits non-zero and tells you
+it needs one. <code>{.context[*].name}</code> exits <strong>0</strong> and prints an empty line — success, no output, no
+warning, nothing to indicate you asked for a field that does not exist. <code>{.contexts[*].name}</code>
+prints your context name. One letter. The post published the wrong one and described the result in
+prose instead of pasting it, and it has sat there since 2015.</p>
+<p>Step 8: <code>kubectl debug</code> puts a busybox container into the running pod’s namespaces and lets you
+read redis’s filesystem through <code>/proc/1/root</code> — a debugging story the post’s <code>attach</code>/<code>exec</code>
+sections cannot tell, because both require the tools to already be in the image. <code>kubectl events --for</code> is the query the post would have written as <code>get events | grep</code>. Neither is a fix to
+anything in the post; both are what “more things you didn’t know about kubectl” would list now.</p>
+<p><strong>Read on</strong> — the <a href="http://golang.org/pkg/text/template/#pkg-overview"><code>text/template</code> package
+overview</a>, which the pin’s own <code>--template</code> flag
+help cites as the format’s definition. Read what it can express, then ask why <code>custom-columns</code>
+exists at all when <code>go-template</code> subsumes it — and what that answer tells you about which of the
+two the post should have taught.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete pod redis busybox --ignore-not-found</code>, <code>rm -f cols.tmpl</code>, and check
+<code>jobs</code> for a stray <code>port-forward</code> you did not kill. Leave the guest up; the next exercise in this
+year reuses it.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lab topologies, provisioning and teardown — what is specified, and what is not · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Research</span><span>10</span></div><ol><li><a href="/k8s-academy/research/blog-era-translation/" class>Then → Now: translating a kubernetes.io blog post to the pin</a></li><li><a href="/k8s-academy/research/build-footprints/" class>Build footprints</a></li><li><a href="/k8s-academy/research/cert-exams/" class>Kubernetes Certification Exams: CKAD, CKA, CKS</a></li><li><a href="/k8s-academy/research/chaos-tooling/" class>Chaos Tooling: Chaos Mesh vs Litmus on a Cramped Lab</a></li><li><a href="/k8s-academy/research/ecosystem-picks/" class>Ecosystem either/or picks, CNCF maturity tiers, and resource footprints</a></li><li><a href="/k8s-academy/research/kubecon-talks/" class>KubeCon / CNCF deep technical talk corpus, per depth area</a></li><li><a href="/k8s-academy/research/lab-topologies/" class="on">Lab topologies, provisioning and teardown</a></li><li><a href="/k8s-academy/research/platform-engineering-footprints/" class>Platform-engineering stack footprints</a></li><li><a href="/k8s-academy/research/rust-extension-points/" class>Rust vs Kubernetes: which extension points can Rust actually build?</a></li><li><a href="/k8s-academy/research/source-reading-corpus/" class>Source-Reading Corpus: k/k Packages, KEPs and Design Docs per Depth Area</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#headline">Headline</a></li><li class="d2"><a href="#1-the-topologies-at-per-node-resolution">1. The topologies, at per-node resolution</a></li><li class="d3"><a href="#one-at-a-time-a-disk-constraint-as-well-as-a-ram-one">One at a time — a disk constraint as well as a RAM one</a></li><li class="d3"><a href="#what-runs-alongside-on-the-same-node">What runs alongside, on the same node</a></li><li class="d3"><a href="#99gb-or-95gb-the-strand-doc-has-to-pick-and-it-should-pick-95">9.9GB or 9.5GB — the strand doc has to pick, and it should pick 9.5</a></li><li class="d2"><a href="#2-provisioning-the-p8-invocation-against-what-factory-actually-contains">2. Provisioning: the P8 invocation against what factory actually contains</a></li><li class="d3"><a href="#the-invocation-if-tofulabs-is-written-to-this-repos-existing-conventions">The invocation, if tofu/labs is written to this repo’s existing conventions</a></li><li class="d3"><a href="#what-factory-does-confirm-about-lab-node-identity">What factory does confirm about lab node identity</a></li><li class="d3"><a href="#per-node-ips-are-not-specified-anywhere-authoritative">Per-node IPs are not specified anywhere authoritative</a></li><li class="d2"><a href="#3-teardown-as-factory-implements-it">3. Teardown, as factory implements it</a></li><li class="d2"><a href="#4-the-bastion-pattern">4. The bastion pattern</a></li><li class="d2"><a href="#5-teardown-discipline-8-ruled-per-phase-and-never-per-exercise">5. Teardown discipline — #8 ruled per phase, and never per exercise</a></li><li class="d2"><a href="#6-drift-found-in-factory-while-checking">6. Drift found in factory while checking</a></li><li class="d2"><a href="#7-overlap-with-build-mechanicsforge-what-32-must-not-duplicate">7. Overlap with build-mechanics#forge — what #32 must not duplicate</a></li><li class="d2"><a href="#what-could-not-be-verified">What could not be verified</a></li><li class="d2"><a href="#what-is-safe-to-state-without-qualification">What is safe to state without qualification</a></li><li class="d3"><a href="#sources">Sources</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Research</b><a href="https://github.com/k3ii/k8s-academy/blob/main/research/lab-topologies.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Lab topologies, provisioning and teardown — what is specified, and what is not</h1></div><div class="prose"><p>Resolves <a href="https://github.com/k3ii/k8s-academy/issues/31">#31</a>. Research date: <strong>2026-08-18</strong>.
+Input to <a href="https://github.com/k3ii/k8s-academy/issues/32">#32</a>, which writes
+<code>strands/lab-topologies.md</code> — this file is the evidence, not the strand doc.</p>
+<p><strong>What was read, and how.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Revision</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>k3ii/k8s-academy</code></td>
+<td><code>main</code> @ <code>c466b38</code></td>
+<td>working tree, <code>grep</code> across <code>phases/</code>, <code>strands/</code>, <code>README.md</code></td>
+</tr>
+<tr>
+<td><code>k3ii/factory</code></td>
+<td><code>main</code> @ <code>6f4692f28e5a3866d621b8ac75dfcf5b20bda36c</code> (2026-08-17 11:28 +0400, <em>“tofu: drop the Mac-only flags from ssh_commands”</em>)</td>
+<td><code>gh repo clone k3ii/factory -- --depth=1</code>, whole tree enumerated, every <code>tofu/</code>, <code>ansible/</code> and <code>justfile</code> file read</td>
+</tr>
+<tr>
+<td><a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a> resolution</td>
+<td>single comment, author <code>k3ii</code>, unedited</td>
+<td><code>gh issue view 8 --comments</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a> resolution</td>
+<td>single comment</td>
+<td><code>gh issue view 14 --comments</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>k3ii/factory</code> is private and was reachable. <code>git ls-remote</code> shows <strong>one branch (<code>main</code>) and no
+tags</strong>, so there is no unmerged lab work hiding on a side branch.</p>
+<hr>
+<h2 id="headline">Headline<a class="hl" href="#headline" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Three of the four things the strand doc needs are settled and citable. The fourth — the
+provisioning and teardown invocations — <strong>is not written anywhere, in either repo</strong>.</p>
+<p><code>tofu/labs</code> does not exist in <code>k3ii/factory</code>. No variable named <code>topology</code> exists anywhere in
+that tree. The command in <a href="/k8s-academy/phases/08-storage/"><code>phases/08-storage.md:67</code></a> is the only
+occurrence in either repository, and it is a <strong>plausible sketch of an unwritten module</strong>, not a
+verified invocation. Two of its four lines are also wrong against conventions <code>factory</code> already
+enforces.</p>
+<p>That is the finding, and it is not a blocker: <a href="https://github.com/k3ii/k8s-academy/issues/29">#29</a>
+already places <em>writing</em> <code>tofu/labs</code> out of scope. What it changes is the register the strand doc
+must use — <strong>specified</strong> for sizing, <strong>proposed</strong> for invocations.</p>
+<hr>
+<h2 id="1-the-topologies-at-per-node-resolution">1. The topologies, at per-node resolution<a class="hl" href="#1-the-topologies-at-per-node-resolution" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Seven come from #8’s resolution. The eighth, <code>platform</code>, comes from
+<strong><a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a></strong>, not #8 — see the provenance note below.</p>
+<table>
+<thead>
+<tr>
+<th>Topology</th>
+<th>Nodes</th>
+<th>Per node</th>
+<th>Total RAM</th>
+<th>Total disk</th>
+<th>Purpose (as stated)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>solo</strong></td>
+<td>1</td>
+<td>4096MB / 4c / 25G</td>
+<td>4.0GB</td>
+<td>25G</td>
+<td>CKAD drilling, Helm authoring, build-track deploy target</td>
+</tr>
+<tr>
+<td><strong>pair</strong></td>
+<td>2</td>
+<td>CP 3072MB / 2c / 25G · worker 2048MB / 2c / 20G</td>
+<td>5.0GB</td>
+<td>45G</td>
+<td>Daily driver; <strong>and all DaemonSet-heavy modules</strong></td>
+</tr>
+<tr>
+<td><strong>workhorse</strong></td>
+<td>3</td>
+<td>CP 3072MB / 2c / 25G · 2 × worker 2048MB / 1c / 20G</td>
+<td>7.0GB</td>
+<td>65G</td>
+<td>Scheduling, DaemonSets, drain/cordon, chaos drills</td>
+</tr>
+<tr>
+<td><strong>ha</strong></td>
+<td>3</td>
+<td>3 × stacked CP 2560MB / 2c / 20G, <strong>untainted</strong></td>
+<td>7.5GB</td>
+<td>60G</td>
+<td>Quorum loss, etcd member failure, upgrade drills</td>
+</tr>
+<tr>
+<td><strong>etcd-only</strong></td>
+<td>3</td>
+<td>3 × 1024MB / 1c / 10G, <strong>no Kubernetes at all</strong></td>
+<td>3.0GB</td>
+<td>30G</td>
+<td>Raft, watch, MVCC, compaction, defrag, backup/restore</td>
+</tr>
+<tr>
+<td><strong>k0s-light</strong></td>
+<td>1</td>
+<td>2048MB / 2c / 20G, single binary</td>
+<td>2.0GB</td>
+<td>20G</td>
+<td>Distro contrast — feel the weight difference</td>
+</tr>
+<tr>
+<td><strong>nested</strong></td>
+<td>1</td>
+<td>6144MB / 4c / 40G, runs kind/k3d inside</td>
+<td>6.0GB</td>
+<td>40G</td>
+<td>Multi-cluster escape hatch</td>
+</tr>
+<tr>
+<td><strong>platform</strong></td>
+<td>1</td>
+<td>6144MB / 4c / 40G, real kubeadm, CP <strong>untainted</strong></td>
+<td>6.0GB</td>
+<td>40G</td>
+<td>P12 — GitOps, platform APIs, multi-tenancy, progressive delivery</td>
+</tr>
+</tbody>
+</table>
+<p>Every RAM and disk figure above is quoted, not derived. The <code>workhorse</code> worker asymmetry (1 core,
+not 2) is as written in #8 and is easy to lose in a retype.</p>
+<p><strong><code>nested</code> and <code>platform</code> are the same shape and are not the same topology.</strong> #14 says so
+explicitly: one runs kind nodes as containers inside the VM, the other is a real single-node
+kubeadm cluster. A strand doc that folds them into one row loses a distinction #14 paid for.</p>
+<p><strong>Provenance of <code>platform</code>, which the repo currently mis-cites.</strong> #8’s table has seven rows and
+<code>platform</code> is not one of them; #14 proposed it as an <em>addition</em> to that table
+(<em>“Add a topology to #8’s table”</em>), and #8’s resolution comment was never edited. Both
+<a href="/k8s-academy/phases/12-gitops-platform/"><code>phases/12-gitops-platform.md:14</code></a> and
+<a href="/k8s-academy/strands/build-mechanics/"><code>strands/build-mechanics.md:86</code></a> attribute it to #8. The strand
+doc should cite <strong>#14</strong> for <code>platform</code> and #8 for the other seven, and that correction is worth
+making explicitly rather than silently.</p>
+<h3 id="one-at-a-time-a-disk-constraint-as-well-as-a-ram-one">One at a time — a disk constraint as well as a RAM one<a class="hl" href="#one-at-a-time-a-disk-constraint-as-well-as-a-ram-one" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>#8: <em>“One topology at a time — this is a RAM <strong>and</strong> disk constraint.”</em> Concretely, <code>workhorse</code>
+(65G) and <code>nested</code> (40G) cannot coexist inside 95G. Two topologies whose RAM would fit can still
+fail to provision.</p>
+<h3 id="what-runs-alongside-on-the-same-node">What runs alongside, on the same node<a class="hl" href="#what-runs-alongside-on-the-same-node" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Guest</th>
+<th>RAM</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proxmox host itself</td>
+<td>~1.6GB</td>
+<td>measured (<code>free</code> showed 5.6GB used with 4GB of guests up)</td>
+</tr>
+<tr>
+<td><code>hopper</code></td>
+<td>2048MB</td>
+<td><strong>mandatory, must stay up</strong> — it is the only machine that runs <code>tofu</code> and Ansible</td>
+</tr>
+<tr>
+<td><code>carthage</code></td>
+<td>1024MB</td>
+<td><strong>mandatory, must stay up</strong> — holds the OpenTofu state bucket</td>
+</tr>
+<tr>
+<td><code>jeremie</code></td>
+<td>1024MB</td>
+<td><strong>reclaimed</strong> by #8 decision 1 — destroyed for the duration of the academy</td>
+</tr>
+<tr>
+<td><code>forge</code></td>
+<td>1536MB, 2560MB during P5’s build modules</td>
+<td>never torn down (<a href="/k8s-academy/strands/build-mechanics/#forge"><code>build-mechanics#forge</code></a>)</td>
+</tr>
+<tr>
+<td>held back for host page cache</td>
+<td>~1.0GB</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>spendable on lab VMs</strong></td>
+<td><strong>~9.5GB</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Disk: <code>/dev/sda1</code> is 111G with <strong>95G available</strong>; VM images live on that same root filesystem and
+existing guests consume ~26G of it.</p>
+<p><strong><code>balloon 0</code> is set on all guests, so there is no memory reclaim</strong> — every allocated MB is
+committed. 6.1GB of swap exists and #8 rules it out as a safety net: swapped etcd means fsync
+stalls, missed Raft heartbeats, and a cluster that looks broken for reasons unrelated to the
+lesson.</p>
+<h3 id="99gb-or-95gb-the-strand-doc-has-to-pick-and-it-should-pick-95">9.9GB or 9.5GB — the strand doc has to pick, and it should pick 9.5<a class="hl" href="#99gb-or-95gb-the-strand-doc-has-to-pick-and-it-should-pick-95" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>README.md</code> and #8’s <em>question</em> both say <strong>~9.9GB</strong>; #8’s <em>resolution</em>, after subtracting the
+~1.0GB held back for page cache, says <strong>~9.5GB spendable</strong>, and <code>build-mechanics#forge</code> does all
+of its margin arithmetic against 9.5. These are the same budget at two points in the subtraction,
+not a contradiction, but a per-exercise footprint line that says “fits in 9.9GB” is measuring
+against the wrong number. <strong>9.5GB is the spendable figure.</strong></p>
+<p>Note also that 9.5GB <strong>already assumes <code>jeremie</code> is gone</strong> — see §6.</p>
+<hr>
+<h2 id="2-provisioning-the-p8-invocation-against-what-factory-actually-contains">2. Provisioning: the P8 invocation against what <code>factory</code> actually contains<a class="hl" href="#2-provisioning-the-p8-invocation-against-what-factory-actually-contains" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><a href="/k8s-academy/phases/08-storage/"><code>phases/08-storage.md:66–69</code></a> states, in full:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>cd tofu/labs &#x26;&#x26; tofu apply -var 'topology=pair'</span></span>
+<span class="line"><span>ssh -J factory debian@10.10.10.130</span></span></code></pre>
+<p>Line by line, against <code>k3ii/factory</code> @ <code>6f4692f</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Verdict</th>
+<th>What the tree actually has</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a <code>tofu/labs</code> root module exists</td>
+<td><strong>False</strong></td>
+<td>The only root module is <code>tofu/vms/</code>; the only other <code>tofu/</code> directory is <code>tofu/modules/vm/</code> (a reusable single-guest module). No branch, no tag, no stub.</td>
+</tr>
+<tr>
+<td><code>-var 'topology=…'</code></td>
+<td><strong>False</strong></td>
+<td><code>tofu/vms/variables.tf</code> declares <code>node_name</code>, <code>datastore_id</code>, <code>template_vm_id</code>, <code>bootstrap_vm_ids</code>, <code>gateway</code>, <code>dns_servers</code>, <code>dns_domain</code>, <code>admin_username</code>, <code>ssh_public_key_paths</code>, <code>vms</code>. Nothing named <code>topology</code> exists in the repo.</td>
+</tr>
+<tr>
+<td><code>cd tofu/labs &#x26;&#x26; tofu apply</code></td>
+<td><strong>Against the repo’s own idiom</strong></td>
+<td>Two ways. See below.</td>
+</tr>
+<tr>
+<td><code>ssh -J factory debian@…</code></td>
+<td><strong>Wrong user, redundant flag</strong></td>
+<td>See below.</td>
+</tr>
+<tr>
+<td>an Ansible step follows <code>apply</code></td>
+<td><strong>Omitted, and there is one</strong></td>
+<td>See below.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>cd</code> is not how this repo runs OpenTofu.</strong> The <code>justfile</code> has a generic recipe</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="just"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#DCBDFB">tofu</span><span style="--shiki-light:#E36209;--shiki-dark:#F69D50"> dir</span><span style="--shiki-light:#E36209;--shiki-dark:#F69D50"> cmd</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> *</span><span style="--shiki-light:#E36209;--shiki-dark:#F69D50">args</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">    tofu -chdir=tofu</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">/</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">{{ dir }}</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> {{ cmd }}</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$@"</span></span></code></pre>
+<p>so the idiomatic form is <code>just tofu vms apply</code>, from the repository root, never a <code>cd</code>.</p>
+<p><strong>And it cannot be run from the Mac at all.</strong> Every recipe touching Proxmox, OpenTofu or Ansible
+calls <code>factory_require_hopper</code> (<code>scripts/env.sh</code>), which refuses on macOS with:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>refusing: 'just tofu vms apply' reaches Proxmox, OpenTofu or Ansible.</span></span>
+<span class="line"><span>          Those run on hopper. This machine writes code and pushes git.</span></span></code></pre>
+<p><code>factory</code>’s README states the same as a design decision: <em>“Mac … does not run <code>tofu</code> or
+<code>ansible</code>.”</em> A lab-provisioning step therefore begins <code>ssh hopper</code>, and the strand doc must say
+so — it is the single most load-bearing correction in this file, because ~100 exercises would
+otherwise open with a command that exits non-zero on the machine the learner is sitting at.
+(<code>FACTORY_ALLOW_MAC=1</code> overrides it; the guard’s own comment calls that recovery-only.)</p>
+<p><strong>The SSH line is wrong twice.</strong> <code>tofu/vms/variables.tf</code> sets <code>admin_username</code> default <strong><code>zain</code></strong>,
+and cloud-init creates exactly that one account with no password — there is no <code>debian</code> user.
+And <code>-J factory</code> is redundant from the Mac, because the committed <code>ssh/config</code> already carries</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Host 10.10.10.*</span></span>
+<span class="line"><span>  User zain</span></span>
+<span class="line"><span>  ProxyJump factory</span></span></code></pre>
+<p>and it is <em>wrong</em> from <code>hopper</code>, which is already inside <code>10.10.10.0/24</code>. <code>tofu/vms/outputs.tf</code>
+emits the deliberately flagless <code>ssh zain@10.10.10.x</code> and explains why at length; the HEAD commit
+of the whole repo is <em>“tofu: drop the Mac-only flags from <code>ssh_commands</code>”</em>. <strong>P8’s line is the
+exact form <code>factory</code> removed the day before this research ran.</strong></p>
+<p><strong>There is a step between <code>apply</code> and <code>ssh</code>, and it is not optional.</strong> From <code>just gate</code>’s own
+comment: <em>“<code>tofu apply</code> returns when the CLONE is complete, which is ~9s — the guest still has to
+boot after that, so a single immediate SSH gets ‘No route to host’.”</em> <code>factory</code> ships <code>just gate &#x3C;vm></code> for this: poll SSH to a 240s deadline, then <code>cloud-init status --wait</code> (bounded at 180s),
+then assert hostname, address, route, sudo, DNS and <code>authorized_keys</code>.</p>
+<p><strong>Yes, there is an Ansible step.</strong> <code>ansible/site.yml</code> applies the <code>common</code> baseline (packages,
+timezone, SSH hardening, unattended-upgrades, guest agent, tools) to <code>factory_guests</code>, driven by
+<code>just play</code>. Two consequences for lab nodes:</p>
+<ul>
+<li><code>ansible/inventory/hosts.yml</code> is <strong>static and hand-maintained</strong> — its own comment says keeping
+it in step with the <code>vms</code> map is <em>“a two-line change, one here and one there”</em>, and <em>“dynamic
+inventory from OpenTofu state is deferred, not rejected.”</em> Lab nodes that come and go per phase
+are precisely the case that convention does not cover.</li>
+<li><code>ansible-galaxy</code> collections are installed by <code>just ansible-deps</code>; <code>just idempotent</code> asserts a
+second run reports <code>changed=0</code>.</li>
+</ul>
+<h3 id="the-invocation-if-tofulabs-is-written-to-this-repos-existing-conventions">The invocation, if <code>tofu/labs</code> is written to this repo’s existing conventions<a class="hl" href="#the-invocation-if-tofulabs-is-written-to-this-repos-existing-conventions" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Extrapolation, not verification. Nothing below was run and no file below exists.</strong> It is
+recorded so #32 has something concrete to mark as unconfirmed rather than a blank.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ssh hopper</span></span>
+<span class="line"><span>cd factory &#x26;&#x26; git pull</span></span>
+<span class="line"><span>just tofu labs apply -var 'topology=pair'    # interface unspecified — see caveat</span></span>
+<span class="line"><span>just play                                     # baseline onto the new guests</span></span>
+<span class="line"><span>just gate &#x3C;node>                              # SSH + cloud-init settled</span></span></code></pre>
+<p>The <code>just tofu &#x3C;dir> &#x3C;cmd></code> recipe is already generic, so <code>just tofu labs …</code> costs nothing the
+moment the module exists. <strong>The caveat is the interface.</strong> <code>tofu/vms</code> models a fleet as a
+<code>map(object({vm_id, ipv4_address, cpu_cores, memory_mb, disk_gb, tags}))</code> keyed by hostname — a
+data edit, not a switch. Whether <code>tofu/labs</code> exposes a <code>topology</code> <em>string</em> selecting a preset, or
+a <code>vms</code>-shaped map per topology, is an unmade design decision in a repo this map has declared out
+of scope. <strong>#32 cannot state the flag name.</strong></p>
+<h3 id="what-factory-does-confirm-about-lab-node-identity">What <code>factory</code> does confirm about lab node identity<a class="hl" href="#what-factory-does-confirm-about-lab-node-identity" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Not the invocation, but the constraints any lab module must satisfy:</p>
+<ul>
+<li><strong>VMID = last octet of the IPv4 address</strong> — the stated convention, enforced nowhere but followed
+everywhere.</li>
+<li><code>modules/vm/variables.tf</code> validates <code>vm_id >= 100 &#x26;&#x26; vm_id &#x3C; 9000</code> (9xxx reserved for templates).</li>
+<li><code>bootstrap_vm_ids = [9000, 110, 120]</code> — template, <code>hopper</code>, <code>carthage</code> — and <code>tofu/vms</code> refuses
+at <strong>plan</strong> time to create a VM at any of them. So <code>10.10.10.130</code>+ is clear, exactly as #8
+suggested.</li>
+<li><code>disk_gb</code> is validated <code>>= 4</code> (the Debian 13 genericcloud image is 3.0G virtual); every topology
+above clears it comfortably.</li>
+<li>Defaults are <code>cpu_cores = 2</code>, <code>memory_mb = 1024</code>, <code>disk_gb = 5</code> — no topology should rely on
+them.</li>
+<li>Currently occupied: <code>.110</code> <code>hopper</code>, <code>.111</code> <code>jeremie</code>, <code>.120</code> <code>carthage</code>. Nothing else.</li>
+</ul>
+<h3 id="per-node-ips-are-not-specified-anywhere-authoritative">Per-node IPs are not specified anywhere authoritative<a class="hl" href="#per-node-ips-are-not-specified-anywhere-authoritative" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>#8 gives a <strong>range</strong>, not addresses: <em>“suggest labs occupy <code>10.10.10.130</code>+ leaving <code>.200</code>+ for
+MetalLB.”</em> The only concrete per-node assignment in either repo is
+<code>phases/08-storage.md:63</code> — <code>pair</code> CP at <code>.130</code>, worker at <code>.131</code> — which appears exactly once and
+is not corroborated. <strong>The other seven topologies have no addresses at all.</strong> #32 either invents a
+consistent scheme (and flags it as invented) or states the range and leaves node addresses to the
+unwritten module. The second is more honest; the first is more useful to ~100 exercises. That
+choice is #32’s, and it should be recorded as a choice.</p>
+<hr>
+<h2 id="3-teardown-as-factory-implements-it">3. Teardown, as <code>factory</code> implements it<a class="hl" href="#3-teardown-as-factory-implements-it" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>There is <strong>exactly one</strong> teardown recipe in the whole repo:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="just"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">[confirm(</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"Destroy all VMs in tofu/vms? The template (9000), hopper (110) and carthage (120)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">are in no state file and are NOT affected. [y/N]"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)]</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#DCBDFB">destroy-vms</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">    tofu -chdir=tofu</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">/</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">vms destroy -auto-approve</span></span></code></pre>
+<p>Facts that follow:</p>
+<ul>
+<li>It is <strong>hardcoded to <code>tofu/vms</code></strong>. There is no labs equivalent and no parameterised destroy.</li>
+<li>It is interactively confirmed, and <code>just check</code> <strong>deliberately excludes it</strong> — the justfile says
+so: <em>“nothing that can destroy a VM or reboot the node is reachable from the routine check.”</em>
+An unattended per-exercise teardown would need <code>--yes</code> or the generic recipe.</li>
+<li>The generic <code>just tofu labs destroy</code> <strong>would</strong> work the moment <code>tofu/labs</code> exists, and is the
+more likely lab form. Unverified.</li>
+<li>As of <code>6f4692f</code>, <code>just destroy-vms</code> destroys <code>jeremie</code> and nothing else, because <code>jeremie</code> is
+the entire content of the <code>vms</code> map.</li>
+</ul>
+<p><code>strands/build-mechanics.md:127–130</code> adds two commands to the same teardown, on disk grounds
+(<code>workhorse</code> 65G + <code>forge</code> 25G is 90G of 95G): <strong><code>go clean -modcache</code> and <code>docker system prune</code>
+belong in the teardown runbook alongside <code>tofu destroy</code>.</strong> That is a build-track fact and stays in
+<code>build-mechanics</code>; the strand doc links to it rather than restating it.</p>
+<hr>
+<h2 id="4-the-bastion-pattern">4. The bastion pattern<a class="hl" href="#4-the-bastion-pattern" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Settled, and stated in one sentence in #8:</strong> <em>“MetalLB in L2 mode on a reserved slice of
+<code>10.10.10.0/24</code> (suggest <code>.200</code>–<code>.250</code>) is the standard way labs expose a UI, reached from the Mac
+over an SSH proxy through <code>factory</code>.”</em></p>
+<p>Chosen deliberately over <code>kubectl port-forward</code>, and the reasoning is pedagogical rather than
+practical: port-forward bypasses the Service/LoadBalancer datapath entirely and hides the exact
+mechanics the curriculum exists to teach, whereas MetalLB L2 makes <em>“how does a LoadBalancer
+actually get an IP”</em> concrete via ARP announcement. <strong><code>port-forward</code> stays available as the quick
+path when access is incidental rather than the lesson</strong> — that clause matters for ~100 exercises,
+most of which are not teaching L2.</p>
+<p>Cross-checked against <code>factory</code>, and consistent:</p>
+<ul>
+<li><code>vmbr0</code> is <code>10.10.10.1/24</code> with <strong><code>bridge-ports none</code></strong> — no physical port, no DHCP. #8 calls
+this <em>“close to ideal for L2 mode”</em>, and it is: no competing DHCP server, no other L2 speakers.</li>
+<li>The bastion is real and committed: <code>ssh/config</code> carries <code>Host factory</code> (192.168.100.20,
+<code>ForwardAgent yes</code>) and <code>Host 10.10.10.*</code> (<code>ProxyJump factory</code>). It is wired in with a single
+<code>Include</code> at the top of <code>~/.ssh/config</code>, and <em>“at the very top”</em> is load-bearing — ssh takes the
+first value it sees per keyword.</li>
+<li>Egress is MASQUERADE out <code>nic0</code>; guests reach the internet, nothing reaches guests.</li>
+</ul>
+<p><strong>Two gaps.</strong> Nothing in <code>factory</code> reserves <code>.200</code>–<code>.250</code> — there is no MetalLB config, no
+IPAddressPool, and no comment claiming the range; the reservation exists only in #8’s prose, which
+is sufficient today because only <code>.110</code>/<code>.111</code>/<code>.120</code> are allocated. And #8 does <strong>not</strong> give the
+concrete command for reaching a MetalLB VIP from a browser on the Mac — whether that is
+<code>ssh -L 8080:10.10.10.200:80 factory</code>, a <code>-D</code> SOCKS proxy, or something else, is unsettled.
+A dozen exercises need that literal line and it does not exist yet.</p>
+<hr>
+<h2 id="5-teardown-discipline-8-ruled-per-phase-and-never-per-exercise">5. Teardown discipline — #8 ruled <strong>per phase</strong>, and never per exercise<a class="hl" href="#5-teardown-discipline-8-ruled-per-phase-and-never-per-exercise" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>This is the question #31 asked to be answered plainly, so plainly:</p>
+<blockquote>
+<p><strong>Every phase starts from a clean provision — no long-lived clusters accreting across phases.
+Because both RAM and disk are one-topology-at-a-time, teardown is not hygiene but a hard
+precondition for the next phase booting at all.</strong> — #8, <em>Teardown discipline</em>, in full.</p>
+</blockquote>
+<p>That is the entire ruling. <strong>#8 contains no statement about per-exercise teardown, in either
+direction.</strong> Three finer scopes exist, all settled elsewhere and all coarser than an exercise:</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Ruled by</th>
+<th>Form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Per phase</td>
+<td>#8</td>
+<td><em>“Every phase starts from a clean provision.”</em></td>
+</tr>
+<tr>
+<td>Per lab <strong>group</strong> within a phase</td>
+<td>#14, applied in <code>phases/12-gitops-platform.md#teardown</code></td>
+<td>Tear down Group A before Group B — the <code>platform</code> node holds either group but not both</td>
+</tr>
+<tr>
+<td>“Everything else torn down” for a <strong>big rock</strong></td>
+<td>#8’s one-big-rock rule, applied in <code>phases/09-service-mesh.md:12</code></td>
+<td>Istio is the rock; nothing co-resident</td>
+</tr>
+</tbody>
+</table>
+<p>And the worked prototype demonstrates the <strong>opposite</strong> of per-exercise teardown:
+<code>phases/08-storage.md:63</code> opens Lab 8.2 with <em>“Everything from Phase 7 torn down first — this is a
+hard precondition, not hygiene”</em> (a per-phase line), and <code>phases/08-storage.md:107</code> opens Lab 8.3
+with <strong>“<code>pair</code>, continued from 8.2”</strong>. Consecutive exercises deliberately share a live cluster.
+Under one-topology-at-a-time that is not laxness, it is the only way a phase of 6–12 exercises
+completes: a <code>pair</code> provision plus baseline plus <code>gate</code> is minutes of wall-clock before any
+teaching happens.</p>
+<p><strong>So #32 must not invent a per-exercise teardown rule.</strong> What it can state without inventing
+anything: the three scopes above, and that an exercise’s own teardown line is therefore usually a
+<em>continuity marker</em> — <code>pair</code>, continued from <code>08-02</code> — with a real teardown only where an exercise
+ends a phase, ends a lab group, or installs a big rock. Whether that is the final form is a
+<strong>format</strong> decision belonging to <a href="https://github.com/k3ii/k8s-academy/issues/33">#33</a> (the
+<code>labs/08/</code> prototype) and <a href="https://github.com/k3ii/k8s-academy/issues/35">#35</a> (the template
+ratification), not a capacity decision #32 may take alone.</p>
+<hr>
+<h2 id="6-drift-found-in-factory-while-checking">6. Drift found in <code>factory</code> while checking<a class="hl" href="#6-drift-found-in-factory-while-checking" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Not what #31 asked, but it bears on whether the numbers hold.</p>
+<p><strong><code>jeremie</code> is still declared.</strong> #8 decision 1 destroys it <em>“for the duration of the academy”</em> —
+and that reclaimed 1GB is <em>“the difference between the <code>ha</code> topology fitting and not.”</em> At
+<code>6f4692f</code> (2026-08-17) <code>jeremie</code> is still the sole entry in <code>tofu/vms/variables.tf</code>’s <code>vms</code> map,
+still in <code>ansible/inventory/hosts.yml</code>, and <code>just gate</code> and <code>just verify-agent</code> still default to
+<code>vm="jeremie"</code> — the exact <em>“consequence to handle”</em> #8 flagged, unhandled. The ~9.5GB spendable
+figure is therefore <strong>a budget conditional on an action not yet taken</strong>. Fixing it is a <code>factory</code>
+commit, out of scope here; the strand doc should not silently present 9.5GB as the live state.</p>
+<p><strong><code>forge</code> does not exist yet either.</strong> <code>build-mechanics#forge</code> specifies it at 1536MB / 2c / 25G on
+<code>10.10.10.0/24</code>, <em>“never torn down”</em>. It is in no <code>vms</code> map, no inventory, and no state. Same
+class of gap: specified in the curriculum, unbuilt in the lab.</p>
+<hr>
+<h2 id="7-overlap-with-build-mechanicsforge-what-32-must-not-duplicate">7. Overlap with <code>build-mechanics#forge</code> — what #32 must not duplicate<a class="hl" href="#7-overlap-with-build-mechanicsforge-what-32-must-not-duplicate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>The <code>#forge</code> table is genuinely a <strong>forge-sizing argument</strong>, not a topology spec. Its columns are
+<em>topology total · + <code>forge</code> 1536MB · margin in 9.5GB</em>, and its conclusion is <em>“1536MB keeps ‘always
+up’ literally true for every topology in the table.”</em> The topology totals are that argument’s
+input.</p>
+<p>Under the one-fact-one-place convention, the totals column is the only genuine collision. The
+strand doc becomes the home for per-node sizing and totals; <code>build-mechanics</code> keeps — and #32 must
+not restate — <code>forge</code>’s own footprint (1536MB, 2560MB for P5), the
+<a href="/k8s-academy/strands/build-mechanics/#p5-split">P5 split</a>, kernel lockstep, the registry, and cache
+eviction as part of teardown. The cleanest repair is <code>build-mechanics</code>’s table linking its
+topology names into the new strand doc; whether that edit happens now or when #32 lands is #32’s
+call, but leaving two totals tables is the outcome the convention forbids.</p>
+<hr>
+<h2 id="what-could-not-be-verified">What could <strong>not</strong> be verified<a class="hl" href="#what-could-not-be-verified" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Flat list, for #32 to mark unconfirmed rather than assert:</p>
+<ol>
+<li><strong><code>tofu/labs</code> exists.</strong> It does not, at <code>k3ii/factory@6f4692f</code>. Any invocation naming it is
+aspirational.</li>
+<li><strong>The variable name <code>topology</code>, and its values.</strong> No such variable exists. <code>-var 'topology=pair'</code>
+cannot be confirmed and the interface it implies (string preset vs. <code>vms</code>-style map) is an
+unmade design decision.</li>
+<li><strong>A teardown target for labs.</strong> Only <code>just destroy-vms</code> exists, hardcoded to <code>tofu/vms</code>. Whether
+labs get <code>just tofu labs destroy</code>, a dedicated confirmed recipe, or something else is unwritten.</li>
+<li><strong>Per-node IP addresses for seven of the eight topologies.</strong> Only <code>pair</code> has addresses
+(<code>.130</code>/<code>.131</code>), from one uncorroborated line in <code>phases/08-storage.md</code>. #8 gives a starting
+octet and a MetalLB reservation, nothing more.</li>
+<li><strong>The exact Ansible step for lab nodes.</strong> <code>just play</code> / <code>site.yml</code> / <code>just gate</code> exist and apply
+to <code>factory_guests</code>, but the inventory is hand-maintained and has no lab entries; how ephemeral
+nodes join it is not decided.</li>
+<li><strong>The concrete browser-to-MetalLB-VIP command.</strong> The pattern is settled; the literal
+<code>ssh -L …</code> / SOCKS form is not stated anywhere.</li>
+<li><strong>Anything measured.</strong> No topology in the table has been provisioned. Every RAM figure is an
+allocation decision, not an observation — <code>ha</code>’s 7.5GB in particular is #8’s arithmetic, and
+<code>build-mechanics</code> itself flags the <code>ha</code> + <code>forge</code> margin as <em>“thin”</em> at 0.5GB.</li>
+<li><strong>That ~9.5GB is currently spendable.</strong> It assumes <code>jeremie</code> destroyed; <code>jeremie</code> still exists.</li>
+</ol>
+<h2 id="what-is-safe-to-state-without-qualification">What <em>is</em> safe to state without qualification<a class="hl" href="#what-is-safe-to-state-without-qualification" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul>
+<li>All eight topologies’ node counts, per-node RAM/cores/disk, and totals (§1) — quoted from #8 and
+#14, with <code>platform</code> attributed to #14.</li>
+<li>One topology at a time, on RAM <strong>and</strong> disk; <code>balloon 0</code>, no reclaim, swap is not a valve.</li>
+<li><code>hopper</code> + <code>carthage</code> mandatory; <code>jeremie</code> reclaimed; <code>forge</code> always up; ~9.5GB spendable, 95G
+disk.</li>
+<li>Labs occupy <code>10.10.10.130</code>+, VMID = last octet, <code>.200</code>–<code>.250</code> reserved for MetalLB.</li>
+<li>MetalLB L2 is the exposure pattern, over an SSH proxy through <code>factory</code>; <code>port-forward</code> is the
+sanctioned quick path when access is incidental.</li>
+<li><strong>Everything reaching Proxmox, OpenTofu or Ansible runs on <code>hopper</code>, never the Mac</strong> — enforced
+in code by <code>factory_require_hopper</code>.</li>
+<li>The guest account is <strong><code>zain</code></strong>, key-only, and <code>ssh zain@10.10.10.x</code> needs <strong>no</strong> <code>-J</code> flag from
+either machine.</li>
+<li><code>tofu apply</code> returns ~9s before the guest is reachable; a boot/cloud-init wait is required, and
+<code>just gate &#x3C;vm></code> is the existing implementation.</li>
+<li>Teardown is ruled <strong>per phase</strong> (#8), with per-group (#14) and big-rock (#8) refinements. <strong>Not
+per exercise.</strong></li>
+</ul>
+<hr>
+<h3 id="sources">Sources<a class="hl" href="#sources" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>k3ii/factory</code> @ <code>6f4692f</code> — <code>justfile</code> (recipes <code>tofu</code>, <code>destroy-vms</code>, <code>play</code>, <code>ping</code>,
+<code>ansible-deps</code>, <code>gate</code>, <code>idempotent</code>, <code>check</code>); <code>scripts/env.sh</code> (<code>factory_require_hopper</code>,
+platform dispatch, <code>FACTORY_JUMP_HOST</code>); <code>tofu/vms/{variables,main,outputs,backend}.tf</code>;
+<code>tofu/modules/vm/{main,variables}.tf</code>; <code>ansible/inventory/hosts.yml</code>; <code>ansible/site.yml</code>;
+<code>ssh/config</code>; <code>README.md</code>.</p>
+<p><code>k3ii/k8s-academy</code> @ <code>c466b38</code> — <a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a> resolution
+comment; <a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a> resolution comment;
+<code>phases/08-storage.md</code> (lines 63, 66–69, 107); <code>phases/09-service-mesh.md:12</code>;
+<code>phases/12-gitops-platform.md</code> (lines 12, 14, 76–78); <code>strands/build-mechanics.md</code> (lines 60–130);
+<code>README.md</code> (lab environment, conventions).</p>
+<p><strong>Re-verify before relying on this.</strong> <code>k3ii/factory</code> is under active development — its HEAD moved
+the day before this research ran, and every “does not exist” above is a statement about one commit
+on one day. The unwritten pieces (<code>tofu/labs</code>, <code>forge</code>, <code>jeremie</code>’s removal) are exactly the ones
+most likely to have changed.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

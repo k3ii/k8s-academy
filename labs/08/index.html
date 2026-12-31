@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 8 · Storage · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phases"><div class="panel__bar"><span>Phases</span><span>13</span></div><ol><li><a href="/k8s-academy/labs/00/" class><span class="n">0</span><span>Linux and container primitives</span></a></li><li><a href="/k8s-academy/labs/01/" class><span class="n">1</span><span>Operate a cluster (deliberately shallow)</span></a></li><li><a href="/k8s-academy/labs/02/" class><span class="n">2</span><span>etcd internals</span></a></li><li><a href="/k8s-academy/labs/03/" class><span class="n">3</span><span>API machinery</span></a></li><li><a href="/k8s-academy/labs/04/" class><span class="n">4</span><span>Controllers &amp; reconciliation</span></a></li><li><a href="/k8s-academy/labs/05/" class><span class="n">5</span><span>Scheduler</span></a></li><li><a href="/k8s-academy/labs/06/" class><span class="n">6</span><span>kubelet, the node and observability</span></a></li><li><a href="/k8s-academy/labs/07/" class><span class="n">7</span><span>Networking, the L3/L4 datapath</span></a></li><li><a href="/k8s-academy/labs/08/" class="on"><span class="n">8</span><span>Storage</span></a></li><li><a href="/k8s-academy/labs/09/" class><span class="n">9</span><span>Service mesh &amp; L7</span></a></li><li><a href="/k8s-academy/labs/10/" class><span class="n">10</span><span>Security &amp; supply chain + CKS</span></a></li><li><a href="/k8s-academy/labs/11/" class><span class="n">11</span><span>Synthesis</span></a></li><li><a href="/k8s-academy/labs/12/" class><span class="n">12</span><span>GitOps &amp; platform engineering</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Phase 8</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/08/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Storage</h1><div class="byline"><span class="chip">20 labs</span><span class="chip">1 challenge</span></div><div class="meter"><i id="meter"></i></div><div class="byline" id="meter-label">0 of 20 done</div></div><div class="prose"><p>20 hands-on labs, meant to be done in order. You predict PV binding before you read the logs, watch delayed binding delay something, and follow one volume down to a line in the node’s mount table. Then you write a CSI driver that passes <code>csi-sanity</code> with no Kubernetes anywhere, deploy it behind its sidecars, and break storage six ways, slowly. The phase ends with a timed CKA drill block on a cluster you didn’t build.</p>
+<div class="admonition tip">
+<p class="admonition-title">How each lab works</p>
+<p>Each lab starts with an <strong>At a glance</strong> box that lists what you’ll learn and what must already be running, followed by a short <strong>Why this matters</strong>. Next come numbered <strong>steps</strong>. Each step is followed by a collapsed ✅ <strong>Expect</strong>: run the step, predict the result, then open it to check before moving on, and the key results get a one-line <strong>Why</strong>. Each lab ends with a <strong>Takeaway</strong>, a <strong>Write down</strong> checklist for your notes, and a <strong>Clean up</strong> section.</p>
+<p>Background on why each module exists is in the <a href="/k8s-academy/phases/08-storage/">Phase 8 reading</a>. These pages hold only what you type and what you should see.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Module 8.1 has no lab</p>
+<p><a href="/k8s-academy/phases/08-storage/#m8-1">Module 8.1</a> is the CSI spec, read before any Kubernetes code. Its answers are checked for you in <a href="/k8s-academy/labs/08/12-csi-driver-sanity/">lab 12</a>, where <code>csi-sanity</code> fails a driver that got idempotency wrong.</p>
+</div>
+<h2 id="whats-running-when">What’s running when<a class="hl" href="#whats-running-when" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Labs</th>
+<th>Environment</th>
+<th>Inside the guests</th>
+<th>Total of the <a href="/k8s-academy/strands/lab-topologies/#ceiling">9.5GB ceiling</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–3</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> 5.0GB, built in lab 1</td>
+<td></td>
+<td>6.5GB with <a href="/k8s-academy/strands/lab-topologies/#build-guest"><code>forge</code></a>, 3.0GB to spare</td>
+</tr>
+<tr>
+<td>4–6</td>
+<td><code>pair</code></td>
+<td>plus <code>local-path-provisioner</code>, from lab 4</td>
+<td>6.5GB</td>
+</tr>
+<tr>
+<td>7–9</td>
+<td><code>pair</code></td>
+<td>plus <code>csi-driver-host-path</code>, from lab 7</td>
+<td>6.5GB</td>
+</tr>
+<tr>
+<td>10–11</td>
+<td><code>pair</code></td>
+<td>plus <code>external-snapshotter</code>, from lab 10</td>
+<td>6.5GB</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>forge</code> only; <code>pair</code> stays up, idle</td>
+<td></td>
+<td>6.5GB</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>pair</code></td>
+<td>plus your CSI driver and its sidecars</td>
+<td>6.5GB</td>
+</tr>
+<tr>
+<td>14–18</td>
+<td><code>pair</code></td>
+<td>plus Chaos Mesh, from lab 14</td>
+<td>6.5GB</td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>pair</code>, then destroyed</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>20</td>
+<td>a <strong>fresh</strong> <code>pair</code></td>
+<td>nothing of yours</td>
+<td>6.5GB</td>
+</tr>
+</tbody>
+</table>
+<p><code>pair</code> comes up once in lab 1 and stays up through lab 19, which ends it on purpose. <code>forge</code> stays at 1536MB. Its one job here is building the driver in <a href="/k8s-academy/labs/08/12-csi-driver-sanity/">lab 12</a>, which needs no cluster at all.</p>
+<p><strong>The host total never moves; the worker fills up.</strong> Everything this phase installs runs on the 2048MB worker, because the control plane is tainted. That includes Chaos Mesh, which tolerates no taints and so can only inject faults on the worker. Every drill puts its victim pod there for that reason.</p>
+<div class="admonition warning">
+<p class="admonition-title">Three components the original costing missed</p>
+<p><code>csi-driver-host-path</code> (<a href="/k8s-academy/labs/08/07-volume-to-mount-trace/">lab 7</a>) is a plugin pod with its sidecars, the first real CSI driver in the phase, so lab 7 has a CSI mount to trace. <code>external-snapshotter</code> (<a href="/k8s-academy/labs/08/10-snapshot-and-restore/">lab 10</a>) is a CRD set plus a controller Deployment. Chaos Mesh (<a href="/k8s-academy/labs/08/14-chaos-slow-disk/">lab 14</a>) is the <a href="/k8s-academy/strands/chaos/#install">minimised install</a>. All three stay up once installed. If the worker gets tight, remove the snapshot controller after lab 11; nothing later uses it.</p>
+</div>
+<p>Cleaning up means deleting what the lab created, not tearing down <code>pair</code>. Some labs have special conditions:</p>
+<ul>
+<li><strong>Labs 1–3</strong> share six hand-made PVs and a default StorageClass <code>manual</code>. Lab 3’s Clean up removes them.</li>
+<li><strong>Labs 4 and 5</strong> show what local-path can’t do: it needs a node, so <code>Immediate</code> binding fails, and it ignores <code>allowedTopologies</code>. Lab 5 builds the zone mismatch from hand-made PVs instead.</li>
+<li><strong>Lab 6</strong> saves its five Pending setups under <code>~/p8/</code> on <code>pair-cp</code>. Copy them off before <a href="/k8s-academy/labs/08/19-chaos-node-loss/">lab 19</a>; <a href="/k8s-academy/labs/08/20-cka-drill-block/">lab 20</a> reuses them.</li>
+<li><strong>Lab 7’s</strong> arrow diagram is reused by <a href="/k8s-academy/labs/08/08-umount-under-a-running-pod/">lab 8</a>, the capstone, and the checklist. Lab 8 breaks the exact mount lab 7 traced.</li>
+<li><strong>Lab 11</strong> does the wrong fix on purpose, then goes and finds the orphan it created.</li>
+<li><strong>Labs 7–10</strong> run on <code>csi-driver-host-path</code>, because local-path can’t expand or snapshot. Lab 11 goes back to local-path.</li>
+<li><strong>Lab 13</strong> leaves your driver deployed in namespace <code>academy-build</code>, with the StorageClass <code>toy-csi</code>. <a href="/k8s-academy/labs/08/16-chaos-detach-failure/">8.C3</a> adds a fault flag to it, and one of the capstone’s two traces runs through your own <code>CreateVolume</code>.</li>
+<li><strong>Labs 16 to 19</strong> use no chaos tooling. A flag in your own driver, a pod that fills an emptyDir, <code>systemctl restart</code> and <code>qm stop</code> say exactly what the fault is, and <a href="/k8s-academy/strands/chaos/#cannot-express">the strand says why</a>.</li>
+<li><strong>Lab 20</strong> is a different activity: a clock, not a mechanism. Don’t read source during it.</li>
+</ul>
+<h2 id="module-82-pvpvc-binding-by-hand">Module 8.2 — PV/PVC binding, by hand<a class="hl" href="#module-82-pvpvc-binding-by-hand" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 1–3 · <a href="/k8s-academy/phases/08-storage/#m8-2">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/08/01-predict-the-bind/" data-key="lab-done-08-1"><span class="lab__n">1</span><span><span class="lab__t">Predict which PV a PVC will bind to</span><span class="lab__w"><b>Builds <code>pair</code>.</b> <code>findBestMatchForClaim</code> turned into five predictions you can get wrong.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/02-released-not-available/" data-key="lab-done-08-2"><span class="lab__n">2</span><span><span class="lab__t">A released PV does not return to the pool</span><span class="lab__w">The reclaim policy is the only thing between a namespace delete and lost data.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/03-rewrite-a-claimref/" data-key="lab-done-08-3"><span class="lab__n">3</span><span><span class="lab__t">Binding is reconciled state, not a transaction</span><span class="lab__w">The bind broken from both sides: there is no atomic moment in it.</span></span></a>
+</div>
+<h2 id="module-83-delayed-binding-and-why-it-lives-in-the-scheduler">Module 8.3 — Delayed binding, and why it lives in the scheduler<a class="hl" href="#module-83-delayed-binding-and-why-it-lives-in-the-scheduler" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 4–6 · <a href="/k8s-academy/phases/08-storage/#m8-3">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/08/04-delayed-binding-observed/" data-key="lab-done-08-4"><span class="lab__n">4</span><span><span class="lab__t">Delayed binding, observed delaying something</span><span class="lab__w"><b>Installs <code>local-path-provisioner</code>.</b> A PVC waiting for a pod that doesn't exist yet.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/05-zone-mismatch-by-construction/" data-key="lab-done-08-5"><span class="lab__n">5</span><span><span class="lab__t">Build the failure that delayed binding prevents</span><span class="lab__w">The zone-mismatch incident, constructed on two nodes.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/06-four-ways-a-pvc-stays-pending/" data-key="lab-solved-08-06"><span class="lab__n">6</span><span><span class="lab__t">Five Claims, All Pending</span><span class="lab__w">The phase's most reusable reflex. The cause is often not storage.</span></span><span class="badge badge--challenge">Challenge · Medium</span></a>
+</div>
+<h2 id="module-84-the-node-side-attach-stage-publish">Module 8.4 — The node side: attach, stage, publish<a class="hl" href="#module-84-the-node-side-attach-stage-publish" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 7–8 · <a href="/k8s-academy/phases/08-storage/#m8-4">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/08/07-volume-to-mount-trace/" data-key="lab-done-08-7"><span class="lab__n">7</span><span><span class="lab__t">Follow one volume down to a mount line</span><span class="lab__w"><b>Installs <code>csi-driver-host-path</code>.</b> The PVC-to-<code>findmnt</code> arrow diagram the capstone requires.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/08-umount-under-a-running-pod/" data-key="lab-done-08-8"><span class="lab__n">8</span><span><span class="lab__t">Unmount a volume out from under a running pod</span><span class="lab__w">The container keeps its own copy of the mount, so only the host's view goes empty, and the kubelet never notices.</span></span></a>
+</div>
+<h2 id="module-85-expansion-snapshots-and-finalizers">Module 8.5 — Expansion, snapshots and finalizers<a class="hl" href="#module-85-expansion-snapshots-and-finalizers" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 9–11 · <a href="/k8s-academy/phases/08-storage/#m8-5">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/08/09-expansion-two-phase/" data-key="lab-done-08-9"><span class="lab__n">9</span><span><span class="lab__t">Expansion is two phases, and you can get stuck between them</span><span class="lab__w">The <code>csi-resizer</code> sidecar does the controller half, the kubelet the node half. KEP-1790 recovery (GA in 1.34) is the instructive part.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/10-snapshot-and-restore/" data-key="lab-done-08-10"><span class="lab__n">10</span><span><span class="lab__t">Snapshot a volume, destroy the source, restore from it</span><span class="lab__w"><b>Installs <code>external-snapshotter</code>.</b> The two-object pattern again, out of tree.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/11-finalizer-deadlock/" data-key="lab-done-08-11"><span class="lab__n">11</span><span><span class="lab__t">A PVC that will not delete, cleared correctly</span><span class="lab__w">The wrong fix done on purpose, then the orphan it left found.</span></span></a>
+</div>
+<h2 id="build-artifact-a-csi-driver">Build artifact — a CSI driver<a class="hl" href="#build-artifact-a-csi-driver" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 12–13 · <a href="/k8s-academy/phases/08-storage/#artifact">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/08/12-csi-driver-sanity/" data-key="lab-done-08-12"><span class="lab__n">12</span><span><span class="lab__t">A CSI driver that passes csi-sanity, with no Kubernetes anywhere</span><span class="lab__w">Stage 1 on <code>forge</code>: the curriculum's only fully objective gate outside the exams.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/13-csi-driver-in-cluster/" data-key="lab-done-08-13"><span class="lab__n">13</span><span><span class="lab__t">Deploy the driver with its sidecars and provision a volume with it</span><span class="lab__w">Stage 2, in <code>academy-build</code>. Your binary never watches the API; the sidecars do. Without <code>Bidirectional</code> propagation, data lands on the node's root disk.</span></span></a>
+</div>
+<h2 id="chaos-drills">Chaos drills<a class="hl" href="#chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 14–19 · <a href="/k8s-academy/phases/08-storage/#chaos">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/08/14-chaos-slow-disk/" data-key="lab-done-08-14"><span class="lab__n">14</span><span><span class="lab__t">Chaos drill 8.C1 — a slow disk under a live workload</span><span class="lab__w"><b>Installs Chaos Mesh.</b> A pod that's <code>Running</code>, <code>Ready</code> and useless at once.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/15-chaos-io-errors/" data-key="lab-done-08-15"><span class="lab__n">15</span><span><span class="lab__t">Chaos drill 8.C2 — I/O errors on a fraction of calls</span><span class="lab__w">Partial failure, which the API reports as nothing at all.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/16-chaos-detach-failure/" data-key="lab-done-08-16"><span class="lab__n">16</span><span><span class="lab__t">Chaos drill 8.C3 — make your own driver refuse to unstage</span><span class="lab__w">No chaos tool can express this. The fault is a flag in your own code.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/17-chaos-disk-fill/" data-key="lab-done-08-17"><span class="lab__n">17</span><span><span class="lab__t">Chaos drill 8.C5 — fill the disk</span><span class="lab__w">An emptyDir filler crosses the hard <code>nodefs.available</code> threshold. Image and container GC run before any pod is evicted.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/18-chaos-kubelet-restart/" data-key="lab-done-08-18"><span class="lab__n">18</span><span><span class="lab__t">Chaos drill 8.C6 — restart the kubelet with mounts held</span><span class="lab__w">What reconstruction recovers after a restart, and what KEP-3756 changed.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/08/19-chaos-node-loss/" data-key="lab-done-08-19"><span class="lab__n">19</span><span><span class="lab__t">Chaos drill 8.C4 — lose a node with a volume attached</span><span class="lab__w">The drill the gate names. A manual <code>qm stop</code>, then a 6-minute force-detach that no flag shortens. <b>It ends the cluster.</b></span></span></a>
+</div>
+<h2 id="cka-drill-block">CKA drill block<a class="hl" href="#cka-drill-block" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Lab 20 · <a href="/k8s-academy/phases/08-storage/#cka-block">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/08/20-cka-drill-block/" data-key="lab-done-08-20"><span class="lab__n">20</span><span><span class="lab__t">The CKA drill block, as a timed harness</span><span class="lab__w">On a fresh <code>pair</code>: a clock, a task list and a pass mark.</span></span></a>
+</div>
+<p>The <a href="/k8s-academy/phases/08-storage/#capstone">capstone</a> has no lab of its own. It’s a written trace of one PVC, bound and mounted, built from labs 1–13.</p>
+<p>The drills run in lab order 8.C1, 8.C2, 8.C3, 8.C5, 8.C6, 8.C4, so that 8.C4 can end the cluster. Their titles carry the drill number.</p></div></div></article></main><script>
+    (function () {
+      const cards = document.querySelectorAll(".lab[data-key]");
+      const seen = new Set(); let n = 0;
+      cards.forEach((c) => {
+        let on = false; try { on = !!localStorage.getItem(c.dataset.key); } catch (e) {}
+        c.classList.toggle("done", on);
+        if (on && !seen.has(c.dataset.key)) { seen.add(c.dataset.key); n++; }
+      });
+      const total = new Set([...cards].map((c) => c.dataset.key)).size || 1;
+      document.getElementById("meter").style.width = (100 * n / total) + "%";
+      document.getElementById("meter-label").textContent = n + " of " + total + " done";
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

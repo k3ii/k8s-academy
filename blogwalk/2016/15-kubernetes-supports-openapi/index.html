@@ -1,0 +1,561 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2016/" style="color:inherit">2016</a><span>15</span></div><ol><li><a href="/k8s-academy/blogwalk/2016/01-simple-leader-election-with-kubernetes/" class>The trick in this post is now an API kind, and the object it borrowed is deprecated</a></li><li><a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/" class>The label in this post is still served, the name is gone, and the spreading it calls automatic is not a guarantee</a></li><li><a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/" class>Nothing in this post&#39;s fences ran as printed, and the manifest they were meant to create is three kinds of dead</a></li><li><a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/" class>Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone</a></li><li><a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/" class>Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes</a></li><li><a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/" class>The annotation in this post still applies cleanly and has never done anything, and the architecture it describes is now on the API&#39;s own list of what it cannot do</a></li><li><a href="/k8s-academy/blogwalk/2016/07-autoscaling-in-kubernetes/" class>The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms</a></li><li><a href="/k8s-academy/blogwalk/2016/08-security-best-practices-kubernetes-deployment/" class>The project marked this post partly obsolete without saying which part, its one still-exact snippet is the one nobody should use, and its example manifest contradicts its own table</a></li><li><a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/" class>The three stages in this post are still exactly right, all five of its own links are dead, and the hole its join command left open was renamed rather than closed</a></li><li><a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/" class>This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them</a></li><li><a href="/k8s-academy/blogwalk/2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes/" class>The canonical location this post promoted is unreachable from every page of the current documentation, and what outlived it is a label set the same documentation says nothing reads</a></li><li><a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/" class>The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha</a></li><li><a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/" class>Both switches this post asks you to set have been removed</a></li><li><a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/" class>Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates</a></li><li><a href="/k8s-academy/blogwalk/2016/15-kubernetes-supports-openapi/" class="on">The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#openapiv3">OpenAPIV3</a></li><li class="d2"><a href="#openapienums">OpenAPIEnums</a></li><li class="d2"><a href="#customresourcepublishopenapi">CustomResourcePublishOpenAPI</a></li><li class="d2"><a href="#cborservingandstorage">CBORServingAndStorage</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2016/15-kubernetes-supports-openapi.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists</h1></div><div class="prose"><p><a id="kubernetes-supports-openapi"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2016/12/kubernetes-supports-openapi/">Kubernetes supports OpenAPI</a>,
+2016-12-23, Kubernetes v1.5 — Mehdy Bohlool of Google, the last instalment of <em>Five Days of
+Kubernetes 1.5</em> and the last <code>walk</code> verdict of 2016. It is a good place to end the year, because it
+is the only post in the fifteen whose subject is the machine-readable description of everything the
+other fourteen talk about.</p>
+<p><strong>As written</strong> — the post announces a completion, not a beginning:</p>
+<blockquote>
+<p>Kubernetes has supported swagger 1.2 (older version of OpenAPI spec) for a while, but the spec was
+incomplete and invalid, making it hard to generate tools/clients based on it.</p>
+</blockquote>
+<p>v1.4 added alpha support for what the post carefully calls <em>“the OpenAPI spec (formerly known as
+swagger 2.0 before it was donated to the Open API Initiative)”</em>, and v1.5 finishes the job:</p>
+<blockquote>
+<p>the support for the OpenAPI spec has been completed by auto-generating the spec directly from
+Kubernetes source, which will keep the spec—and documentation—completely in sync with future
+changes in operations/models.</p>
+</blockquote>
+<p>Two consequences are claimed. One is a client: <em>“we have even introduced a supported python
+client”</em>, linked to <code>github.com/kubernetes-incubator/client-python</code>. The other is a design
+statement that turns out to be the most durable sentence in the post:</p>
+<blockquote>
+<p>The spec is modular, divided by GroupVersion: this is future-proof, since we intend to allow
+separate GroupVersions to be served out of separate API servers.</p>
+</blockquote>
+<p>The body is one worked example, quoted at length: the OpenAPI fragment for reading a Pod. It prints
+the path <code>/api/v1/namespaces/{namespace}/pods/{name}</code>, the <code>operationId</code>
+<code>readCoreV1NamespacedPod</code>, a <code>tags</code> list of <code>core_v1</code>, three <code>produces</code> media types
+(<code>application/json</code>, <code>application/yaml</code>, <code>application/vnd.kubernetes.protobuf</code>), a <code>$ref</code> of
+<code>#/definitions/v1.Pod</code>, and exactly two query parameters:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>      {</span></span>
+<span class="line"><span>       "uniqueItems": true,</span></span>
+<span class="line"><span>       "type": "boolean",</span></span>
+<span class="line"><span>       "description": "Should the export be exact.  Exact export maintains cluster-specific fields like 'Namespace'.",</span></span>
+<span class="line"><span>       "name": "exact",</span></span>
+<span class="line"><span>       "in": "query"</span></span>
+<span class="line"><span>      },</span></span>
+<span class="line"><span>      {</span></span>
+<span class="line"><span>       "uniqueItems": true,</span></span>
+<span class="line"><span>       "type": "boolean",</span></span>
+<span class="line"><span>       "description": "Should this value be exported.  Export strips fields that a user can not specify.",</span></span>
+<span class="line"><span>       "name": "export",</span></span>
+<span class="line"><span>       "in": "query"</span></span>
+<span class="line"><span>      }</span></span></code></pre>
+<p>Then the same operation as swagger-codegen would render it, and the same operation as the Python
+client calls it. And then the sentence this exercise is built on:</p>
+<blockquote>
+<p>There are two ways to access OpenAPI spec:</p>
+<ul>
+<li>From <code>kuber-apiserver</code>/swagger.json. This file will have all enabled GroupVersions routes and
+models and would be most up-to-date file with an specific <code>kube-apiserver</code>.</li>
+<li>From Kubernetes GitHub repository with all core GroupVersions enabled. You can access it on
+<a href="https://github.com/kubernetes/kubernetes/blob/master/api/openapi-spec/swagger.json">master</a> or
+an specific release (for example
+<a href="https://github.com/kubernetes/kubernetes/blob/release-1.5/api/openapi-spec/swagger.json">1.5 release</a>).</li>
+</ul>
+</blockquote>
+<p>The post closes by pointing at <code>swagger.io</code> tooling and telling you the generated clients <em>“will
+mostly work out of the box—but you will need some support for authorization and some Kubernetes
+specific utilities.”</em></p>
+<p><strong>As it runs now</strong> — the corpus documents three endpoints across the history the post describes, and
+they are the exercise’s three rungs.</p>
+<p>The first rung is swagger 1.2, which the post is explicitly replacing. Its path appears exactly once
+at the pin, and not as history:</p>
+<blockquote>
+<p>When using ABAC authorization, those special resources have to be explicitly exposed via the
+<code>nonResourcePath</code> property in a policy […]</p>
+<ul>
+<li><code>/api</code>, <code>/api/*</code>, <code>/apis</code>, and <code>/apis/*</code> for API version negotiation.</li>
+<li><code>/version</code> for retrieving the server version via <code>kubectl version</code>.</li>
+<li><code>/swaggerapi/*</code> for create/update operations.</li>
+</ul>
+<p>— <code>docs/reference/access-authn-authz/abac.md:97-100</code></p>
+</blockquote>
+<p>That is a live instruction on a live reference page, telling a reader to permit a path for
+create/update operations. Seven lines above it, the same page says where those operations actually
+get their schema:</p>
+<blockquote>
+<p>Kubectl uses the <code>/api</code> and <code>/apis</code> endpoints of apiserver to discover served resource types, and
+validates objects sent to the API by create/update operations using schema information located at
+<code>/openapi/v2</code>.</p>
+<p>— <code>docs/reference/access-authn-authz/abac.md:91-93</code></p>
+</blockquote>
+<p>One page, one paragraph apart, naming two different endpoints for the same purpose. The prose is
+current and the copy-into-your-policy list is not, which is the wrong way round: the list is the part
+a reader executes.</p>
+<p>The second rung is the post’s own — OpenAPI v2 — and it is no longer at either address the post
+gives. <code>/openapi/v2</code> is what the pin documents, in three places (<code>kubernetes-api.md:161</code>,
+<code>abac.md:93</code>, and <code>webhook.md:209</code>, where it appears in the default list of non-resource paths a
+webhook authorizer is not consulted about). The string <code>swagger.json</code> occurs three times under
+<code>docs/</code>, and every one of them is the <em>file in the kubernetes/kubernetes repository</em> —
+<code>api/openapi-spec/swagger.json</code>, the post’s <strong>second</strong> access route. The post’s <strong>first</strong> access
+route, an apiserver serving the spec at <code>/swagger.json</code>, is documented nowhere at the pin, at that
+path or any other. Note also that the post misspells the binary in the sentence that gives it:
+<em>“From <code>kuber-apiserver</code>/swagger.json”</em>.</p>
+<p>The third rung is the one the post could not have named, and the pin prefers it:</p>
+<blockquote>
+<p>Kubernetes serves both OpenAPI v2.0 and OpenAPI v3.0. OpenAPI v3 is the preferred method of
+accessing the OpenAPI because it offers a more comprehensive (lossless) representation of
+Kubernetes resources. Due to limitations of OpenAPI version 2, certain fields are dropped from
+the published OpenAPI including but not limited to <code>default</code>, <code>nullable</code>, <code>oneOf</code>.</p>
+<p>— <code>docs/concepts/overview/kubernetes-api.md:151-156</code></p>
+</blockquote>
+<p>And it is served the way the post said the spec was already structured — <em>“modular, divided by
+GroupVersion”</em> — except that this time the modularity is in the transport rather than in the tags:</p>
+<blockquote>
+<p>A discovery endpoint <code>/openapi/v3</code> is provided to see a list of all group/versions available. […]
+The relative URLs are pointing to immutable OpenAPI descriptions, in order to improve client-side
+caching. The proper HTTP caching headers are also set by the API server for that purpose
+(<code>Expires</code> to 1 year in the future, and <code>Cache-Control</code> to <code>immutable</code>). When an obsolete URL is
+used, the API server returns a redirect to the newest URL.</p>
+<p>— <code>docs/concepts/overview/kubernetes-api.md:208-232</code></p>
+</blockquote>
+<p>Each group version has its own document at <code>/openapi/v3/apis/&#x3C;group>/&#x3C;version>?hash=&#x3C;hash></code>. The
+post’s v2 spec used <code>tags</code> to <em>label</em> which GroupVersion an operation belonged to inside one
+document; v3 gives each GroupVersion a document of its own, with a content hash in the URL. The
+prediction in the post’s most confident sentence came true one rung later than the rung it was
+written about.</p>
+<p>Three smaller things, each checkable.</p>
+<p>The two query parameters the post prints are both gone. <code>exact</code> and <code>export</code>, as query parameters
+on a read, have zero occurrences at the pin — not in <code>api-concepts.md</code>, not in the deprecation
+guide, not anywhere under <code>docs/</code>. The post’s single worked example, the one fragment it quotes in
+full, describes an operation whose complete parameter list has since been emptied of everything it
+showed.</p>
+<p>The three <code>produces</code> media types have not moved at all — and that is worth noticing precisely
+because a fourth arrived somewhere else:</p>
+<blockquote>
+<p>Over HTTP, Kubernetes supports JSON, YAML, CBOR and Protobuf wire encodings.</p>
+<p>— <code>docs/reference/using-api/api-concepts.md:140</code></p>
+</blockquote>
+<p>Meanwhile the apiserver’s <code>--storage-media-type</code> flag still advertises exactly the post’s three:
+<em>“Supported media types: [application/json, application/yaml, application/vnd.kubernetes.protobuf]”</em>
+(<code>kube-apiserver.md:1133</code>). The post’s list survives verbatim as the <em>storage</em> options while the
+wire grew a fourth encoding the storage layer does not take.</p>
+<p>The Python client moved organisation and repository. <code>kubernetes-incubator</code> and <code>client-python</code>
+both have zero occurrences at the pin; the officially supported client is
+<code>github.com/kubernetes-client/python</code> (<code>client-libraries.md:40</code>), and the same page lists eight
+further community-maintained Python clients beneath it. The post’s <em>“a supported python client”</em> is
+now one supported client among nine.</p>
+<p>Now the two dead pointers, which sit on the same page and fail in opposite directions.</p>
+<p>Line 147 of <code>kubernetes-api.md</code>, immediately above <code>## OpenAPI interface definition</code>, is a bare
+compatibility anchor:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="html"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">&#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">a</span><span style="--shiki-light:#6F42C1;--shiki-dark:#6CB6FF"> id</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"#api-specification"</span><span style="--shiki-light:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FF938A;--shiki-dark-font-style:italic"> /</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">></span></span></code></pre>
+<p>The <code>id</code> attribute begins with <code>#</code>. An HTML fragment is written <code>#value</code>, so an <code>id</code> of
+<code>#api-specification</code> is only reachable by the fragment <code>##api-specification</code>, which nothing writes.
+Grep the corpus for <code>api-specification</code> and every other hit is a substring of the
+<code>OAI/OpenAPI-Specification</code> GitHub URL. So the anchor is malformed <em>and</em> has no referrer — it is
+guarding a link nobody follows.</p>
+<p>Two files away, two links do want an anchor on that page and there isn’t one:</p>
+<ul>
+<li><code>docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md:1527</code> —
+<code>[OpenAPI v3](/docs/concepts/overview/kubernetes-api/#openapi-and-swagger-definitions)</code></li>
+<li><code>docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md:1540</code> —
+<code>[OpenAPI v2 spec](/docs/concepts/overview/kubernetes-api/#openapi-and-swagger-definitions)</code></li>
+</ul>
+<p>The headings on the target page are <em>OpenAPI interface definition</em>, <em>OpenAPI V2</em> and <em>OpenAPI V3</em>.
+There is no <code>openapi-and-swagger-definitions</code> heading and no explicit anchor supplying one — the
+two occurrences above are the <em>only</em> occurrences of that string in the whole content tree. Both
+links land on the page and then stay at the top of it.</p>
+<p>Finally, the badge. The <em>OpenAPI V3</em> section opens with</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>{{&#x3C; feature-state feature_gate_name="OpenAPIV3" >}}</span></span></code></pre>
+<p>and <code>docs/reference/command-line-tools-reference/feature-gates/OpenAPIV3.md</code> carries <code>removed: true</code>
+along with <code>_build: {list: never, render: false}</code> — a gate file the site is instructed not to render
+and not to list, still driving a state badge on a section of a concept page.</p>
+<p><strong>The diff, and why</strong> — the post is a report on a documentation project, so what happened to it is
+unusually legible: the thing it built is still there, working, and doing more than it promised, while
+every <em>address</em> it printed has moved. Splitting those two halves is the whole reading.</p>
+<p>The durable half is the generation. <em>“Auto-generating the spec directly from Kubernetes source”</em> is
+the sentence that made everything after it possible, and it is the reason the pin’s reference
+documentation exists in the form it does. Once the spec is derived rather than written, it cannot
+drift from the server; and once it cannot drift, tools can be generated from it, which is why
+<code>client-libraries.md</code> lists thirteen supported clients rather than one hand-written Go library. That
+mechanism has never been reversed. It is also why the post’s design sentence about GroupVersions
+came true: a derived spec can be re-partitioned without anyone rewriting it, so moving from
+tag-labelled sections in one document to a document per group version was a change of publication
+strategy, not of content.</p>
+<p>The volatile half is the addressing, and the reason it churned is the same reason the generation
+held. A generated spec is <em>reachable</em>, and things that are reachable acquire callers, and callers
+force compatibility decisions. <code>/swaggerapi/</code> served a spec nobody could generate from, so it could
+be dropped. <code>/swagger.json</code> served the good spec at a name inherited from the tool the format was
+donated away from, so the name was corrected. <code>/openapi/v2</code> serves a spec that the format itself
+cannot fully express — the pin says so explicitly, listing <code>default</code>, <code>nullable</code> and <code>oneOf</code> as
+casualties — so a third endpoint was added rather than the second being changed, because changing
+it would have broken the callers the second endpoint had already earned. Each move was cheap for the
+project and expensive for exactly one class of reader: whoever wrote the path down.</p>
+<p>Which brings the two failures on the pin’s own pages into focus, because they are the <em>same</em> failure
+as the post’s, arriving later. <code>abac.md</code> names <code>/openapi/v2</code> in its prose because someone updating
+the prose read the current concept page; it still names <code>/swaggerapi/*</code> in its list because a
+bulleted path in a policy example is not a link and nothing checks it. The two links to
+<code>#openapi-and-swagger-definitions</code> are dead because a heading was renamed on one page and the
+fragment that pointed at it lived on another, and a fragment that misses does not error — the browser
+simply lands at the top and the reader assumes they were meant to skim. And <code>&#x3C;a id="#api-specification" /></code>
+is what happens when someone anticipates that problem and mistypes the fix. Three variations on one
+theme: <strong>the corpus checks its own links and not its own fragments, and it checks neither the paths
+inside its examples.</strong> <a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/">14</a> found
+the prose-only version of this in a tutorial sentence naming a deleted object; here the same gap has
+produced a live authorization instruction for an endpoint that answers nothing.</p>
+<p>The badge is the one failure of a different kind, and it is worth separating. <code>OpenAPIV3</code> being
+<code>removed: true</code> is <em>correct</em>: the gate is gone, because publishing OpenAPI v3 is now
+unconditional. The section is also correct: v3 is served and preferred. What is wrong is only that
+the section still asks a removed gate to describe its maturity — so the most current rung of the
+three is annotated by the one mechanism in this exercise that has genuinely finished its life. Read
+the rendered page and decide for yourself whether the badge helps or misleads; the exercise’s last
+step asks you to.</p>
+<p>The post’s own closing caveat has aged into a warning worth keeping. <em>“The clients this generates
+will mostly work out of the box—but you will need some support for authorization and some
+Kubernetes specific utilities.”</em> The pin says the same thing about the schema itself, in a warning
+box directly beneath the v2 table:</p>
+<blockquote>
+<p>The validation rules published as part of OpenAPI schemas may not be complete, and usually aren’t.
+Additional validation occurs within the API server. If you want precise and complete verification,
+a <code>kubectl apply --dry-run=server</code> runs all the applicable validation (and also activates
+admission-time checks).</p>
+<p>— <code>docs/concepts/overview/kubernetes-api.md:194-199</code></p>
+</blockquote>
+<p>Ten years apart, the same shape of admission: the published description is nearly the server and
+never quite the server. <a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/">05</a> hit the consequence
+from the other end, where the API accepted a manifest a client-side check would once have rejected.
+The spec is the best available account of the server and it is not the server, and the command that
+closes that gap is in the warning above.</p>
+<p><strong>The ladder</strong> — four gates, tracing what happened to the endpoint the post announced and to what is
+published through it.</p>
+<p>The rung the pin prefers, and the gate that used to control it:</p>
+<h2 id="openapiv3">OpenAPIV3<a class="hl" href="#openapiv3" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.23 – v1.23</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.24 – v1.26</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.27 – v1.28</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code> at file level. A complete ladder, walked in five releases and retired two after
+reaching stable — and the gate file, marked removed and set <code>render: false</code>, is the one the <em>OpenAPI
+V3</em> section still names in its <code>feature-state</code> shortcode.</p>
+<p>What v3 can carry that v2 dropped, in part:</p>
+<h2 id="openapienums">OpenAPIEnums<a class="hl" href="#openapienums" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.23 – v1.23</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.24 –</td>
+</tr>
+</tbody>
+</table>
+<p>Beta and on since v1.24, and beta <em>still</em> — thirteen releases without promotion, alongside a gate
+that entered at the same release and finished its whole life. The pin’s list of what OpenAPI v2
+drops (<code>default</code>, <code>nullable</code>, <code>oneOf</code>) does not mention <code>enum</code>; this gate populates it, and its being
+on by default for thirteen releases is why a reader can rely on enums appearing without checking
+whether anybody enabled anything.</p>
+<p>The post’s <em>“auto-generating the spec directly from Kubernetes source”</em> extended to types the source
+does not contain:</p>
+<h2 id="customresourcepublishopenapi">CustomResourcePublishOpenAPI<a class="hl" href="#customresourcepublishopenapi" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.14 – v1.14</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.15 – v1.15</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.16 – v1.18</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code> at file level. One release per stage — the fastest ladder in this year’s fifteen
+exercises — and it is the reason the post’s claim survives a reader defining their own kinds: a
+CustomResourceDefinition’s schema is published into the same spec as a Pod’s.</p>
+<p>And the encoding that arrived after the post’s three:</p>
+<h2 id="cborservingandstorage">CBORServingAndStorage<a class="hl" href="#cborservingandstorage" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.32 –</td>
+</tr>
+</tbody>
+</table>
+<p>Alpha and off, six releases in. This is why <code>api-concepts.md:140</code> can name four wire encodings while
+the post’s three <code>produces</code> values are still the complete set on a default cluster — the fourth is
+real, documented, and switched off.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, fresh. One node is enough: every step
+here talks to one API server and nothing is scheduled. Bring the guest up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, install Kubernetes with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, and confirm the
+single node is Ready.</p>
+<p>Run <code>kubectl proxy --port=8001 &#x26;</code> on the node and use <code>curl</code> against <code>127.0.0.1:8001</code> throughout, so
+the steps below are reading exactly what a generated client would read. <code>jq</code> is on the node from the
+baseline.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Try all three rungs at their documented and undocumented addresses, and record the status codes
+before reading anything:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> p </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /swaggerapi/</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /swaggerapi/api/v1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /swagger.json</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /swagger-2.0.0.json</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /openapi/v2</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /openapi/v3</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '%-24s %s\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">-w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '%{http_code}' 127.0.0.1:8001</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">)"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<p>Three of those six are the post’s and the ABAC page’s. Write down which addresses answer and
+which do not, then read <code>docs/reference/access-authn-authz/abac.md:91-100</code> and say which of the
+two endpoints that page names would actually need permitting on this cluster.</p>
+</li>
+<li>
+<p>Confirm the post’s example operation still exists, by the identifier it printed:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v2</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.paths["/api/v1/namespaces/{namespace}/pods/{name}"].get</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        | {operationId, tags, produces, ref: .responses["200"].schema}'</span></span></code></pre>
+<p>Compare every field against the post’s fragment. The <code>operationId</code> and <code>tags</code> should match a
+ten-year-old blog post character for character. Say what that tells you about the naming scheme
+the post described, and whether anything in the corpus promises it.</p>
+</li>
+<li>
+<p>Now the parameters, which is where the example has emptied out:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v2</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.paths["/api/v1/namespaces/{namespace}/pods/{name}"].get.parameters[]?</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">           | "\(.name)\t\(.in)\t\(.type)"'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '%{http_code}\n'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "127.0.0.1:8001/api/v1/namespaces/default/pods?export=true&#x26;exact=true"</span></span></code></pre>
+<p>Neither <code>exact</code> nor <code>export</code> should be in the list. The second command sends them anyway. Report
+the status code and then get the server to tell you what it did with them:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --v=8</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "GET http"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span></span></code></pre>
+<p>State whether an unrecognised query parameter on a read is rejected or ignored, and which of
+those two answers makes the missing parameters in step 3’s list a <em>documentation</em> fact rather
+than a <em>compatibility</em> fact.</p>
+</li>
+<li>
+<p>Fetch the v3 discovery document and see the post’s design sentence realised:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v3</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.paths | keys | length'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v3</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.paths["api/v1"].serverRelativeURL'</span></span></code></pre>
+<p>That is one document per GroupVersion, exactly as the post said the spec was <em>“modular, divided
+by GroupVersion”</em>. Say what v2 uses to express the same division inside its single document —
+step 2 already printed it — and which of the two a client that wants only <code>api/v1</code> would rather
+have.</p>
+</li>
+<li>
+<p>Test the immutability claim from <code>kubernetes-api.md:224-232</code>, which is the reason the hash is in
+the URL:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">U</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v3</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.paths["api/v1"].serverRelativeURL'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -D</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "127.0.0.1:8001</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$U</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -iE</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "^(expires|cache-control|etag)"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'stale hash -> %{http_code}\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "127.0.0.1:8001/openapi/v3/api/v1?hash=deadbeef"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -L</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'following -> %{http_code} %{url_effective}\n'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  "127.0.0.1:8001/openapi/v3/api/v1?hash=deadbeef"</span></span></code></pre>
+<p>The page promises a one-year <code>Expires</code>, <code>Cache-Control: immutable</code>, and a redirect on an obsolete
+URL. Check all three against what came back, and say which of them the page’s wording would let
+you predict wrongly.</p>
+</li>
+<li>
+<p>Prove the pin’s own claim about what v2 loses, using a field the post’s format cannot express:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v2</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '"oneOf"'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "127.0.0.1:8001</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$U</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '"oneOf"'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "127.0.0.1:8001</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$U</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.components.schemas["io.k8s.api.core.v1.PodSpec"].properties.restartPolicy'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v2</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.definitions["io.k8s.api.core.v1.PodSpec"].properties.restartPolicy'</span></span></code></pre>
+<p>Note that the <code>$ref</code> root changed between the two — <code>definitions</code> in the post’s format,
+<code>components.schemas</code> in v3 — which is why step 2’s <code>$ref</code> value is not portable between rungs.
+Then compare the two <code>restartPolicy</code> schemas and say which of <code>default</code>, <code>nullable</code>, <code>oneOf</code> and
+<code>enum</code> each rung gives you, and match that against the two gates in the ladder above.</p>
+</li>
+<li>
+<p>Find out which rung <code>kubectl explain</code> is reading, since that is the spec most readers consume
+without ever fetching it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod.spec.restartPolicy</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --v=8</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod.spec.restartPolicy</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "GET http"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span></code></pre>
+<p>The second command names the endpoint. Say whether the human-readable output includes anything
+the rung it fetched can carry and the other rung cannot, and check your answer against step 6.</p>
+</li>
+<li>
+<p>Extend the post’s generation claim to a type the Kubernetes source does not contain:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apiextensions.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: CustomResourceDefinition</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: walks.blogwalk.example }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  group: blogwalk.example</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  scope: Namespaced</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  names: { plural: walks, singular: walk, kind: Walk }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  versions:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - name: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      served: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      schema:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        openAPIV3Schema:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          type: object</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          properties:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              type: object</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">              properties:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                verdict:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                  type: string</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                  enum: ["walk", "read", "dated", "skip"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                  default: "walk"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                year:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                  type: integer</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">                  nullable: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 5</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v3</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.paths | keys[] | select(test("blogwalk"))'</span></span></code></pre>
+<p>The group version appears in the discovery document without anyone regenerating anything. That is
+<code>CustomResourcePublishOpenAPI</code> from the ladder, and it is the post’s <em>“auto-generating the spec
+directly from Kubernetes source”</em> applied to a schema you wrote thirty seconds ago.</p>
+</li>
+<li>
+<p>Now ask both rungs to describe your own type, and see the loss the pin warned about happen to
+fields you chose deliberately:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">V</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v3</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.paths["apis/blogwalk.example/v1"].serverRelativeURL'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "127.0.0.1:8001</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$V</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.components.schemas | to_entries[] | select(.key|test("Walk$")) | .value.properties.spec.properties'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v2</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.definitions | to_entries[] | select(.key|test("Walk$")) | .value.properties.spec.properties'</span></span></code></pre>
+<p>You put an <code>enum</code>, a <code>default</code> and a <code>nullable</code> into that CRD. Report which of the three each rung
+published, then test whether the ones v2 dropped are still <em>enforced</em>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: blogwalk.example/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Walk</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: bad }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec: { verdict: "sprint" }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: blogwalk.example/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Walk</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: good }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec: { year: 2016 }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> walk</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> good</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec}{"\n"}'</span></span></code></pre>
+<p>One is rejected and one gains a field nobody set. State where each of those two behaviours is
+implemented, and why a client generated from the v2 spec would have predicted neither.</p>
+</li>
+<li>
+<p>Close on the two documentation defects, which need no cluster at all — only the rendered site and
+the pinned source. Open
+<a href="https://kubernetes.io/docs/concepts/overview/kubernetes-api/">the API concept page</a> and
+<a href="https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/">the CRD page’s structural-schema section</a>,
+then answer three questions in your notes:</p>
+<ul>
+<li>Follow the CRD page’s two links to <code>#openapi-and-swagger-definitions</code>. Where does the browser
+put you, and how would a reader who did not check the address bar describe what happened?</li>
+<li>The anchor at <code>kubernetes-api.md:147</code> is <code>&#x3C;a id="#api-specification" /></code>. Write the fragment
+that would reach it, and say whether the CRD page’s links would have worked if the anchor had
+been written without the leading <code>#</code>.</li>
+<li>The <em>OpenAPI V3</em> section’s badge is driven by <code>OpenAPIV3</code>, a gate file marked <code>removed: true</code>.
+Read what the badge actually renders on the live page, compare it to the ladder above, and
+decide whether a reader arriving at that section learns something true from it.</li>
+</ul>
+<p>All three are one-line fixes upstream. Say which of the three would mislead a reader into doing
+the wrong thing, and which merely waste their time — the difference is the same one step 1 found
+on the ABAC page.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'v2 %{http_code}\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v2</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'v3 %{http_code}\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'swaggerapi %{http_code}\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/swaggerapi/</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'swagger.json %{http_code}\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/swagger.json</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 127.0.0.1:8001/openapi/v3</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.paths | keys[] | select(test("blogwalk"))'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> walk</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> good</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.verdict}{"\n"}'</span></span></code></pre>
+<p>Two endpoints answering, two not, your own group version in the discovery document, and a <code>verdict</code>
+of <code>walk</code> on an object whose manifest did not set one.</p>
+<p>By the end you should be able to name which rung each of the post’s two access routes has become,
+say what the v2 spec cannot tell a generated client about your own CRD, and point at the one line on
+the pin’s ABAC page that would send a reader to an endpoint that answers nothing.</p>
+<p><strong>Read on</strong> — the pin’s
+<a href="https://kubernetes.io/docs/reference/using-api/api-concepts/#alternate-representations-of-resources">api-concepts page on resource encoding</a>
+covers the wire formats this exercise only counted. Read it against the post’s three <code>produces</code>
+values and answer: for which of the four encodings the page names does the OpenAPI spec you fetched
+in step 2 <em>not</em> list a media type, and does the spec’s silence mean the server would refuse it?</p>
+<p><strong>Teardown</strong> — <code>kubectl delete crd walks.blogwalk.example</code>, then stop the proxy
+(<code>kill %1</code>), then <a href="/k8s-academy/strands/lab-topologies/#teardown">the teardown step</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

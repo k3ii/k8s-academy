@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 0 · Linux and container primitives · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phases"><div class="panel__bar"><span>Phases</span><span>13</span></div><ol><li><a href="/k8s-academy/labs/00/" class="on"><span class="n">0</span><span>Linux and container primitives</span></a></li><li><a href="/k8s-academy/labs/01/" class><span class="n">1</span><span>Operate a cluster (deliberately shallow)</span></a></li><li><a href="/k8s-academy/labs/02/" class><span class="n">2</span><span>etcd internals</span></a></li><li><a href="/k8s-academy/labs/03/" class><span class="n">3</span><span>API machinery</span></a></li><li><a href="/k8s-academy/labs/04/" class><span class="n">4</span><span>Controllers &amp; reconciliation</span></a></li><li><a href="/k8s-academy/labs/05/" class><span class="n">5</span><span>Scheduler</span></a></li><li><a href="/k8s-academy/labs/06/" class><span class="n">6</span><span>kubelet, the node and observability</span></a></li><li><a href="/k8s-academy/labs/07/" class><span class="n">7</span><span>Networking, the L3/L4 datapath</span></a></li><li><a href="/k8s-academy/labs/08/" class><span class="n">8</span><span>Storage</span></a></li><li><a href="/k8s-academy/labs/09/" class><span class="n">9</span><span>Service mesh &amp; L7</span></a></li><li><a href="/k8s-academy/labs/10/" class><span class="n">10</span><span>Security &amp; supply chain + CKS</span></a></li><li><a href="/k8s-academy/labs/11/" class><span class="n">11</span><span>Synthesis</span></a></li><li><a href="/k8s-academy/labs/12/" class><span class="n">12</span><span>GitOps &amp; platform engineering</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Phase 0</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/00/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Linux and container primitives</h1><div class="byline"><span class="chip">22 labs</span></div><div class="meter"><i id="meter"></i></div><div class="byline" id="meter-label">0 of 22 done</div></div><div class="prose"><p>22 hands-on labs, meant to be done in order. You build a container by hand from kernel primitives: namespaces, cgroups, veth pairs, overlayfs, <code>pivot_root</code>, capabilities and seccomp.</p>
+<div class="admonition tip">
+<p class="admonition-title">How each lab works</p>
+<p>Each lab starts with an <strong>At a glance</strong> box that lists what you’ll learn and what must already be running, followed by a short <strong>Why this matters</strong>. Next come numbered <strong>steps</strong>. Each step is followed by a collapsed ✅ <strong>Expect</strong>: run the step, predict the result, then open it to check before moving on, and the key results get a one-line <strong>Why</strong>. Each lab ends with a <strong>Takeaway</strong>, a <strong>Write down</strong> checklist for your notes, and a <strong>Clean up</strong> section.</p>
+<p>Background on why each module exists is in the <a href="/k8s-academy/phases/00-linux-primitives/">Phase 0 reading</a>. These pages hold only what you type and what you should see.</p>
+</div>
+<h2 id="whats-running">What’s running<a class="hl" href="#whats-running" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>One guest runs every lab.</strong> <a href="/k8s-academy/strands/lab-topologies/#bare"><code>bare</code></a> comes up in lab 1 and is destroyed at the end of lab 22. It uses 2.0GB of the <a href="/k8s-academy/strands/lab-topologies/#ceiling">9.5GB budget</a>, which makes it the cheapest environment in the curriculum. That’s deliberate, because in this phase you fork-bomb it, fill its disk and run it out of memory. <strong>Every lab runs as root</strong>, so run <code>sudo -i</code> once per session.</p>
+<div class="admonition warning">
+<p class="admonition-title">Clean up after every lab</p>
+<p>In this phase, cleaning up means tidying the guest, not destroying it. Labs leave behind namespaces, cgroups, mounts, loop devices and <code>iptables</code> rules on a guest that stays up for weeks. A leftover <code>MASQUERADE</code> rule or <code>netem</code> qdisc can quietly break a lab four steps later, so don’t skip the <strong>Clean up</strong> section.</p>
+</div>
+<h2 id="module-01-namespaces-one-at-a-time">Module 0.1 — Namespaces, one at a time<a class="hl" href="#module-01-namespaces-one-at-a-time" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 1–4 · <a href="/k8s-academy/phases/00-linux-primitives/#m0-1">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/00/01-uts-namespace/" data-key="lab-done-00-1"><span class="lab__n">1</span><span><span class="lab__t">One flag, one thing hidden</span><span class="lab__w">The smallest possible namespace, so the first thing learned is that a flag isolates <i>one</i> axis.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/02-pid-namespace-and-proc/" data-key="lab-done-00-2"><span class="lab__n">2</span><span><span class="lab__t">ps lies until you remount /proc</span><span class="lab__w">The PID and mount namespaces are separate, and this is the first place that costs you.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/03-namespaces-are-inodes/" data-key="lab-done-00-3"><span class="lab__n">3</span><span><span class="lab__t">A namespace is a file you can point at</span><span class="lab__w">Turns "in the same namespace" from a phrase into an inode comparison.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/04-kill-pid-1/" data-key="lab-done-00-4"><span class="lab__n">4</span><span><span class="lab__t">Kill PID 1 and take the namespace with it</span><span class="lab__w">Why <code>docker stop</code> waits, and why a container's processes cannot outlive its init.</span></span></a>
+</div>
+<h2 id="module-02-cgroups-v2-the-resource-walls">Module 0.2 — Cgroups v2: the resource walls<a class="hl" href="#module-02-cgroups-v2-the-resource-walls" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 5–8 · <a href="/k8s-academy/phases/00-linux-primitives/#m0-2">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/00/05-move-a-process-into-a-cgroup/" data-key="lab-done-00-5"><span class="lab__n">5</span><span><span class="lab__t">Membership is a write to a file</span><span class="lab__w">The delegation direction, which makes every "why does <code>memory.max</code> not exist" question self-answering.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/06-oom-inside-a-wall/" data-key="lab-done-00-6"><span class="lab__n">6</span><span><span class="lab__t">Chaos drill 0.C1 — OOMKilled while the host barely notices</span><span class="lab__w"><b>The sentence every eviction conversation for the next ten months rests on.</b> The gate names it.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/07-cpu-max-throttles/" data-key="lab-done-00-7"><span class="lab__n">7</span><span><span class="lab__t">CPU limits throttle; they never kill</span><span class="lab__w">The other failure shape: silent, gradual, and invisible to every probe.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/08-exhaust-the-pid-limit/" data-key="lab-done-00-8"><span class="lab__n">8</span><span><span class="lab__t">Chaos drill 0.C3 — fork-bomb a wall you built</span><span class="lab__w">Containment rather than performance — and the reason P0 gets a guest it may destroy.</span></span></a>
+</div>
+<h2 id="module-03-network-namespaces-and-veth">Module 0.3 — Network namespaces and veth<a class="hl" href="#module-03-network-namespaces-and-veth" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 9–12 · <a href="/k8s-academy/phases/00-linux-primitives/#m0-3">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/00/09-link-address-route/" data-key="lab-done-00-9"><span class="lab__n">9</span><span><span class="lab__t">Three things must be true before a ping crosses</span><span class="lab__w">Three distinct errors, so a broken pod network is diagnosable from the symptom alone.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/10-a-bridge-for-three/" data-key="lab-done-00-10"><span class="lab__n">10</span><span><span class="lab__t">A bridge is what replaces N² cables</span><span class="lab__w">A bridge per node, a veth per pod — the pod-network model, in miniature and by hand.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/11-masquerade-out/" data-key="lab-done-00-11"><span class="lab__n">11</span><span><span class="lab__t">The namespace reaches the internet through one NAT rule</span><span class="lab__w"><code>-j MASQUERADE</code> is the whole of pod egress, and its failure looks nothing like a routing failure.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/12-cut-a-link-then-slow-it/" data-key="lab-done-00-12"><span class="lab__n">12</span><span><span class="lab__t">Chaos drill 0.C2 — sever a link, then merely delay it</span><span class="lab__w">The delayed case is the dangerous one, and it is where <code>netem</code> stops being a chaos CRD.</span></span></a>
+</div>
+<h2 id="module-04-root-filesystems-layers-and-mount-propagation">Module 0.4 — Root filesystems, layers and mount propagation<a class="hl" href="#module-04-root-filesystems-layers-and-mount-propagation" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 13–16 · <a href="/k8s-academy/phases/00-linux-primitives/#m0-4">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/00/13-overlayfs-by-hand/" data-key="lab-done-00-13"><span class="lab__n">13</span><span><span class="lab__t">Predict which layer a write lands in</span><span class="lab__w">Copy-up and whiteouts — image layering with the marketing removed.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/14-pivot-root-vs-chroot/" data-key="lab-done-00-14"><span class="lab__n">14</span><span><span class="lab__t">The old root has to become unreachable, not just unused</span><span class="lab__w">Performs the <code>chroot</code> escape, then makes the same code fail.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/15-mount-propagation/" data-key="lab-done-00-15"><span class="lab__n">15</span><span><span class="lab__t">Predict whether a mount crosses the namespace boundary</span><span class="lab__w">Three modes, three answers, and a failure mode that produces no error at all.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/16-fill-the-upper-layer/" data-key="lab-done-00-16"><span class="lab__n">16</span><span><span class="lab__t">Chaos drill 0.C4 — the writable layer fills</span><span class="lab__w">Reads keep working, copy-up fails worst, and <code>df</code> describes the wrong thing.</span></span></a>
+</div>
+<h2 id="module-05-capabilities-seccomp-and-what-privileged-means">Module 0.5 — Capabilities, seccomp and what “privileged” means<a class="hl" href="#module-05-capabilities-seccomp-and-what-privileged-means" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 17–19 · <a href="/k8s-academy/phases/00-linux-primitives/#m0-5">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/00/17-drop-a-capability/" data-key="lab-done-00-17"><span class="lab__n">17</span><span><span class="lab__t">Drop one capability, lose one syscall</span><span class="lab__w">Root is not a capability set, and the bounding set is the ceiling.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/18-seccomp-one-syscall/" data-key="lab-done-00-18"><span class="lab__n">18</span><span><span class="lab__t">A filter that kills on a syscall, not on a permission</span><span class="lab__w"><code>SIGSYS</code> versus <code>EPERM</code> — why a seccomp denial usually looks like an unexplained crash.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/19-the-privileged-delta/" data-key="lab-done-00-19"><span class="lab__n">19</span><span><span class="lab__t">Find one operation that only the privileged version can do</span><span class="lab__w">Turns <code>privileged: true</code> from a scary phrase into a specific list.</span></span></a>
+</div>
+<h2 id="capstone">Capstone<a class="hl" href="#capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 20–21 · <a href="/k8s-academy/phases/00-linux-primitives/#capstone">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/00/20-container-from-scratch/" data-key="lab-done-00-20"><span class="lab__n">20</span><span><span class="lab__t">A container with no container runtime</span><span class="lab__w"><b>The capstone.</b> Six primitives, one script, verified from outside on every axis.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/00/21-docker-flags-to-primitives/" data-key="lab-done-00-21"><span class="lab__n">21</span><span><span class="lab__t">Every container flag, mapped to the primitive it sets</span><span class="lab__w">The second gate condition, and it finds the one flag with no kernel primitive at all.</span></span></a>
+</div>
+<h2 id="ecosystem-the-oci-runtime-spec">Ecosystem: the OCI runtime spec<a class="hl" href="#ecosystem-the-oci-runtime-spec" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Lab 22 · <a href="/k8s-academy/phases/00-linux-primitives/#ecosystem">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/00/22-find-your-container-in-config-json/" data-key="lab-done-00-22"><span class="lab__n">22</span><span><span class="lab__t">Find your script inside the OCI runtime spec</span><span class="lab__w">A runtime is a program that reads that JSON and makes the calls you just made.</span></span></a>
+</div>
+<details class="admonition info">
+<summary>Notes on coverage</summary>
+<ul>
+<li><strong><a href="/k8s-academy/phases/00-linux-primitives/#m0-6">Module 0.6</a> has no lab.</strong> It’s reading only, and the phase file says so. It isn’t a gap in this index.</li>
+<li><strong>Lab 22 needs no guest.</strong> It uses only a spec and a <code>git clone</code>, so you can do it on your Mac, or after <code>bare</code> is destroyed.</li>
+</ul>
+</details></div></div></article></main><script>
+    (function () {
+      const cards = document.querySelectorAll(".lab[data-key]");
+      const seen = new Set(); let n = 0;
+      cards.forEach((c) => {
+        let on = false; try { on = !!localStorage.getItem(c.dataset.key); } catch (e) {}
+        c.classList.toggle("done", on);
+        if (on && !seen.has(c.dataset.key)) { seen.add(c.dataset.key); n++; }
+      });
+      const total = new Set([...cards].map((c) => c.dataset.key)).size || 1;
+      document.getElementById("meter").style.width = (100 * n / total) + "%";
+      document.getElementById("meter-label").textContent = n + " of " + total + " done";
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

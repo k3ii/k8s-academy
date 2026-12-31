@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 1 · Operate a cluster (deliberately shallow) · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phases"><div class="panel__bar"><span>Phases</span><span>13</span></div><ol><li><a href="/k8s-academy/labs/00/" class><span class="n">0</span><span>Linux and container primitives</span></a></li><li><a href="/k8s-academy/labs/01/" class="on"><span class="n">1</span><span>Operate a cluster (deliberately shallow)</span></a></li><li><a href="/k8s-academy/labs/02/" class><span class="n">2</span><span>etcd internals</span></a></li><li><a href="/k8s-academy/labs/03/" class><span class="n">3</span><span>API machinery</span></a></li><li><a href="/k8s-academy/labs/04/" class><span class="n">4</span><span>Controllers &amp; reconciliation</span></a></li><li><a href="/k8s-academy/labs/05/" class><span class="n">5</span><span>Scheduler</span></a></li><li><a href="/k8s-academy/labs/06/" class><span class="n">6</span><span>kubelet, the node and observability</span></a></li><li><a href="/k8s-academy/labs/07/" class><span class="n">7</span><span>Networking, the L3/L4 datapath</span></a></li><li><a href="/k8s-academy/labs/08/" class><span class="n">8</span><span>Storage</span></a></li><li><a href="/k8s-academy/labs/09/" class><span class="n">9</span><span>Service mesh &amp; L7</span></a></li><li><a href="/k8s-academy/labs/10/" class><span class="n">10</span><span>Security &amp; supply chain + CKS</span></a></li><li><a href="/k8s-academy/labs/11/" class><span class="n">11</span><span>Synthesis</span></a></li><li><a href="/k8s-academy/labs/12/" class><span class="n">12</span><span>GitOps &amp; platform engineering</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Phase 1</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/01/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Operate a cluster (deliberately shallow)</h1><div class="byline"><span class="chip">26 labs</span></div><div class="meter"><i id="meter"></i></div><div class="byline" id="meter-label">0 of 26 done</div></div><div class="prose"><p>26 hands-on labs, meant to be done in order. You stand up a two-node cluster by hand with <code>kubeadm</code>, then run workloads on it, expose them with Services and Ingress, package them with kustomize and Helm, and break each piece on purpose. The phase ends with the CKAD.</p>
+<div class="admonition tip">
+<p class="admonition-title">How each lab works</p>
+<p>Each lab starts with an <strong>At a glance</strong> box that lists what you’ll learn and what must already be running, followed by a short <strong>Why this matters</strong>. Next come numbered <strong>steps</strong>. Each step is followed by a collapsed ✅ <strong>Expect</strong>: run the step, predict the result, then open it to check before moving on, and the key results get a one-line <strong>Why</strong>. Each lab ends with a <strong>Takeaway</strong>, a <strong>Write down</strong> checklist for your notes, and a <strong>Clean up</strong> section.</p>
+<p>Background on why each module exists is in the <a href="/k8s-academy/phases/01-operate-shallow/">Phase 1 reading</a>. These pages hold only what you type and what you should see.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Shallow on purpose</p>
+<p>Every lab here has a deeper version somewhere in Phases 2 to 10, and each lab says where. Resist the descent. That’s what the next nine phases are for.</p>
+</div>
+<h2 id="whats-running-when">What’s running when<a class="hl" href="#whats-running-when" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Labs</th>
+<th>Environment</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–23</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>: a control plane at <code>.130</code> and a worker at <code>.131</code></td>
+<td>About 5GB. Built in lab 1 and kept up throughout</td>
+</tr>
+<tr>
+<td>14–23</td>
+<td>plus MetalLB and ingress-nginx</td>
+<td>Installed in lab 14 and left running. About 250Mi across the two nodes</td>
+</tr>
+<tr>
+<td>24</td>
+<td><code>pair</code>, then destroyed</td>
+<td>Lab 24 ends the cluster on purpose</td>
+</tr>
+<tr>
+<td>25</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#build-guest"><code>forge</code></a> only</td>
+<td>No cluster needed</td>
+</tr>
+<tr>
+<td>26</td>
+<td>a <strong>fresh</strong> <code>pair</code></td>
+<td>One you didn’t build by hand</td>
+</tr>
+</tbody>
+</table>
+<p>The CNI is <strong>Flannel</strong>, not Cilium. That’s a decision about memory, not a preference. <a href="/k8s-academy/labs/01/01-provision-and-kubeadm-init/">Lab 1</a> explains it.</p>
+<div class="admonition warning">
+<p class="admonition-title">Clean up after every lab</p>
+<p>Cleaning up means deleting what the lab created, not tearing down the cluster. <a href="/k8s-academy/strands/lab-topologies/#teardown">A fresh provision costs minutes</a>, so <code>pair</code> stays up from lab 1 to lab 24. Lab 23 is the phase’s memory peak, and its resource notes say what to scale down if it gets tight.</p>
+</div>
+<h2 id="module-11-stand-up-a-control-plane-by-hand">Module 1.1 — Stand up a control plane by hand<a class="hl" href="#module-11-stand-up-a-control-plane-by-hand" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 1–4 · <a href="/k8s-academy/phases/01-operate-shallow/#m1-1">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/01/01-provision-and-kubeadm-init/" data-key="lab-done-01-1"><span class="lab__n">1</span><span><span class="lab__t">A two-node cluster, stood up by hand</span><span class="lab__w">You build the parts, not a one-command distro. A <code>NotReady</code> node isn't always broken.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/02-what-kubeadm-generated/" data-key="lab-done-01-2"><span class="lab__n">2</span><span><span class="lab__t">The map of what kubeadm left on disk</span><span class="lab__w"><b>A gate condition, and the file Phase 3 reads.</b> There are three CAs, not one.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/03-static-pod-flags-vs-local-up/" data-key="lab-done-01-3"><span class="lab__n">3</span><span><span class="lab__t">Two control planes, one flag list</span><span class="lab__w">The difference between a dev control plane and a real one is almost all security.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/04-static-pod-blip/" data-key="lab-done-01-4"><span class="lab__n">4</span><span><span class="lab__t">Chaos drill 1.C4 — move the apiserver's manifest out of the directory</span><span class="lab__w">A kubelet watches a directory. That's how Kubernetes runs itself.</span></span></a>
+</div>
+<h2 id="module-12-the-object-model">Module 1.2 — The object model<a class="hl" href="#module-12-the-object-model" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 5–7 · <a href="/k8s-academy/phases/01-operate-shallow/#m1-2">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/01/05-spec-status-ownership/" data-key="lab-done-01-5"><span class="lab__n">5</span><span><span class="lab__t">Who writes each half of an object</span><span class="lab__w">Spec and status are split for reconciliation. The two objects that break the pattern show why.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/06-resourceversion-moves/" data-key="lab-done-01-6"><span class="lab__n">6</span><span><span class="lab__t">What a changed resourceVersion does and does not promise</span><span class="lab__w">Two allowed uses, three forbidden ones, and a <code>Conflict</code> you cause on purpose.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/07-stomp-the-status/" data-key="lab-done-01-7"><span class="lab__n">7</span><span><span class="lab__t">Write a lie into status and time the correction</span><span class="lab__w">Switch a controller off and the reconcile loop becomes visible by its absence.</span></span></a>
+</div>
+<h2 id="module-13-workloads">Module 1.3 — Workloads<a class="hl" href="#module-13-workloads" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 8–13 · <a href="/k8s-academy/phases/01-operate-shallow/#m1-3">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/01/08-rolling-update-predictions/" data-key="lab-done-01-8"><span class="lab__n">8</span><span><span class="lab__t">Predict the ReplicaSet counts at every step of a rollout</span><span class="lab__w">Predict the counts, don't just watch them. The empty ReplicaSet that's kept is a clue for later.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/09-probes-three-kinds/" data-key="lab-done-01-9"><span class="lab__n">9</span><span><span class="lab__t">Three probes, three different consequences</span><span class="lab__w">Only a failing readiness probe leaves the pod <code>Running</code> with no restarts, which is the one you can miss.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/10-config-as-env-and-volume/" data-key="lab-done-01-10"><span class="lab__n">10</span><span><span class="lab__t">The same ConfigMap, two ways in — and only one of them updates</span><span class="lab__w">One way updates in place, the other can't. A Secret mount is Phase 0's <code>tmpfs</code>.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/11-drop-a-capability-in-a-manifest/" data-key="lab-done-01-11"><span class="lab__n">11</span><span><span class="lab__t">The P0 capability drop, as a manifest field</span><span class="lab__w">The same mechanism as Phase 0, written as YAML. You prove it with <code>capsh</code>.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/12-choose-the-workload-shape/" data-key="lab-done-01-12"><span class="lab__n">12</span><span><span class="lab__t">Five workload kinds, chosen by the property that forces the choice</span><span class="lab__w">Pick the right shape for each job, and see the tolerations a DaemonSet gets for free.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/13-delete-a-managed-pod/" data-key="lab-done-01-13"><span class="lab__n">13</span><span><span class="lab__t">Chaos drill 1.C1 — delete a pod that something is watching</span><span class="lab__w"><b>The gate names this one.</b> Which controller brings it back, and which two values it compared.</span></span></a>
+</div>
+<h2 id="module-14-services-ingress-and-access">Module 1.4 — Services, Ingress and access<a class="hl" href="#module-14-services-ingress-and-access" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 14–17 · <a href="/k8s-academy/phases/01-operate-shallow/#m1-4">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/01/14-four-ways-to-expose/" data-key="lab-done-01-14"><span class="lab__n">14</span><span><span class="lab__t">One Deployment, four exposures, four different components</span><span class="lab__w">Installs MetalLB and ingress-nginx, then removes each component in turn.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/15-endpointslice-drains/" data-key="lab-done-01-15"><span class="lab__n">15</span><span><span class="lab__t">Watch a readiness probe reach all the way to an endpoint list</span><span class="lab__w">Five hops and one race. The race is why <code>preStop</code> hooks exist.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/16-dns-from-a-pod/" data-key="lab-done-01-16"><span class="lab__n">16</span><span><span class="lab__t">Why a short name costs extra DNS queries</span><span class="lab__w"><code>ndots:5</code> makes every external name fail once per search suffix first, and that's by design.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/17-break-the-endpoints/" data-key="lab-done-01-17"><span class="lab__n">17</span><span><span class="lab__t">Chaos drill 1.C2 — an empty endpoint list, diagnosed from describe alone</span><span class="lab__w">Four causes, your own triage order, and the one cause it misses.</span></span></a>
+</div>
+<h2 id="module-15-helm-and-kustomize">Module 1.5 — Helm and kustomize<a class="hl" href="#module-15-helm-and-kustomize" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 18–21 · <a href="/k8s-academy/phases/01-operate-shallow/#m1-5">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/01/18-kustomize-base-and-overlays/" data-key="lab-done-01-18"><span class="lab__n">18</span><span><span class="lab__t">Two overlays over one base, with no templating language</span><span class="lab__w">kustomize's generator hash, and why Helm has to fake it with a checksum annotation.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/19-author-a-helm-chart/" data-key="lab-done-01-19"><span class="lab__n">19</span><span><span class="lab__t">A chart with a subchart, a helper and a real conditional</span><span class="lab__w">The chart the capstone installs, checked with <code>--dry-run=server</code>, not <code>helm lint</code>.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/20-helm-upgrade-and-release-state/" data-key="lab-done-01-20"><span class="lab__n">20</span><span><span class="lab__t">Find the release on the cluster and read it</span><span class="lab__w">A release is a gzipped Secret. Decode it by hand.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/21-helm-does-not-reconcile/" data-key="lab-done-01-21"><span class="lab__n">21</span><span><span class="lab__t">Delete something Helm created and watch nothing happen</span><span class="lab__w">Helm converges when you run it, not as time passes. That's the case for GitOps.</span></span></a>
+</div>
+<h2 id="chaos-drill">Chaos drill<a class="hl" href="#chaos-drill" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Lab 22 · <a href="/k8s-academy/phases/01-operate-shallow/#chaos">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/01/22-botch-a-rollout-and-roll-back/" data-key="lab-done-01-22"><span class="lab__n">22</span><span><span class="lab__t">Chaos drill 1.C3 — wedge a rollout, then recover it</span><span class="lab__w">Three ways to break a rollout, ranked by how long each takes to spot.</span></span></a>
+</div>
+<h2 id="capstone">Capstone<a class="hl" href="#capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 23–24 · <a href="/k8s-academy/phases/01-operate-shallow/#capstone">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/01/23-the-multi-service-app/" data-key="lab-done-01-23"><span class="lab__n">23</span><span><span class="lab__t">The capstone chart: three services, one helm install, reachable in a browser</span><span class="lab__w"><b>The capstone's first half.</b> <code>--wait</code> is the honest test, and startup order is what fails it.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/01/24-the-incident-note/" data-key="lab-done-01-24"><span class="lab__n">24</span><span><span class="lab__t">The one-page incident note</span><span class="lab__w"><b>The capstone's second half.</b> The note format later phases build on. It ends the cluster.</span></span></a>
+</div>
+<h2 id="module-16-the-go-primer">Module 1.6 — The Go primer<a class="hl" href="#module-16-the-go-primer" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Lab 25 · <a href="/k8s-academy/phases/01-operate-shallow/#m1-6">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/01/25-the-go-primer-program/" data-key="lab-done-01-25"><span class="lab__n">25</span><span><span class="lab__t">One program that exercises every primer construct</span><span class="lab__w">Takes Go off the table before Phase 2. The race detector finds something first time.</span></span></a>
+</div>
+<h2 id="ckad-drill-block">CKAD drill block<a class="hl" href="#ckad-drill-block" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Lab 26 · <a href="/k8s-academy/phases/01-operate-shallow/#ckad-block">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/01/26-ckad-drill-block/" data-key="lab-done-01-26"><span class="lab__n">26</span><span><span class="lab__t">The CKAD drill block, as a timed harness</span><span class="lab__w">A different activity. Success is beating a clock, not understanding a mechanism.</span></span></a>
+</div></div></div></article></main><script>
+    (function () {
+      const cards = document.querySelectorAll(".lab[data-key]");
+      const seen = new Set(); let n = 0;
+      cards.forEach((c) => {
+        let on = false; try { on = !!localStorage.getItem(c.dataset.key); } catch (e) {}
+        c.classList.toggle("done", on);
+        if (on && !seen.has(c.dataset.key)) { seen.add(c.dataset.key); n++; }
+      });
+      const total = new Set([...cards].map((c) => c.dataset.key)).size || 1;
+      document.getElementById("meter").style.width = (100 * n / total) + "%";
+      document.getElementById("meter-label").textContent = n + " of " + total + " done";
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

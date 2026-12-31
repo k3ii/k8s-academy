@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 7 · Networking, the L3/L4 datapath · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phases"><div class="panel__bar"><span>Phases</span><span>13</span></div><ol><li><a href="/k8s-academy/labs/00/" class><span class="n">0</span><span>Linux and container primitives</span></a></li><li><a href="/k8s-academy/labs/01/" class><span class="n">1</span><span>Operate a cluster (deliberately shallow)</span></a></li><li><a href="/k8s-academy/labs/02/" class><span class="n">2</span><span>etcd internals</span></a></li><li><a href="/k8s-academy/labs/03/" class><span class="n">3</span><span>API machinery</span></a></li><li><a href="/k8s-academy/labs/04/" class><span class="n">4</span><span>Controllers &amp; reconciliation</span></a></li><li><a href="/k8s-academy/labs/05/" class><span class="n">5</span><span>Scheduler</span></a></li><li><a href="/k8s-academy/labs/06/" class><span class="n">6</span><span>kubelet, the node and observability</span></a></li><li><a href="/k8s-academy/labs/07/" class="on"><span class="n">7</span><span>Networking, the L3/L4 datapath</span></a></li><li><a href="/k8s-academy/labs/08/" class><span class="n">8</span><span>Storage</span></a></li><li><a href="/k8s-academy/labs/09/" class><span class="n">9</span><span>Service mesh &amp; L7</span></a></li><li><a href="/k8s-academy/labs/10/" class><span class="n">10</span><span>Security &amp; supply chain + CKS</span></a></li><li><a href="/k8s-academy/labs/11/" class><span class="n">11</span><span>Synthesis</span></a></li><li><a href="/k8s-academy/labs/12/" class><span class="n">12</span><span>GitOps &amp; platform engineering</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Phase 7</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/07/README.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>Networking, the L3/L4 datapath</h1><div class="byline"><span class="chip">34 labs</span></div><div class="meter"><i id="meter"></i></div><div class="byline" id="meter-label">0 of 34 done</div></div><div class="prose"><p>34 hands-on labs, meant to be done in order. You map the four Kubernetes communication paths, then build a CNI plugin and run real pods on it. Then you follow one Service through kube-proxy’s iptables and nftables rules, break NetworkPolicy and DNS on purpose, and write an eBPF program that drops a packet because of a map entry. The phase ends with Cilium replacing kube-proxy, and a capstone on a network you wrote.</p>
+<div class="admonition tip">
+<p class="admonition-title">How each lab works</p>
+<p>Each lab starts with an <strong>At a glance</strong> box that lists what you’ll learn and what must already be running, followed by a short <strong>Why this matters</strong>. Next come numbered <strong>steps</strong>. Each step is followed by a collapsed ✅ <strong>Expect</strong>: run the step, predict the result, then open it to check before moving on, and the key results get a one-line <strong>Why</strong>. Each lab ends with a <strong>Takeaway</strong>, a <strong>Write down</strong> checklist for your notes, and a <strong>Clean up</strong> section.</p>
+<p>Background on why each module exists is in the <a href="/k8s-academy/phases/07-networking/">Phase 7 reading</a>. These pages hold only what you type and what you should see.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Two build artifacts with no fast loop</p>
+<p><a href="/k8s-academy/strands/build-mechanics/#artifact-table">The build strand</a> lists both the CNI plugin and the eBPF program as on-node only, so there’s no stage 1 to edit and rerun from outside. Two things stand in for it: a <code>cnitool</code> harness (<a href="/k8s-academy/labs/07/07-what-replaces-stage-1/">lab 7</a>) and a veth in a namespace (<a href="/k8s-academy/labs/07/28-a-counter-loaded-attached-read-detached/">lab 28</a>). Both only work because <code>forge</code> runs the same kernel as the nodes, which is why <a href="/k8s-academy/labs/07/02-the-kernel-both-sides-must-share/">lab 2</a> checks that before anything is compiled.</p>
+</div>
+<h2 id="whats-running-when">What’s running when<a class="hl" href="#whats-running-when" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Labs</th>
+<th>Environment</th>
+<th>Inside the guests</th>
+<th>Total of the <a href="/k8s-academy/strands/lab-topologies/#ceiling">9.5GB ceiling</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#build-guest"><code>forge</code></a> only, with <code>ip netns</code></td>
+<td></td>
+<td>1.5GB</td>
+</tr>
+<tr>
+<td>2–19</td>
+<td><a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a> 5.0GB, built in lab 2</td>
+<td></td>
+<td>6.5GB, 3.0GB to spare</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>pair</code></td>
+<td>Chaos Mesh</td>
+<td>6.5GB</td>
+</tr>
+<tr>
+<td>21–30</td>
+<td><code>pair</code></td>
+<td>plus MetalLB, 250–300Mi</td>
+<td>6.5GB</td>
+</tr>
+<tr>
+<td>31–33</td>
+<td><code>pair</code></td>
+<td>Chaos Mesh <strong>out</strong>, Cilium <strong>in</strong></td>
+<td>6.5GB</td>
+</tr>
+<tr>
+<td>34</td>
+<td><code>pair</code>, then destroyed</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>forge</code> stays at 1536MB. The biggest compile here is <code>clang</code> on one small C file, well under <a href="/k8s-academy/strands/build-mechanics/#measurements">the 564 MiB the strand measured</a>. What this phase needs from <code>forge</code> is its kernel, not its RAM.</p>
+<div class="admonition warning">
+<p class="admonition-title">Three tenants, one small cluster: the order is the fix</p>
+<p>Chaos Mesh, MetalLB and Cilium would all want to be resident at once, and <a href="/k8s-academy/phases/07-networking/#ecosystem">the phase says</a> Cilium doesn’t share this host with heavy tooling. So Chaos Mesh goes in at <a href="/k8s-academy/labs/07/20-7c1-a-partition-named-by-path/">lab 20</a>, both drills that need it finish by <a href="/k8s-academy/labs/07/26-7c2-it-was-dns/">lab 26</a>, and <a href="/k8s-academy/labs/07/31-kube-proxy-replaced-by-map-lookups/">lab 31</a> uninstalls it before installing Cilium. If the worker is still tight after that, lab 31 names MetalLB as the next thing to remove.</p>
+</div>
+<p><strong>Two CNIs, one cluster, on purpose.</strong> From <a href="/k8s-academy/labs/07/10-the-plugin-the-kubelet-calls/">lab 10</a> to <a href="/k8s-academy/labs/07/30-a-drop-decided-by-a-map-entry/">lab 30</a>, your plugin owns the worker <code>.131</code> and the stock one owns the control plane <code>.130</code>. A cross-node failure becomes a comparison instead of an outage, <code>kubectl</code> keeps working while you break the worker’s pod network, and <a href="/k8s-academy/labs/07/23-a-policy-nobody-enforces/">lab 23’s</a> negative result is guaranteed. Lab 31 ends the arrangement.</p>
+<p>Cleaning up means deleting what the lab created, not tearing down <code>pair</code>. Some labs have special conditions:</p>
+<ul>
+<li><strong>Labs 1, 7, 8, 9 and 13</strong> run on <code>forge</code> with a netns and the <code>cnitool</code> harness. <code>pair</code> stays up and idle.</li>
+<li><strong>Labs 28 and 29</strong> are <code>forge</code>-only too. <code>pair</code> stays up, because <a href="/k8s-academy/labs/07/30-a-drop-decided-by-a-map-entry/">lab 30</a> needs a real pod’s veth.</li>
+<li><strong>Labs 22, 24 and 27</strong> create nothing. Lab 24’s predictions are committed to git and scored in <a href="/k8s-academy/labs/07/32-the-prediction-scored-at-the-datapath/">lab 32</a>.</li>
+<li><strong>Lab 2</strong> builds <code>pair</code> only to compare two kernels. Both of its fixes are reprovisions, which is why it comes second.</li>
+<li><strong>Lab 29</strong> stands in for <a href="/k8s-academy/strands/chaos/#borrowed-drills">the strand’s drill</a> and says which failure only a real second kernel can produce.</li>
+<li><strong>Drills 7.C3 and 7.C4</strong> use no chaos tooling. <a href="/k8s-academy/phases/07-networking/#chaos">The phase says why</a>: reading the rule that broke is the exercise.</li>
+<li><strong>Lab 21</strong> records a limit instead of working around it. A request from the Mac arrives NAT’d by the bastion, so the “preserved” client address is the bastion’s.</li>
+</ul>
+<h2 id="module-71-networking-from-first-principles-and-endpointslice">Module 7.1 — Networking from first principles, and EndpointSlice<a class="hl" href="#module-71-networking-from-first-principles-and-endpointslice" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 1–6 · <a href="/k8s-academy/phases/07-networking/#m7-1">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/07/01-the-four-paths-and-what-p0-wired/" data-key="lab-done-07-1"><span class="lab__n">1</span><span><span class="lab__t">The four communication paths, three of them already built in P0</span><span class="lab__w">The four paths mapped onto Phase 0's veth labs, so nothing here re-teaches a veth pair.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/02-the-kernel-both-sides-must-share/" data-key="lab-done-07-2"><span class="lab__n">2</span><span><span class="lab__t">The precondition: forge and the nodes must be running the same kernel, checked now and not in week four</span><span class="lab__w"><b>Builds <code>pair</code>.</b> The fix is a reprovision, so week four is the wrong time to find out.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/03-what-the-runtime-hands-a-plugin/" data-key="lab-done-07-3"><span class="lab__n">3</span><span><span class="lab__t">Capture the exact env vars and stdin JSON the runtime gives a plugin, from a real pod creation</span><span class="lab__w">A real <code>ADD</code> captured by wrapping the installed binary: the spec as evidence, not prose.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/04-eleven-kilobytes-of-endpointslice/" data-key="lab-done-07-4"><span class="lab__n">4</span><span><span class="lab__t">Predict Ready, Serving and Terminating for five pod states, from the comments alone</span><span class="lab__w">Fifteen cells predicted from the comments, checked against a pod with a 90-second <code>preStop</code>.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/05-make-the-packing-visible/" data-key="lab-done-07-5"><span class="lab__n">5</span><span><span class="lab__t">Shrink the slice limit to five and watch the packing heuristic do its job</span><span class="lab__w">EndpointSlice write amplification made visible on two nodes with one flag.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/06-the-api-that-is-being-deleted/" data-key="lab-done-07-6"><span class="lab__n">6</span><span><span class="lab__t">Point a Service at an address outside the cluster, twice: the deprecated way and the way that replaces it</span><span class="lab__w">The mirroring controller, the <code>managed-by</code> values, and what KEP-4974 deprecates (it deletes nothing).</span></span></a>
+</div>
+<h2 id="module-72-build-artifact-1-the-cni-plugin">Module 7.2 — Build artifact 1: the CNI plugin<a class="hl" href="#module-72-build-artifact-1-the-cni-plugin" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 7–13 · <a href="/k8s-academy/phases/07-networking/#m7-2">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/07/07-what-replaces-stage-1/" data-key="lab-done-07-7"><span class="lab__n">7</span><span><span class="lab__t">The fast loop for an artifact that has no stage 1: cnitool against a netns you made</span><span class="lab__w">Builds the harness, proves it with someone else's plugin, and names three things it can't test.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/08-add-and-del-that-cnitool-accepts/" data-key="lab-done-07-8"><span class="lab__n">8</span><span><span class="lab__t">Build artifact 1: ADD wires a netns, DEL unwires it, and cnitool is the judge</span><span class="lab__w">The plugin, with the gate made to fail twice on purpose before it may pass.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/09-an-ipam-that-does-not-leak/" data-key="lab-done-07-9"><span class="lab__n">9</span><span><span class="lab__t">An address allocator, and the leak you can only produce by killing it mid-ADD</span><span class="lab__w">Frees by container ID, not address. A netns deleted without <code>DEL</code> leaks an address, which is why <code>GC</code> exists.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/10-the-plugin-the-kubelet-calls/" data-key="lab-done-07-10"><span class="lab__n">10</span><span><span class="lab__t">Stage 2: real pods on the worker, addressed by your allocator</span><span class="lab__w"><b>Your plugin takes over the worker.</b> Discovery order and three failure modes.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/11-two-nodes-two-pod-cidrs-no-route/" data-key="lab-done-07-11"><span class="lab__n">11</span><span><span class="lab__t">The row of the table with no P0 exercise: make cross-node pod traffic work, and name what you just implemented</span><span class="lab__w">Each command maps to host-gw, overlay, BGP or eBPF, and none of it survives a reboot.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/12-a-malformed-result-at-the-cri-seam/" data-key="lab-done-07-12"><span class="lab__n">12</span><span><span class="lab__t">Break ADD on purpose and follow the error back across the seam P6 could only name</span><span class="lab__w">The error shows in containerd first and the kubelet second.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/13-a-second-plugin-in-the-chain/" data-key="lab-done-07-13"><span class="lab__n">13</span><span><span class="lab__t">Chaining: what the second plugin is handed, and which order DEL runs in</span><span class="lab__w"><code>prevResult</code> is exactly yours, <code>DEL</code> runs backwards, and a chained failure leaks an address.</span></span></a>
+</div>
+<h2 id="module-73-the-service-dataplane-kube-proxy">Module 7.3 — The Service dataplane: kube-proxy<a class="hl" href="#module-73-the-service-dataplane-kube-proxy" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 14–22 · <a href="/k8s-academy/phases/07-networking/#m7-3">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/07/14-the-model-files-before-the-machine/" data-key="lab-done-07-14"><span class="lab__n">14</span><span><span class="lab__t">kube-proxy's model in six small files, and the one key both maps are keyed on</span><span class="lab__w">The unit of work is a service port. Read the model before any backend.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/15-the-reconciler-and-its-packing-heuristic/" data-key="lab-done-07-15"><span class="lab__n">15</span><span><span class="lab__t">The first debt repaid: reconciler.go, cited, against the packing you already watched</span><span class="lab__w">Phase 6's first owed citation, checked against the running commit.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/16-a-clusterip-followed-to-its-kube-sep/" data-key="lab-done-07-16"><span class="lab__n">16</span><span><span class="lab__t">One ClusterIP, followed through four chains to a DNAT, and the chain name that is a hash of the key</span><span class="lab__w">Four chains, the probability arithmetic, and two hashes with different scopes.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/17-the-same-service-as-a-verdict-map/" data-key="lab-done-07-17"><span class="lab__n">17</span><span><span class="lab__t">The same Service, same endpoints, one map lookup: switch the backend and diff the two dumps</span><span class="lab__w">Switch to nftables and diff the dumps: two structural reasons, not "faster".</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/18-the-tracker-between-two-syncs/" data-key="lab-done-07-18"><span class="lab__n">18</span><span><span class="lab__t">Make the pending-changes counter sit above zero, and cite the code that drains it</span><span class="lab__w">Phase 6's second owed citation, with <code>minSyncPeriod</code> widened to catch pending changes.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/19-7c3-delete-one-endpoint-rule/" data-key="lab-done-07-19"><span class="lab__n">19</span><span><span class="lab__t">7.C3 — one wrong DNAT, one third of the requests failing, and a repair you did not perform</span><span class="lab__w">A third of requests failing with three <code>Ready</code> endpoints and no event anywhere.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/20-7c1-a-partition-named-by-path/" data-key="lab-done-07-20"><span class="lab__n">20</span><span><span class="lab__t">7.C1 — the same partition through two different Linux primitives, and which of the four paths broke</span><span class="lab__w"><b>Installs Chaos Mesh.</b> Checks the strand's one-primitive-per-fault claim.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/21-an-address-claimed-by-arp/" data-key="lab-done-07-21"><span class="lab__n">21</span><span><span class="lab__t">A LoadBalancer IP that exists only as an ARP reply, and the client address you can only keep by giving something up</span><span class="lab__w"><b>Installs MetalLB.</b> <code>externalTrafficPolicy</code> measured both ways.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/22-three-backends-one-table/" data-key="lab-done-07-22"><span class="lab__n">22</span><span><span class="lab__t">Three backends, one table, and the one of them you will never run</span><span class="lab__w">IPVS read, never run. Weight-zero draining is what the other two can't do.</span></span></a>
+</div>
+<h2 id="module-74-networkpolicy-and-dns">Module 7.4 — NetworkPolicy and DNS<a class="hl" href="#module-74-networkpolicy-and-dns" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 23–27 · <a href="/k8s-academy/phases/07-networking/#m7-4">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/07/23-a-policy-nobody-enforces/" data-key="lab-done-07-23"><span class="lab__n">23</span><span><span class="lab__t">Apply a deny-all policy, watch nothing happen, and find the sentence that says it will not</span><span class="lab__w">A perfect deny-all changes nothing, and nothing reports it.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/24-the-semantics-are-in-the-comments/" data-key="lab-done-07-24"><span class="lab__n">24</span><span><span class="lab__t">Ten policy questions answered from the type comments, sealed, and scored eight exercises later</span><span class="lab__w">Predictions committed to git before an enforcer exists, scored in lab 32.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/25-a-name-resolved-in-five-hops/" data-key="lab-done-07-25"><span class="lab__n">25</span><span><span class="lab__t">One curl by name, counted in DNS queries and mapped to five distinct hops</span><span class="lab__w">The <code>ndots</code> trap measured, and DNS shown to be a client of the Service datapath.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/26-7c2-it-was-dns/" data-key="lab-done-07-26"><span class="lab__n">26</span><span><span class="lab__t">7.C2 — a resolver that lies, and a five-check method that clears it four times out of five</span><span class="lab__w">The checklist run against a fault most of its checks can't see.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/27-adminnetworkpolicy-read-and-banked/" data-key="lab-done-07-27"><span class="lab__n">27</span><span><span class="lab__t">Three rules NetworkPolicy cannot express, each written in the API that can — and then banked</span><span class="lab__w">The cluster-scoped policy API read, three manifests written, and banked for Phase 10.</span></span></a>
+</div>
+<h2 id="module-75-ebpf-and-build-artifact-2">Module 7.5 — eBPF, and build artifact 2<a class="hl" href="#module-75-ebpf-and-build-artifact-2" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 28–30 · <a href="/k8s-academy/phases/07-networking/#m7-5">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/07/28-a-counter-loaded-attached-read-detached/" data-key="lab-done-07-28"><span class="lab__n">28</span><span><span class="lab__t">Build artifact 2: compile, load, attach, read the map, detach — and prove each of the five happened</span><span class="lab__w">Load, attach, read, detach, plus the CO-RE program the kernel check exists to protect.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/29-a-mismatched-btf-and-the-two-ways-it-fails/" data-key="lab-done-07-29"><span class="lab__n">29</span><span><span class="lab__t">The borrowed drill: three ways a type-layout mismatch ends, two of which are fine and one of which lies to you</span><span class="lab__w">Loud at load, loud at attach, silent at read. Only the silent one is dangerous.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/30-a-drop-decided-by-a-map-entry/" data-key="lab-done-07-30"><span class="lab__n">30</span><span><span class="lab__t">A drop your program decides, on a veth your plugin made, at a hook that sees the ClusterIP</span><span class="lab__w">Your program on the veth your plugin made, at a hook that sees the ClusterIP, not the backend.</span></span></a>
+</div>
+<h2 id="module-76-cilium">Module 7.6 — Cilium<a class="hl" href="#module-76-cilium" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Labs 31–33 · <a href="/k8s-academy/phases/07-networking/#m7-6">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/07/31-kube-proxy-replaced-by-map-lookups/" data-key="lab-done-07-31"><span class="lab__n">31</span><span><span class="lab__t">The same DNAT, a third time: chains, then a verdict map, then a map entry with no netfilter in it</span><span class="lab__w"><b>Removes Chaos Mesh, installs Cilium.</b> One Service, three representations, from your saved dumps.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/32-the-prediction-scored-at-the-datapath/" data-key="lab-done-07-32"><span class="lab__n">32</span><span><span class="lab__t">Ten predictions opened, scored, and each miss traced to the comment that would have prevented it</span><span class="lab__w">Every miss traced to a citation, and which component actually answered each row.</span></span></a>
+<a class="lab" href="/k8s-academy/labs/07/33-7c4-a-policy-that-reads-correct/" data-key="lab-done-07-33"><span class="lab__n">33</span><span><span class="lab__t">7.C4 — three policies that read correct, picked blind, named from the policy map in ten minutes</span><span class="lab__w">The over-allow is the slow one to find, because nothing is broken.</span></span></a>
+</div>
+<h2 id="capstone">Capstone<a class="hl" href="#capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Lab 34 · <a href="/k8s-academy/phases/07-networking/#capstone">Module reading</a></p>
+<div class="labs">
+<a class="lab" href="/k8s-academy/labs/07/34-the-capstone-a-network-you-wrote-and-a-drop-you-can-point-at/" data-key="lab-done-07-34"><span class="lab__n">34</span><span><span class="lab__t">The capstone: a pod networked by your own plugin, a drop with a map entry behind it, and three citations P6 was owed</span><span class="lab__w">A pod on your own plugin, a drop with a map entry behind it, and Phase 6's citations checked live. <b>It ends the cluster.</b></span></span></a>
+</div>
+<p>Labs 19, 20, 26 and 33 are the phase’s <a href="/k8s-academy/phases/07-networking/#chaos">chaos drills</a>, 7.C1 to 7.C4. Their titles carry the drill number.</p></div></div></article></main><script>
+    (function () {
+      const cards = document.querySelectorAll(".lab[data-key]");
+      const seen = new Set(); let n = 0;
+      cards.forEach((c) => {
+        let on = false; try { on = !!localStorage.getItem(c.dataset.key); } catch (e) {}
+        c.classList.toggle("done", on);
+        if (on && !seen.has(c.dataset.key)) { seen.add(c.dataset.key); n++; }
+      });
+      const total = new Set([...cards].map((c) => c.dataset.key)).size || 1;
+      document.getElementById("meter").style.width = (100 * n / total) + "%";
+      document.getElementById("meter-label").textContent = n + " of " + total + " done";
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

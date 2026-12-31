@@ -1,0 +1,588 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2018/" style="color:inherit">2018</a><span>9</span></div><ol><li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/" class>The manifest at the centre of this post cannot be pasted at all</a></li><li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/" class>Of this post&#39;s four manifests, three still apply byte for byte and the fourth has never parsed</a></li><li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/" class>Both kustomization files in this post still parse and only one of them still builds, because the overlay&#39;s patches field kept its name and changed its type; the field list that would tell you so omits two fields the same page&#39;s own examples use, names four that the page&#39;s own prose has stopped using, and the tool announced here as template-free now ships five flags for running Helm</a></li><li><a href="/k8s-academy/blogwalk/2018/04-ipvs-in-cluster-load-balancing/" class>The parameters of the mode this post announces outlived the explanation of why they exist, and the interface it teaches survives in the pinned documentation only inside a field description for the setting that works around it</a></li><li><a href="/k8s-academy/blogwalk/2018/05-dynamic-kubelet-configuration/" class>The Node API still carries the field this post is about, still documents its four status subfields in the present tense, and the kubelet stopped reading any of it three years ago</a></li><li><a href="/k8s-academy/blogwalk/2018/06-11-ways-not-to-get-hacked/" class>The advice in this post is still the project&#39;s advice and the post can no longer be followed: four of its nine links into kubernetes.io are broken, nothing in the pinned tree redirects any of them, two of the dead paths survive nowhere in the whole checkout except inside this post, and the pin&#39;s own removal reference still says in the future tense that the object at the centre of it will be removed</a></li><li><a href="/k8s-academy/blogwalk/2018/07-health-checking-grpc/" class>The project agreed with this post and turned the tool into a field, and the field is not a superset of the tool it replaced: grpc is the only one of the four probe mechanisms that can be given neither a port name nor a host, and it runs from the node rather than from inside the container over localhost</a></li><li><a href="/k8s-academy/blogwalk/2018/08-volume-snapshot-alpha/" class="on">The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create</a></li><li><a href="/k8s-academy/blogwalk/2018/09-runtimeclass/" class>The one field this post describes lost the spec that held it, and the page that documents the resource now states three different maturities and counts two fields while documenting four</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2018/08-volume-snapshot-alpha.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The post&#39;s one reassurance became the documentation&#39;s one warning: the snapshot CRDs do not arrive with the CSI driver but are the distribution&#39;s job, so a cluster can run a snapshot-capable driver and still have no VolumeSnapshot kind to create</h1></div><div class="prose"><p><a id="volume-snapshot-alpha"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2018/10/09/volume-snapshot-alpha/">Introducing Volume Snapshot Alpha for
+Kubernetes</a>, 9 October 2018, by Jing
+Xu (Google), Xing Yang (Huawei) and Saad Ali (Google). 294 lines, 21,181 bytes, announcing the alpha
+that shipped in Kubernetes v1.12.</p>
+<p>It is a long post and it does four things. It states a goal: that snapshots belong in the Kubernetes
+API so that <em>“applications can be agnostic to the specifics of the cluster they run on and
+application deployment requires no “cluster specific” knowledge”</em> (<code>:21</code>). It introduces three new
+kinds — <code>VolumeSnapshot</code>, <code>VolumeSnapshotContent</code>, <code>VolumeSnapshotClass</code> (<code>:50-58</code>). It adds one
+field to an existing kind, <code>PersistentVolumeClaimSpec.DataSource</code> (<code>:64-78</code>). And it tells you what
+you need before any of it works (<code>:82-86</code>).</p>
+<p>That last list is the part this exercise is about. It has two items, and neither of them is
+“install the API”.</p>
+<p><strong>As written</strong> — the post’s requirements list (<code>:84-86</code>) reads:</p>
+<blockquote>
+<ul>
+<li>Ensure a CSI driver implementing snapshots is deployed and running on your Kubernetes cluster.</li>
+<li>Enable the Kubernetes Volume Snapshotting feature via new Kubernetes feature gate (disabled by
+default for alpha):
+<ul>
+<li>Set the following flag on the API server binary: <code>--feature-gates=VolumeSnapshotDataSource=true</code></li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<p>The post is explicit that installing the types is not on the list, and it is explicit about why. It
+first records that the kinds are CRDs and reads that as a direction of travel for the whole project:
+<em>“unlike the core Kubernetes Persistent Volume objects, these Snapshot objects are defined as
+CustomResourceDefinitions (CRDs). The Kubernetes project is moving away from having resource types
+pre-defined in the API server, and is moving towards a model where the API server is independent of
+the API objects”</em> (<code>:60</code>). Then it settles the operational question in one sentence: <em>“CSI Drivers
+that support snapshots will automatically install the required CRDs. Kubernetes end users only need
+to verify that a CSI driver that supports snapshots is deployed on their Kubernetes cluster”</em>
+(<code>:62</code>).</p>
+<p>Read those two together and the reader’s model is complete and self-consistent: the API is somebody
+else’s, it arrives with the driver, and the only check you owe is whether the driver is there.</p>
+<p>Four smaller things in the post are worth noting before the diff, because three of them are still
+true and one of them has never worked.</p>
+<p>The one that has never worked is the first code fence (<code>:90-109</code>). It prints two
+<code>VolumeSnapshotClass</code> objects — <code>default-snapclass</code> at <code>:91-97</code> and <code>csi-snapclass</code> at <code>:100-108</code> —
+inside a single fence, with two blank lines between them and no <code>---</code> document separator. That is
+not two YAML documents. It is one document with <code>apiVersion</code>, <code>kind</code> and <code>metadata</code> set twice, and a
+parser that reads it has to reject it before it can ever ask what <code>VolumeSnapshotClass</code> is. The
+second defect is smaller and in the restore manifest: <code>Namespace: demo-namespace</code> at <code>:217</code>, with a
+capital N, inside <code>metadata</code>. What a modern API server does with a misspelled key is a subject with
+<a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/">an exercise of its own in this year</a>; it is not this one’s, and the
+manifest is only used here with the key removed.</p>
+<p>The three that are still true: snapshots are CSI-only (<code>:35</code>), the alpha offered no consistency
+guarantees so you had to quiesce the application yourself (<code>:145</code>), and — this is the one to hold on
+to — <em>“the external snapshotter will try to find and set a default snapshot class for the
+snapshot”</em> (<code>:143</code>). The post names the actor. It is not Kubernetes.</p>
+<p><strong>As it runs now</strong> — the pinned tree has a concept page for this API, and it opens with a list in
+the same position as the post’s. The post’s list is headed <em>“Before using Kubernetes Volume
+Snapshotting, you must:”</em> (<code>:82</code>) and has two items. The pin’s, at <code>volume-snapshots.md:46</code>, is headed <em>“Users
+need to be aware of the following when using this feature:”</em> and has six (<code>:48-66</code>). Four of the six
+exist to say that something has to be installed and whose job it is:</p>
+<ul>
+<li><code>:48-50</code> — <em>“API Objects <code>VolumeSnapshot</code>, <code>VolumeSnapshotContent</code>, and <code>VolumeSnapshotClass</code> are
+CRDs, not part of the core API.”</em></li>
+<li><code>:52-58</code> — the Kubernetes team provides <em>“a snapshot controller to be deployed into the control
+plane, and a sidecar helper container called csi-snapshotter to be deployed together with the CSI
+driver”</em>.</li>
+<li><code>:59-62</code> — a validating webhook server, which <em>“should be installed by the Kubernetes distros
+along with the snapshot controller and CRDs, <strong>not CSI drivers</strong>”</em>.</li>
+<li><code>:66</code> — <em>“The CRDs and snapshot controller installations are the responsibility of the Kubernetes
+distribution.”</em></li>
+</ul>
+<p>The emphasis on “not CSI drivers” is the pinned page’s own. The sentence exists to correct exactly
+the sentence the post ends its requirements section with. And <code>:63-65</code> closes the last gap in the
+post’s check: <em>“CSI drivers may or may not have implemented the volume snapshot functionality.”</em> So
+the one verification the post says you owe — is a CSI driver deployed — is neither necessary nor
+sufficient for the kinds to exist.</p>
+<p>The post’s other requirement is gone outright. <code>VolumeSnapshotDataSource</code> went alpha, beta, stable
+and then removed after v1.22; the flag in <code>:86</code> is not accepted by a v1.37 API server. What it gated
+was never the three kinds. It gated the one field, and that field is now core, unconditional, and
+generalised past snapshots entirely. The ladder below has both.</p>
+<p>The three kinds, meanwhile, have left no trace in any generated artifact:</p>
+<ul>
+<li><code>reference/kubernetes-api/</code> has a <code>storage</code> directory. It contains six kinds —
+<code>csi-driver-v1</code>, <code>csi-node-v1</code>, <code>csi-storage-capacity-v1</code>, <code>storage-class-v1</code>,
+<code>volume-attachment-v1</code>, <code>volume-attributes-class-v1</code> — and none of them is a snapshot kind. There
+is no generated reference page for <code>VolumeSnapshot</code> anywhere in the tree.</li>
+<li><code>group-versions.md</code> is marked <code>auto_generated: true</code> and lists every API group the server serves,
+23 rows at <code>:13-35</code>. <code>storage.k8s.io</code> is there at <code>:34</code>. <code>snapshot.storage.k8s.io</code> is not in the
+table at all.</li>
+<li><code>reference/using-api/deprecation-guide.md</code> contains the word “snapshot” zero times — not because
+nothing was renamed, but because that guide covers the Kubernetes API and this is not it.</li>
+</ul>
+<p>Exactly one generated page in the whole reference tree mentions a snapshot kind, and it does so as a
+string: <code>persistent-volume-claim-v1.md:77</code> describes <code>dataSource</code> as able to specify <em>“An existing
+VolumeSnapshot object (snapshot.storage.k8s.io/VolumeSnapshot)”</em>. The core API names the kind. It
+does not define it, and nothing in the core API requires it to exist.</p>
+<p>Every field the post printed for the three kinds was renamed, and the renames are not recorded
+anywhere in Kubernetes because the schema is versioned outside it:</p>
+<table>
+<thead>
+<tr>
+<th>post</th>
+<th>pin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>snapshotter:</code> (<code>:97</code>, <code>:104</code>)</td>
+<td><code>driver:</code> (<code>volume-snapshot-classes.md:49</code>)</td>
+</tr>
+<tr>
+<td><code>spec.snapshotClassName</code> (<code>:133</code>)</td>
+<td><code>spec.volumeSnapshotClassName</code> (<code>volume-snapshots.md:137</code>)</td>
+</tr>
+<tr>
+<td><code>spec.source: {name, kind}</code> (<code>:134-136</code>)</td>
+<td><code>spec.source.persistentVolumeClaimName</code> (<code>volume-snapshots.md:138-139</code>)</td>
+</tr>
+<tr>
+<td><code>spec.snapshotContentName</code> (<code>:197</code>)</td>
+<td><code>spec.source.volumeSnapshotContentName</code> (<code>volume-snapshots.md:160-161</code>)</td>
+</tr>
+<tr>
+<td><code>spec.csiVolumeSnapshotSource</code> (<code>:175</code>)</td>
+<td><code>spec.source.snapshotHandle</code> (<code>volume-snapshots.md:203-204</code>)</td>
+</tr>
+<tr>
+<td><code>Ready</code> under <code>Status</code> (<code>:149</code>, <code>:200</code>)</td>
+<td><code>readyToUse</code></td>
+</tr>
+</tbody>
+</table>
+<p>One thing did survive verbatim, and it is not a field. The annotation key
+<code>snapshot.storage.kubernetes.io/is-default-class: "true"</code> is at post <code>:96</code>, and it is at
+<code>volume-snapshot-classes.md:56</code> and <code>:64</code> unchanged, eight years on. Note what it says: the API
+group is <code>snapshot.storage.k8s.io</code> and the annotation on objects in that group is
+<code>snapshot.storage.kubernetes.io</code>. Two spellings of the same domain, in the same object, both correct
+because neither is checked by anything in Kubernetes.</p>
+<p>The one field the post added is the opposite story in every respect. <code>dataSource</code> is still
+<code>TypedLocalObjectReference</code>, the type the post’s Go struct printed at <code>:74</code>
+(<code>persistent-volume-claim-v1.md:76</code>). The restore manifest’s <code>dataSource</code> block is unchanged: post
+<code>:220-223</code> and <code>persistent-volumes.md:1134-1137</code> are the same four lines, differing only in the
+object name they point at. <code>persistent-volumes.md:1117</code> marks the feature stable as of v1.20. And
+the field has since grown a sibling, <code>dataSourceRef</code>, which drops the two-kinds restriction
+altogether (<code>:80-81</code>).</p>
+<p>Three defects in the pinned concept page are worth having seen, because all three are on this
+exercise’s subject and one of them is a manifest that cannot apply:</p>
+<ul>
+<li><code>:233-235</code> is a fence tagged <code>```yaml</code> containing a shell command, the command carries a
+<code>$</code> prompt so it cannot be pasted, and the CRD it names — <code>volumesnapshotcontent</code> — is not a CRD
+name. A CRD’s name is <code>plural.group</code>.</li>
+<li><code>:239</code> reads <code>`snapshot.storage.kubernetes.io/allow-volume-mode-change: "true"`needs</code> — no
+space before “needs”.</li>
+<li><code>:252-253</code> writes <code>annotations:</code> as a YAML list item. <code>metadata.annotations</code> is a map of string to
+string, so that manifest has never applied. It is the only <code>annotations:</code> key in the file, and the
+neighbouring file writes the same key as a map (<code>volume-snapshot-classes.md:63-64</code>).</li>
+</ul>
+<p>Two remarks on the prose, both of which run the same direction as the diff. <code>:227-229</code> speaks of
+<em>“the <code>VolumeSnapshots</code> API installed on your cluster”</em> and asks whether it <em>supports</em> a field —
+which is how you talk about a dependency, not about your own API. And <code>volume-snapshot-classes.md</code>
+manages the reverse of the post’s precision: <em>“Kubernetes automatically selects a default
+VolumeSnapshotClass”</em> (<code>:75-77</code>), where the post said the external snapshotter does it (<code>:143</code>). The
+older document names the actor correctly and the newer one does not.</p>
+<p><strong>What this exercise does not cover, and where it lives.</strong> The <code>sourceVolumeMode</code> field and the
+<code>allow-volume-mode-change</code> annotation are a security mechanism with a history of their own, and the
+census rows for two later years own it; this exercise touches <code>:252-253</code> only as a YAML shape and
+never as a control. The release-by-release story of how snapshots got from this alpha to GA is owned
+by a later year’s row too, which is why the ladder here transcribes gate files rather than narrating
+graduations. <code>VolumeGroupSnapshot</code>, mentioned at <code>:68-69</code>, belongs to another year. And what a
+v1.37 API server does with a misspelled field is <a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/">the kustomize
+exercise</a>’s subject, in this year, with two siblings before it.</p>
+<p><strong>The diff, and why</strong> — the post was right about the direction and wrong about the consequence, and
+the consequence is the part a reader had to act on.</p>
+<p>The direction was real. <code>:60</code> predicted that the project would stop pre-defining resource types in
+the API server and move to a model where the server is independent of the objects, and the three
+snapshot kinds are the demonstration: eight years later they are still CRDs, still not in the group
+table, and the API they belong to has its own release cadence, its own repository and its own
+version skew against the cluster it runs in. The post called that a design goal being met, and it
+was.</p>
+<p>The consequence the post drew from it was that the reader had nothing to do. <em>“Kubernetes end users
+only need to verify that a CSI driver that supports snapshots is deployed”</em> (<code>:62</code>). What actually
+happened is that the CRDs, the snapshot controller and a validating webhook all became someone’s job
+to install, and the pinned documentation had to spend four of its six opening bullets saying whose
+job, ending with a flat assignment of responsibility to the distribution (<code>:66</code>) and one italicised
+exclusion of the party the post named (<code>:59-62</code>).</p>
+<p>So this is not a case where the post broke, and not one where it was wrong when published — in
+v1.12 the external-snapshotter sidecar did ship the CRDs, and the post described its own release
+accurately. It is the case where <strong>a fact about who ships something moved without the API changing
+shape at all</strong>. Nothing in the manifests at <code>:127-136</code> or <code>:170-181</code> became invalid because
+Kubernetes changed. They became invalid because a project outside Kubernetes renamed its own fields,
+and the reason a reader cannot look those renames up in <code>deprecation-guide.md</code> is the same reason
+the kinds are not in <code>group-versions.md</code>.</p>
+<p>That is the reading worth carrying: the post’s own success is what made its instructions wrong. An
+API that the API server does not define is an API that the API server cannot install, cannot
+version, and cannot deprecate on your behalf. The field the post added stayed core and got stronger
+— stable at v1.20, generalised to any custom resource, locked on at v1.33. The kinds it announced
+went out of the building.</p>
+<p><strong>The ladder</strong> — two gates, and a third that has no file.</p>
+<p><code>VolumeSnapshotDataSource</code> — the gate the post tells you to set at <code>:86</code>.</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.12 – v1.16</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.17 – v1.19</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.20 – v1.22</td>
+</tr>
+</tbody>
+</table>
+<p>The file declares <code>removed: true</code> and carries a <code># Removed from Kubernetes</code> comment above its
+<code>title</code>. Its body is one line: “Enable volume snapshot data source support.” Read the three rows
+against what the gate actually controlled — the <code>dataSource</code> field on a PVC, not the three kinds —
+and the shape says the ordinary thing: a field arrived behind a flag in the release the post
+announces, defaulted on two releases later, went stable at v1.20 exactly where
+<code>persistent-volumes.md:1117</code> still marks the feature stable, and the flag was deleted two releases
+after that because there was nothing left to switch off.</p>
+<p><code>AnyVolumeDataSource</code> — what the field became.</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.18 – v1.23</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.24 – v1.32</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>v1.33 –</td>
+</tr>
+</tbody>
+</table>
+<p>Body: “Enable use of any custom resource as the <code>DataSource</code> of a PVC.” No <code>toVersion</code> and no
+<code>removed</code>, so it is live at the pin; <code>locked: true</code> on the stable row means the API server accepts
+the flag and refuses to accept <code>false</code> for it. The generalisation swallowed a third gate on the way:
+<code>VolumePVCDataSource</code> ran alpha v1.15, beta v1.16 – v1.17, stable v1.18 – v1.21, <code>removed: true</code>,
+for the single case of naming an existing PVC as the source. A fourth is still open at one row —
+<code>CrossNamespaceVolumeDataSource</code>, alpha, <code>false</code>, from v1.26, no <code>toVersion</code> — for a source in
+another namespace.</p>
+<p>The third gate has no ladder because it has no file. <code>volume-snapshots.md:272</code> says <em>“When the
+<code>VolumeSnapshotTopology</code> feature is enabled”</em> and <code>:283-284</code> says it is <em>“an alpha feature of the CSI
+sidecars, enabled with the <code>VolumeSnapshotTopology</code> feature gate on the csi-snapshotter and
+external-provisioner”</em>. There are 488 feature-gate files in the pinned tree and none of them is
+<code>VolumeSnapshotTopology</code>, because the flag is on somebody else’s binary. The Kubernetes docs
+document a feature gate that Kubernetes does not have — which is the whole of this exercise
+restated in one missing file.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>. Bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, then <code>ssh zain@10.10.10.180</code>.</p>
+<p>One node is enough, and a plain kubeadm cluster with no CSI driver and no StorageClass is not a
+limitation here — it is the instrument. Every claim in this exercise is about what a cluster does
+<em>not</em> have, and the fastest way to measure that is on a cluster that has nothing. Steps 4, 5, 11 and
+the reading half of 12 need no cluster at all, only the pinned checkout; the rest need the API
+server and never need a volume to bind. Nothing below waits on a PVC reaching <code>Bound</code>, and nothing
+below should be read as expecting it to: <a href="/k8s-academy/blogwalk/2017/01-dynamic-provisioning-and-storage-classes-kubernetes/">the storage classes
+exercise</a> covers why a kubeadm
+cluster has no StorageClass and what a claim does without one.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Establish what the cluster has. Take the negative result first, then the positive control:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshots</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --api-group=snapshot.storage.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-versions</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshot</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --api-group=storage.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> storageclass</span></span></code></pre>
+<p>Count the rows the fifth command prints and hold the number. Then compare it against the pinned
+reference tree, which is step 4.</p>
+</li>
+<li>
+<p>Try the post’s first manifest exactly as printed. Copy <code>:90-109</code> — both objects, two blank lines
+between them, no separator:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshots</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: snapshot.storage.k8s.io/v1alpha1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: VolumeSnapshotClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: default-snapclass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  annotations:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    snapshot.storage.kubernetes.io/is-default-class: "true"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">snapshotter: com.example.csi-driver</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: snapshot.storage.k8s.io/v1alpha1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: VolumeSnapshotClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: csi-snapclass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">snapshotter: com.example.csi-driver</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">parameters:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  fakeSnapshotOption: foo</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  csiSnapshotterSecretName: csi-secret</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  csiSnapshotterSecretNamespace: csi-namespace</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span></code></pre>
+<p>Record the error verbatim, and then answer one question about it: does the message name YAML, or
+does it name a kind? Which of the two you get tells you how far the request travelled. Do not
+move on until you can say which side of the wire refused it.</p>
+</li>
+<li>
+<p>Now separate the documents and ask the server the question the post intended. Then ask the same
+question in the pinned tree’s own words (<code>volume-snapshot-classes.md:44-52</code>):</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshots</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: snapshot.storage.k8s.io/v1alpha1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: VolumeSnapshotClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: csi-snapclass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">snapshotter: com.example.csi-driver</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: snapshot.storage.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: VolumeSnapshotClass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: csi-hostpath-snapclass</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">driver: hostpath.csi.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">deletionPolicy: Delete</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span></code></pre>
+<p>Two objects, two API versions eight years apart, one error each. Write down whether the two
+errors differ. <code>volume-snapshot-classes.md:39-42</code> predicts this outcome in a note: <em>“Installation
+of the CRDs is the responsibility of the Kubernetes distribution. Without the required CRDs
+present, the creation of a VolumeSnapshotClass fails.”</em> The version is not what is missing.</p>
+</li>
+<li>
+<p>Ask where the kinds are documented. Two commands in the pinned checkout, no cluster:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">R</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en/docs/reference</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ls</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $R</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/kubernetes-api/storage/</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^| `'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $R</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/kubernetes-api/group-versions.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'storage'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $R</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/kubernetes-api/group-versions.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -ril</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> volumesnapshot</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $R</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/kubernetes-api/</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -ci</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshot</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $R</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/using-api/deprecation-guide.md</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span></code></pre>
+<p>Six kinds in the storage directory against the row count you took in step 1. The group table’s
+row count, and which storage groups are in it. Then the single file in the whole generated
+reference that mentions a snapshot kind — read <code>persistent-volume-claim-v1.md:76-77</code> and note
+that the mention is a string inside a field description. Then the deprecation guide’s count of
+the word.</p>
+</li>
+<li>
+<p>Read the two lists side by side. This is the centre of the exercise and it is reading, not
+running:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">W</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '82,86p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/blog/_posts/2018/volume-snapshot-alpha.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '60p;62p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/blog/_posts/2018/volume-snapshot-alpha.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '46,66p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/docs/concepts/storage/volume-snapshots.md</span></span></code></pre>
+<p>The post’s list has two items and the pin’s has six. Go through the six and mark each one as
+either something the post also says, something the post says the opposite of, or something the
+post does not raise. Then find the sentence in the pinned list that exists to contradict <code>:62</code>,
+and the sentence that makes the post’s one verification insufficient on its own.</p>
+</li>
+<li>
+<p>Test the post’s second requirement. It named a flag; check whether the field it gated still needs
+one:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> persistentvolumeclaim.spec.dataSource</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> component=kube-apiserver</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.items[0].spec.containers[0].command}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> feature</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span></span></code></pre>
+<p>No <code>--feature-gates</code> for snapshots anywhere on the API server, and the field explains anyway.
+Compare against the <code>VolumeSnapshotDataSource</code> ladder: the flag in <code>:86</code> has not been accepted
+since v1.22, and the thing it gated has been on unconditionally since v1.20.</p>
+</li>
+<li>
+<p>Read the field’s sibling, and find a disagreement:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> persistentvolumeclaim.spec.dataSourceRef</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">G</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en/docs/reference/command-line-tools-reference/feature-gates</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '8,23p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $G</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/AnyVolumeDataSource.md</span></span></code></pre>
+<p>The generated description says <code>(Beta) Using this field requires the AnyVolumeDataSource feature gate to be enabled</code>. The gate file says <code>stable</code> from v1.33 with <code>locked: true</code>. Both are in the
+pinned tree, they disagree, and the stale one is the generated one — which means the text comes
+from a comment in the Kubernetes source and not from the website repository. Record both.</p>
+</li>
+<li>
+<p>Ask the core API to accept a reference to a kind that does not exist. Use the pin’s own restore
+manifest (<code>persistent-volumes.md:1127-1143</code>), minus the <code>storageClassName</code> this cluster has no
+class for:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshots</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: restore-pvc</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dataSource:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    name: new-snapshot-test</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: VolumeSnapshot</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    apiGroup: snapshot.storage.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - ReadWriteOnce</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    requests:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span></code></pre>
+<p>Step 3 could not create a <code>VolumeSnapshotClass</code> on this cluster and step 1 showed there is no
+<code>VolumeSnapshot</code> kind. This manifest points at one by name and group. Note which of the two
+requests the API server accepts, and that acceptance here is not a bug: <code>dataSource</code> is a
+reference, validated against a list of permitted type names, and existence is the provisioner’s
+problem.</p>
+</li>
+<li>
+<p>Find the boundary of that permissiveness. <code>persistent-volume-claim-v1.md:81</code> states an asymmetry
+— <em>“While <code>dataSource</code> ignores disallowed values (dropping them), <code>dataSourceRef</code> preserves all
+values, and generates an error if a disallowed value is specified.”</em> A core kind that is not a
+PVC is a disallowed value in both. Send it to each field in turn:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> f </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dataSource</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dataSourceRef</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "--- </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshots</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> 2</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">>&#x26;</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -20</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: disallowed-source</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  $f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    name: some-config-map</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - ReadWriteOnce</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    requests:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<p>Two identical values, two different outcomes. For the first, search the returned JSON for the
+field you sent and say whether it came back. For the second, read the error. Then re-read <code>:81</code>
+and check that what you got is what it describes.</p>
+</li>
+<li>
+<p>Watch the two fields mirror each other. Send only <code>dataSourceRef</code>, with no namespace, and read
+back what the server made of the object:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshots</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  | python3 -c 'import sys,json; s=json.load(sys.stdin)["spec"]; print("dataSource   ", s.get("dataSource")); print("dataSourceRef", s.get("dataSourceRef"))'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: PersistentVolumeClaim</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: mirrored</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dataSourceRef:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    apiGroup: snapshot.storage.k8s.io</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    kind: VolumeSnapshot</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    name: new-snapshot-test</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  accessModes:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - ReadWriteOnce</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  resources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    requests:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      storage: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span></code></pre>
+<p><code>persistent-volume-claim-v1.md:77</code> says that with <code>AnyVolumeDataSource</code> enabled, <em>“dataSourceRef
+contents will be copied to dataSource when dataSourceRef.namespace is not specified”</em>, and the
+ladder says that gate has been stable and locked on since v1.33. Print both and record what you
+get. If only one of the two is populated, that is the finding: write down which, and which
+document it contradicts.</p>
+</li>
+<li>
+<p>Take the rename census yourself rather than trusting the table above. Every one of these is a
+field the post printed:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">W</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> f </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshotter</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshotClassName</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshotContentName</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> csiVolumeSnapshotSource</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">  printf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '%-24s post=%s pin=%s\n'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">" </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/blog/_posts/2018/volume-snapshot-alpha.md; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">)"</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    "$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">" </span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/docs/concepts/storage/volume-snapshots.md; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">true</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">)"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'is-default-class'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/blog/_posts/2018/volume-snapshot-alpha.md</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">  $W</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/docs/concepts/storage/volume-snapshot-classes.md</span></span></code></pre>
+<p>Four field names present in the post and absent from the pinned page. Then the one string that
+is in both, unchanged, and the two spellings of the same domain inside it — the group is
+<code>snapshot.storage.k8s.io</code> and the annotation is <code>snapshot.storage.kubernetes.io</code>. Say which
+component would have to check the annotation for the mismatch to matter, and whether that
+component is in this cluster.</p>
+</li>
+<li>
+<p>Read the three defects, then prove the one that is provable without any CRD. <code>metadata.annotations</code>
+is a map of string to string on every Kubernetes object, so a core object carries the same shape
+as <code>:252-253</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">V</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/path/to/pinned/website/content/en/docs/concepts/storage/volume-snapshots.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '233,235p;239p;247,253p'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $V</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshots</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: annotations-as-a-list</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  annotations:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - snapshot.storage.kubernetes.io/allow-volume-mode-change: "true"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">data: {}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span></code></pre>
+<p>The fence at <code>:233-235</code> is tagged <code>yaml</code> and holds a prompt-prefixed shell command whose CRD
+name is not a CRD name — work out what the name should have been from the rule that a CRD is
+named <code>plural.group</code>, and check it against the <code>kubectl get crd</code> output from step 1. Then the
+missing space at <code>:239</code>. Then the list-shaped <code>annotations</code> at <code>:252-253</code>: the ConfigMap above
+has the same defect in a kind this cluster does have, so the server can tell you what is wrong
+with it. There is no correct version of the key anywhere in this file — it appears once — so for
+the map form, read <code>volume-snapshot-classes.md:61-64</code>.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1 finds nothing. <code>--api-group=snapshot.storage.k8s.io</code> returns no resources, <code>kubectl api-versions</code> has no snapshot line, <code>get crd</code> reports no resources found, and <code>get storageclass</code>
+likewise. The positive control is the contrast: <code>--api-group=storage.k8s.io</code> prints a handful of
+rows, and every one of them corresponds to a file you will list in step 4.</p>
+<p>Step 2 fails, and the <em>kind</em> of failure is the reading. A duplicated top-level key is a parse
+problem, and a parse problem is settled before anything is sent. Whatever the exact wording, the
+question to answer is whether the message mentions the document or the kind — this is the one
+command in the exercise that never reaches the API server. Step 3 then fails twice for the other
+reason, once per document, and both errors should be about the kind rather than the version.</p>
+<p>Steps 4 and 5 are the load-bearing pair. Expect six <code>.md</code> files plus <code>_index.md</code> in the storage
+reference directory and no snapshot kind among them; 23 rows in the group table with
+<code>storage.k8s.io</code> present and <code>snapshot.storage.k8s.io</code> absent; exactly one file in the whole
+generated reference matching <code>volumesnapshot</code>, and that one a PVC page; and zero occurrences of
+“snapshot” in the deprecation guide. In step 5, <code>:66</code> is the sentence that assigns the work and
+<code>:59-62</code> is the sentence that names the party the post named and excludes it.</p>
+<p>Step 6 explains the field with no gate set anywhere, and finds no snapshot-related
+<code>--feature-gates</code> on the API server. Step 7 produces a documented disagreement rather than an
+answer; both halves belong in your notes.</p>
+<p>Step 8 is accepted. Step 9 gives two different outcomes for one value — one field returns the object
+without the reference you sent, the other returns an error. Step 10 prints two lines; the
+interesting case is if the second is populated and the first is not.</p>
+<p>Step 11 finds four names in the post and none of the four in the pinned page, and one annotation key
+identical across eight years. Step 12’s ConfigMap is rejected, and the rejection is about a type,
+not a spelling.</p>
+<p><strong>Read on</strong></p>
+<ul>
+<li><a href="/k8s-academy/blogwalk/2018/02-container-storage-interface-beta/">The CSI beta exercise</a> — the post this one’s <code>:44</code> sends
+you to, and the exercise that establishes what a CSI driver is and what a sidecar does before
+anything here asks whose sidecar ships an API.</li>
+<li><a href="/k8s-academy/blogwalk/2017/01-dynamic-provisioning-and-storage-classes-kubernetes/">The storage classes exercise</a>
+— for why this cluster has no StorageClass, and for the same annotation pattern
+(<code>is-default-class</code>) on the kind that <em>is</em> in the core API.</li>
+<li><a href="/k8s-academy/blogwalk/2018/03-announcing-kustomize/">The kustomize exercise</a> — for what a v1.37 API server does with the
+misspelled <code>Namespace:</code> at the post’s <code>:217</code>, which this exercise deliberately steps around.</li>
+<li><a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/">The extensible admission exercise</a> — for the other reading of
+“the API server is independent of the API objects” that <code>:60</code> predicts, from the webhook side
+rather than the CRD side.</li>
+</ul>
+<p><strong>Teardown</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ns</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> snapshots</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> crd</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --api-group=snapshot.storage.k8s.io</span></span></code></pre>
+<p>Nothing in this exercise installs anything, so there is nothing to uninstall — every object was
+either refused or sent with <code>--dry-run=server</code>, and the namespace holds only itself. Confirm that
+with the last two commands: the cluster should be exactly as poor in snapshot kinds as it was in
+step 1, which is the state the pinned documentation says is normal.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

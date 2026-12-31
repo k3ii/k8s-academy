@@ -1,0 +1,544 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The only Go source file in the whole blog archive dereferences a pointer it has just finished proving is nil, the post never once sends the input that would reveal that, and the loose end its own narrative leaves behind is settled only by the monitoring appendix at the bottom · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2024/" style="color:inherit">2024</a><span>13</span></div><ol><li><a href="/k8s-academy/blogwalk/2024/01-kubernetes-separate-image-filesystem/" class>The post files under future work a split whose alpha had already shipped in the release it was written against, the image filesystem it says is ignored was being measured all along, and the signals for the thing it promised exist on a node whose runtime cannot produce them</a></li><li><a href="/k8s-academy/blogwalk/2024/02-userns-beta/" class>The post&#39;s only evidence is a video the pinned documentation never names, the two container runtimes it says cannot do this are exactly the two this lab already runs, and one process writes two files in the same second that the node reports as belonging to two different users</a></li><li><a href="/k8s-academy/blogwalk/2024/03-recursive-read-only-mounts/" class>The same page that tells you to require read-only mounts says eight hundred lines later that a read-only mount is not recursive, the gate it still tells you to enable has been locked for five releases, and the fix this post announces is still not the default and never will be</a></li><li><a href="/k8s-academy/blogwalk/2024/04-validating-admission-policy-ga/" class="on">The only Go source file in the whole blog archive dereferences a pointer it has just finished proving is nil, the post never once sends the input that would reveal that, and the loose end its own narrative leaves behind is settled only by the monitoring appendix at the bottom</a></li><li><a href="/k8s-academy/blogwalk/2024/05-cgroup-v1-maintenance-mode/" class>The state this post announces, and links to its own definition of, appears nowhere in the pinned documentation; the one sentence that carries the idea calls it something else on a page about kernel version floors; and what is left of it on a node is a kubelet field with no flag</a></li><li><a href="/k8s-academy/blogwalk/2024/06-honor-pv-reclaim-policy-beta/" class>Every one of the fifty lines inside this post&#39;s twelve code fences was copied from the edition published three years earlier, the paragraph the rewrite deleted is the prediction that the one sentence it added refutes, and the set that new sentence describes is empty at the pin</a></li><li><a href="/k8s-academy/blogwalk/2024/07-image-volume-source/" class>A gate is not a schedule</a></li><li><a href="/k8s-academy/blogwalk/2024/08-matchlabelkeys-podaffinity/" class>Neither term of this post&#39;s second worked example can be submitted to the API it describes, both of its translated blocks depict objects that the same validation forbids you to write, and the page that replaced the example fixed one of the two violations and inherited the other</a></li><li><a href="/k8s-academy/blogwalk/2024/09-pod-failure-policy-for-jobs-goes-ga/" class>The reason string this post gives for scheduler preemption is spelled a way nothing else in the pinned tree spells it, the second rule of its worked example matches a condition no Kubernetes component sets, and both gates behind the feature were deleted after it went stable</a></li><li><a href="/k8s-academy/blogwalk/2024/10-websocket-transition/" class>The protocol changed, and so did who is allowed to use it</a></li><li><a href="/k8s-academy/blogwalk/2024/11-custom-profiling-kubectl-debug/" class>Two of the three fields the post&#39;s second worked example changes are forbidden on the kind of container its first example creates, the default profile the task page names is not the one the reference page names, and the switch that made this beta has no record anywhere in the tree</a></li><li><a href="/k8s-academy/blogwalk/2024/12-fine-grained-supplementalgroups-control/" class>The generated API reference calls this field alpha, its own gate record calls it beta, the project announced it stable in the release this lab runs, and the two kubectl apply commands the post gives you are the only ones in the whole blog archive whose path has never existed</a></li><li><a href="/k8s-academy/blogwalk/2024/13-kubeadm-v1beta4/" class>The fully populated example on the page this post sends you to does not parse, the same block on the deprecated page it replaces does, five of the ten changes announced here are named at the pin by nothing but that same generated page, and twice the post spells a field it misspells</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2024/04-validating-admission-policy-ga.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The only Go source file in the whole blog archive dereferences a pointer it has just finished proving is nil, the post never once sends the input that would reveal that, and the loose end its own narrative leaves behind is settled only by the monitoring appendix at the bottom</h1></div><div class="prose"><p><a id="validating-admission-policy-ga"></a></p>
+<p><strong>Post</strong> — <a href="https://kubernetes.io/blog/2024/04/24/validating-admission-policy-ga/">Kubernetes 1.30: Validating Admission Policy Is Generally Available</a>,
+2024-04-24.</p>
+<p>13,509 bytes, 287 lines, one author: Jiahui Feng of Google. Sixteenth of 2024’s 54 posts by size,
+2,741 bytes above the year’s mean of 10,768. It is a directory bundle with exactly one companion
+file, <code>webhook.go</code> at 2,819 bytes — the only Go source file among the 245 non-markdown files in the
+whole <code>blog/_posts</code> tree, which is otherwise 137 PNGs, 85 SVGs, 15 JPEGs and a scattering of diagram
+and YAML sources. It is also the only one of the tree’s 765 post files whose frontmatter opens with
+six hyphens instead of three, at <code>:1</code>. Six <code>##</code> sections, ten fenced blocks, and one relative link
+to a file the reader is expected to compile.</p>
+<p><strong>As written</strong></p>
+<p>The frame is set at <code>:10-18</code>: ValidatingAdmissionPolicy has reached general availability in v1.30,
+the reader is pointed back at the December 2022 alpha post, and the demonstration is announced as a
+replacement — “let’s have a taste of a ValidatingAdmissionPolicy, by replacing a simple webhook.”
+Everything that follows is that one substitution, carried out step by step.</p>
+<p><code>:20-52</code> is the webhook being replaced. A 24-line Go function, <code>verifyDeployment</code>, walks a
+Deployment’s containers and appends an error for each of four <code>securityContext</code> fields set to
+anything but the least permissive value: <code>runAsNonRoot</code>, <code>readOnlyRootFilesystem</code>,
+<code>allowPrivilegeEscalation</code>, <code>privileged</code>. <code>:52</code> offers “the full code of this webhook to follow
+along with this walkthrough” as a relative link to <code>webhook.go</code>, and the excerpt is byte-identical
+to that file’s own <code>:16-39</code>.</p>
+<p><code>:54-125</code> is the policy, twice. The first version at <code>:56-78</code> matches <code>apps/v1</code> Deployments on
+CREATE and UPDATE with <code>failurePolicy: Fail</code> and four CEL expressions, each pairing a <code>has()</code> guard
+with a field read. <code>:79</code> creates it — “Great, no complain so far” — and then <code>:80-96</code> reads
+<code>status.typeChecking</code> back and finds one warning: <code>spec.validations[3].expression</code> accessed an
+undefined field <code>Privileged</code>. <code>:97-100</code> reads the warning correctly, names the matched type as
+<code>apps/v1.Deployment</code>, notes that indexing starts at zero, and diagnoses a copy-and-paste error.
+<code>:102-124</code> is the same policy with <code>privileged</code> in lowercase, and <code>:125</code> says the warnings clear.</p>
+<p><code>:127-180</code> runs both enforcers at once. A namespace <code>policy-test</code>, a binding with
+<code>validationActions: ["Warn"]</code> selected by the namespace’s own <code>kubernetes.io/metadata.name</code> label,
+and a Deployment with one nginx container that sets <code>privileged: true</code> and
+<code>allowPrivilegeEscalation: true</code> and nothing else. The output at <code>:173-179</code> is five lines: four
+<code>Warning:</code> lines from the policy, one per expression, and then an <code>Error from server</code> line from the
+webhook naming all four failures at once. <code>:180</code> draws the conclusion — “the policy and the webhook
+give equivalent results.”</p>
+<p><code>:181-267</code> is the cleanup. Two complaints at <code>:183-184</code>: every expression repeats the walk to
+<code>object.spec.template.spec.containers</code> and each <code>securityContext</code>, and the presence-then-access
+pattern is verbose. <code>:186-188</code> names the two features that fix them, both from v1.28 — variable
+composition, and CEL’s optional library. <code>:191-218</code> is the refactor: two variables, <code>containers</code> and
+<code>securityContexts</code>, the latter built with <code>map(c, c.?securityContext)</code>, and four validations that
+compare optionals with <code>optional.of(true)</code>. <code>:222-235</code> flips the binding to <code>Deny</code>, <code>:236-265</code>
+removes the webhook and re-sends the same Deployment, and the output is now a single line.
+<code>:266-267</code> explains why: by design a policy stops evaluating after the first expression that denies,
+which is different from what happens when the expressions only warn.</p>
+<p><code>:269-287</code> is a monitoring appendix. A policy is not a process, so it has no metrics of its own; use
+the API server’s. Two PromQL examples follow — a 95th-percentile of
+<code>apiserver_validating_admission_policy_check_duration_seconds_bucket</code> filtered by <code>policy</code>, and a
+rate of <code>apiserver_validating_admission_policy_check_total</code> filtered the same way. <code>:286-287</code> is the
+post’s only forecast: the metrics “are currently in alpha, and more and better metrics will come
+while the stability graduates in the future release.”</p>
+<p><strong>As it runs now</strong></p>
+<p>Four things have moved, and the fourth is not a behaviour.</p>
+<p><strong>The metrics graduated, and the rest of that sentence did not.</strong> <code>:286-287</code> predicted two things.
+The first happened: <code>docs/reference/instrumentation/metrics.md:385-397</code> lists both
+<code>apiserver_validating_admission_policy_check_duration_seconds</code> and
+<code>apiserver_validating_admission_policy_check_total</code> at stability level BETA. The second did not. Two
+years and seven releases past the post, there are still exactly two metrics for this feature, with
+the same names and the same four labels — <code>enforcement_action</code>, <code>error_type</code>, <code>policy</code>,
+<code>policy_binding</code> — so both of the post’s PromQL examples still run verbatim. What “more and better
+metrics” actually produced is a mirrored pair at <code>:1407-1414</code> for a feature that did not exist when
+this post was written. Step 9 reads the labels.</p>
+<p><strong>The two cleanup features became a documented section with semantics the post does not state.</strong>
+<code>:186-188</code> introduces variable composition and the optional library as conveniences. At the pin,
+<code>docs/reference/access-authn-authz/validating-admission-policy.md:533-567</code> opens a variable
+composition section that adds four properties the refactored policy silently depends on: a variable
+is lazily evaluated when first referred to (<code>:548</code>), both its result and its error are memoised and
+count once towards runtime cost (<code>:549-550</code>), order matters because a variable may refer only to
+variables defined before it, and that ordering is what prevents circular references (<code>:552-553</code>).
+The post’s <code>securityContexts</code> variable is built from its <code>containers</code> variable, so it relies on all
+four. Step 8 tests the ordering rule directly.</p>
+<p><strong>The warning the post fixes and walks past is explicitly non-binding.</strong> <code>:79</code> reports no complaint
+when the broken policy is created, and <code>:125</code> reports the warnings cleared once it is fixed; between
+the two the post never binds the broken version, so it never has to say what a live expression with
+an undefined field does. The pin says who decides: <code>validating-admission-policy.md:529-530</code> — type
+checking does not affect policy behaviour in any way, the policy continues to evaluate, and if
+errors occur during evaluation the failure policy decides the outcome. With <code>failurePolicy: Fail</code> at
+<code>:62</code>, that sentence has consequences the post’s narrative never reaches. Steps 4 and 5 reach them.</p>
+<p><strong>The reference page disagrees with itself about whether a bad expression is rejected.</strong>
+<code>validating-admission-policy.md:476-477</code> says that when a policy definition is created or updated
+the validation process parses its expressions and reports any syntax errors, “rejecting the
+definition if any errors are found”. Fifty lines later <code>:529-530</code> says type checking does not affect
+the policy behaviour in any way and that even if it detects errors the policy will continue to
+evaluate. Read <code>:476-479</code> alone and an undefined field is a rejection; read <code>:529-530</code> alone and it
+is a warning and nothing more. The seam is at <code>:478</code>, where the sentence switches from syntax errors
+to type errors without saying that the first sentence’s “rejecting” stops applying. Cite both
+halves. Step 4 settles it, by creating exactly the policy the post creates at <code>:79</code>.</p>
+<p><strong>What this exercise does not cover, and where it lives</strong></p>
+<p>The <code>ValidatingAdmissionPolicy</code> feature gate and its whole six-release life are laddered in <a href="/k8s-academy/blogwalk/2023/02-kubescape-validating-admission-policy-library/">the
+2023 policy-library exercise</a>, which
+also owns type checking read as a per-matched-type diagnostic across many kinds. The apparatus
+itself — a policy, a binding, and a refusal with no webhook server anywhere — is built in <a href="/k8s-academy/blogwalk/2018/01-extensible-admission-is-beta/">the 2018
+admission exercise</a>. The three <code>validationActions</code> and
+what each does to one evaluation belong to <a href="/k8s-academy/labs/03/16-a-policy-with-no-webhook/">the policy
+lab</a>, and the <code>Warn</code> action’s own history to <a href="/k8s-academy/blogwalk/2020/07-warnings/">the 2020
+warnings exercise</a>. CEL on a CRD is <a href="/k8s-academy/blogwalk/2022/09-crd-validation-rules-beta/">the 2022 validation-rules
+exercise</a>.</p>
+<p>Webhook plumbing as a subject — a CA, a serving certificate, the SANs the API server checks, what a
+corrupt <code>caBundle</code> does — is the build track’s, in <a href="/k8s-academy/labs/03/17-a-ca-and-a-serving-cert-by-hand/">the certificate
+exercise</a> and <a href="/k8s-academy/labs/03/18-the-webhook-the-apiserver-dials/">the webhook the apiserver
+dials</a>, and the four-way comparison of a policy
+against a webhook of identical semantics is <a href="/k8s-academy/labs/03/20-the-same-rejection-twice/">the comparison
+exercise</a>. This exercise builds a webhook only because
+the post ships one, runs only the code the post ships, and asks only the question the post’s own
+walkthrough leaves open.</p>
+<p><strong>The diff, and why</strong></p>
+<p><em><strong>Wrong when it was published.</strong></em> The webhook the post offers as the thing being replaced cannot
+handle a container without a <code>securityContext</code>. <code>:31-33</code> appends the error “container %q does not
+have SecurityContext” when <code>c.SecurityContext</code> is nil, and then <code>:34</code> — the very next statement,
+with no <code>continue</code> between them — reads <code>c.SecurityContext.RunAsNonRoot</code>. That is a nil pointer
+dereference on the exact input the branch above it has just finished identifying. The policy beside
+it has no such hole: every expression at <code>:70-77</code> opens with <code>has(c.securityContext)</code> and short
+circuits. So <code>:180</code>’s claim that “the policy and the webhook give equivalent results” is false, and
+it is false in the direction that matters — the webhook is the fragile one. The post never finds
+out, because the only Deployment it ever sends, at <code>:149-171</code>, sets a <code>securityContext</code>. One input
+the post does not try separates the two enforcers completely, and step 3 sends it.</p>
+<p><em><strong>Wrong when it was published</strong></em>, a second time and for a different reason. <code>:52</code> tells the reader
+to use the full code “to follow along with this walkthrough”, and <code>:236</code> tells them to “remove the
+webhook”. Following along requires installing one. The post prints no
+<code>ValidatingWebhookConfiguration</code>, no certificate, no Service and no container image, and
+<code>webhook.go</code> supplies only three flags — <code>-addr</code>, <code>-cert</code>, <code>-key</code>, at its own <code>:84-86</code>. Yet the
+rejection at <code>:178</code> is attributed to <code>admission webhook "webhook.example.com"</code>, so a registered
+webhook was certainly running when the screenshot was taken. The walkthrough is not reproducible as
+printed, and the missing piece is the half the post spends its first section on. Step 2 writes it.</p>
+<p><em><strong>Retired by being agreed with.</strong></em> The GA this post announces held: the gate reached stable in
+v1.30, and the 2023 exercise’s ladder shows it deleted two releases later, which is what happens to
+a gate that has nothing left to switch. The metrics’ stability graduated exactly as <code>:286</code> hoped.
+And the two features <code>:186-188</code> recommends in passing are now a reference section with stated
+semantics. A post is retired by agreement when the project does the thing; three separate promises
+in this one were kept.</p>
+<p><em><strong>Overtaken by stasis.</strong></em> “More and better metrics will come while the stability graduates in the
+future release” is half a forecast and half a wish, and only the half about stability came true. At
+the pin there are the same two series, the same four labels, and nothing else — no per-expression
+counter, no evaluation-error series distinct from the <code>error_type</code> label, nothing that would let an
+operator tell a denied request from an errored one without parsing labels. That matters here
+specifically: the only instrument that answers the question this post leaves open in step 5 is the
+<code>error_type</code> label on a metric the post calls alpha and treats as an afterthought.</p>
+<p><strong>Topology</strong></p>
+<p><a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, one node at <code>10.10.10.180</code> running Kubernetes v1.35,
+provisioned with <a href="/k8s-academy/strands/lab-topologies/#provision">the standard steps</a> and <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node
+baseline</a>. One node is enough and is also
+necessary: the webhook runs as a plain process on the same host as the API server, registered by
+<code>clientConfig.url</code> rather than a Service, so nothing here needs a second machine or a working CNI
+path to a Pod. Go is needed on the node, once, to build the post’s file. All cluster work happens in
+a namespace called <code>bw-vap</code>, and all host state under <code>/var/tmp/bw-vap</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Ground the node and put a Go toolchain on it. Record the server version, because every claim in
+this exercise is about a feature that went GA five minor releases ago and has not moved since.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.180</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.serverVersion.gitVersion'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> update</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> golang-go</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> openssl</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">go</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> version</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> taint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --all</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node-role.kubernetes.io/control-plane-</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> label</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw=vap</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap</span></span></code></pre>
+</li>
+<li>
+<p>Build and register the half the post left out. Copy <code>webhook.go</code> from the pinned tree unchanged —
+do not fix anything in it — give it a module, a self-signed certificate naming the node’s own
+address, and the <code>ValidatingWebhookConfiguration</code> the post never prints. Keep the server in the
+foreground in one terminal; open a second for everything that follows.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># copy webhook.go from the pinned checkout, byte for byte, then:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">go</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> init</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bwvap</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">go</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s.io/api@v0.35.0</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s.io/apimachinery@v0.35.0</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">go</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> mod</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tidy</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">openssl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> req</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -x509</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -newkey</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rsa:2048</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -days</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 30</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -keyout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> key.pem</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -out</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cert.pem</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -subj</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/CN=bw-vap-webhook'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -addext</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'subjectAltName=IP:10.10.10.180'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">go</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> .</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --addr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 10.10.10.180:8443</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --cert</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cert.pem</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --key</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> key.pem</span></span></code></pre>
+<p>In the second terminal, register it against the namespace and nothing else:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap/webhookconfig.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: admissionregistration.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ValidatingWebhookConfiguration</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: bw-vap-webhook}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">webhooks:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: webhook.example.com</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    admissionReviewVersions: ["v1"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    sideEffects: None</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    failurePolicy: Fail</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    clientConfig:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      url: https://10.10.10.180:8443/</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      caBundle: $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">base64</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -w0</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap/cert.pem)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    rules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - apiGroups: ["apps"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        apiVersions: ["v1"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        operations: ["CREATE", "UPDATE"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        resources: ["deployments"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    namespaceSelector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      matchLabels: {bw: vap}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span></code></pre>
+</li>
+<li>
+<p>Send the one input the post never sends. A Deployment whose container declares no
+<code>securityContext</code> at all — the case <code>:31-33</code> writes an error message for. Watch the webhook’s
+terminal while this runs.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Deployment</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: nosc, labels: {app: nosc}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: {matchLabels: {app: nosc}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: {labels: {app: nosc}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - {image: nginx, name: nginx}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+</li>
+<li>
+<p>Create the post’s first policy, typo and all, exactly as printed at <code>:56-78</code>. Then read the
+status back the way <code>:81</code> does. This is the command that settles which half of the reference page
+to believe.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: admissionregistration.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ValidatingAdmissionPolicy</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: "pod-security.policy.example.com"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  failurePolicy: Fail</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  matchConstraints:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    resourceRules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - apiGroups:   ["apps"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      apiVersions: ["v1"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      operations:  ["CREATE", "UPDATE"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      resources:   ["deployments"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  validations:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - expression: object.spec.template.spec.containers.all(c, has(c.securityContext) &#x26;&#x26; has(c.securityContext.runAsNonRoot) &#x26;&#x26; c.securityContext.runAsNonRoot)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    message: 'all containers must set runAsNonRoot to true'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - expression: object.spec.template.spec.containers.all(c, has(c.securityContext) &#x26;&#x26; has(c.securityContext.readOnlyRootFilesystem) &#x26;&#x26; c.securityContext.readOnlyRootFilesystem)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    message: 'all containers must set readOnlyRootFilesystem to true'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - expression: object.spec.template.spec.containers.all(c, !has(c.securityContext) || !has(c.securityContext.allowPrivilegeEscalation) || !c.securityContext.allowPrivilegeEscalation)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    message: 'all containers must NOT set allowPrivilegeEscalation to true'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - expression: object.spec.template.spec.containers.all(c, !has(c.securityContext) || !has(c.securityContext.Privileged) || !c.securityContext.Privileged)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    message: 'all containers must NOT set privileged to true'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "create exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicies/pod-security.policy.example.com</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.typeChecking}{"\n"}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> .</span></span></code></pre>
+</li>
+<li>
+<p>Bind the broken policy and find out what a live undefined field does. Delete the webhook
+registration first so the only enforcer is the policy, bind with <code>Deny</code>, and then send a
+Deployment that satisfies all four rules honestly. Read the metric the post’s appendix names,
+with its labels intact, before and after.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingwebhookconfiguration</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap-webhook</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^apiserver_validating_admission_policy_check_total'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> true</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: admissionregistration.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ValidatingAdmissionPolicyBinding</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: "pod-security.policy-binding.example.com"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  policyName: "pod-security.policy.example.com"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  validationActions: ["Deny"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  matchResources:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    namespaceSelector:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      matchLabels: {bw: vap}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Deployment</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: good, labels: {app: good}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: {matchLabels: {app: good}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: {labels: {app: good}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        - image: nginx</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          name: nginx</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          securityContext:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            runAsNonRoot: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            readOnlyRootFilesystem: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            allowPrivilegeEscalation: false</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            privileged: false</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^apiserver_validating_admission_policy_check_total'</span></span></code></pre>
+</li>
+<li>
+<p>Fix the typo the way <code>:102-124</code> does, re-register the webhook, and reproduce the post’s own
+five-line output. Only one character changes in the policy. The binding goes to <code>Warn</code> so that
+both enforcers speak on the same request, which is the whole point of <code>:147-179</code>.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod-security.policy.example.com</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '[{"op":"replace","path":"/spec/validations/3/expression","value":"object.spec.template.spec.containers.all(c, !has(c.securityContext) || !has(c.securityContext.privileged) || !c.securityContext.privileged)"}]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicies/pod-security.policy.example.com</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.typeChecking}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicybinding</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod-security.policy-binding.example.com</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec":{"validationActions":["Warn"]}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap/webhookconfig.yaml</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap/nginx.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Deployment</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  labels: {app: nginx}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: nginx</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: {matchLabels: {app: nginx}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: {labels: {app: nginx}}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - image: nginx</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        name: nginx</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        securityContext:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          privileged: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">          allowPrivilegeEscalation: true</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+</li>
+<li>
+<p>Count the messages in each direction. <code>:266-267</code> makes a claim about short circuiting that is
+easy to state and easy to check: with <code>Deny</code> the evaluation stops at the first failing
+expression, with <code>Warn</code> it does not. Remove the webhook so nothing else is speaking, then run the
+same Deployment under each action and count lines.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingwebhookconfiguration</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap-webhook</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicybinding</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod-security.policy-binding.example.com</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec":{"validationActions":["Deny"]}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap/nginx.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/deny.txt</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicybinding</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod-security.policy-binding.example.com</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type=merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"spec":{"validationActions":["Warn"]}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap/nginx.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tee</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/warn.txt</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^Warning:'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/deny.txt</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/warn.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span></code></pre>
+</li>
+<li>
+<p>Refactor to the post’s final policy, then break its one undocumented rule on purpose. The policy
+at <code>:191-218</code> replaces four long expressions with two variables and four short ones. Apply it,
+confirm the behaviour is unchanged, then reorder the two variables so <code>securityContexts</code> is
+defined before the <code>containers</code> it refers to — the ordering rule at
+<code>validating-admission-policy.md:552-553</code> says that is what prevents circular references, and the
+post never mentions it.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: admissionregistration.k8s.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ValidatingAdmissionPolicy</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  name: "pod-security.policy.example.com"</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  failurePolicy: Fail</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  matchConstraints:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    resourceRules:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - apiGroups:   ["apps"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      apiVersions: ["v1"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      operations:  ["CREATE", "UPDATE"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      resources:   ["deployments"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  variables:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: containers</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    expression: object.spec.template.spec.containers</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - name: securityContexts</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    expression: 'variables.containers.map(c, c.?securityContext)'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  validations:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - expression: variables.securityContexts.all(c, c.?runAsNonRoot == optional.of(true))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    message: 'all containers must set runAsNonRoot to true'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - expression: variables.securityContexts.all(c, c.?readOnlyRootFilesystem == optional.of(true))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    message: 'all containers must set readOnlyRootFilesystem to true'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - expression: variables.securityContexts.all(c, c.?allowPrivilegeEscalation != optional.of(true))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    message: 'all containers must NOT set allowPrivilegeEscalation to true'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  - expression: variables.securityContexts.all(c, c.?privileged != optional.of(true))</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    message: 'all containers must NOT set privileged to true'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicies/pod-security.policy.example.com</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status.typeChecking}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap/nginx.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^Warning:'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod-security.policy.example.com</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> json</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> jq</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '.spec.variables |= reverse'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> ; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "reordered exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap/nginx.yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span></code></pre>
+</li>
+<li>
+<p>Read the appendix’s two metrics with their labels showing. The post’s PromQL filters on <code>policy</code>
+alone; the series carry three more labels, and one of them is the instrument step 5 needed.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^apiserver_validating_admission_policy_check_total'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^apiserver_validating_admission_policy_check_duration_seconds_count'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^apiserver_validating_admission_policy_check_duration_seconds_bucket'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'error_type="[^"]*"'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> uniq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --raw</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^apiserver_mutating_admission_policy'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ||</span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB"> true</span></span></code></pre>
+</li>
+<li>
+<p>Read the pin, then count the post’s own bundle. Run this on the machine holding the checkout,
+not on the node.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /path/to/kubernetes/website/content/en</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '474,482p;523,532p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/reference/access-authn-authz/validating-admission-policy.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '533,567p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/reference/access-authn-authz/validating-admission-policy.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '313,322p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/reference/access-authn-authz/validating-admission-policy.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '385,398p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/reference/instrumentation/metrics.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '1407,1414p'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> docs/reference/instrumentation/metrics.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> blog/_posts/2024/validating-admission-policy-ga/index.md</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> cat</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -v</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">find</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> blog/_posts</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -type</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> !</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -name</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '*.md'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 's/.*\.//'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> uniq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rn</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">diff</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> &#x3C;(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '25,48p' blog/_posts/2024/validating-admission-policy-ga/index.md)</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">     &#x3C;(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '16,39p' blog/_posts/2024/validating-admission-policy-ga/webhook.go)</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> &#x26;&#x26; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> identical</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<p>Step 1. <code>kubectl version</code> reports v1.35. <code>go version</code> reports whatever Debian Trixie ships, which is
+well past anything <code>webhook.go</code> needs — the file uses no generics, no new standard library and three
+Kubernetes packages that have not changed shape in years. The namespace carries the label <code>bw=vap</code>,
+which is what both the webhook registration and the policy binding will select on; the post used
+<code>kubernetes.io/metadata.name</code> for the same purpose, and either works.</p>
+<p>Step 2. <code>go mod tidy</code> pulls <code>k8s.io/api</code> and <code>k8s.io/apimachinery</code> and their transitive
+dependencies, and the build succeeds without touching a line of the post’s code. The server prints
+nothing and holds the terminal. The registration applies cleanly: note that the API server is being
+told to dial an IP address on the node it is running on, over a certificate whose only SAN is that
+same address, with the certificate itself serving as its own CA bundle. That is the shortest legal
+path to a working webhook and it is deliberately not how a real one is deployed — the point here is
+to get the post’s binary answering, not to learn webhook plumbing.</p>
+<p>Step 3. The Deployment is refused, and the refusal is the finding. The message does not name any of
+the four rules <code>verifyDeployment</code> writes; it is a transport failure, in which the API server reports
+that it failed calling the webhook named <code>webhook.example.com</code>, followed by <code>EOF</code> or a connection
+reset. In the webhook’s terminal there is a Go panic: the runtime error for an invalid memory
+address, which is how Go reports a nil pointer dereference, with <code>verifyDeployment</code> in the stack.
+The process survives, because the standard library’s HTTP server recovers a panicking handler and
+drops that one connection, so the next step still has a webhook to talk to. Two things follow.
+First, <code>:180</code>’s equivalence claim does not hold: the policy answers this input with a sentence a
+user can act on, and the webhook answers it by dying. Second, the rejection here is an accident of
+<code>failurePolicy: Fail</code>. Set it to <code>Ignore</code> and the same Deployment is admitted, with no
+<code>securityContext</code> at all — the exact object the webhook exists to stop.</p>
+<p>Step 4. The policy is created. Exit code zero, no error, exactly as <code>:79</code> reports. Then
+<code>.status.typeChecking</code> comes back non-empty, with one entry whose <code>fieldRef</code> is
+<code>spec.validations[3].expression</code> and whose <code>warning</code> names <code>apps/v1, Kind=Deployment</code> and an
+undefined field <code>Privileged</code>, twice, once per column position. That is
+<code>validating-admission-policy.md:529-530</code> winning over a plain reading of <code>:476-477</code>: the definition
+was not rejected, because the error was a type error and not a syntax error, and the page only says
+so fifty lines later. The two column markers in the warning are worth reading — they point at
+character 76 and character 128 of the expression, which are the two places <code>Privileged</code> appears.</p>
+<p>Step 5. This step has two possible outcomes and the point is to find out which one this cluster
+gives you, because the post never says. Either the fourth expression errors at evaluation, in which
+case <code>failurePolicy: Fail</code> turns that error into a denial and a Deployment that satisfies all four
+rules is refused anyway, with a message that is not one of the four; or the expression evaluates
+against the request object as an untyped map, in which case <code>has(c.securityContext.Privileged)</code> is
+simply false, the <code>!has(...)</code> disjunct is true, the whole expression is true for every input, and
+the Deployment is created while the fourth rule silently enforces nothing. The metric decides:
+compare the <code>apiserver_validating_admission_policy_check_total</code> lines before and after and read the
+<code>error_type</code> label. A non-empty <code>error_type</code> is the first outcome; an empty one with the counter
+advancing is the second. Both are bad and they are bad in opposite directions — one takes the
+resource offline, the other removes a security rule without saying so — and the post’s narrative,
+which fixes the typo and moves on, never tells a reader which risk they were running while the
+warning sat unread.</p>
+<p>Step 6. One character changes and <code>.status.typeChecking</code> comes back empty, which
+<code>validating-admission-policy.md:481-482</code> says is how a clean result is reported: the field’s
+presence means checking finished, its emptiness means nothing was found. Then the post’s own output
+at <code>:173-179</code> reproduces: four <code>Warning:</code> lines, one per expression, each naming the policy and the
+binding, followed by one <code>Error from server</code> line from the webhook that lists all four failures in a
+single bracketed message. Five lines, two enforcers, identical semantics — this is the screenshot
+the post is built around, and on this input it is completely accurate. Keep it beside step 3’s
+output; the difference between the two is one absent field in the manifest.</p>
+<p>Step 7. One line under <code>Deny</code>, four under <code>Warn</code>. The <code>Deny</code> message quotes only the first failing
+expression’s message, <code>all containers must set runAsNonRoot to true</code>, exactly as <code>:264</code> shows, and
+stops there. The <code>Warn</code> run produces four <code>Warning:</code> lines because nothing short circuits: warnings
+are collected from every expression and the request proceeds. <code>:266-267</code> is right, and the asymmetry
+has a practical consequence the post states in one sentence and does not dwell on — a policy under
+<code>Deny</code> will only ever tell a user about one thing at a time, so fixing four violations takes four
+round trips, which is precisely why the post developed against <code>Warn</code> first at <code>:131-133</code>.</p>
+<p>Step 8. The refactored policy applies, <code>.status.typeChecking</code> is empty, and the <code>Warn</code> run produces
+the same four warnings as step 7 — the <code>c.?securityContext</code> and <code>optional.of(true)</code> form is
+equivalent to the <code>has()</code> form for this rule. Then the reordered version is refused: the API server
+rejects the policy because <code>securityContexts</code> refers to <code>variables.containers</code> before it is defined,
+which is the ordering rule at <code>validating-admission-policy.md:552-553</code> doing the work it is there to
+do. If your cluster accepts the reordered policy instead, that is the more interesting result and
+the page is wrong; check <code>.status.typeChecking</code> and then send the Deployment, because an
+accepted-but-broken variable reference lands you back in step 5’s two outcomes.</p>
+<p>Step 9. Both series are present with four labels each: <code>enforcement_action</code>, <code>error_type</code>, <code>policy</code>,
+<code>policy_binding</code>. The <code>policy</code> label holds the full name <code>pod-security.policy.example.com</code>, so the
+post’s two PromQL examples at <code>:277</code> and <code>:282</code> would match unchanged. The <code>enforcement_action</code>
+label distinguishes the <code>Deny</code> runs from the <code>Warn</code> runs of steps 6 to 8, which means one metric
+tells you both how often a policy fired and what the cluster did about it. The bucket count on the
+histogram is the usual fixed ladder, not one bucket per policy. The last grep finds the mutating
+counterparts, which exist at the pin and belong to a feature this post could not have known about.</p>
+<p>Step 10. <code>:476-482</code> and <code>:523-532</code> read back to back are the disagreement in full: the first says a
+definition with errors is rejected, the second says type checking never affects behaviour. The
+variable composition section carries the four semantics the post’s refactor leans on without naming.
+<code>:313-322</code> is the <code>failurePolicy</code> definition that makes step 5’s first outcome possible — <code>Fail</code>
+means an error <em>calling</em> the policy rejects the request, and an expression that errors counts as
+that. The metrics blocks show BETA on both. <code>head -1</code> on the post prints six hyphens where every
+other post in the tree prints three, and the file-extension census prints <code>1 go</code> — the whole archive
+ships exactly one program, and it is the one that crashes in step 3. The final <code>diff</code> is empty: the
+excerpt at <code>:25-48</code> and the file at its own <code>:16-39</code> are the same 24 lines, so the defect is in both
+places a reader could find it.</p>
+<p><strong>Read on</strong></p>
+<ol>
+<li>
+<p><code>docs/reference/access-authn-authz/validating-admission-policy.md:474-532</code> — the type checking
+section end to end, including the four limitations. The one about CRDs at <code>:531</code> is the one most
+likely to surprise someone who has just watched type checking work on a Deployment.</p>
+</li>
+<li>
+<p><code>docs/reference/access-authn-authz/validating-admission-policy.md:327-390</code> — the variables a CEL
+expression can reach: <code>object</code>, <code>oldObject</code>, <code>request</code>, <code>params</code>, <code>namespaceObject</code> and
+<code>authorizer</code>. The post uses one of the six.</p>
+</li>
+<li>
+<p><code>docs/reference/instrumentation/metrics.md:385-397</code> — the two series, their help text, their type
+and their labels, as generated from the API server’s own registry. Worth reading beside the
+post’s appendix to see how little of a metric a PromQL example actually uses.</p>
+</li>
+<li>
+<p><a href="/k8s-academy/blogwalk/2023/02-kubescape-validating-admission-policy-library/">The 2023 policy-library exercise</a> —
+the same feature one year earlier, at <code>v1alpha1</code>, with the gate’s ladder and a policy whose
+expressions survived alpha to stable without an edit.</p>
+</li>
+<li>
+<p>Unanswerable from the pin: why <code>webhook.go</code> was published with this defect and never corrected.
+The file is a page resource in a bundle, it is linked from the post’s own prose, and nothing in
+the pinned tree tracks blog assets for correctness. There is no errata mechanism for a Kubernetes
+blog post anywhere in this checkout.</p>
+</li>
+</ol>
+<p><strong>Teardown</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicybinding</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod-security.policy-binding.example.com</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod-security.policy.example.com</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingwebhookconfiguration</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap-webhook</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> namespace</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> bw-vap</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --wait=true</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># stop the foreground `go run .` with Ctrl-C in its terminal, then:</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -rf</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /var/tmp/bw-vap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/deny.txt</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/warn.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> validatingadmissionpolicy,validatingwebhookconfiguration</span></span></code></pre>
+<p>Delete the binding before the policy. The other order leaves a binding pointing at nothing, which is
+legal and silently enforces nothing — worth seeing once, but not worth leaving behind. If the node
+was untainted in step 1 and the taint is wanted back:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> taint</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --all</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> node-role.kubernetes.io/control-plane=:NoSchedule</span></span></code></pre></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 4 — Controllers &amp; reconciliation · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Phase reading</span><span>13</span></div><ol><li><a href="/k8s-academy/phases/00-linux-primitives/" class>Phase 0</a></li><li><a href="/k8s-academy/phases/01-operate-shallow/" class>Phase 1</a></li><li><a href="/k8s-academy/phases/02-etcd/" class>Phase 2</a></li><li><a href="/k8s-academy/phases/03-api-machinery/" class>Phase 3</a></li><li><a href="/k8s-academy/phases/04-controllers/" class="on">Phase 4</a></li><li><a href="/k8s-academy/phases/05-scheduler/" class>Phase 5</a></li><li><a href="/k8s-academy/phases/06-kubelet-node/" class>Phase 6</a></li><li><a href="/k8s-academy/phases/07-networking/" class>Phase 7</a></li><li><a href="/k8s-academy/phases/08-storage/" class>Phase 8</a></li><li><a href="/k8s-academy/phases/09-service-mesh/" class>Phase 9</a></li><li><a href="/k8s-academy/phases/10-security/" class>Phase 10</a></li><li><a href="/k8s-academy/phases/11-synthesis/" class>Phase 11</a></li><li><a href="/k8s-academy/phases/12-gitops-platform/" class>Phase 12</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-objectives">1. Objectives</a></li><li class="d2"><a href="#2-modules">2. Modules</a></li><li class="d3"><a href="#module-41-the-reconcile-principle-and-the-picture-first-4-days">Module 4.1 — The reconcile principle, and the picture first (~4 days)</a></li><li class="d3"><a href="#module-42-the-machinery-in-reading-order-1-week">Module 4.2 — The machinery, in reading order (~1 week)</a></li><li class="d3"><a href="#module-43-build-artifact-1-the-hand-wired-operator-1-week">Module 4.3 — Build artifact 1: the hand-wired operator (~1 week)</a></li><li class="d3"><a href="#module-44-exemplars-owner-refs-gc-and-finalizers-1-week">Module 4.4 — Exemplars, owner refs, GC and finalizers (~1 week)</a></li><li class="d3"><a href="#module-45-leader-election-3-days">Module 4.5 — Leader election (~3 days)</a></li><li class="d3"><a href="#module-46-build-artifact-2-kubebuilder-and-the-diff-4-days">Module 4.6 — Build artifact 2: kubebuilder, and the diff (~4 days)</a></li><li class="d2"><a href="#3-chaos-drills">3. Chaos drills</a></li><li class="d2"><a href="#4-talks">4. Talks</a></li><li class="d2"><a href="#5-ecosystem">5. Ecosystem</a></li><li class="d2"><a href="#6-capstone">6. Capstone</a></li><li class="d2"><a href="#7-checklist">7. Checklist</a></li><li class="d2"><a href="#8-gate">8. Gate</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Phase reading</b><a href="https://github.com/k3ii/k8s-academy/blob/main/phases/04-controllers.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Phase 4 — Controllers &amp; reconciliation</h1></div><div class="prose"><blockquote>
+<p><strong>4 weeks.</strong> The area with the best on-ramp in the corpus — a complete controller in one commented file — and the phase where the watch machinery you <em>read</em> in P2–P3 becomes machinery you <em>write</em>.
+The range is planning information. <strong>The gate at the bottom decides when the phase is finished.</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prerequisites</strong></td>
+<td><a href="/k8s-academy/phases/03-api-machinery/">P3</a> — the watch cache you read there is the far end of the informer’s watch here, and the <code>ErrCompacted → 410 → relist</code> chain (etcd <a href="/k8s-academy/phases/02-etcd/">P2</a>, apiserver <a href="/k8s-academy/phases/03-api-machinery/">P3</a>) is exactly what the reflector’s <code>watchHandler</code> survives. This phase is where that chain stops being a fact and becomes a code path you own.</td>
+</tr>
+<tr>
+<td><strong>Unlocks</strong></td>
+<td><a href="/k8s-academy/phases/05-scheduler/">P5</a> — the scheduler is a controller with an unusually interesting <code>syncHandler</code>, and its informers and workqueue are the ones you build here. <a href="/k8s-academy/phases/12-gitops-platform/">P12</a> — Flux’s four controllers are the reconcile loop you hand-write, so GitOps <em>practice</em> there rests on the <em>mechanism</em> here. This also closes the gap <a href="/k8s-academy/phases/01-operate-shallow/">P1</a> opened: Helm had no controller and did not reconcile; a controller does.</td>
+</tr>
+<tr>
+<td><strong>Source area</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-4-controllers">Area 4 — Controllers</a>, entry point <code>sample-controller/controller.go</code>. <strong>Read its reflector→DeltaFIFO→indexer→workqueue diagram before any <code>tools/cache</code> source</strong> — the other order is the specific failure mode the area warns about (<code>reflector.go</code> and <code>shared_informer.go</code> are miserable cold, delightful once the pattern is known).</td>
+</tr>
+<tr>
+<td><strong>Language</strong></td>
+<td>Go — <strong>two build artifacts</strong>, hand-wired <code>client-go</code> then <code>kubebuilder</code>, <a href="/k8s-academy/strands/build-mechanics/#gates">both gated by <code>envtest</code></a> so the comparison is a <code>git diff</code>, not an anecdote.</td>
+</tr>
+<tr>
+<td><strong>Strands</strong></td>
+<td><a href="/k8s-academy/strands/source-reading/#area-4-controllers">source reading</a> · <a href="/k8s-academy/strands/build-mechanics/#gates">build</a> · <a href="/k8s-academy/strands/talks/#controllers">talks</a></td>
+</tr>
+<tr>
+<td><strong>Labs</strong></td>
+<td><a href="/k8s-academy/labs/04/"><code>labs/04/</code></a> — thirty-four exercises, in order</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><a id="objectives"></a></p>
+<h2 id="1-objectives">1. Objectives<a class="hl" href="#1-objectives" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every one is falsifiable — an artifact, a timed production, or a claim a hostile reader could check against source or a running cluster. <em>understand</em> and <em>know</em> appear nowhere.</p>
+<p>By the end you can:</p>
+<ol>
+<li><strong>Draw reflector → DeltaFIFO → indexer → workqueue</strong> and name the file implementing each stage — derived from <code>sample-controller</code> <em>before</em> opening <code>tools/cache</code>, which is the correct reading order.</li>
+<li><strong>State why a handler enqueues a <em>key</em>, not the object</strong>, and why the worker re-reads from the lister rather than trusting the event payload — citing <code>sample-controller/controller.go</code> and <code>controllers.md</code>. This is level-triggered reconciliation, not a style choice.</li>
+<li><strong>Show the reflector surviving a <code>410 Gone</code></strong> with a relist, citing <code>reflector.go</code>’s <code>watchHandler</code> — the client end of <a href="/k8s-academy/phases/02-etcd/">P2</a>’s <code>ErrCompacted</code> and <a href="/k8s-academy/phases/03-api-machinery/">P3</a>’s watch-cache ring buffer.</li>
+<li><strong>Hand-wire a <code>client-go</code> operator</strong> — informer, lister, rate-limiting workqueue, CRD, finalizer, status subresource, all by hand — that passes <code>envtest</code>.</li>
+<li><strong>Explain the <code>ControllerExpectations</code> mechanism</strong> and why a diff-driven controller over-creates without it, citing <code>controller_utils.go</code> and <code>replica_set.go</code>.</li>
+<li><strong>Diagnose a namespace wedged in <code>Terminating</code></strong> to the specific finalizer, and name what <code>Foreground</code>/<code>Background</code>/<code>Orphan</code> propagation each do — citing the GC graph and the namespace controller.</li>
+<li><strong>Run two replicas with and without leader election</strong> and show the <code>LeaseLock</code> renew-deadline-vs-lease-duration behaviour, citing <code>leaderelection.go</code>.</li>
+<li><strong>Produce a <code>git diff</code> of the <code>kubebuilder</code> scaffold against your hand-wired operator</strong>, naming what <code>controller-gen</code>, <code>zz_generated.deepcopy.go</code> and <code>envtest</code> produced that you had written by hand.</li>
+</ol>
+<hr>
+<p><a id="modules"></a></p>
+<h2 id="2-modules">2. Modules<a class="hl" href="#2-modules" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Reading is <a href="/k8s-academy/strands/source-reading/#area-4-controllers">Area 4</a>, and the sequencing rule is load-bearing: <strong>the picture and <code>sample-controller</code> first, <code>tools/cache</code> in earnest only after.</strong> Each cited item carries a question to answer — no bare links.</p>
+<p><a id="m4-1"></a></p>
+<h3 id="module-41-the-reconcile-principle-and-the-picture-first-4-days">Module 4.1 — The reconcile principle, and the picture first (~4 days)<a class="hl" href="#module-41-the-reconcile-principle-and-the-picture-first-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Before any <code>client-go</code> source, install the one idea everything else serves.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>controllers.md</code> (item 1, <strong>read first, always</strong>)</td>
+<td>Why do you re-read from the cache instead of trusting the event, and what makes a reconcile safe to run twice? State the idempotency rule in one sentence.</td>
+</tr>
+<tr>
+<td><code>sample-controller</code> README + the <code>client-go-controller-interaction</code> diagram (item 2)</td>
+<td>The reflector→DeltaFIFO→indexer→workqueue picture with prose. Ten minutes that saves ten hours — draw it from memory afterwards.</td>
+</tr>
+<tr>
+<td><code>sample-controller/controller.go</code> (item 3, ⭐)</td>
+<td>The Rosetta Stone: one file with informer setup, key-enqueuing handlers, the worker loop, <code>syncHandler</code>, owner refs and status update. Which line enqueues a <em>key</em> rather than the object, and why?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/04/01-draw-it-before-you-read-it/">Draw the pipeline before you open any of it</a> · <a href="/k8s-academy/labs/04/02-the-line-that-enqueues-a-key/">The line that enqueues a key, and the line that pays for it</a> · <a href="/k8s-academy/labs/04/03-sample-controller-against-a-real-cluster/">The Rosetta Stone, running against a cluster you can break</a> · <a href="/k8s-academy/labs/04/04-five-log-lines-five-stages/">One log line per stage, and the order they fire in</a> · <a href="/k8s-academy/labs/04/05-stomp-it-back/">Two edits: one gets stomped, one survives</a></p>
+<p><a id="m4-2"></a></p>
+<h3 id="module-42-the-machinery-in-reading-order-1-week">Module 4.2 — The machinery, in reading order (~1 week)<a class="hl" href="#module-42-the-machinery-in-reading-order-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Now <code>tools/cache</code>, in the order the area prescribes — small and elegant first, the 55 KB files last and only in part.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>util/workqueue/queue.go</code> (item 4)</td>
+<td>The best <em>first</em> piece of <code>client-go</code> source. How do the dirty and processing sets give you de-duplication and single-worker-per-key at once?</td>
+</tr>
+<tr>
+<td><code>util/workqueue/{delaying,rate_limiting}_queue.go</code> (item 5)</td>
+<td><code>AddAfter</code> and exponential per-item backoff. What symptom does a <em>broken</em> controller show when its rate limiter is wrong — and how would you recognise the hot loop?</td>
+</tr>
+<tr>
+<td><code>tools/cache/delta_fifo.go</code> (item 7)</td>
+<td><strong>The conceptual crux.</strong> Why does the queue hold <em>deltas per key</em>, and what does <code>Replace</code> do on a re-list that a plain FIFO could not?</td>
+</tr>
+<tr>
+<td><code>tools/cache/reflector.go</code> — <code>ListAndWatch</code>, <code>watchHandler</code> only (item 8)</td>
+<td>The file that connects controllers back to API machinery. Where is <code>ErrResourceExpired</code>/<code>410</code> handled, and what does the reflector do next? <strong>This is objective 3.</strong></td>
+</tr>
+<tr>
+<td><code>tools/cache/shared_informer.go</code> — <code>Run</code>, <code>HandleDeltas</code> (item 9)</td>
+<td>One watch shared by many handlers. What does <code>HasSynced</code> promise, and why must a controller wait for it before its first reconcile?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/04/06-the-same-key-a-hundred-times/">Add one key a hundred times, count the reconciles</a> · <a href="/k8s-academy/labs/04/07-the-hot-loop-and-the-backoff-that-hides-it/">The gap between retries, measured against the limiter that sets it</a> · <a href="/k8s-academy/labs/04/08-deltas-are-per-key/">One Pop, one key, several deltas</a> · <a href="/k8s-academy/labs/04/09-force-a-relist/">The delete you never saw, delivered anyway</a> · <a href="/k8s-academy/labs/04/10-the-410-under-your-own-informer/">The third layer of a failure you have met twice</a> · <a href="/k8s-academy/labs/04/11-what-hassynced-actually-promises/"><code>HasSynced</code> is a promise about one moment, not about being current</a> · <a href="/k8s-academy/labs/04/12-4c4-act-before-the-cache-is-synced/">4.C4 — a controller with an empty cache concludes nothing should exist</a> · <a href="/k8s-academy/labs/04/13-the-same-drawing-corrected/">The same drawing, now with the file names checked</a></p>
+<p><a id="m4-3"></a></p>
+<h3 id="module-43-build-artifact-1-the-hand-wired-operator-1-week">Module 4.3 — Build artifact 1: the hand-wired operator (~1 week)<a class="hl" href="#module-43-build-artifact-1-the-hand-wired-operator-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The phase’s centre. Everything above becomes something you wire yourself, modelled on <code>sample-controller</code>.</p>
+<p><strong>Gate</strong> — <a href="/k8s-academy/strands/build-mechanics/#gates"><code>envtest</code></a>: a real <code>kube-apiserver</code> and <code>etcd</code> out-of-cluster, so the reconciler meets genuine optimistic concurrency, watch delivery, defaulting and validation — not a fake client that agrees with whatever you wrote. <strong>This is the objective gate a hand-wired controller otherwise lacks</strong>, and the reason module 4.6’s diff is a comparison rather than a story.</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/04/14-generate-the-clientset/">The API type you write, and the four things generated from it</a> · <a href="/k8s-academy/labs/04/15-the-hand-wired-loop/">Build artifact 1: every moving part wired by hand</a> · <a href="/k8s-academy/labs/04/16-envtest-is-a-real-apiserver/">The gate: four assertions a fake client would pass and a real API server fails you on</a> · <a href="/k8s-academy/labs/04/17-4c1-kill-it-mid-reconcile/">4.C1 — SIGKILL mid-<code>syncHandler</code>, twice, with one flag changed</a> · <a href="/k8s-academy/labs/04/18-forget-to-requeue/">The error you returned, and the retry that never came</a> · <a href="/k8s-academy/labs/04/19-stage-2-and-the-role-you-write-yourself/">Stage 2: the same binary, and a ClusterRole discovered one 403 at a time</a></p>
+<p><a id="m4-4"></a></p>
+<h3 id="module-44-exemplars-owner-refs-gc-and-finalizers-1-week">Module 4.4 — Exemplars, owner refs, GC and finalizers (~1 week)<a class="hl" href="#module-44-exemplars-owner-refs-gc-and-finalizers-1-week" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The in-tree controllers, read for the patterns your operator glossed — and the source behind the two nastiest real-world failures.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pkg/controller/replicaset/replica_set.go</code> (item 11)</td>
+<td><strong>The most readable exemplar in-tree.</strong> How does <code>manageReplicas</code> compute actual-vs-desired, and where does adopt/orphan happen via owner refs?</td>
+</tr>
+<tr>
+<td><code>controller_utils.go</code> — <code>Expectations</code> types only (item 12)</td>
+<td>The mechanism that stops a controller over-creating while its cache is stale. <strong>Why would a naive diff-driven controller create too many pods without it?</strong> (This is objective 5, and a bug your hand-wired operator may have.)</td>
+</tr>
+<tr>
+<td><code>controller-ref.md</code> + <code>garbage-collection.md</code> (items 18–19)</td>
+<td>Adoption/orphaning, and why exactly one owner may have <code>controller: true</code>. <code>Orphan</code>/<code>Background</code>/<code>Foreground</code> propagation — what does each do to children?</td>
+</tr>
+<tr>
+<td><code>garbagecollector/graph.go</code> + <code>namespace/</code> + KEP-5080 (items 20–21)</td>
+<td>The owner-reference graph, and <strong>the <code>kubernetes</code> finalizer</strong> — the single most-encountered finalizer problem. What makes a namespace stick in <code>Terminating</code>?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/04/21-the-diff-is-the-easy-half/"><code>manageReplicas</code>: the subtraction, and the two policies wrapped around it</a> · <a href="/k8s-academy/labs/04/22-expectations-or-over-create/">Make your own operator over-create, then name the two defences against it</a> · <a href="/k8s-academy/labs/04/23-one-owner-may-be-the-controller/">Three things an owner reference will not do for you</a> · <a href="/k8s-academy/labs/04/24-three-propagation-policies/">The same delete, three times, with three different meanings</a> · <a href="/k8s-academy/labs/04/25-4c2-a-finalizer-that-never-completes/">4.C2 — stuck in <code>Terminating</code>, cleared twice, once wrongly</a> · <a href="/k8s-academy/labs/04/26-a-namespace-stuck-in-terminating/">A namespace that will not go, and the condition that says why</a> · <a href="/k8s-academy/labs/04/27-the-uid-is-the-edge/">The garbage collector matches on UID, and it checks before it deletes</a></p>
+<p><a id="m4-5"></a></p>
+<h3 id="module-45-leader-election-3-days">Module 4.5 — Leader election (~3 days)<a class="hl" href="#module-45-leader-election-3-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Self-contained, well-commented, and directly demonstrable — the answer to “what happens when you run two replicas”.</p>
+<p><strong>Read</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Answer from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tools/leaderelection/leaderelection.go</code> (item 16)</td>
+<td><code>LeaseLock</code>, the renew deadline versus the lease duration, and the <code>OnStoppedLeading</code> contract. What must a controller do the instant it loses the lease, and why is the renew deadline shorter than the lease?</td>
+</tr>
+<tr>
+<td>KEP-4355 Coordinated Leader Election (item 17)</td>
+<td><code>LeaseCandidate</code> and skew-aware leader selection — the modern extension. When does uncoordinated election pick the wrong leader during an upgrade?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/04/28-two-replicas-one-lease/">Two replicas, one Lease, and a failover you can time</a> · <a href="/k8s-academy/labs/04/29-why-the-renew-deadline-is-shorter/">Why the renew deadline is shorter than the lease, and the window it does not close</a> · <a href="/k8s-academy/labs/04/30-4c3-two-replicas-no-leader-election/">4.C3 — two replicas, no lease, and the fight you can measure</a></p>
+<p><a id="m4-6"></a></p>
+<h3 id="module-46-build-artifact-2-kubebuilder-and-the-diff-4-days">Module 4.6 — Build artifact 2: kubebuilder, and the diff (~4 days)<a class="hl" href="#module-46-build-artifact-2-kubebuilder-and-the-diff-4-days" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The scaffold, met <em>after</em> the hand-wiring, so <code>controller-gen</code>, <code>Reconcile(ctx, req)</code>, <code>envtest</code> and <code>zz_generated.deepcopy.go</code> land as <strong>recognition, not magic</strong> (<a href="https://github.com/k3ii/k8s-academy/issues/9">#9</a> — order fixed, do not swap).</p>
+<p><strong>Labs</strong> — <a href="/k8s-academy/labs/04/31-scaffold-the-same-operator/">Scaffold the same operator, and change nothing about the test</a> · <a href="/k8s-academy/labs/04/32-the-same-kill-a-different-graceful/">The same kill, and where the framework actually helps</a> · <a href="/k8s-academy/labs/04/33-the-diff/">The diff: every generated file against the line you wrote by hand</a></p>
+<hr>
+<p><a id="chaos"></a></p>
+<h2 id="3-chaos-drills">3. Chaos drills<a class="hl" href="#3-chaos-drills" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Hand-driven, every one</strong> — <a href="/k8s-academy/phases/06-kubelet-node/">Chaos Mesh is not introduced until P6</a>, deliberately after several phases of manual failure so the tool reads as a scripted wrapper over primitives already met. These drills are all <em>convergence under interruption</em> — the level-triggered guarantee tested, not asserted.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Drill</th>
+<th>What you must produce afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/k8s-academy/labs/04/17-4c1-kill-it-mid-reconcile/">4.C1</a></td>
+<td><strong>Kill the controller mid-reconcile</strong></td>
+<td>That it converges on restart with <strong>no lost work</strong>, and the line that requeues on error — the capstone’s core</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/04/25-4c2-a-finalizer-that-never-completes/">4.C2</a></td>
+<td><strong>A finalizer that never completes</strong></td>
+<td>The specific finalizer wedging the object/namespace in <code>Terminating</code>, and the <em>correct</em> clearance (fix cleanup, not force-remove)</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/04/30-4c3-two-replicas-no-leader-election/">4.C3</a></td>
+<td><strong>Two replicas, no leader election</strong></td>
+<td>The concrete symptom of the fight (double-create, status stomp), then the lease that ends it</td>
+</tr>
+<tr>
+<td><a href="/k8s-academy/labs/04/12-4c4-act-before-the-cache-is-synced/">4.C4</a></td>
+<td><strong>A stale informer cache</strong></td>
+<td>Why acting before sync is wrong, and how re-read-from-cache-plus-resync recovers — the reason objective 2 exists</td>
+</tr>
+</tbody>
+</table>
+<p>4.C1 is the capstone’s restart test; 4.C3 is module 4.5’s payoff.</p>
+<hr>
+<p><a id="talks"></a></p>
+<h2 id="4-talks">4. Talks<a class="hl" href="#4-talks" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Full entries with runtimes under <a href="/k8s-academy/strands/talks/#controllers">Controllers</a>.</p>
+<ul>
+<li><strong>The Life of a Kubernetes Watch Event</strong> (Zhang &#x26; Cai) — <strong>the most load-bearing talk in the corpus</strong>, and doubly so now: it follows one change from the etcd watch through the apiserver cache, the reflector, DeltaFIFO, indexer and workqueue — <em>the exact pipeline you build this phase</em>. Watch it first; it is modules 4.1–4.2 in one sitting.</li>
+<li><strong>client-go: The Good, The Bad and The Ugly</strong> (Cosic) — the honest tour of the moving parts and their sharp edges, aimed precisely at someone wiring a reconcile loop <em>by hand</em>. The edges in this talk are the ones you will hit in module 4.3.</li>
+<li><strong>Don’t Write Controllers Like Charlie Don’t Does</strong> (Young) — the current catalogue of controller bugs: status-vs-spec confusion, non-idempotent reconciles, hot loops, requeue misuse. Watch it <em>after</em> 4.3, as a review of the operator you just wrote.</li>
+</ul>
+<hr>
+<p><a id="ecosystem"></a></p>
+<h2 id="5-ecosystem">5. Ecosystem<a class="hl" href="#5-ecosystem" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Flux</strong> — the reconcile loop you just hand-wrote, running in production (<a href="https://github.com/k3ii/k8s-academy/issues/6">#6</a> settled Flux over Argo).</p>
+<ul>
+<li><strong>Hands-on:</strong> read Flux’s controller source <strong>immediately after building your own operator</strong> — the single best available reality-check on what you wrote. Its four controllers (<strong>source, kustomize, helm, notification</strong>) are the same informer→workqueue→reconcile shape, with real reconcile intervals and real drift correction. The lab is <a href="/k8s-academy/labs/04/20-flux-is-your-loop-in-production/">Someone else’s reconcile loop, read the day after you wrote yours</a>.</li>
+<li><strong>Internals note:</strong> Flux <strong>closes the gap <a href="/k8s-academy/phases/01-operate-shallow/">P1</a> opened.</strong> There, <code>helm upgrade</code> did <em>not</em> reconcile — delete a resource it made and it stayed gone. Flux’s helm-controller <em>does</em> reconcile: it re-reads desired state (a git commit) against actual and corrects drift, on an interval, forever. That difference — a controller versus a client-side templater — is the whole GitOps argument, and now you can point at the loop that makes it true.</li>
+<li><strong>Maturity:</strong> CNCF <strong>graduated</strong>. <strong>GitOps splits across two phases by design:</strong> its <em>mechanism</em> is here (“how does a controller make the cluster match a git commit”); its <em>practice</em> is <a href="/k8s-academy/phases/12-gitops-platform/">P12</a> (“how do you run a delivery model on that”).</li>
+</ul>
+<hr>
+<p><a id="capstone"></a></p>
+<h2 id="6-capstone">6. Capstone<a class="hl" href="#6-capstone" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>The hand-wired operator managing a CRD end to end, surviving a restart mid-reconcile with no lost work — plus a written <code>git diff</code> of what <code>kubebuilder</code> scaffolded against what you wrote by hand.</strong></p>
+<p>Two artifacts, checked together:</p>
+<ol>
+<li><strong>The operator</strong> (module 4.3): a CRD reconciled through a hand-wired informer/lister/workqueue, with a finalizer and a status subresource, passing <code>envtest</code>. The <strong>no-lost-work proof</strong> is the point: SIGKILL it mid-<code>syncHandler</code> (drill 4.C1) and it converges on restart, because reconcile is level-triggered and re-reads from cache — not because it buffered the event. Demonstrate this, do not assert it.</li>
+<li><strong>The diff</strong> (module 4.6): the <code>kubebuilder</code> version of the same operator, with a written mapping of every generated artifact to its hand-written equivalent.</li>
+</ol>
+<p><strong>Cite <code>file:line</code> a hostile reader could check</strong> — at minimum:</p>
+<ul>
+<li>the key-enqueue-not-object line in your controller, against its <code>sample-controller/controller.go</code> model;</li>
+<li>the requeue-on-error line that makes restart lossless;</li>
+<li>the <code>ErrResourceExpired</code>/<code>410</code> handling in <code>tools/cache/reflector.go</code> that your informer relies on;</li>
+<li>the <code>Expectations</code> types in <code>controller_utils.go</code> if your operator needed them to avoid over-creating.</li>
+</ul>
+<p><strong>Lab</strong> — <a href="/k8s-academy/labs/04/34-the-capstone-writeup/">The capstone: two operators, one proof, four citations</a>, which assembles the two artifacts, the transcript and the citations.</p>
+<p>Every path verified live per <a href="/k8s-academy/strands/source-archaeology/#drills">P2’s archaeology standard</a> — the two 55 KB <code>tools/cache</code> files are exactly where a copied line number rots.</p>
+<hr>
+<p><a id="checklist"></a></p>
+<h2 id="7-checklist">7. Checklist<a class="hl" href="#7-checklist" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Concrete, demonstrable, grouped by evidence type. No item says <em>understand</em> or <em>know</em>.</p>
+<p><strong>Live against a running cluster / <code>envtest</code>:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The hand-wired operator reconciles a CRD, with finalizer and status subresource, passing <code>envtest</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> SIGKILL it mid-reconcile; it converges on restart with no lost work.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Two replicas fight without leader election, then cooperate with it — timed failover shown.</li>
+</ul>
+<p><strong>Build artifacts:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Artifact 1: the hand-wired <code>client-go</code> operator (<code>envtest</code>-gated).</li>
+<li class="task-list-item"><input type="checkbox" disabled> Artifact 2: the <code>kubebuilder</code> operator, same job, same <code>envtest</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> The <code>git diff</code> mapping every scaffolded file to its hand-written equivalent.</li>
+</ul>
+<p><strong>Written artifacts (each is a module’s Write-down):</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The reflector→DeltaFIFO→indexer→workqueue diagram from memory, file per stage (4.1).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The <code>410</code>-to-relist path citing <code>reflector.go</code>, tied to P2’s <code>ErrCompacted</code> (4.2).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The five hand-wired parts mapped to <code>sample-controller</code>, and the requeue line (4.3).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The <code>Terminating</code> diagnosis — finalizer, cause, propagation policy (4.4).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The observed leader-election failover timing citing <code>leaderelection.go</code> (4.5).</li>
+<li class="task-list-item"><input type="checkbox" disabled> The capstone diff (4.6).</li>
+</ul>
+<p><strong>Falsifiable claims — write, then verify against source:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> Why a handler enqueues a key, not the object.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why a diff-driven controller over-creates without <code>Expectations</code>.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Why the renew deadline is shorter than the lease duration.</li>
+</ul>
+<hr>
+<p><a id="gate"></a></p>
+<h2 id="8-gate">8. Gate<a class="hl" href="#8-gate" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>You may advance to <a href="/k8s-academy/phases/05-scheduler/">P5</a> when:</p>
+<ol>
+<li><strong>The hand-wired operator survives a mid-reconcile kill with no lost work</strong>, and you can point at the requeue line and say why level-triggered reconciliation makes the restart safe. If it loses work, the reconcile is trusting the event — <strong>stay here</strong>, because <a href="/k8s-academy/phases/05-scheduler/">P5</a>’s scheduler is this same loop with a harder <code>syncHandler</code>.</li>
+<li><strong>The <code>kubebuilder</code> diff is done and every generated file has a named hand-written equivalent.</strong> The scaffold must read as recognition — if any of it is still magic, the hand-wiring did not land.</li>
+<li><strong>The <code>410</code>-to-relist chain is reflexive across all three layers</strong> — etcd <code>ErrCompacted</code> (<a href="/k8s-academy/phases/02-etcd/">P2</a>), apiserver watch-cache (<a href="/k8s-academy/phases/03-api-machinery/">P3</a>), and your own reflector relisting. This is the third time you have met it; from here it is assumed, never re-taught.</li>
+</ol>
+<p>The reconcile loop is the pattern the rest of the control plane is built from. When <a href="/k8s-academy/phases/05-scheduler/">P5</a> opens the scheduler, its informers, its workqueue, and its “re-read, don’t trust the event” discipline are all machinery you have now written by hand and watched survive being killed.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

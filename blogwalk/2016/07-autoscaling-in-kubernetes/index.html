@@ -1,0 +1,437 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2016/" style="color:inherit">2016</a><span>15</span></div><ol><li><a href="/k8s-academy/blogwalk/2016/01-simple-leader-election-with-kubernetes/" class>The trick in this post is now an API kind, and the object it borrowed is deprecated</a></li><li><a href="/k8s-academy/blogwalk/2016/02-building-highly-available-applications-using-kubernetes-new-multi-zone-clusters-aka-ubernetes-lite/" class>The label in this post is still served, the name is gone, and the spreading it calls automatic is not a guarantee</a></li><li><a href="/k8s-academy/blogwalk/2016/03-kubernetes-1-2-and-simplifying-advanced-networking-with-ingress/" class>Nothing in this post&#39;s fences ran as printed, and the manifest they were meant to create is three kinds of dead</a></li><li><a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/" class>Every command in this post still runs, the one that made a Deployment now makes a Pod, and the field behind its rollback is gone</a></li><li><a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/" class>Neither manifest in this post applies as printed, the API now accepts the defect it used to catch, and the behaviour the post leaves out is the only one that changes</a></li><li><a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/" class>The annotation in this post still applies cleanly and has never done anything, and the architecture it describes is now on the API&#39;s own list of what it cannot do</a></li><li><a href="/k8s-academy/blogwalk/2016/07-autoscaling-in-kubernetes/" class="on">The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms</a></li><li><a href="/k8s-academy/blogwalk/2016/08-security-best-practices-kubernetes-deployment/" class>The project marked this post partly obsolete without saying which part, its one still-exact snippet is the one nobody should use, and its example manifest contradicts its own table</a></li><li><a href="/k8s-academy/blogwalk/2016/09-how-we-made-kubernetes-easy-to-install/" class>The three stages in this post are still exactly right, all five of its own links are dead, and the hole its join command left open was renamed rather than closed</a></li><li><a href="/k8s-academy/blogwalk/2016/10-dynamic-provisioning-and-storage-in-kubernetes/" class>This post became the current documentation almost word for word, and both annotations it printed outlived the removal notice it printed for one of them</a></li><li><a href="/k8s-academy/blogwalk/2016/11-helm-charts-making-it-simple-to-package-and-deploy-apps-on-kubernetes/" class>The canonical location this post promoted is unreachable from every page of the current documentation, and what outlived it is a label set the same documentation says nothing reads</a></li><li><a href="/k8s-academy/blogwalk/2016/12-visualize-kubelet-performance-with-node-dashboard/" class>The dashboard this post built is gone, every latency segment it had to parse out of kubelet logs is now a histogram the kubelet emits directly, and all four of them are still alpha</a></li><li><a href="/k8s-academy/blogwalk/2016/13-container-runtime-interface-cri-in-kubernetes/" class>Both switches this post asks you to set have been removed</a></li><li><a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/" class>Nothing in the documentation admits PetSet ever existed, and the smaller rename inside this post&#39;s own tutorial was left half-done in a sentence that still names an object nobody creates</a></li><li><a href="/k8s-academy/blogwalk/2016/15-kubernetes-supports-openapi/" class>The endpoint this post tells you to fetch has moved twice, an authorization page still tells you to permit the version before the one this post announced, and the section describing the version that replaced it wears a badge from a switch that no longer exists</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2016/07-autoscaling-in-kubernetes.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The closing promise of this post is now a documented pattern, every command in it fails, and the error it prints survives in the current documentation in three incompatible forms</h1></div><div class="prose"><p><a id="autoscaling-in-kubernetes"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2016/07/autoscaling-in-kubernetes/">Autoscaling in Kubernetes</a>,
+2016-07-12, Kubernetes v1.3, part of <em>Five days of Kubernetes 1.3</em>. Two authors from Google, and the
+subject is two autoscalers used together: the new Cluster Autoscaler adding nodes, and the
+Horizontal Pod Autoscaler adding pods.</p>
+<p><strong>As written</strong> — the pitch is cost, stated twice, and both statements are the reason this post is
+worth walking:</p>
+<blockquote>
+<p>Kubernetes will automatically scale up your cluster as soon as you need it, and scale it back down
+to save you money when you don’t.</p>
+</blockquote>
+<blockquote>
+<p>Ideally, we would want the number of nodes in the cluster and the number of pods in deployment to
+dynamically adjust to the load to meet end user demand. The new Cluster Autoscaling feature
+together with Horizontal Pod Autoscaler can handle this for you automatically.</p>
+</blockquote>
+<p>The cluster half is GCE-specific and built by the in-tree script:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>export NUM\_NODES=2</span></span>
+<span class="line"><span>export KUBE\_AUTOSCALER\_MIN\_NODES=2</span></span>
+<span class="line"><span>export KUBE\_AUTOSCALER\_MAX\_NODES=5</span></span>
+<span class="line"><span>export KUBE\_ENABLE\_CLUSTER\_AUTOSCALER=true</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>./cluster/kube-up.sh</span></span></code></pre>
+<blockquote>
+<p>The kube-up.sh script creates a cluster together with Cluster Autoscaler add-on. The autoscaler
+will try to add new nodes to the cluster if there are pending pods which could schedule on a new
+node.</p>
+</blockquote>
+<p>The pod half is a workload created imperatively, in one command that also creates its Service:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl run php-apache \</span></span>
+<span class="line"><span>  --image=gcr.io/google\_containers/hpa-example \</span></span>
+<span class="line"><span>  --requests=cpu=500m,memory=500M --expose --port=80</span></span>
+<span class="line"><span>service "php-apache" createddeployment "php-apache" created</span></span></code></pre>
+<p>then an autoscaler over it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl autoscale deployment php-apache --cpu-percent=50 --min=1 --max=10</span></span></code></pre>
+<blockquote>
+<p>This defines a Horizontal Ppod Autoscaler that maintains between 1 and 10 replicas of the Pods
+controlled by the php-apache deployment […] the horizontal autoscaler will increase and decrease
+the number of replicas (via the deployment) so as to maintain an average CPU utilization across all
+Pods of 50% (since each pod requests 500 milli-cores by kubectl run, this means average CPU usage
+of 250 milli-cores)</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>$ kubectl get hpa</span></span>
+<span class="line"><span>NAME         REFERENCE                     TARGET    CURRENT   MINPODS   MAXPODS   AGE</span></span>
+<span class="line"><span>php-apache   Deployment/php-apache/scale   50%       0%        1         20        14s</span></span></code></pre>
+<p>Load is generated from a shell in a <code>busybox</code> pod, the HPA reaches 310% and seven replicas, three of
+the seven go <code>Pending</code>, and the post reads the reason off the pod:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>  1m {default-scheduler } Warning FailedScheduling pod (php-apache-2046965998-3ewo6) failed to fit in any node</span></span>
+<span class="line"><span>fit failure on node (kubernetes-minion-group-yhdx): Insufficient CPU</span></span>
+<span class="line"><span>fit failure on node (kubernetes-minion-group-de5q): Insufficient CPU</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>  1m {cluster-autoscaler } Normal TriggeredScaleUp pod triggered scale-up, mig: kubernetes-minion-group, sizes (current/new): 2/3</span></span></code></pre>
+<p>A node appears, the seven pods run, the load stops, the HPA returns to one replica, and after
+<em>“approximately 10-12 minutes”</em> the node is removed. The post ends on the cost argument again:
+<em>“Having machines that do nothing is a waste of money.”</em></p>
+<p><strong>As it runs now</strong> — nothing the post types survives, and the first thing to establish is why the
+post never mentions installing anything to measure CPU. In 2016 <code>kube-up.sh</code> installed the metrics
+add-on along with the cluster, so <em>“we need to wait a moment (about one minute) for stats to
+propagate”</em> is the only trace of a whole component. At the pin the metrics pipeline is a
+prerequisite you satisfy yourself, and the successor page says so before its first command:</p>
+<blockquote>
+<p>To follow this walkthrough, you also need to use a cluster that has a
+<a href="https://github.com/kubernetes-sigs/metrics-server#readme">Metrics Server</a> deployed and configured.</p>
+</blockquote>
+<p>A cluster with no metrics-server still accepts a HorizontalPodAutoscaler and reports its own failure
+in a status condition — which is the one place this post’s subject <em>gained</em> a feedback path where
+<a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/">06</a>’s lost one.</p>
+<p>The component the post is silently relying on is Heapster, which it never names, and which the
+pinned tree has not finished forgetting: <code>system:heapster</code> is still listed as a default ClusterRole
+in the RBAC reference, annotated <em>“Role for the Heapster component (deprecated)”</em> and linking a
+repository, and three other pages still print sample output showing a <code>heapster</code> pod or service
+running. A retired component’s authorization role outliving the component is the same kind of
+residue as the <code>--storage-driver-db</code> flag, which the pin’s <code>kubectl run</code> and <code>kubectl autoscale</code>
+both still accept, defaulting to <code>"cadvisor"</code> — cAdvisor storage-driver plumbing from this post’s era
+hanging off the two commands this post runs.</p>
+<p>The command-line breakage, in order:</p>
+<ol>
+<li><strong><code>kubectl run --requests=</code> is gone.</strong> The pin’s <code>kubectl run</code> has fifty-nine flags and
+<code>--requests</code> is not among them; neither is <code>--limits</code>. <code>--expose</code> and <code>--port</code> both survive, and
+<code>--expose</code> now reads <em>“If true, create a ClusterIP service associated with the pod. Requires
+—port”</em> — <em>with the pod</em>, because as <a href="/k8s-academy/blogwalk/2016/04-using-deployment-objects-with/">04</a> established,
+<code>kubectl run</code> makes a Pod and no longer makes a Deployment. So the post’s single command has to
+fail: it names a flag that does not exist, and if it did exist the object it created would be the
+wrong kind for the <code>kubectl autoscale deployment</code> on the next line.</li>
+<li><strong><code>--cpu-percent</code> was renamed.</strong> <code>kubectl autoscale</code> at the pin takes <code>--cpu</code>, <code>--memory</code>,
+<code>--min</code>, <code>--max</code> and <code>--name</code>. <code>--cpu-percent</code> is absent, and its replacement is not a rename but
+a widening: <code>--cpu</code> accepts <em>both</em> forms — <em>“When specified as a percentage (e.g.”70%” for 70% of
+requested CPU) it will target average utilization. When specified as quantity (e.g.”500m” for 500
+milliCPU) it will target average value.”</em> The post could only express a ratio. And <code>--memory</code> is
+new: the post’s autoscaler had one signal.</li>
+<li><strong>The output columns changed shape.</strong> The post prints <code>TARGET</code> and <code>CURRENT</code> as separate
+columns; the pin prints one <code>TARGET</code> column holding <code>0% / 50%</code>, and adds <code>REPLICAS</code>.</li>
+<li><strong>Two of the post’s three <code>kubectl get hpa</code> samples contradict its own command.</strong> It runs
+<code>--max=10</code> and then prints <code>MAXPODS 20</code>, twice, before printing <code>10</code> in the final sample. That was
+wrong on the day it published and no rung of Kubernetes has anything to do with it.</li>
+<li><strong>The markdown is damaged in the same way <a href="/k8s-academy/blogwalk/2016/05-configuration-management-with-containers/">05</a>
+is.</strong> <code>NUM\_NODES</code>, <code>KUBE\_AUTOSCALER\_MIN\_NODES</code>, <code>google\_containers</code> — every underscore inside
+a fenced block is escaped, so the environment variables and the image path are both unusable as
+printed. The post also renders <em>“version <a href="http://v1.3.0/">v1.3.0</a>”</em>, a version string turned into
+a hyperlink to a hostname that never existed, and <em>“Horizontal Ppod Autoscaler”</em>.</li>
+<li><strong>The image path moved registries.</strong> <code>gcr.io/google_containers/hpa-example</code> is
+<code>registry.k8s.io/hpa-example</code> in the pin’s manifest — and that manifest carries <strong>no tag</strong>, which
+is the same omission the pin fixed in the load generator beside it, where the post’s bare
+<code>busybox</code> became <code>busybox:1.28</code>.</li>
+<li><strong><code>kube-up.sh</code> and the in-tree Cluster Autoscaler are not where the post left them.</strong> The pinned
+documentation still links <code>kubernetes/kubernetes/blob/master/cluster/kube-up.sh</code> from a kubectl
+verification page and still describes log rotation <em>“In Kubernetes clusters created by the
+<code>kube-up.sh</code> script”</em> — two references, no instructions, and nothing that would tell you whether
+the four <code>KUBE_AUTOSCALER_*</code> variables are read by anything. Cluster Autoscaler itself now lives
+at <code>github.com/kubernetes/autoscaler</code>, outside the tree this pin covers.</li>
+</ol>
+<p><strong>The diff, and why</strong> — the post is the fifth case: <strong>overtaken by stasis</strong> in its documentation
+while its subject moved underneath. Three things are worth separating.</p>
+<p><strong>The thesis survived exactly and got a name.</strong> The pin has a section called <em>Horizontal workload
+autoscaling</em> on its node-autoscaling page whose closing sentence is the post’s opening one:</p>
+<blockquote>
+<p>If configured correctly, this pattern ensures that your application always has the Node capacity to
+handle load spikes if needed, but you don’t have to pay for the capacity when it’s not needed.</p>
+</blockquote>
+<p>That is the rarest outcome in this whole census: the argument is unchanged, promoted from a release
+announcement to a documented pattern, while every keystroke that demonstrated it broke. The
+vocabulary did shift, and the pin records the shift as a note rather than leaving it implicit —
+<em>“Provisioning was formerly known as scale-up in Cluster Autoscaler.”</em> The post’s <code>TriggeredScaleUp</code>
+event names a concept that has since been renamed by the project that emitted it.</p>
+<p><strong>The error message is frozen in three eras, in four places, and the one you will see is in none of
+them.</strong> This is the finding to spend time on. Search the pinned documentation for the scheduler’s
+refusal and you get two distinct historical forms:</p>
+<ul>
+<li><code>pod (php-apache-...) failed to fit in any node</code> / <code>fit failure on node (X): Insufficient CPU</code> —
+the post’s own 2016 form, still printed verbatim in an extended-resource task page and a
+debug-running-pod page.</li>
+<li><code>No nodes are available that match all of the following predicates:: Insufficient cpu (3).</code> — a
+later form, with a doubled colon, still printed in the assign-cpu-resource and
+assign-memory-resource task pages.</li>
+</ul>
+<p>The current message is a third shape again: it aggregates by <em>reason</em> with counts rather than naming
+each node, so a two-node cluster where one node is tainted reports one line, not two. Four task
+pages, two dead formats, zero occurrences of the live one. The reader who follows this post will
+produce an event that matches neither sample the documentation shows them, and the only way to find
+that out is to run it. The pin’s own HPA walkthrough carries the same kind of fossil: its
+<code>kubectl describe hpa</code> sample is timestamped <code>Fri, 16 Jun 2017</code>, describes a <code>ReplicationController</code>,
+and sits under a page whose reviewer list still includes this post’s author.</p>
+<p><strong>The autoscaler gained the two things the post could not express, and one of them took twenty-one
+releases.</strong> The post’s autoscaler has three knobs — a target ratio, a minimum and a maximum — and
+its cost argument logically ends at zero replicas, which it cannot request, because <code>minReplicas: 0</code>
+was not accepted. It still is not accepted for a CPU-metric HPA:</p>
+<blockquote>
+<p>Scaling to zero is only supported for object and external metrics. It is not available for
+resource metrics (such as CPU or memory utilization), because those can only be measured on
+running Pods. Setting <code>minReplicas: 0</code> requires at least one object or external metric to be
+configured; the API server rejects the HorizontalPodAutoscaler otherwise.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.16 – v1.36</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>HPAScaleToZero</code> sat at alpha, off by default, for <strong>twenty-one consecutive releases</strong>, and reached
+beta at the pin’s own version. It is the longest alpha in this year’s set by a wide margin. Read
+against the post that is the sharpest possible commentary on the cost pitch: the promise was
+<em>scale it back down to save you money</em>, and the floor of one replica moved for the first time nine
+years later, for metrics the post never mentions.</p>
+<p>The second knob is the flapping the post walks past. It observes that node removal is slow —
+<em>“Cluster Autoscaler makes sure that the node is really not needed so that short periods of
+inactivity (due to pod upgrade etc) won’t trigger node deletion”</em> — and does not say that the pod
+autoscaler has the same problem with the same shape of answer. It does, and the answer is now two
+fields:</p>
+<blockquote>
+<p>For scaling down the stabilization window is <em>300</em> seconds […] For scaling up there is no
+stabilization window.</p>
+</blockquote>
+<p>and a tolerance that was cluster-wide and is now per-object:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.33 – v1.34</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.35 – v1.36</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>HPAConfigurableTolerance</code> is the year’s cleanest example of a shape worth naming: <strong>its beta rung
+defaults to <code>false</code>.</strong> Beta is not the same as on. Two releases at beta with the gate off, then
+stable and locked at v1.37 — and the default it makes configurable, <em>“the default cluster-wide
+tolerance of 10%”</em>, is the number that decided every scaling decision in the post without appearing
+in it. The pin adds one more constraint worth reading twice: <em>“(You can’t use the Kubernetes API to
+configure this default value.)”</em></p>
+<p>One more ladder, for the granularity the post’s whole-pod average could not express:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.20 – v1.26</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.27 – v1.29</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.30 – v1.31</td>
+</tr>
+</tbody>
+</table>
+<p><code>HPAContainerMetrics</code> declares <code>removed: true</code> — retired because per-container targets became
+unconditional, the same reason <a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/">06</a>’s <code>NetworkPolicyEndPort</code>
+gate was retired, and the opposite reason from why <code>NetworkPolicyStatus</code> was.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#pair"><code>pair</code></a>, fresh. Two nodes is the post’s own
+shape and the reason is arithmetic: the worker has two cores, the pin’s manifest requests 200m per
+replica, and the post’s <code>--max=10</code> therefore cannot fit — so the <code>Pending</code> pods the post gets from a
+five-node cloud cluster arrive on a two-node lab for free, and the wall is real rather than
+contrived. What cannot arrive is the node that resolves them. Node autoscalers <em>“need to interact
+with cloud provider APIs to provision and consolidate Nodes […] they need to be explicitly
+integrated with each supported cloud provider”</em>, and this lab has no cloud provider, so the second
+half of the post’s demonstration is unreachable here and unreachable anywhere in this curriculum.
+That is the same line <a href="/k8s-academy/blogwalk/2016/06-kubernetes-network-policy-apis/">06</a> draws at the policy plugin, drawn
+one layer lower. Bring the topology up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a> using <code>topology=pair</code>, install
+Kubernetes with <a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>,
+then <code>ssh zain@10.10.10.130</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Before installing anything, ask the cluster for the measurement the post assumes it has:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get nodes</span></span>
+<span class="line"><span>kubectl top nodes</span></span>
+<span class="line"><span>kubectl get apiservices | grep metrics</span></span></code></pre>
+<p>Record what <code>top</code> says. This is the state the post’s cluster was never in.</p>
+</li>
+<li>
+<p>Run the post’s workload command exactly as the published page renders it, escapes included, into
+a shell on the control plane. Then remove the four backslashes from the underscores and run it
+again. Then remove <code>--requests=cpu=500m,memory=500M</code> and run it a third time, and inspect what
+you got:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get all -l run=php-apache</span></span></code></pre>
+<p>Three attempts, three different outcomes. Name the kind that the third one created and say what
+the post’s next command expects instead.</p>
+</li>
+<li>
+<p>Delete that and use the pin’s manifest, reading it before you apply it:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl delete pod php-apache --ignore-not-found</span></span>
+<span class="line"><span>kubectl delete service php-apache --ignore-not-found</span></span>
+<span class="line"><span>kubectl apply -f https://k8s.io/examples/application/php-apache.yaml</span></span>
+<span class="line"><span>kubectl get deployment php-apache -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'</span></span></code></pre>
+<p>Write down the image reference the pin ships and how it differs from the load-generator image on
+the same page.</p>
+</li>
+<li>
+<p>Create the autoscaler the post’s way, then the pin’s way, and then look at what was stored:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl autoscale deployment php-apache --cpu-percent=50 --min=1 --max=10</span></span>
+<span class="line"><span>kubectl autoscale deployment php-apache --cpu=50% --min=1 --max=10</span></span>
+<span class="line"><span>kubectl get hpa php-apache -o yaml | head -20</span></span></code></pre>
+<p>The third command answers a question the first two do not raise: which API version the server
+returned, given that the pin’s synopsis says the command <em>“will attempt to use the autoscaling/v2
+API first, in case of an error, it will fall back to autoscaling/v1 API.”</em></p>
+</li>
+<li>
+<p>Read the autoscaler’s own account of itself with no metrics available:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get hpa</span></span>
+<span class="line"><span>kubectl describe hpa php-apache</span></span></code></pre>
+<p>Compare your <code>kubectl get hpa</code> header against the post’s and against the one the pin prints. Then
+find the condition that is <code>False</code> and copy its reason and message verbatim.</p>
+</li>
+<li>
+<p>Install the metrics pipeline. It is out of tree and this exercise does not pin it: follow the
+link the pin itself gives, choose a release, and record which one you chose.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl -n kube-system get deployment metrics-server</span></span>
+<span class="line"><span>kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s</span></span></code></pre>
+<p>If it does not become available, read its logs and record what it says — a kubeadm lab’s kubelet
+serving certificates are the usual obstacle here, and the metrics-server README is the authority on
+it, not this repository.</p>
+</li>
+<li>
+<p>Re-ask both questions from steps 1 and 5, then start the load with both spellings:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl top pods</span></span>
+<span class="line"><span>kubectl describe hpa php-apache | sed -n '/Conditions/,$p'</span></span>
+<span class="line"><span>kubectl run -i --tty service-test --image=busybox /bin/sh</span></span>
+<span class="line"><span>kubectl run -i --tty load-generator --rm --image=busybox:1.28 --restart=Never -- /bin/sh -c "while sleep 0.01; do wget -q -O- http://php-apache; done"</span></span></code></pre>
+<p>The first <code>run</code> is the post’s form and the second is the pin’s. Record what the post’s form does
+before you use the pin’s.</p>
+</li>
+<li>
+<p>In another shell, watch it climb into the wall:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get hpa php-apache --watch</span></span>
+<span class="line"><span>kubectl get pods -l run=php-apache</span></span>
+<span class="line"><span>kubectl describe pod -l run=php-apache | sed -n '/Events/,$p'</span></span></code></pre>
+<p>Copy the <code>FailedScheduling</code> message character for character. Then compare it with the post’s
+<code>fit failure on node</code> output and with the two other forms the pinned documentation prints, and
+say which of the three it resembles most.</p>
+</li>
+<li>
+<p>Stop the load and time the descent, then take the brake off:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl get hpa php-apache --watch</span></span>
+<span class="line"><span>kubectl patch hpa php-apache --type merge -p '{"spec":{"behavior":{"scaleDown":{"stabilizationWindowSeconds":0}}}}'</span></span></code></pre>
+<p>Measure how long the first scale-down took against the documented 300 seconds, then raise the
+load, drop it, and measure again with the window at zero.</p>
+</li>
+<li>
+<p>Ask for the two things the post could not ask for, and record which the API accepts:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>kubectl patch hpa php-apache --type merge -p '{"spec":{"minReplicas":0}}'</span></span>
+<span class="line"><span>kubectl patch hpa php-apache --type merge -p '{"spec":{"behavior":{"scaleUp":{"tolerance":"0.05"}}}}'</span></span>
+<span class="line"><span>kubectl explain hpa.spec.behavior.scaleUp.tolerance</span></span></code></pre>
+<p>One of these is refused and the refusal is the point. Read the message and connect it to the
+reason the pin gives for the restriction.</p>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 1: two nodes <code>Ready</code>. <code>kubectl top nodes</code> fails, reporting that the metrics API is
+not available; no <code>metrics.k8s.io</code> APIService is registered. The post has no equivalent moment
+because its cluster arrived with the add-on.</p>
+<p>Step 2: the escaped form fails before the API server — the shell sees <code>google\_containers</code> and
+<code>cpu=500m</code> inside a flag the parser will reject anyway. Unescaped, the refusal is
+<code>unknown flag: --requests</code>. Without that flag it succeeds and prints two lines, <code>pod/php-apache created</code> and <code>service/php-apache created</code>. The kind is <code>Pod</code>, and <code>kubectl autoscale deployment php-apache</code> will not find a Deployment.</p>
+<p>Step 3: <code>deployment.apps/php-apache created</code> and <code>service/php-apache created</code>. The image is
+<code>registry.k8s.io/hpa-example</code> with no tag; the load-generator image on the same page is
+<code>busybox:1.28</code>.</p>
+<p>Step 4: <code>unknown flag: --cpu-percent</code>. The pin’s form returns
+<code>horizontalpodautoscaler.autoscaling/php-apache autoscaled</code>. The stored object’s <code>apiVersion</code> is
+<code>autoscaling/v2</code>; note that the post’s era’s <code>autoscaling/v1</code> is still served, and that the pin says
+v2-only fields <em>“are preserved as annotations when working with autoscaling/v1”</em>.</p>
+<p>Step 5: the <code>TARGET</code> column reads <code>&#x3C;unknown>/50%</code>. <code>ScalingActive</code> is <code>False</code> with a
+<code>FailedGetResourceMetric</code> reason, and <code>AbleToScale</code> is <code>True</code> — the autoscaler can act and cannot
+decide. Both the post’s <code>TARGET</code>/<code>CURRENT</code> pair and the pin’s single <code>0% / 50%</code> cell differ from what
+your kubectl prints; write down all three.</p>
+<p>Step 6: whichever release you chose, the version is yours and not this repository’s, which is the
+honest position for a component the pinned tree does not contain.</p>
+<p>Step 7: <code>kubectl top pods</code> returns per-pod CPU; <code>ScalingActive</code> flips to <code>True</code> with
+<code>ValidMetricFound</code>. The post’s <code>kubectl run … /bin/sh</code> form is refused — the trailing command is not
+separated by <code>--</code> — and the pin’s form gives you a shell that loops. Four differences separate those
+two lines: the <code>--</code>, the <code>--rm</code>, the <code>--restart=Never</code>, and the pinned tag.</p>
+<p>Step 8: the target climbs well past 50% and replicas rise toward 10. Some pods stay <code>Pending</code>. The
+event aggregates its reasons with counts across both nodes and mentions the control plane’s taint
+alongside insufficient CPU; it names neither node individually. It does not resemble either sample
+in the documentation. No <code>TriggeredScaleUp</code> event ever arrives, because nothing is watching for one:
+the pods will stay <code>Pending</code> until you remove the load or the deployment.</p>
+<p>Step 9: the first scale-down does not begin promptly; expect roughly five minutes of the highest
+recommendation in the window being held, which is the documented default. With the window at zero
+the descent starts on the next sync interval, which the pin gives as fifteen seconds.</p>
+<p>Step 10: <code>minReplicas: 0</code> is rejected by the API server, because this HPA’s only metric is a
+resource metric. The <code>tolerance</code> patch is accepted, and <code>kubectl explain</code> finds the field, because
+the gate that carries it is stable and locked at this version.</p>
+<p><strong>Read on</strong> — the pin’s
+<a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/">Horizontal Pod Autoscaling concept page</a>,
+the <em>Algorithm details</em> section. Read the paragraphs on missing metrics and not-yet-ready pods, and
+answer one question with your step 8 output in hand: the controller <em>“conservatively assumes that
+the not-yet-ready pods are consuming 0% of the desired metric”</em>, and your <code>Pending</code> pods will never
+become ready — so what does that do to the ratio, and does it push the replica count up or hold it?
+Then read
+<a href="https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/">Node Autoscaling</a>
+and answer a harder one: the page presents Cluster Autoscaler and Karpenter as interchangeable from
+a cluster user’s view, one working on pre-configured Node groups and the other auto-provisioning
+individual machines — which of the post’s four <code>KUBE_AUTOSCALER_*</code> variables has an equivalent in
+each, and which has an equivalent in neither?</p>
+<p><strong>Teardown</strong> — <code>kubectl delete hpa php-apache</code>, then
+<code>kubectl delete -f https://k8s.io/examples/application/php-apache.yaml</code>, then remove metrics-server
+with whatever manifest you installed it from. Take the topology down with
+<a href="/k8s-academy/strands/lab-topologies/#teardown">teardown</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

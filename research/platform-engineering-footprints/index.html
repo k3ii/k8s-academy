@@ -1,0 +1,1820 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Platform-engineering stack footprints — synthesis and P12 topology · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class="on">Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><span>Research</span><span>10</span></div><ol><li><a href="/k8s-academy/research/blog-era-translation/" class>Then → Now: translating a kubernetes.io blog post to the pin</a></li><li><a href="/k8s-academy/research/build-footprints/" class>Build footprints</a></li><li><a href="/k8s-academy/research/cert-exams/" class>Kubernetes Certification Exams: CKAD, CKA, CKS</a></li><li><a href="/k8s-academy/research/chaos-tooling/" class>Chaos Tooling: Chaos Mesh vs Litmus on a Cramped Lab</a></li><li><a href="/k8s-academy/research/ecosystem-picks/" class>Ecosystem either/or picks, CNCF maturity tiers, and resource footprints</a></li><li><a href="/k8s-academy/research/kubecon-talks/" class>KubeCon / CNCF deep technical talk corpus, per depth area</a></li><li><a href="/k8s-academy/research/lab-topologies/" class>Lab topologies, provisioning and teardown</a></li><li><a href="/k8s-academy/research/platform-engineering-footprints/" class="on">Platform-engineering stack footprints</a></li><li><a href="/k8s-academy/research/rust-extension-points/" class>Rust vs Kubernetes: which extension points can Rust actually build?</a></li><li><a href="/k8s-academy/research/source-reading-corpus/" class>Source-Reading Corpus: k/k Packages, KEPs and Design Docs per Depth Area</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#1-the-headline-p12-wants-a-topology-that-does-not-exist-yet">1. The headline: P12 wants a topology that does not exist yet</a></li><li class="d3"><a href="#recommended-a-new-named-topology-platform">Recommended: a new named topology, platform</a></li><li class="d3"><a href="#and-p12-runs-as-two-lab-groups-not-one-long-lived-install">And P12 runs as two lab groups, not one long-lived install</a></li><li class="d2"><a href="#2-install-or-read-per-project">2. Install-or-read, per project</a></li><li class="d3"><a href="#the-five-findings-that-changed-the-plan">The five findings that changed the plan</a></li><li class="d2"><a href="#3-two-curriculum-decisions-the-numbers-forced">3. Two curriculum decisions the numbers forced</a></li><li class="d2"><a href="#4-maturity-stated-honestly">4. Maturity, stated honestly</a></li><li class="d2"><a href="#5-stale-material-and-the-one-gap-that-matters">5. Stale material, and the one gap that matters</a></li><li class="d2"><a href="#6-what-p12-loses-and-what-replaces-it">6. What P12 loses, and what replaces it</a></li><li class="d2"><a href="#1-crossplane">1. Crossplane</a></li><li class="d3"><a href="#11-core-install-what-actually-gets-scheduled">1.1 Core install — what actually gets scheduled</a></li><li class="d3"><a href="#12-crd-count">1.2 CRD count</a></li><li class="d3"><a href="#13-the-composition-model-changed-functions-are-now-mandatory">1.3 The composition model changed — functions are now mandatory</a></li><li class="d3"><a href="#14-is-a-provider-needed-at-all-no">1.4 Is a provider needed at all? No.</a></li><li class="d3"><a href="#15-the-zero-footprint-alternative-worth-knowing-about">1.5 The zero-footprint alternative worth knowing about</a></li><li class="d3"><a href="#16-cncf-maturity">1.6 CNCF maturity</a></li><li class="d3"><a href="#17-verdict-install-minimised">1.7 Verdict — install-minimised</a></li><li class="d2"><a href="#2-kro-kube-resource-orchestrator">2. KRO (kube-resource-orchestrator)</a></li><li class="d3"><a href="#21-footprint">2.1 Footprint</a></li><li class="d3"><a href="#22-crd-count">2.2 CRD count</a></li><li class="d3"><a href="#23-mechanism-same-family-as-crossplane-different-implementation">2.3 Mechanism — same family as Crossplane, different implementation</a></li><li class="d3"><a href="#24-maturity-apply-the-kube-rs-test">2.4 Maturity — apply the kube-rs test</a></li><li class="d3"><a href="#25-verdict-install-as-a-contrast-exercise">2.5 Verdict — install (as a contrast exercise)</a></li><li class="d2"><a href="#3-vcluster">3. vcluster</a></li><li class="d3"><a href="#31-what-one-virtual-cluster-actually-costs">3.1 What one virtual cluster actually costs</a></li><li class="d3"><a href="#32-backing-store-embedded-sqlite-and-this-is-verified-from-the-template-logic">3.2 Backing store: embedded SQLite, and this is verified from the template logic</a></li><li class="d3"><a href="#33-distro-k8s-only-k3s-and-k0s-are-both-gone">3.3 Distro: k8s only. k3s and k0s are both gone.</a></li><li class="d3"><a href="#34-mechanism-claim-confirmed-the-pods-are-real-host-pods">3.4 Mechanism claim: confirmed. The pods are real host pods.</a></li><li class="d3"><a href="#35-how-many-fit-on-a-3072-mb-2048-mb-pair">3.5 How many fit on a 3072 MB / 2048 MB pair?</a></li><li class="d3"><a href="#36-cncf-maturity">3.6 CNCF maturity</a></li><li class="d3"><a href="#37-verdict-install-minimised-two-tenants-and-the-mechanism-lab-is-worth-it">3.7 Verdict — install-minimised. Two tenants, and the mechanism lab is worth it.</a></li><li class="d2"><a href="#4-helm-as-a-platform-engineering-abstraction-layer">4. Helm as a platform-engineering abstraction layer</a></li><li class="d3"><a href="#41-zero-in-cluster-footprint-confirmed">4.1 Zero in-cluster footprint — confirmed</a></li><li class="d3"><a href="#42-getting-charts-into-an-isolated-cluster">4.2 Getting charts into an isolated cluster</a></li><li class="d3"><a href="#43-flux-helm-controller">4.3 Flux helm-controller</a></li><li class="d3"><a href="#44-helm-vs-crossplane-compositions-vs-kro-the-mechanism-difference">4.4 Helm vs Crossplane compositions vs KRO — the mechanism difference</a></li><li class="d3"><a href="#45-cncf-maturity">4.5 CNCF maturity</a></li><li class="d2"><a href="#5-summary-table">5. Summary table</a></li><li class="d2"><a href="#6-unverified-items-collected">6. [UNVERIFIED] items, collected</a></li><li class="d2"><a href="#1-flagger">1. Flagger</a></li><li class="d3"><a href="#components-and-memory">Components and memory</a></li><li class="d3"><a href="#totals">Totals</a></li><li class="d3"><a href="#service-mesh-dependency-confirmed-with-a-nuance-and-it-favours-the-curriculum">Service mesh dependency — CONFIRMED with a nuance, and it favours the curriculum</a></li><li class="d3"><a href="#metrics-reuses-existing-prometheus">Metrics — reuses existing Prometheus</a></li><li class="d3"><a href="#maintainership-and-relationship-to-flux">Maintainership and relationship to Flux</a></li><li class="d3"><a href="#cncf-maturity">CNCF maturity</a></li><li class="d3"><a href="#verdict-install">Verdict — INSTALL</a></li><li class="d2"><a href="#2-backstage">2. Backstage</a></li><li class="d3"><a href="#what-the-official-chart-actually-ships">What the official chart actually ships</a></li><li class="d3"><a href="#database">Database</a></li><li class="d3"><a href="#real-footprint-what-the-only-vendor-shipping-defaults-actually-sets">Real footprint — what the only vendor shipping defaults actually sets</a></li><li class="d3"><a href="#observed-consumption-observed-not-default">Observed consumption — observed-not-default</a></li><li class="d3"><a href="#build-cost-this-is-the-disqualifying-factor">Build cost — this is the disqualifying factor</a></li><li class="d3"><a href="#disk">Disk</a></li><li class="d3"><a href="#cncf-maturity_1">CNCF maturity</a></li><li class="d3"><a href="#is-the-software-templates-scaffolder-mechanism-interesting-no-it-is-templating-plus-sequential-api-calls">Is the Software Templates / scaffolder mechanism interesting? No — it is templating plus sequential API calls.</a></li><li class="d3"><a href="#verdict-read-dont-install-the-curriculums-stated-default-is-confirmed-and-the-numbers-are-not-close">Verdict — READ, DON’T INSTALL. The curriculum’s stated default is confirmed, and the numbers are not close.</a></li><li class="d2"><a href="#3-secrets-management-sops-sealed-secrets-external-secrets-operator">3. Secrets management: SOPS / sealed-secrets / External Secrets Operator</a></li><li class="d3"><a href="#3a-sops">3a. SOPS</a></li><li class="d3"><a href="#3b-sealed-secrets-bitnami">3b. sealed-secrets (Bitnami)</a></li><li class="d3"><a href="#3c-external-secrets-operator">3c. External Secrets Operator</a></li><li class="d3"><a href="#secrets-group-totals">Secrets group totals</a></li><li class="d3"><a href="#recommendation-mechanism-taught-per-mb">Recommendation — mechanism taught per MB</a></li><li class="d2"><a href="#summary-table">Summary table</a></li><li class="d2"><a href="#unverified-items">[UNVERIFIED] items</a></li><li class="d3"><a href="#source-index-files-actually-read-with-refs">Source index (files actually read, with refs)</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Research</b><a href="https://github.com/k3ii/k8s-academy/blob/main/research/platform-engineering-footprints.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Platform-engineering stack footprints — synthesis and P12 topology</h1></div><div class="prose"><p>Resolution material for <a href="https://github.com/k3ii/k8s-academy/issues/14">#14</a>. Two research rounds
+were run in parallel; both are reproduced in full below this synthesis. Round A covers Crossplane,
+KRO, vcluster and Helm; Round B covers Flagger, Backstage and the secrets trio. Every number in both
+rounds was read out of the project’s own chart, manifest or Go source at a pinned tag — no vendor
+marketing, no blog posts, and gaps marked <code>[UNVERIFIED]</code> rather than estimated.</p>
+<p>The ceiling, restated: <strong>~9.5GB spendable RAM, 6 cores (i5-8400T, 1 thread/core), 95G disk</strong>, one
+topology at a time.</p>
+<hr>
+<h2 id="1-the-headline-p12-wants-a-topology-that-does-not-exist-yet">1. The headline: P12 wants a topology that does not exist yet<a class="hl" href="#1-the-headline-p12-wants-a-topology-that-does-not-exist-yet" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><a href="https://github.com/k3ii/k8s-academy/issues/8">#8</a> gave P12 the placeholder line “<code>pair</code>, everything
+else torn down,” which was an estimate — the phase did not exist when that research ran. With the
+numbers in, <strong><code>pair</code> is the wrong shape</strong>, and the reason is interesting enough to record.</p>
+<p>#8’s standing guidance is <em>prefer <code>pair</code> over <code>workhorse</code> for DaemonSet-heavy modules</em>, because
+per-node agent cost is paid once per node and dropping a node buys back more than the node’s own RAM.
+That logic is correct and it <strong>inverts for P12</strong>, because nothing in P12 is a DaemonSet. The entire
+stack — Flux’s four controllers, Crossplane core, a Crossplane function, KRO, Flagger, sealed-secrets,
+two vcluster syncers — is <strong>single-replica Deployments and StatefulSets</strong>. There is no per-node
+multiplier to avoid. What there <em>is</em>, on a two-node topology, is the OS + containerd + kubelet tax paid
+twice for no benefit, and 5.0GB fragmented into a 3072MB bucket and a 2048MB bucket that a 640Mi
+vcluster pair and a 384Mi Crossplane install must be hand-placed between.</p>
+<h3 id="recommended-a-new-named-topology-platform">Recommended: a new named topology, <code>platform</code><a class="hl" href="#recommended-a-new-named-topology-platform" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Shape</th>
+<th>RAM</th>
+<th>Disk</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>platform</strong></td>
+<td>1 × 6144MB / 4c / 40G, control plane untainted</td>
+<td>6.0GB</td>
+<td>40G</td>
+<td>P12 — GitOps, platform APIs, multi-tenancy, progressive delivery</td>
+</tr>
+</tbody>
+</table>
+<p>Same sizing as the existing <code>nested</code> topology, different purpose (that one runs kind inside; this one
+is a real single-node kubeadm cluster). One OS tax, one kubelet, and all 6.0GB in a single schedulable
+bucket. 40G is comfortably inside 95G on its own.</p>
+<p><strong>Why single-node is not a compromise here.</strong> The obvious objection is that multi-tenancy wants more
+than one node. It does not: vcluster’s syncer translates tenant pods into a <strong>namespace</strong> on the host
+cluster, not onto a particular node, so the mechanism the module teaches — two views of one pod — is
+fully visible on one node. Nothing else in P12 cares about node count either. Progressive delivery is
+traffic weights; GitOps is reconciliation; platform APIs are controllers.</p>
+<h3 id="and-p12-runs-as-two-lab-groups-not-one-long-lived-install">And P12 runs as two lab groups, not one long-lived install<a class="hl" href="#and-p12-runs-as-two-lab-groups-not-one-long-lived-install" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Even at 6.0GB, installing everything at once is unnecessary and — given the unverified RSS figures
+below — reckless. Split the phase’s cluster life in two, with a teardown between:</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Contents</th>
+<th>Requests (minimised)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A — delivery</strong></td>
+<td>Flux (4 controllers) · Helm · SOPS · sealed-secrets · Flagger + loadtester + podinfo · Istio (reused pattern from P9) · Prometheus (reused from P6)</td>
+<td>~1.9GB</td>
+</tr>
+<tr>
+<td><strong>B — platform API and tenancy</strong></td>
+<td>KRO · Crossplane + 1 function · 2 × vcluster</td>
+<td>~1.4GB</td>
+</tr>
+</tbody>
+</table>
+<p>Neither group needs the other’s heavy items: Group B has no use for Istio + Prometheus (~1.15GB
+together), and Group A has no use for two vcluster syncers. Against a ~1.0–1.3GB single-node cluster
+baseline, each group sits near 2.5–3.2GB of the 6.0GB — enough headroom that observed RSS overshooting
+requests is survivable rather than fatal.</p>
+<p>Both groups co-resident would land around 3.9GB of requests plus baseline. That probably fits. It
+should still not be done, because the one number the whole phase rests on is unmeasured (§5).</p>
+<hr>
+<h2 id="2-install-or-read-per-project">2. Install-or-read, per project<a class="hl" href="#2-install-or-read-per-project" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Verdict</th>
+<th>Cost, minimised</th>
+<th>CNCF tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Helm</strong></td>
+<td><strong>Install — free</strong></td>
+<td>0 pods, ≤10 Secrets per release</td>
+<td>Graduated 2020-05-01</td>
+</tr>
+<tr>
+<td><strong>SOPS</strong></td>
+<td><strong>Install — free</strong></td>
+<td><strong>0 pods, 0 MiB</strong> (decrypts inside Flux’s <code>kustomize-controller</code>)</td>
+<td>Sandbox 2023-05-17</td>
+</tr>
+<tr>
+<td><strong>KRO</strong></td>
+<td><strong>Install</strong> — and teach it <em>first</em></td>
+<td>1 pod, 128Mi</td>
+<td><strong>None</strong> — Kubernetes SIG subproject, no independent tier</td>
+</tr>
+<tr>
+<td><strong>Crossplane</strong></td>
+<td><strong>Install-minimised</strong> — no provider needed</td>
+<td>3 pods, ~384Mi</td>
+<td>Graduated <strong>2025-10-28</strong></td>
+</tr>
+<tr>
+<td><strong>vcluster</strong></td>
+<td><strong>Install-minimised</strong> — 2 tenants</td>
+<td>4 pods, 640Mi, 2×2Gi PVC</td>
+<td><strong>Not a CNCF project</strong> — Loft Labs vendor OSS</td>
+</tr>
+<tr>
+<td><strong>Flagger</strong></td>
+<td><strong>Install</strong> — reuses Istio and Prometheus</td>
+<td>4 pods idle / 6 mid-canary, 224Mi</td>
+<td>Graduated (inherited from Flux, 2022-11-30)</td>
+</tr>
+<tr>
+<td><strong>sealed-secrets</strong></td>
+<td><strong>Install-minimised</strong></td>
+<td>1 pod, 32Mi req / 128Mi limit</td>
+<td><strong>Not a CNCF project at all</strong> — absent from <code>landscape.yml</code></td>
+</tr>
+<tr>
+<td><strong>External Secrets Operator</strong></td>
+<td><strong>Read</strong> — or one minimised lab, <code>kubernetes</code> provider only</td>
+<td>3 pods, ~96Mi, <strong>1.9MB of CRDs</strong></td>
+<td>Sandbox 2022-07-26, <strong>no promotion in four years</strong></td>
+</tr>
+<tr>
+<td><strong>Backstage</strong></td>
+<td><strong>Read, don’t install</strong></td>
+<td>—</td>
+<td>Incubating 2022-03-15</td>
+</tr>
+<tr>
+<td><strong>OpenBao / Vault</strong></td>
+<td><strong>Cut</strong></td>
+<td>(2 pods, 10GiB PVC)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>In-cluster OCI registry</strong></td>
+<td><strong>Cut</strong></td>
+<td>(1 pod <code>resources: {}</code>, 10GiB to be non-lossy)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-five-findings-that-changed-the-plan">The five findings that changed the plan<a class="hl" href="#the-five-findings-that-changed-the-plan" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>1. Crossplane v2 needs no provider at all — the feasibility question, answered better than the ticket assumed.</strong> v2.0.0 made Compositions able to include <em>any</em> Kubernetes resource natively, so an XRD + Composition emitting <code>Deployment</code>s and <code>ConfigMap</code>s works with core Crossplane plus one function pod: <strong>no cloud account, no credentials, no provider CRDs.</strong> In v1 this required <code>provider-kubernetes</code>. The composition lab is therefore fully self-contained.</p>
+<p><strong>2. But functions are now mandatory, and every function pod ships <code>resources: {}</code>.</strong> The <code>mode</code> enum in the Composition CRD has exactly one value — <code>Pipeline</code>. <code>mode: Resources</code> is <strong>removed from the schema</strong>, not deprecated, so there is no such thing as a zero-function composition lab. And reading Crossplane’s deployment builder at v2.3.4, the string <code>Resources</code> appears nowhere in <code>internal/controller/pkg/runtime/*</code>; the default <code>DeploymentRuntimeConfig</code> has an empty spec. So every function and provider pod lands <strong>BestEffort, zero request, no limit</strong> — the hazard class that ruled out Argo CD, now on pods you cannot avoid. <strong>A <code>DeploymentRuntimeConfig</code> override is non-optional on this node</strong>, and that makes it a teaching beat rather than a footnote: the platform you are building has a pod-sizing problem of its own.</p>
+<p><strong>3. ESO does not drag a secret store in behind it.</strong> The ticket assumed Vault or a cloud account was mandatory. ESO ships a <code>kubernetes</code> provider that reads from “either a remote cluster or <strong>the local one where the operator runs in</strong>”, so the entire real mechanism — <code>SecretStore</code> + <code>ExternalSecret</code> + <code>refreshInterval</code> reconciliation + RBAC-scoped store access — is teachable for <strong>zero additional pods</strong>. The premise is refuted. (If you <em>did</em> install OpenBao: 2 pods, <code>resources: {}</code> on both, and a <strong>10GiB PVC</strong> — that is the thing that would have blown the budget, and it teaches Vault rather than ESO.)</p>
+<p><strong>4. No chart registry is needed, ever.</strong> <code>HelmChart.spec.sourceRef.kind</code> accepts <code>GitRepository</code> in source-controller’s kubebuilder enum, and the API notes that for git sources “the chart version is ignored — the git revision <em>is</em> the version.” So <strong>a local bare git repo on the Proxmox host is a complete chart delivery path.</strong> The twuni/Distribution chart, by contrast, ships <code>resources: {}</code> <em>and</em> <code>persistence.enabled: false</code> — a limit-free BestEffort pod that loses every chart you push on restart, or 10GiB to be non-lossy. It does not earn its RAM. If <code>oci://</code> mechanics are a hard objective, <code>docker run -p 5000:5000 registry:3.0.0</code> on the Proxmox host puts them outside the cluster’s memory budget entirely.</p>
+<p><strong>5. Backstage’s disqualifier is the build, not the runtime.</strong> Upstream scaffolds <code>NODE_OPTIONS: --max-old-space-size=8192</code> into every new app’s CI workflow, and there is an issue reporting <code>yarn tsc</code> failing at ~4GB <em>with</em> that ceiling set. On 9.5GB minus a running cluster, that build cannot happen — not on the host, not in a Kaniko job, and no <code>--set</code> fixes it. The runtime figure, from Red Hat Developer Hub’s shipped defaults (the only vendor that ships sizing for a living), is <strong>1.25GiB requests / 3.5GiB limits across 2 pods</strong> — 13% of the node reserved for one application. The official chart itself ships <code>resources: {}</code> on the Node backend, which is worse than Argo CD’s case because a Node heap grows until something kills it.</p>
+<hr>
+<h2 id="3-two-curriculum-decisions-the-numbers-forced">3. Two curriculum decisions the numbers forced<a class="hl" href="#3-two-curriculum-decisions-the-numbers-forced" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>KRO is taught before Crossplane, not after.</strong> The ticket framed KRO as “a lighter alternative — is it mature enough to be primary?” The answer to that question is no (§4), but the numbers suggest a better use for it than a footnote. KRO is 1 pod and 128Mi with <strong>no packages, no providers, no functions, no revisions, no OCI protocol</strong> — the learner sees “custom resource in, child resources out” with nothing in the way. Then Crossplane’s extra machinery arrives with a reason to exist rather than as unexplained ceremony. Sequencing it second also means the <code>DeploymentRuntimeConfig</code> lesson from finding 2 lands as “here is what that machinery costs you”, which is the phase’s thesis in miniature.</p>
+<p><strong>helm-controller’s drift detection is OFF by default, and that becomes a lab beat rather than a correction.</strong> The naive framing — “helm-controller makes a chart into desired state” — is only half right. <code>GetMode()</code> returns <code>DriftDetectionDisabled</code> when unset, so out of the box the controller re-runs Helm actions when <em>the desired state changes</em> and will not notice someone hand-editing a Deployment it installed. Only at <code>mode: enabled</code> does it server-side dry-run apply and correct. The lab writes itself: <code>kubectl scale</code> the deployment, watch nothing happen, turn on drift detection, <code>kubectl scale</code> again, watch it snap back. That single beat teaches the difference between <em>converging on change</em> and <em>converging continuously</em>, which is the distinction the whole phase is about.</p>
+<hr>
+<h2 id="4-maturity-stated-honestly">4. Maturity, stated honestly<a class="hl" href="#4-maturity-stated-honestly" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Three of P12’s projects are not what a CNCF-tier reflex would predict, and the phase should say so out loud:</p>
+<ul>
+<li><strong>KRO has no CNCF tier of its own</strong> — it is absent from <code>landscape.yml</code> entirely, inheriting Kubernetes’ umbrella as a SIG Cloud Provider subproject. Applied against the test that rejected kube-rs, it <strong>splits</strong>: it passes governance decisively (Kubernetes SIG subproject, cross-vendor OWNERS spanning AWS, Google, Microsoft and Red Hat) and fails maturity decisively (v0.9.3, still <code>api/v1alpha1</code>, a README that warns “we may introduce breaking changes”, and demonstrated churn including a <strong>rename of its central CRD</strong> from <code>ResourceGroup</code> to <code>ResourceGraphDefinition</code>). Contrast exercise, not primary vehicle — which is exactly the role §3 gives it.</li>
+<li><strong>vcluster is not a CNCF project.</strong> It appears in the landscape as a directory listing with no <code>project:</code> field — a Loft Labs product with an Apache-2.0 core and a commercial edition. Visible consequences: two distros removed in seven minor versions, the per-tenant CoreDNS-embedding optimisation is a Pro feature, and <strong>the chart’s default image is the commercial <code>vcluster-pro</code> build</strong>. That last one should be an explicit, discussed choice in the lab (<code>repository: loft-sh/vcluster-oss</code>), not a default the learner absorbs silently.</li>
+<li><strong>sealed-secrets is not in the CNCF landscape at any tier</strong> — zero hits when grepping <code>landscape.yml</code>. Single-vendor governance, and Bitnami’s 2025 registry withdrawal is a live demonstration of what that risks: the Backstage chart in the same research round pins <code>bitnamilegacy/postgresql</code> as an explicit workaround for it. It is nevertheless one of the most widely deployed secrets tools in Kubernetes, and the mechanism it teaches is portable even if the implementation is not.</li>
+</ul>
+<p>Against those, <strong>Crossplane graduated on 2025-10-28</strong> — ten months ago as of this writing, which means any material written before late 2025 describes it as Incubating. Helm graduated 2020-05-01. Flagger inherits Flux’s graduation rather than holding its own.</p>
+<p>The pattern worth naming in the phase: <strong>platform engineering’s tooling is markedly less mature than the layers below it.</strong> P8’s CSI spec is a stable contract; P12’s stack includes an alpha API, a vendor product, and a non-foundation controller. That is a fact about the field, not an accident of selection, and it is a better lesson than reciting tier badges.</p>
+<hr>
+<h2 id="5-stale-material-and-the-one-gap-that-matters">5. Stale material, and the one gap that matters<a class="hl" href="#5-stale-material-and-the-one-gap-that-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Three levers that older material will recommend and that no longer exist:</strong></p>
+<ol>
+<li><strong>“Use k3s inside the vcluster because it’s lighter.”</strong> k3s support was removed in vcluster v0.33; k0s in v0.26. There is exactly one distro now. Any material recommending the swap predates v0.33.</li>
+<li><strong>Crossplane’s <code>mode: Resources</code></strong> (native inline patch-and-transform). Gone from the CRD schema. Every composition needs a function pipeline.</li>
+<li><strong>ESO requires an external secret store.</strong> It does not — see finding 3.</li>
+</ol>
+<p><strong>The gap that matters:</strong> <em>observed idle RSS is unverified for every controller in both rounds</em>, and most consequentially for the <strong>vcluster syncer pod</strong> — a real <code>kube-apiserver</code> plus <code>kube-controller-manager</code> plus kine/SQLite in a single Go process. The two-tenant answer rests on its 256Mi <em>request</em>, while the chart’s own default limit is <strong>4Gi — sixteen times the request</strong>, which tells you the authors do not expect 256Mi to be the working set. vcluster publishes no idle figure; its smallest published profile (1 CPU / 2GiB) is a KWOK synthetic-load <em>upper bound</em>, explicitly labelled as such.</p>
+<p>Two consequences, both written into the lab rather than left as caveats:</p>
+<ul>
+<li><strong>Drop the vcluster memory limit from 4Gi to ~1Gi.</strong> This is the single most important override in the phase. It converts an unbounded-growth risk into a clean OOMKill on one tenant pod — which is itself a good lesson, and a cheap one.</li>
+<li><strong>The first step of the multi-tenancy lab is <code>kubectl top pod -n vcluster-a</code>.</strong> It takes thirty seconds and it measures the number the whole module rests on. If a single tenant idles above ~600Mi, drop to one tenant plus a written walkthrough of the second.</li>
+</ul>
+<p>Similarly unverified and worth measuring rather than trusting: allocatable memory on the guest after OS, containerd and kubelet reservations (<code>kubectl describe node</code>), and the apiserver RSS cost of ESO’s 1.9MB CRD bundle if ESO is ever installed.</p>
+<p>There is also one <strong>five-minute check worth running before building a lab on it</strong>: <code>crossplane composition render</code> starts function runtimes as local <strong>Docker</strong> containers, which would let the composition mechanism be taught with no cluster at all. The code path is verified; whether it works against Docker or Podman on Debian 13 is not.</p>
+<hr>
+<h2 id="6-what-p12-loses-and-what-replaces-it">6. What P12 loses, and what replaces it<a class="hl" href="#6-what-p12-loses-and-what-replaces-it" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Cut</th>
+<th>Replaced by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Backstage</strong></td>
+<td>Flux + a CRD + a template repo as the golden path. Not a budget substitute — on the mechanism axis it is <em>strictly more</em> interesting, because Backstage’s scaffolder is a one-shot linear task runner with no reconciliation loop, no drift detection and no desired-state comparison. Read about Backstage for catalog modelling and developer UX; the contrast with Flagger and Flux in the same phase is the lesson.</td>
+</tr>
+<tr>
+<td><strong>In-cluster OCI registry</strong></td>
+<td>A local bare git repo as a <code>GitRepository</code> chart source, and <code>docker run registry:3.0.0</code> on the Proxmox host if <code>oci://</code> mechanics are a hard objective.</td>
+</tr>
+<tr>
+<td><strong>OpenBao / Vault</strong></td>
+<td>ESO’s <code>kubernetes</code> provider, if ESO earns a lab at all. If OpenBao belongs in the curriculum it belongs in its own module with its own justification, not smuggled in as a dependency.</td>
+</tr>
+<tr>
+<td><strong>A cloud provider for Crossplane</strong></td>
+<td>Nothing — Crossplane v2 composes native Kubernetes resources directly.</td>
+</tr>
+<tr>
+<td><strong>vcluster’s k3s distro</strong></td>
+<td>Nothing available. One distro, and its cost is the number in Round A §3.1.</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing in P12’s scope is dropped for want of capacity. The one project that does not fit — Backstage — turns out to be the one whose mechanism payload was thinnest, which is a convenient result but not a manufactured one: the build ceiling and the scaffolder’s lack of a control loop are independent findings.</p>
+<hr>
+<p><em>Below: the two research rounds in full, as produced, including their own <code>[UNVERIFIED]</code> inventories
+and source indexes.</em></p>
+<hr>
+<h1 id="round-a-crossplane-kro-vcluster-helm">Round A — Crossplane, KRO, vcluster, Helm</h1>
+<p>Target node: single Proxmox host, ~9.5 GB spendable RAM, 6 cores (i5-8400T, 1 thread/core), 95 G disk.
+Labs run one cluster at a time on Debian 13 guests. Module pair for multi-tenancy: 3072 MB control plane + 2048 MB worker.</p>
+<p><strong>Method.</strong> Every number below was read out of the project’s own chart / manifest / Go source at a
+pinned tag, fetched from GitHub. File paths and tags are cited inline. Where a component ships no
+resource requests at all, that is stated as a hazard rather than smoothed over. Nothing is estimated;
+gaps are marked <code>[UNVERIFIED]</code> and collected at the end.</p>
+<p>Note on method limits: GitHub’s unauthenticated API rate limit was exhausted partway through, and the
+web-search budget for the session was exhausted. Everything after that point was obtained by shallow
+<code>git clone</code> of the upstream repos (which is why some citations are repo-relative paths at a tag rather
+than URLs) and by direct <code>WebFetch</code> of docs pages. No number below is second-hand from a blog post or
+vendor marketing page.</p>
+<hr>
+<h2 id="1-crossplane">1. Crossplane<a class="hl" href="#1-crossplane" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Version read: <code>v2.3.4</code></strong> (latest release at time of writing, published by the crossplane org).
+Chart: <code>cluster/charts/crossplane/values.yaml</code> @ <code>v2.3.4</code>.</p>
+<h3 id="11-core-install-what-actually-gets-scheduled">1.1 Core install — what actually gets scheduled<a class="hl" href="#11-core-install-what-actually-gets-scheduled" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Two Deployments, one replica each. The webhook is <strong>not</strong> a separate pod: <code>webhooks.enabled: true</code>
+(values.yaml:88-90) makes the <em>core crossplane pod</em> serve the webhook, backed by
+<code>cluster/charts/crossplane/templates/service.yaml</code> + <code>secret.yaml</code>. There is no CRD conversion
+webhook and no install Job.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Kind</th>
+<th>Replicas</th>
+<th>Memory request</th>
+<th>Memory limit</th>
+<th>CPU request</th>
+<th>CPU limit</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crossplane</code> (init container <code>core init</code>)</td>
+<td>initContainer</td>
+<td>—</td>
+<td>256Mi</td>
+<td>1024Mi</td>
+<td>100m</td>
+<td>500m</td>
+<td><code>templates/deployment.yaml:85-86</code> → <code>resourcesCrossplane</code> (values.yaml:122-133)</td>
+</tr>
+<tr>
+<td><code>crossplane</code> (container <code>core start</code>)</td>
+<td>Deployment</td>
+<td>1</td>
+<td><strong>256Mi</strong></td>
+<td><strong>1024Mi</strong></td>
+<td>100m</td>
+<td>500m</td>
+<td><code>templates/deployment.yaml:149-150</code> → <code>resourcesCrossplane</code></td>
+</tr>
+<tr>
+<td><code>crossplane-rbac-manager</code></td>
+<td>Deployment</td>
+<td>1</td>
+<td><strong>256Mi</strong></td>
+<td><strong>512Mi</strong></td>
+<td>100m</td>
+<td>100m</td>
+<td><code>resourcesRBACManager</code> (values.yaml:162-173); enabled by <code>rbacManager.deploy: true</code> (values.yaml:93-94)</td>
+</tr>
+</tbody>
+</table>
+<p>The init container and the main container share the same <code>resourcesCrossplane</code> block, so the pod’s
+effective memory request is <code>max(init, sum(containers))</code> = 256Mi, not 512Mi.</p>
+<p><strong>Core totals: 2 pods, 512Mi requests, 1536Mi limits.</strong></p>
+<p>The RBAC manager is <strong>still a separate Deployment in v2.3.4</strong> and is still on by default. It was not
+merged into the core controller.</p>
+<p>Two <code>emptyDir</code> caches are mounted on the crossplane pod: <code>packageCache</code> (<code>sizeLimit: 20Mi</code>) and
+<code>functionCache</code> (<code>sizeLimit: 512Mi</code>). Both default to <code>medium: ""</code> — i.e. <strong>disk, not RAM</strong>
+(values.yaml:144-160). Setting <code>medium: Memory</code> would put up to 532Mi on a <code>tmpfs</code> and charge it to
+the node’s memory; the values file explicitly recommends that only “for Crossplane development”.
+Leave both alone.</p>
+<h3 id="12-crd-count">1.2 CRD count<a class="hl" href="#12-crd-count" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>21 CRDs</strong> in core Crossplane v2.3.4 (<code>cluster/crds/</code>, counted): 7 in <code>apiextensions.crossplane.io</code>
+(CompositeResourceDefinition, Composition, CompositionRevision, EnvironmentConfig,
+ManagedResourceDefinition, ManagedResourceActivationPolicy, Usage), 9 in <code>pkg.crossplane.io</code>
+(Provider/ProviderRevision, Configuration/ConfigurationRevision, Function/FunctionRevision,
+DeploymentRuntimeConfig, ImageConfig, Lock), 3 in <code>ops.crossplane.io</code> (Operation, CronOperation,
+WatchOperation), 2 in <code>protection.crossplane.io</code> (Usage, ClusterUsage).</p>
+<p>21 is modest — it is not in Argo-CD/Istio territory and should not meaningfully move apiserver memory
+on a 3 GB control plane. The real CRD risk in Crossplane is <em>providers</em>: a cloud provider family
+(provider-aws-ec2 and friends) installs hundreds. That risk does not apply here because, per §1.4,
+this lab needs no cloud provider.</p>
+<h3 id="13-the-composition-model-changed-functions-are-now-mandatory">1.3 The composition model changed — functions are now mandatory<a class="hl" href="#13-the-composition-model-changed-functions-are-now-mandatory" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>This is verified against the CRD schema, not against docs prose.</p>
+<p><code>cluster/crds/apiextensions.crossplane.io_compositions.yaml</code> @ <code>v2.3.4</code>, lines 79-89:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              mode</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                default</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Pipeline</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                enum</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">                - </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">Pipeline</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                type</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">string</span></span></code></pre>
+<p>and lines 269-270:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">            - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">message</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">an array of pipeline steps is required in Pipeline mode</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              rule</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">self.mode == 'Pipeline' &#x26;&#x26; has(self.pipeline)</span></span></code></pre>
+<p>The <code>mode</code> enum contains exactly one value. <code>mode: Resources</code> — native inline patch-and-transform —
+<strong>is gone from the API schema</strong>, not merely deprecated. The v2.0.0 release notes list “Native patch and
+transform within composition (<code>mode: Resources</code>)” under removed features, with
+<code>crossplane beta convert pipeline-composition</code> offered as the migration.</p>
+<p>Consequence for footprint: <strong>every Composition requires at least one function, and each installed
+<code>Function</code> package becomes its own Deployment.</strong> The Crossplane docs state it plainly: “Installing a
+Function creates a function pod. Crossplane sends requests to this pod to ask it what resources to
+create” (docs.crossplane.io/latest/composition/compositions/). Crossplane talks to it over gRPC.</p>
+<p><strong>Function and provider pods ship with no resource requests at all.</strong> I read the deployment builder
+directly. In <code>internal/controller/pkg/runtime/</code> @ <code>v2.3.4</code> — <code>runtime.go</code>, <code>runtime_function.go</code>,
+<code>runtime_provider.go</code>, <code>runtime_defaults.go</code>, and <code>runtime_override_options.go</code> — the string
+<code>Resources</code> <strong>does not appear once</strong>. <code>functionDeploymentOverrides()</code> (<code>runtime_function.go:186-218</code>)
+sets ports, env, and image, and <code>DeploymentWithOptionalReplicas(1)</code> (<code>runtime.go:214</code>) sets one
+replica; nothing sets <code>corev1.ResourceRequirements</code>. <code>internal/initializer/deployment_runtime_config.go</code>
+creates a <code>DeploymentRuntimeConfig</code> named <code>default</code> with an <strong>empty spec</strong> (line 41).</p>
+<p>So every function pod and every provider pod lands as <strong><code>resources: {}</code> — BestEffort QoS, zero request,
+no limit.</strong> This is the same class of hazard that ruled out Argo CD in the earlier round, and here it
+applies to the pods you cannot avoid installing. On a 2–3 GB guest a BestEffort pod is the first thing
+the kubelet evicts under pressure and, having no limit, is also free to be the thing that <em>causes</em>
+the pressure. Mitigation is a <code>DeploymentRuntimeConfig</code> — see the verdict.</p>
+<table>
+<thead>
+<tr>
+<th>Function (current release)</th>
+<th>Pods</th>
+<th>Memory request</th>
+<th>Memory limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>function-patch-and-transform</code> v0.10.9</td>
+<td>1</td>
+<td><strong>none</strong> (<code>resources: {}</code>)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>function-go-templating</code> v0.12.3</td>
+<td>1</td>
+<td><strong>none</strong></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>function-auto-ready</code> v0.7.0</td>
+<td>1</td>
+<td><strong>none</strong></td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Actual RSS of a function pod: <code>[UNVERIFIED]</code>.</p>
+<h3 id="14-is-a-provider-needed-at-all-no">1.4 Is a provider needed at all? No.<a class="hl" href="#14-is-a-provider-needed-at-all-no" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>This is the decisive finding for the lab’s feasibility, and the answer is better than the ticket
+assumed.</strong> Crossplane v2.0.0’s headline change (verified from the v2.0.0 release notes):</p>
+<blockquote>
+<p>“Compositions can now include any Kubernetes resource, e.g. <code>Deployment</code>, <code>Configmap</code>, <code>Secret</code>,
+custom resources - anything from the Kubernetes API, not just Crossplane-defined resources.”</p>
+</blockquote>
+<p>In Crossplane v1 you needed <code>provider-kubernetes</code> to have a Composition create a native <code>Deployment</code>
+or <code>ConfigMap</code>. In v2 you do not. An XRD + Composition whose pipeline emits native Kubernetes objects
+works with <strong>core Crossplane plus one function pod and no provider whatsoever</strong>. No cloud account, no
+credentials, no provider CRDs.</p>
+<p>If you nonetheless want the provider (e.g. to teach the managed-resource/<code>Object</code> model, or to show
+<code>ProviderConfig</code>):</p>
+<ul>
+<li><code>provider-kubernetes</code> <strong>v1.3.0</strong> — needs no cloud credentials. <code>examples/cluster/provider/config-in-cluster.yaml</code>
+@ <code>v1.3.0</code> is three lines: <code>spec.credentials.source: InjectedIdentity</code>. It uses its own
+ServiceAccount against the local apiserver. <code>examples/cluster/provider/provider-in-cluster.yaml</code>
+binds that SA to <code>cluster-admin</code>.</li>
+<li>Cost: <strong>1 pod, <code>resources: {}</code></strong> (its own <code>examples/deploymentruntimeconfig.yaml</code> sets no resources
+either), plus <strong>9 CRDs</strong> (<code>package/crds/</code>: <code>Object</code>, <code>ObservedObjectCollection</code>, <code>ProviderConfig</code>,
+<code>ProviderConfigUsage</code> in both <code>kubernetes.crossplane.io</code> and the v2 namespaced
+<code>kubernetes.m.crossplane.io</code> group, plus <code>ClusterProviderConfig</code>).</li>
+<li>Observed RSS: <code>[UNVERIFIED]</code>.</li>
+</ul>
+<h3 id="15-the-zero-footprint-alternative-worth-knowing-about">1.5 The zero-footprint alternative worth knowing about<a class="hl" href="#15-the-zero-footprint-alternative-worth-knowing-about" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The Crossplane v2 CLI is a separate repo (<code>crossplane/cli</code>, read at <code>main</code> @ 2026-08-14) and it has a
+GA local renderer: <code>cmd/crossplane/composition/composition.go:29</code> registers <code>Render</code>, and
+<code>cmd/crossplane/main.go:91</code> keeps <code>crossplane render</code> as a hidden top-level alias with the comment
+“Hidden top-level alias for render, since it’s GA but has moved.”</p>
+<p><code>cmd/crossplane/render/render.go</code> starts each function as a <strong>local Docker container</strong>
+(<code>StartFunctionRuntimes</code>, <code>RewriteAddressesForDocker</code> rewriting <code>localhost</code> to
+<code>host.docker.internal</code>, <code>AnnotationKeyRuntimeDockerNetwork</code>). So an XRD + Composition can be
+authored, rendered, and iterated on <strong>with no Kubernetes cluster and no in-cluster Crossplane at all</strong>,
+on a Debian guest with Docker. That makes it possible to teach the <em>composition mechanism</em> at zero
+cluster cost and then install Crossplane only for the “it reconciles, it self-heals” half of the lesson.</p>
+<h3 id="16-cncf-maturity">1.6 CNCF maturity<a class="hl" href="#16-cncf-maturity" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Graduated, 2025-10-28.</strong> From <code>cncf/landscape</code> <code>landscape.yml</code> (repo read at 2026-08-14),
+lines 4214-4229: <code>project: graduated</code>, <code>accepted: '2020-06-25'</code>, <code>incubating: '2021-09-14'</code>,
+<code>graduated: '2025-10-28'</code>. Graduation is the CNCF’s top tier and requires committer diversity, a
+security audit (Crossplane has two Ada Logics audits, 2023-03-23 and 2023-07-27), and demonstrated
+production adoption — for a curriculum this means Crossplane is a safe thing to teach as
+industry-standard rather than as a bet. Graduation is also very recent (ten months ago), so material
+written before late 2025 will describe it as Incubating.</p>
+<h3 id="17-verdict-install-minimised">1.7 Verdict — <strong>install-minimised</strong><a class="hl" href="#17-verdict-install-minimised" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The composition lab fits, and it fits without a cloud account. Budget <strong>3 pods</strong> for the minimum viable
+lab (crossplane, crossplane-rbac-manager, one function) — not the 2 pods the docs’ “default pods” page
+implies.</p>
+<p>Overrides to apply:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># helm install crossplane crossplane-stable/crossplane -n crossplane-system --create-namespace -f this</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">rbacManager</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  deploy</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">false</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">            # -1 pod, -256Mi request; safe in a single-admin lab where you are cluster-admin.</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                           # Cost: XRD-derived aggregated ClusterRoles are no longer auto-created,</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                           # so a non-admin "app team" persona in the lab would need hand-written RBAC.</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">resourcesCrossplane</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  requests</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">cpu</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">100m</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">memory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">192Mi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  limits</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:   { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">cpu</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">500m</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">memory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">512Mi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">packageCache</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  medium</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">""</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">               # leave on disk (default) — do NOT set Memory</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">functionCache</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  medium</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">""</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">               # leave on disk (default) — 512Mi sizeLimit would otherwise be RAM</span></span></code></pre>
+<p>And — non-optional on this node — pin the function pods, because they ship unbounded:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">pkg.crossplane.io/v1beta1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">DeploymentRuntimeConfig</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">default</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">            # Crossplane creates this name with an empty spec; overwrite it</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  deploymentTemplate</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      selector</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: {}</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      template</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        spec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">          containers</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">            - </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">package-runtime</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">              resources</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                requests</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">cpu</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">25m</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">memory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">64Mi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">                limits</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:   { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">cpu</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">250m</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">memory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">256Mi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }</span></span></code></pre>
+<p>Use exactly <strong>one</strong> function (<code>function-patch-and-transform</code>) rather than the common
+<code>function-go-templating</code> + <code>function-auto-ready</code> pair; that is one pod instead of two. Skip
+<code>provider-kubernetes</code> entirely unless the managed-resource model is itself a learning objective.</p>
+<p>Resulting budget: 3 pods, ~256Mi + 64Mi = <strong>320Mi requests / 768Mi limits</strong>, 21 CRDs. That is
+comfortable even on the 3072 MB control plane.</p>
+<hr>
+<h2 id="2-kro-kube-resource-orchestrator">2. KRO (kube-resource-orchestrator)<a class="hl" href="#2-kro-kube-resource-orchestrator" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Version read: <code>v0.9.3</code></strong> (latest release). Repo is <strong><code>kubernetes-sigs/kro</code></strong> — it moved out of
+<code>awslabs</code>. Chart: <code>helm/values.yaml</code> @ <code>v0.9.3</code>.</p>
+<h3 id="21-footprint">2.1 Footprint<a class="hl" href="#21-footprint" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>One Deployment, one container, one replica. <strong>No webhook, no init container, no Job, no sidecar</strong> —
+verified by reading <code>helm/templates/</code> @ <code>v0.9.3</code>, which contains only <code>deployment.yaml</code>,
+<code>cluster-role.yaml</code>, <code>cluster-role-binding.yaml</code>, <code>serviceaccount.yaml</code>, <code>metrics-service.yaml</code>,
+<code>pprof-service.yaml</code>, <code>servicemonitor.yaml</code>, <code>_helpers.tpl</code>. <code>helm/templates/deployment.yaml</code> has a
+single container (line 34-35) and no <code>initContainers</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Kind</th>
+<th>Replicas</th>
+<th>Memory request</th>
+<th>Memory limit</th>
+<th>CPU request</th>
+<th>CPU limit</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kro</code> controller</td>
+<td>Deployment</td>
+<td>1</td>
+<td><strong>128Mi</strong></td>
+<td>1024Mi</td>
+<td><strong>256m</strong></td>
+<td>1000m</td>
+<td><code>helm/values.yaml:73-79</code> (<code>deployment.resources</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total: 1 pod, 128Mi request, 1024Mi limit.</strong> That is a quarter of Crossplane’s core request and
+genuinely is the lighter option — the “lighter alternative” positioning survives contact with the
+chart, which is not always the case.</p>
+<p>Two footnotes worth flagging. The <strong>CPU request of 256m</strong> is odd — larger than Crossplane’s 100m, and
+on a 6-core box that is 4% of the machine reserved for an idle controller; harmless but worth trimming.
+And <code>rbac.mode</code> defaults to <strong><code>unrestricted</code></strong> — “Grants cluster-wide full access to all resources”
+(values.yaml:38-48), with the file itself noting “Recommended setting is aggregation, but unrestricted
+remains the default for backwards compatibility.” Set <code>rbac.mode: aggregation</code> in the lab; it costs
+nothing and it is a teachable moment about default-permissive operators.</p>
+<h3 id="22-crd-count">2.2 CRD count<a class="hl" href="#22-crd-count" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>2 static CRDs</strong>: <code>kro.run_resourcegraphdefinitions.yaml</code> (27 KB) and
+<code>internal.kro.run_graphrevisions.yaml</code> (30 KB), both in <code>helm/crds/</code> @ <code>v0.9.3</code>.</p>
+<p>But the count is <em>dynamic</em>: <strong>kro generates one new CRD per ResourceGraphDefinition you apply.</strong> From
+<code>README.md</code> @ <code>v0.9.3</code>: “When a ResourceGraphDefinition is applied to the cluster, the kro controller
+verifies its specification, then dynamically creates a new CRD and registers it with the API server.”
+So a teaching cluster with five RGDs has seven CRDs. Still small, but the growth is user-driven rather
+than fixed, and each registration triggers an apiserver discovery/OpenAPI rebuild.</p>
+<h3 id="23-mechanism-same-family-as-crossplane-different-implementation">2.3 Mechanism — same family as Crossplane, different implementation<a class="hl" href="#23-mechanism-same-family-as-crossplane-different-implementation" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Same <em>category</em>: composition-as-controller. You declare an abstraction, the cluster gains a real CRD
+for it, and a controller reconciles instances of that CRD into child objects. A learner who
+understands a Crossplane XRD+Composition understands a kro ResourceGraphDefinition.</p>
+<p>Three differences that matter, and the first is a footprint difference:</p>
+<ol>
+<li><strong>Per-abstraction controllers run in-process, not as pods.</strong> README: “kro then deploys a dedicated
+controller to respond to instance events on the CRD. This microcontroller is responsible for
+managing the lifecycle of resources defined in the ResourceGraphDefinition.” Reading
+<code>pkg/dynamiccontroller/dynamic_controller.go</code> and <code>watch_manager.go</code> @ <code>v0.9.3</code>, these
+“microcontrollers” are goroutines and watches inside the single kro pod — not Deployments. This is
+the exact inverse of Crossplane, where every function is a pod. Cheaper, but it means every
+abstraction’s informer cache lives inside one container with a 1024Mi limit, so memory growth is
+concentrated and OOM takes out <em>all</em> your abstractions at once. Tunables exist
+(<code>KRO_DYNAMIC_CONTROLLER_DEFAULT_RESYNC_PERIOD</code> defaults to 36000s, <code>KRO_CLIENT_QPS</code>,
+<code>dynamicControllerConcurrentReconciles: 1</code>).</li>
+<li><strong>CEL expressions instead of a function pipeline.</strong> kro has no package manager, no OCI packages,
+no gRPC function protocol, no <code>DeploymentRuntimeConfig</code>. Dependency ordering is inferred from the
+expression graph rather than declared.</li>
+<li><strong>No managed-resource concept.</strong> Crossplane’s <code>Provider</code>/managed-resource machinery — reconciling
+an <em>external</em> system and drift-correcting it — has no kro equivalent. kro composes Kubernetes
+objects; to reach a cloud you compose <em>another operator’s</em> CRs (ACK, ASO, Config Connector). For an
+in-cluster-only lab that distinction is invisible, which is precisely why it is worth stating out
+loud rather than letting learners infer equivalence.</li>
+</ol>
+<h3 id="24-maturity-apply-the-kube-rs-test">2.4 Maturity — apply the kube-rs test<a class="hl" href="#24-maturity-apply-the-kube-rs-test" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>kro</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hit 1.0?</td>
+<td>No. <strong>v0.9.3</strong>; 28 tags from v0.1.0 to v0.9.3</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>API stability</td>
+<td><strong><code>api/v1alpha1</code></strong> — still alpha. Both <code>api/v1alpha1/resourcegraphdefinition_types.go</code> and <code>api/internal.kro.run/v1alpha1/</code> @ <code>v0.9.3</code></td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>Explicit stability promise?</td>
+<td>README FAQ #5: “kro’s API is currently at <code>v1alpha1</code>. As kro evolves, <strong>we may introduce breaking changes</strong> to improve the API.”</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>Breaking changes in practice</td>
+<td>The core CRD was renamed from <code>ResourceGroup</code> to <code>ResourceGraphDefinition</code>, and a second CRD (<code>GraphRevision</code>) was added between v0.8.x and v0.9.0 (<code>internal.kro.run_graphrevisions.yaml</code> first appears in the v0.9.0 docs snapshot). Rough minor-version cadence with schema churn — the versioned docs tree shows the RGD CRD growing from 13.8 KB at v0.7.0 to 27.2 KB at v0.9.3</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>Foundation / governance</td>
+<td><strong>Pass, and this is where it differs from kube-rs.</strong> <code>README.md:9</code>: “kro is a subproject of Kubernetes SIG Cloud Provider.” <code>OWNERS</code> @ <code>v0.9.3</code> lists approvers <code>sig-cloud-provider-leads</code> + <code>kro-maintainers</code>; <code>OWNERS_ALIASES</code> shows genuinely cross-vendor maintainership — <code>a-hilaly</code>, <code>jlbutler</code> (AWS/ACK lineage), <code>barney-s</code>, <code>cheftako</code> (Google), <code>matthchr</code> (Azure Service Operator), <code>bridgetkromhout</code> (Microsoft), <code>jakobmoellerdev</code> (Red Hat), plus reviewers <code>michaelhtm</code>, <code>n3wscott</code>. Kubernetes-project governance, k8s Slack <code>#kro</code>, biweekly public community meeting with recorded minutes</td>
+<td><strong>Pass</strong></td>
+</tr>
+<tr>
+<td>Own CNCF maturity tier</td>
+<td><strong>None.</strong> kro does not appear in <code>cncf/landscape</code> <code>landscape.yml</code> at all (grepped the full 1.1 MB file; the only hit for “kro” is an unrelated mention inside another project’s description). It inherits Kubernetes’ CNCF-Graduated umbrella as a SIG subproject but carries <strong>no independent tier</strong></td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Direct answer: contrast exercise, not the primary teaching vehicle.</strong> kro splits the kube-rs test —
+it passes the governance half decisively (a Kubernetes SIG subproject with AWS + Google + Microsoft +
+Red Hat maintainers is a much stronger signal than kube-rs had) but fails the maturity half just as
+decisively (pre-1.0, <code>v1alpha1</code>, a written warning of breaking changes, and demonstrated schema churn
+including a rename of its central CRD). Teaching it as the primary vehicle means the curriculum’s
+worked examples break on a minor bump; teaching Crossplane (Graduated, <code>v2</code>, stable API) as primary
+and kro as a 30-minute “here is the same idea in a quarter of the RAM and a fifth of the concepts”
+contrast is the right split.</p>
+<h3 id="25-verdict-install-as-a-contrast-exercise">2.5 Verdict — <strong>install</strong> (as a contrast exercise)<a class="hl" href="#25-verdict-install-as-a-contrast-exercise" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>128Mi/1 pod is cheap enough that it can coexist with anything. It is arguably the <em>better</em> first
+exposure to composition-as-controller precisely because it strips away packages, providers, functions,
+and revisions — the learner sees “custom resource in, child resources out” with nothing in the way, and
+then Crossplane’s extra machinery has a reason to exist.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">rbac</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  mode</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">aggregation</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">          # not the default; default is cluster-wide full access</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">deployment</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  resources</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    requests</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">cpu</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">50m</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">memory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">128Mi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    limits</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:   { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">cpu</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">500m</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">memory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">512Mi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }</span></span></code></pre>
+<hr>
+<h2 id="3-vcluster">3. vcluster<a class="hl" href="#3-vcluster" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Version read: <code>v0.36.1</code></strong> (latest release). Chart: <code>chart/values.yaml</code> @ <code>v0.36.1</code> (1337 lines).
+Docs cross-checked against <code>loft-sh/vcluster-docs</code> @ <code>main</code> (2026-08-14).</p>
+<h3 id="31-what-one-virtual-cluster-actually-costs">3.1 What one virtual cluster actually costs<a class="hl" href="#31-what-one-virtual-cluster-actually-costs" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Everything except CoreDNS is <strong>one container in one pod</strong>. From
+<code>vcluster-docs/vcluster/introduction/architecture.mdx</code>:</p>
+<blockquote>
+<p>“All of these components run together in a single container within a StatefulSet pod. The API server,
+controller manager, data store, and syncer are one unified process. CoreDNS deploys as a separate pod
+in the same namespace.”</p>
+</blockquote>
+<p>and the doc gives the literal expected output:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>NAME                                 READY   STATUS    AGE</span></span>
+<span class="line"><span>vcluster-0                           1/1     Running   5m</span></span>
+<span class="line"><span>vcluster-coredns-6b9f8d6f6b-xk2p9    1/1     Running   5m</span></span></code></pre>
+<p>I confirmed this against <code>chart/templates/statefulset.yaml</code> @ <code>v0.36.1</code>: line 132-133 declares
+<code>containers:</code> with exactly one entry, <code>- name: syncer</code>; line 128-129 pulls in
+<code>vcluster.k8s.initContainers</code>, which (per <code>chart/templates/_init-containers.tpl</code>) is a single
+short-lived container named <code>kubernetes</code> that does nothing but <code>cp -r /kubernetes/. /binaries/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Kind</th>
+<th>Memory request</th>
+<th>Memory limit</th>
+<th>CPU request</th>
+<th>Other</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>init container <code>kubernetes</code> (binary copy, then exits)</td>
+<td>initContainer</td>
+<td>64Mi</td>
+<td>256Mi</td>
+<td>40m</td>
+<td>—</td>
+<td><code>values.yaml:339-345</code> (<code>controlPlane.distro.k8s.resources</code>)</td>
+</tr>
+<tr>
+<td><code>vcluster-0</code> container <code>syncer</code> = kube-apiserver + kube-controller-manager + kine/SQLite + syncer</td>
+<td>StatefulSet</td>
+<td><strong>256Mi</strong></td>
+<td><strong>4Gi</strong></td>
+<td>200m</td>
+<td>ephemeral-storage req 1Gi / limit 10Gi</td>
+<td><code>values.yaml:654-664</code> (<code>controlPlane.statefulSet.resources</code>)</td>
+</tr>
+<tr>
+<td><code>vcluster-coredns</code></td>
+<td>Deployment (created <em>inside</em> the vcluster, synced out as a real host pod)</td>
+<td><strong>64Mi</strong></td>
+<td><strong>170Mi</strong></td>
+<td>20m</td>
+<td>1 replica</td>
+<td><code>values.yaml:548-556</code> (<code>controlPlane.coredns.deployment.resources</code>); <code>coredns.enabled: true</code> at values.yaml:508-509</td>
+</tr>
+<tr>
+<td><code>data</code> PVC</td>
+<td>volumeClaimTemplate</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><strong>5Gi</strong></td>
+<td><code>values.yaml:695-700</code>; enabled via <code>auto</code> — see §3.3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Per virtual cluster: 2 running pods, 320Mi memory requests, 220m CPU requests, 4.17Gi memory
+limits, 5Gi disk.</strong></p>
+<p>No scheduler process. <code>controlPlane.distro.k8s.scheduler.enabled: false</code> (values.yaml:328-329), and the
+architecture doc explains why: “By default, vCluster reuses the Control Plane Cluster’s scheduler to
+reduce resource usage.” Enabling the virtual scheduler adds a process inside the same container.</p>
+<p><strong>No hidden policy objects.</strong> <code>policies.resourceQuota.enabled</code> and <code>policies.limitRange.enabled</code> are
+both <code>auto</code> (values.yaml:1149, 1177-1178). Reading <code>chart/templates/limitrange.yaml:1</code> and
+<code>chart/templates/resourcequota.yaml:1</code>, each renders only when the <em>other</em> one is literally <code>"true"</code> —
+so with both left at <code>auto</code>, <strong>neither object is created</strong>. This matters: the LimitRange’s
+<code>defaultRequest</code> is <code>memory: 128Mi, cpu: 100m, ephemeral-storage: 3Gi</code>, which would otherwise be
+stamped onto every tenant workload pod and inflate scheduling on a 2048 MB worker. Do not turn either
+on in this lab.</p>
+<p><strong>No addon pods in the default mode.</strong> <code>deploy.localPathProvisioner.enabled: true</code>,
+<code>deploy.cni.flannel.enabled: true</code>, and <code>deploy.kubeProxy.enabled: true</code> look alarming
+(values.yaml:924-955) but belong to <em>private-nodes</em> mode; <code>privateNodes.enabled: false</code> is the default
+(values.yaml:870), and <code>vcluster-docs/vcluster/configure/vcluster-yaml/deploy.mdx:30</code> tags the CNI
+section <code>&#x3C;TenancySupport privateNodes="true" /></code>. All <code>integrations.*</code> are <code>false</code>. <code>deploy.metricsServer</code>
+is <code>false</code>.</p>
+<h3 id="32-backing-store-embedded-sqlite-and-this-is-verified-from-the-template-logic">3.2 Backing store: <strong>embedded SQLite</strong>, and this is verified from the template logic<a class="hl" href="#32-backing-store-embedded-sqlite-and-this-is-verified-from-the-template-logic" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>chart/templates/_backingstore.tpl</code> @ <code>v0.36.1</code> counts how many backing stores are enabled and then:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>{{- else if or (eq $backingStores 0) .Values.controlPlane.backingStore.database.embedded.enabled -}}</span></span>
+<span class="line"><span>{{- true -}}</span></span></code></pre>
+<p>Every one of the five backing-store options in <code>values.yaml</code> is <code>enabled: false</code>
+(<code>database.embedded</code>, <code>database.external</code>, <code>etcd.embedded</code>, <code>etcd.external</code>, <code>etcd.deploy</code>), so
+<code>$backingStores == 0</code> and the embedded-database branch is taken. The values file says so in its own
+comment at line 348: “If not defined will use embedded database as a default backing store,” and line
+351-353 identifies it: “Embedded defines that an embedded database (<strong>sqlite</strong>) should be used.”
+The architecture doc agrees: “A <strong>data store</strong>, which stores all API resources. By default, an embedded
+SQLite database is used.”</p>
+<p><strong>So: SQLite via kine, in-process, in the same container. Not etcd.</strong> This is the cheap case, and it
+is the current default — I checked, it has not flipped. Every etcd flavour is opt-in:</p>
+<ul>
+<li><code>backingStore.etcd.embedded.enabled: true</code> → etcd raft inside the same container (no extra pod, but
+a real etcd write path and fsync cost).</li>
+<li><code>backingStore.etcd.deploy.enabled: true</code> → <strong>an extra StatefulSet pod</strong>, image <code>registry.k8s.io/etcd:3.6.8-0</code>,
+requests <code>cpu: 20m, memory: 150Mi</code> and <strong>no memory limit at all</strong> (values.yaml:439-443 sets only
+<code>requests</code>), plus its own <strong>5Gi</strong> PVC (values.yaml:461-467). Avoid on this node — a request-only,
+limit-free etcd next to a 2 GB budget is exactly the wrong shape.</li>
+</ul>
+<h3 id="33-distro-k8s-only-k3s-and-k0s-are-both-gone">3.3 Distro: k8s only. k3s and k0s are both gone.<a class="hl" href="#33-distro-k8s-only-k3s-and-k0s-are-both-gone" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><code>values.yaml</code> @ <code>v0.36.1</code> contains <strong>no <code>k3s:</code> or <code>k0s:</code> key at all</strong> — only
+<code>controlPlane.distro.k8s</code> (values.yaml:296-345), image <code>ghcr.io/loft-sh/kubernetes:v1.36.0</code>. I bisected
+the chart across tags to date the removals, and the docs confirm both in one sentence
+(<code>vcluster-docs/vcluster/configure/vcluster-yaml/control-plane/README.mdx:12</code>):</p>
+<blockquote>
+<p>“Kubernetes (K8s) is the only supported distribution. <strong>K0s</strong> support was removed in vCluster <code>v0.26</code>
+and <strong>K3s</strong> support was removed in <code>v0.33</code>.”</p>
+</blockquote>
+<p>My chart bisection matches exactly: <code>k0s:</code> present through v0.25.0, absent from v0.26.0; <code>k3s:</code> present
+through v0.32.0, absent from v0.33.0.
+<code>vcluster-docs/vcluster/manage/upgrade/distro-migration.mdx:18-20</code> adds the migration caution.</p>
+<p><strong>Consequence for the curriculum: “use k3s inside the vcluster because it’s lighter” is no longer an
+available lever.</strong> Any lab material or blog post recommending it predates v0.33 and will not apply.
+There is exactly one distro and its cost is the numbers in §3.1. On the plus side, “what’s inside the
+virtual control plane” is now a simpler thing to teach.</p>
+<p>Also worth knowing before you write the install command: the <strong>default image is the commercial build</strong>.
+<code>controlPlane.statefulSet.image.repository: "loft-sh/vcluster-pro"</code>, and the values comment says “It
+defaults to the vCluster pro repository that includes the optional pro modules that are turned off by
+default. If you still want to use the pure OSS build, set the repository to <code>loft-sh/vcluster-oss</code>.”
+For a teaching lab that should be an explicit, discussed choice rather than a default the learner
+absorbs silently.</p>
+<h3 id="34-mechanism-claim-confirmed-the-pods-are-real-host-pods">3.4 Mechanism claim: confirmed. The pods are real host pods.<a class="hl" href="#34-mechanism-claim-confirmed-the-pods-are-real-host-pods" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>The curriculum’s claim — a vcluster’s pods are real pods on the host cluster, synced by the syncer, so
+the learner can put the fake apiserver and the real pods side by side — is exactly what the docs
+describe. From <code>vcluster-docs/vcluster/_fragments/how-does-syncing-work.mdx</code>:</p>
+<blockquote>
+<p>“Since a tenant cluster lacks actual worker nodes and its own network, syncing is the process by which
+vCluster replicates resources between the tenant cluster and the Control Plane Cluster. This
+capability is handled by a component called the <strong>syncer</strong>… By default, vCluster only syncs low-level
+resources, such as <strong>pods</strong>, secrets, configmaps, or services.”</p>
+</blockquote>
+<blockquote>
+<p>“If the resource is being asked to sync from the tenant cluster to the Control Plane Cluster, vCluster
+copies the resources from the tenant cluster and sends it to the Control Plane Cluster to be created.”</p>
+</blockquote>
+<p>And the translation is visible and teachable — the same fragment documents it precisely:</p>
+<ul>
+<li><strong>Name rewritten</strong> to <code>NAME-x-NAMESPACE-x-VCLUSTER_NAME</code></li>
+<li><strong>Namespace rewritten</strong> to the namespace where the vcluster control plane lives</li>
+<li><strong>Labels/annotations added</strong>, prefixed <code>vcluster.loft.sh/</code> — <code>object-host-name</code>, <code>object-namespace</code>,
+<code>object-uid</code>, <code>managed-by: vcluster</code></li>
+<li><strong>References rewritten</strong> (service names, secret names) to match the rewritten names</li>
+</ul>
+<p><code>architecture.mdx</code> adds: “A syncer component translates workload resources from each tenant cluster into
+a dedicated namespace on the underlying cluster. Each tenant sees only their own namespaces, pods, and
+services. The translated copies are invisible to them.” And: “All resources synchronized to the Control
+Plane Cluster namespace carry owner references back to the tenant cluster.”</p>
+<p>This is a genuinely excellent lab: <code>kubectl --context=vcluster get pod</code> shows <code>nginx</code>, and
+<code>kubectl --context=host -n vcluster-a get pod</code> shows <code>nginx-x-default-x-vcluster-a</code> with
+<code>vcluster.loft.sh/managed-by: vcluster</code>. Two views of one pod. The abstraction is inspectable rather
+than asserted.</p>
+<h3 id="35-how-many-fit-on-a-3072-mb-2048-mb-pair">3.5 How many fit on a 3072 MB / 2048 MB pair?<a class="hl" href="#35-how-many-fit-on-a-3072-mb-2048-mb-pair" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Scheduling arithmetic (definitive).</strong> 320Mi memory + 220m CPU requests per vcluster.</p>
+<p>Rough allocatable on a Debian 13 guest running kubelet + containerd, after OS and kubelet reservations:
+~2.4–2.6 GB on the 3072 MB node and ~1.4–1.6 GB on the 2048 MB node
+(<code>[UNVERIFIED]</code> — depends on your kubelet <code>--system-reserved</code>/<code>--kube-reserved</code> and whether the CP node
+also runs the apiserver in-cluster; measure with <code>kubectl describe node</code>). Against that:</p>
+<table>
+<thead>
+<tr>
+<th>vclusters</th>
+<th>Memory requests</th>
+<th>CPU requests</th>
+<th>Pods</th>
+<th>PVCs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>320Mi</td>
+<td>220m</td>
+<td>2</td>
+<td>5Gi</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>640Mi</strong></td>
+<td><strong>440m</strong></td>
+<td><strong>4</strong></td>
+<td><strong>10Gi</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>960Mi</td>
+<td>660m</td>
+<td>6</td>
+<td>15Gi</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1280Mi</td>
+<td>880m</td>
+<td>8</td>
+<td>20Gi</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Two fits with room to spare, and that is the answer the multi-tenancy module needs.</strong> Three fits on
+requests. Four fits on requests but I would not promise it.</p>
+<p><strong>The honest caveat, and it is the one that matters.</strong> 256Mi is a <em>scheduling</em> number. The thing behind
+it is a real <code>kube-apiserver</code> plus a real <code>kube-controller-manager</code> plus kine in one Go process, and
+that combination does not idle at 256Mi. The default limit is <strong>4Gi</strong>, sixteen times the request — the
+chart authors clearly do not expect 256Mi to be the working set. Two vclusters at their default limits
+could each claim 4Gi on a node that has 2.5Gi. <strong>Actual idle RSS of a <code>v0.36.1</code> vcluster syncer pod:
+<code>[UNVERIFIED]</code></strong> — vcluster publishes no idle-footprint figure, and its
+<code>vcluster/deploy/control-plane/sizing-and-performance.mdx</code> starts at a “Dev / sandbox” profile of
+<strong>1 CPU / 2 GiB limits</strong> (P1), which is a synthetic-load ceiling under KWOK fake nodes, not an idle
+measurement (the doc is explicit that “the load is simulated, not real” and results are “an upper
+bound”).</p>
+<p>So the operational answer is: <strong>two tenants, with the limits pulled down so that overcommit fails
+loudly instead of taking the node with it.</strong></p>
+<h3 id="36-cncf-maturity">3.6 CNCF maturity<a class="hl" href="#36-cncf-maturity" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Not a CNCF project.</strong> vcluster appears in <code>cncf/landscape</code> <code>landscape.yml</code> at lines 9278-9287 as a
+plain entry — <code>name</code>, <code>description</code>, <code>homepage_url</code>, <code>repo_url</code>, <code>logo</code>, <code>crunchbase</code> — with <strong>no
+<code>project:</code> field and no <code>extra.accepted</code>/<code>incubating</code>/<code>graduated</code> dates.</strong> Compare Crossplane
+(<code>project: graduated</code>, line 4216) and Helm (<code>project: graduated</code>, line 7487) in the same file. Landscape
+inclusion is a directory listing, not a maturity tier; vcluster is a Loft Labs product with an
+Apache-2.0 core and a commercial edition.</p>
+<p>What that implies for adoption: no CNCF-neutral governance, no CNCF security audit, and a roadmap set
+by one vendor with a paid tier — visible right here in the removal of two distros in seven minor
+versions, in the CoreDNS-embedded-in-control-plane optimisation being a Pro feature
+(<code>architecture.mdx:186</code>: “With vCluster Pro, CoreDNS can be embedded directly into the control plane
+pod, reducing the per-tenant footprint”), and in the default image being <code>vcluster-pro</code>. For a
+curriculum this is fine — it is the de-facto standard for virtual clusters and the mechanism it teaches
+(syncer-based tenancy) is real and transferable — but it should be labelled as vendor OSS, not as a
+foundation project, and material more than a year old should be treated as suspect.</p>
+<h3 id="37-verdict-install-minimised-two-tenants-and-the-mechanism-lab-is-worth-it">3.7 Verdict — <strong>install-minimised.</strong> Two tenants, and the mechanism lab is worth it.<a class="hl" href="#37-verdict-install-minimised-two-tenants-and-the-mechanism-lab-is-worth-it" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>This is the cheapest of the three per unit of insight, and it is not close. One virtual Kubernetes
+control plane for 320Mi of requests and 2 pods, backed by SQLite, with the syncer’s translation visible
+from the host side — a multi-tenancy module built on this is real, not theory.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># vcluster.yaml — per tenant</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">controlPlane</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  statefulSet</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    image</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      repository</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">loft-sh/vcluster-oss</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">   # default is the commercial vcluster-pro build</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    resources</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      requests</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">cpu</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">150m</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">memory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">256Mi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      limits</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:   { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">memory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">1Gi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">ephemeral-storage</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">4Gi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }   </span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># default limit is 4Gi mem / 10Gi ephemeral</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    persistence</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      volumeClaim</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        size</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">2Gi</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">                        # default 5Gi; ×2 tenants on a 95G disk</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  coredns</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    deployment</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      resources</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        requests</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">cpu</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">20m</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">memory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">64Mi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">        limits</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:   { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">cpu</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">200m</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">memory</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">170Mi</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">  # leave backingStore entirely unset -> embedded SQLite (do NOT enable etcd.deploy)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">  # leave distro.k8s.scheduler.enabled: false -> reuse the host scheduler</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">policies</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  resourceQuota</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">enabled</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">false</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }      </span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># explicit; "auto" already yields nothing, but be explicit</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  limitRange</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:    { </span><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">enabled</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">false</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> }</span></span></code></pre>
+<p>Sequencing notes for the lab:</p>
+<ul>
+<li>Put both vcluster <strong>control planes on the 3072 MB node</strong> (untaint it) and let tenant workloads land on
+the 2048 MB worker. Two apiservers on a 2 GB guest is the configuration most likely to fail.</li>
+<li>Dropping the memory limit from 4Gi to 1Gi is the single most important override. It converts an
+unbounded-growth risk into a clean OOMKill on one tenant pod — which is itself a good lesson.</li>
+<li><strong>First lab step should be <code>kubectl top pod -n vcluster-a</code>.</strong> The idle RSS is the one number I could
+not verify, it is the number the whole module rests on, and measuring it takes thirty seconds. If a
+single tenant idles above ~600Mi, drop to one tenant plus a written walkthrough of the second.</li>
+<li>Do not enable the virtual scheduler, embedded/deployed etcd, LimitRange, ResourceQuota, or
+<code>deploy.metricsServer</code>. Each is a real addition and none is needed to teach the syncer.</li>
+</ul>
+<hr>
+<h2 id="4-helm-as-a-platform-engineering-abstraction-layer">4. Helm as a platform-engineering abstraction layer<a class="hl" href="#4-helm-as-a-platform-engineering-abstraction-layer" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Scoped as instructed: no chart-authoring or templating-syntax material here. Sources are Helm
+<strong>v3.19.0</strong> (checked out and read), Flux <strong>flux2 @ main (2026-08-07)</strong> / <strong>helm-controller v1.6.3</strong> /
+<strong>source-controller v1.9.4</strong>, and the <strong>twuni/docker-registry</strong> chart <strong>v3.0.0</strong>.</p>
+<h3 id="41-zero-in-cluster-footprint-confirmed">4.1 Zero in-cluster footprint — confirmed<a class="hl" href="#41-zero-in-cluster-footprint-confirmed" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Zero pods, zero CRDs, zero controllers.</strong> Helm 3 is a client. <code>grep -rli tiller cmd/ pkg/</code> at
+<code>v3.19.0</code> returns only unrelated hits in test fixtures and <code>pkg/repo/index.go</code> — there is no server
+component in the tree. Rendering happens in the CLI process: <code>pkg/action/install.go:305</code> builds render
+values and line 317 calls <code>i.cfg.renderResources(...)</code> locally, then the result is applied through a
+client-go client built from the local kubeconfig.</p>
+<p><strong>State: Secrets, in the release namespace.</strong> <code>pkg/action/action.go:386-390</code> — the driver switch’s
+default arm is <code>case "secret", "secrets", "":</code> → <code>driver.NewSecrets(...)</code>. So with <code>HELM_DRIVER</code> unset
+you get Secrets (ConfigMaps, SQL, and in-memory are the alternatives).
+<code>pkg/storage/storage.go:35</code> defines <code>HelmStorageType = "sh.helm.release.v1"</code>;
+<code>pkg/storage/driver/secrets.go:254</code> stamps <code>Type: "helm.sh/release.v1"</code>. The Secret name is
+<code>sh.helm.release.v1.&#x3C;release>.v&#x3C;revision></code> and the payload is the gzipped, base64’d release object —
+which includes the fully rendered manifest, so a Secret’s size scales with your chart’s output.</p>
+<p><strong>One Secret per revision, capped at 10.</strong> <code>pkg/cli/environment.go:43</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">// defaultMaxHistory sets the maximum number of releases to 0: unlimited</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> defaultMaxHistory</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> =</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 10</span></span></code></pre>
+<p>(The comment is stale — the value is 10, not 0.) It is wired in at line 97 as
+<code>MaxHistory: envIntOr("HELM_MAX_HISTORY", defaultMaxHistory)</code> and exposed as <code>--history-max</code> on both
+<code>upgrade</code> (<code>cmd/helm/upgrade.go:275</code>) and <code>rollback</code> (<code>cmd/helm/rollback.go:87</code>).</p>
+<p>So: <strong>history accumulates, but bounded at 10 Secrets per release</strong>, not unbounded. A release upgraded
+40 times keeps 10. On a 95 G disk and a small etcd this is real but minor — ten Secrets each holding a
+gzipped copy of a rendered manifest, so tens to low hundreds of KB per release. If you want it smaller,
+<code>--history-max 3</code> or <code>export HELM_MAX_HISTORY=3</code> in the lab profile. Worth showing learners
+<code>kubectl get secret -l owner=helm</code> once: “your release history is just objects in your cluster” lands
+better as a demonstration than as a sentence.</p>
+<h3 id="42-getting-charts-into-an-isolated-cluster">4.2 Getting charts into an isolated cluster<a class="hl" href="#42-getting-charts-into-an-isolated-cluster" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Pods</th>
+<th>Memory request</th>
+<th>Disk</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Local chart directory</strong> (<code>helm install ./chart</code>)</td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td>0 beyond the git working copy</td>
+<td>Confirmed zero cost. <strong>Use this.</strong></td>
+</tr>
+<tr>
+<td><strong>Flux <code>GitRepository</code> → <code>HelmChart</code> → <code>HelmRelease</code></strong></td>
+<td>0 <em>additional</em> (reuses source-controller + helm-controller you already have)</td>
+<td>0 additional</td>
+<td>git clone + tarball in source-controller’s cache</td>
+<td><strong>Use this for the GitOps lab.</strong> No registry needed.</td>
+</tr>
+<tr>
+<td><strong>In-cluster OCI registry</strong> (twuni/docker-registry 3.0.0 = Distribution 3.0)</td>
+<td><strong>1</strong></td>
+<td><strong>none — <code>resources: {}</code></strong></td>
+<td>0 by default (emptyDir); <strong>10Gi</strong> if you enable the PVC</td>
+<td><strong>Does not earn its RAM.</strong> Skip.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Local directory: confirmed zero.</strong> <code>helm install ./chart</code> renders in-process and applies via the API.
+Nothing is installed. The only cluster-side artefact is the release Secret from §4.1.</p>
+<p><strong>Flux from git: the registry is unnecessary, and this is verified from the API schema.</strong>
+<code>source-controller</code> <strong>v1.9.4</strong>, <code>api/v1/helmchart_types.go:100-116</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">type</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> LocalHelmChartSourceReference</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> struct</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> {</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">	// Kind of the referent, valid values are ('HelmRepository', 'GitRepository',</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">	// 'Bucket').</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">	// +kubebuilder:validation:Enum=HelmRepository;GitRepository;Bucket</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">	Kind </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">string</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> `json:"kind"`</span></span></code></pre>
+<p><code>GitRepository</code> is a first-class <code>HelmChart</code> source. source-controller clones the git repo, packages
+the chart directory into a tarball, and serves it as an Artifact; helm-controller installs from that.
+Line 38-39 confirms the semantics: “Version is the chart version semver expression, <strong>ignored for
+charts from GitRepository and Bucket sources</strong>” — i.e. the git revision <em>is</em> the version. So on an
+isolated homelab with no external network path, <strong>a git repo (even a local bare repo on the Proxmox
+host) is a complete chart delivery mechanism</strong>. There is no registry in that path at all.</p>
+<p><strong>In-cluster OCI registry: real footprint, and the hazard is the familiar one.</strong> Helm 3 does speak OCI
+natively, so this works — but from <code>twuni/docker-registry.helm</code> @ v3.0.0 (<code>Chart.yaml</code>: <code>version: 3.0.0</code>,
+<code>appVersion: 3.0.0</code>, image <code>registry:3.0.0</code>):</p>
+<ul>
+<li><code>values.yaml:4</code> — <code>replicaCount: 1</code>. One Deployment, one container
+(<code>templates/deployment.yaml</code>); no sidecar, no init container.</li>
+<li><code>values.yaml:58</code> — <strong><code>resources: {}</code></strong>, with the boilerplate comment “We usually recommend not to
+specify default resources… This also increases chances charts run on environments with little
+resources, such as Minikube.” Zero request, no limit, BestEffort QoS. Same hazard class as the
+Crossplane function pods and as Argo CD in the earlier round.</li>
+<li><code>values.yaml:69-73</code> — <code>persistence.enabled: false</code>, <code>size: 10Gi</code>. <strong>The default is an emptyDir</strong>, so
+every chart you push is lost when the pod restarts. Making it useful means a 10Gi PVC.</li>
+<li>Idle RSS of <code>registry:3.0.0</code>: <code>[UNVERIFIED]</code>.</li>
+</ul>
+<p><strong>Recommendation: local chart directory for authoring labs, Flux-from-git for the GitOps/delivery lab,
+no in-cluster registry.</strong> The registry buys one thing the git path does not — teaching <code>helm push</code> /
+<code>oci://</code> mechanics — and it costs a limit-free BestEffort pod plus 10Gi to be non-lossy. On a node
+where RAM is the binding constraint, that trade is bad. If OCI-registry mechanics are a hard learning
+objective, do them against a <code>docker run -p 5000:5000 registry:3.0.0</code> on the Proxmox host, outside the
+cluster’s memory budget entirely.</p>
+<h3 id="43-flux-helm-controller">4.3 Flux <code>helm-controller</code><a class="hl" href="#43-flux-helm-controller" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Cross-check with the earlier Flux round, not a new finding.</strong> flux2 pins helm-controller <strong>v1.6.3</strong>
+(<code>manifests/bases/helm-controller/kustomization.yaml</code>). From
+<code>helm-controller</code> v1.6.3 <code>config/manager/deployment.yaml:62-68</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Memory request</th>
+<th>Memory limit</th>
+<th>CPU request</th>
+<th>CPU limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>helm-controller</code></td>
+<td><strong>64Mi</strong></td>
+<td><strong>1Gi</strong></td>
+<td>100m</td>
+<td>1000m</td>
+</tr>
+</tbody>
+</table>
+<p>flux2’s <code>manifests/bases/helm-controller/patch.yaml</code> does <strong>not</strong> touch resources; it adds
+<code>--events-addr</code>, the ServiceAccount, <code>priorityClassName: system-cluster-critical</code>, and
+<code>GOMEMLIMIT</code> sourced from <code>limits.memory</code>. That last one is worth noting on a small node: Go’s soft
+memory limit is set to <strong>1Gi</strong>, so the runtime will happily let the heap grow toward 1Gi before GC’ing
+aggressively. If you shrink the limit, GOMEMLIMIT follows automatically — which is the right behaviour,
+but it means the limit is doing double duty as a GC tuning knob.</p>
+<p><strong>Included in a default bootstrap: yes.</strong> flux2 <code>pkg/manifestgen/install/options.go:46</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">Components: []</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">string</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">{</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"source-controller"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"kustomize-controller"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"helm-controller"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">, </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"notification-controller"</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">},</span></span></code></pre>
+<p>helm-controller is one of the four defaults; the <code>image-reflector-controller</code> and
+<code>image-automation-controller</code> are the opt-in extras. So if Flux is already installed in the curriculum,
+helm-controller is <strong>already running and already paid for</strong> — the incremental cost of the
+Helm-as-desired-state lab is zero pods.</p>
+<p><strong>Mechanism — and one correction to the framing.</strong> The reconciliation-loop framing is right:
+<code>docs/spec/v2/helmreleases.md:1235-1239</code> — “<code>.spec.interval</code> is a required field that specifies the
+interval at which the HelmRelease is reconciled, i.e. the controller ensures the current Helm release
+matches the desired state.” And the header: “The <code>HelmRelease</code> API allows for controller-driven
+reconciliation of Helm releases via Helm actions such as install, upgrade, test, uninstall, and
+rollback. In addition to this, it detects and corrects cluster state drift from the desired release
+state.”</p>
+<p>But <strong>drift correction is off by default</strong>, and the curriculum should not claim otherwise.
+<code>api/v2/helmrelease_types.go:334-341</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">// GetMode returns the DiffMode set on the Diff, or DiffModeDisabled if not set.</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">func</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#F69D50">d </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">DriftDetection</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">) </span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCBDFB">GetMode</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">() </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">DriftDetectionMode</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">	if</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> d.Mode </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">==</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ""</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">		return</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> DriftDetectionDisabled</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">	}</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">	return</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> d.Mode</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">}</span></span></code></pre>
+<p><code>docs/spec/v2/helmreleases.md:838-861</code> fills in the behaviour: only when
+<code>.spec.driftDetection.mode</code> is <code>warn</code> or <code>enabled</code> does the controller “compare the manifest from the
+Helm storage with the current state of the cluster using a <strong>server-side dry-run apply</strong>”; only at
+<code>enabled</code> will it “attempt to correct the drift by creating and patching the resources based on the
+server-side dry-run apply result.”</p>
+<p>So out of the box, helm-controller re-runs Helm actions when <em>the desired state changes</em> (chart version,
+values), and it does <strong>not</strong> notice someone hand-editing a Deployment it installed. To get the
+self-healing behaviour the lab wants to demonstrate you must set <code>spec.driftDetection.mode: enabled</code>
+explicitly. That is a good lab beat in itself — <code>kubectl scale</code> the deployment, watch nothing happen,
+turn on drift detection, <code>kubectl scale</code> again, watch it snap back.</p>
+<h3 id="44-helm-vs-crossplane-compositions-vs-kro-the-mechanism-difference">4.4 Helm vs Crossplane compositions vs KRO — the mechanism difference<a class="hl" href="#44-helm-vs-crossplane-compositions-vs-kro-the-mechanism-difference" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>A chart is <strong>a function from values to text, evaluated on the operator’s laptop.</strong> <code>helm install</code>
+renders templates locally (<code>pkg/action/install.go:317</code>), applies the resulting manifest, and writes a
+gzipped copy of that manifest into a Secret (§4.1). The abstraction — “a WebApp with a database and an
+ingress” — exists in the chart’s <code>values.yaml</code> schema, in the author’s head, and in the release Secret’s
+frozen output. <strong>It does not exist in the cluster’s API.</strong> A Composition or a kro
+ResourceGraphDefinition inverts this: applying it <strong>registers a new CRD</strong>, and applying an instance of
+that CRD hands control to <strong>a controller that runs forever</strong>, converging children toward the parent’s
+spec. The concrete consequences:</p>
+<ul>
+<li><strong>Drift.</strong> With Helm, nothing is watching. <code>kubectl edit</code> a chart-installed Deployment and the change
+simply persists; Helm learns about it at the next <code>helm upgrade</code>, and then only via a three-way merge
+against the stored manifest. With a Composition or an RGD, the controller’s next reconcile
+overwrites the edit — self-healing is the default posture, not a feature. Flux’s helm-controller can
+buy Helm most of this back, but only with <code>driftDetection.mode: enabled</code> (§4.3), and it is bolted on
+from outside rather than intrinsic.</li>
+<li><strong>Is there a live API object for the abstraction?</strong> Helm: no. <code>kubectl get webapp</code> returns
+<code>error: the server doesn't have a resource type "webapp"</code>. The nearest thing is
+<code>helm list</code> — a CLI query over Secrets, not an API resource. Crossplane/kro: yes.
+<code>kubectl get webapp my-app -o yaml</code> returns a real object with a real spec, real <code>status.conditions</code>,
+and real events. Everything that consumes the Kubernetes API — RBAC, admission control, <code>kubectl wait</code>, watches, ArgoCD/Flux, an operator, a dashboard — can see and act on the abstraction. This is
+the single largest difference and the reason platform teams reach past Helm.</li>
+<li><strong>Who can self-service it.</strong> Helm requires the consumer to hold the <em>union</em> of every permission the
+chart’s output needs, plus a Helm binary, plus registry/repo access, plus the values file. The blast
+radius of “let the app team install this chart” is the whole chart. Crossplane/kro require exactly
+one RBAC grant: <code>create</code> on <code>webapps</code>. The controller holds the powerful permissions; the consumer
+holds a narrow one. A namespaced XR or RGD instance is a delegation boundary — the platform team
+ships an API and keeps the credentials. Helm has no equivalent, which is precisely why
+<code>helm install</code> tends to stay in the platform team’s hands and Backstage-style portals end up
+wrapping it in CI.</li>
+<li><strong>What each can express.</strong> Helm can do anything a template can: conditionals, loops, arbitrary text
+manipulation, lookups, hooks with weights and ordering, subchart composition. What it <em>cannot</em> do is
+anything that depends on state that does not exist yet — you cannot template in the ID of a resource
+the cluster has not created, wait for it, and use the result, because rendering happens once, before
+anything is applied. Composition-as-controller inverts exactly this: Crossplane’s function pipeline
+gets the observed state of already-created children on each reconcile, so a child can consume
+another child’s <code>status</code>, and kro infers ordering from the CEL expression graph for the same reason.
+Multi-step provisioning with real dependencies is the thing Helm structurally cannot express and
+compositions exist to express. Conversely, compositions are worse at raw text-shaping: Crossplane
+needs a <code>function-go-templating</code> pod to do what a chart does natively, and kro is limited to CEL.</li>
+<li><strong>Failure surface.</strong> A Helm failure is a CLI exit code in whoever ran it — ephemeral, invisible to
+the cluster. A composition failure is <code>status.conditions</code> on a named object plus Kubernetes events —
+alertable, queryable, and visible to the consumer who asked for it.</li>
+</ul>
+<p>The one-line version for the curriculum: <strong>Helm packages <em>what to create</em>; a Composition or RGD
+publishes <em>an API for asking</em> — and an API has a controller behind it, a status, and an RBAC verb.</strong>
+That is why Helm remains the right tool for shipping the platform’s own components (§4.2 —
+including the controllers above) and the wrong tool for exposing the platform’s abstractions to its
+users.</p>
+<h3 id="45-cncf-maturity">4.5 CNCF maturity<a class="hl" href="#45-cncf-maturity" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Graduated, 2020-05-01.</strong> <code>cncf/landscape</code> <code>landscape.yml</code> lines 7485-7496: <code>project: graduated</code>,
+<code>accepted: '2018-06-01'</code>, <code>incubating: '2018-06-01'</code>, <code>graduated: '2020-05-01'</code>. (Accepted directly at
+Incubating, graduated two years later. Cure53/Trail of Bits security audit 2019-04-19, Ada Logics
+fuzzing audit 2023-03-31.)</p>
+<hr>
+<h2 id="5-summary-table">5. Summary table<a class="hl" href="#5-summary-table" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Crossplane v2.3.4</th>
+<th>KRO v0.9.3</th>
+<th>vcluster v0.36.1 (per tenant)</th>
+<th>Helm v3.19.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pods, minimum viable lab</td>
+<td><strong>3</strong> (core + rbac-manager + 1 function)</td>
+<td><strong>1</strong></td>
+<td><strong>2</strong> (syncer + coredns)</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Memory requests, chart default</td>
+<td>512Mi core + 0 (function <code>resources: {}</code>)</td>
+<td>128Mi</td>
+<td>320Mi</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Memory requests, minimised</td>
+<td>~320Mi</td>
+<td>128Mi</td>
+<td>320Mi</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Memory limits, chart default</td>
+<td>1536Mi core + unbounded functions</td>
+<td>1024Mi</td>
+<td>4.17Gi</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Memory limits, minimised</td>
+<td>768Mi</td>
+<td>512Mi</td>
+<td>~1.17Gi</td>
+<td>—</td>
+</tr>
+<tr>
+<td>CRDs</td>
+<td>21 (+9 if provider-kubernetes)</td>
+<td>2 static + 1 per RGD</td>
+<td>0 on host</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>resources: {}</code> hazard</td>
+<td><strong>Yes</strong> — all function and provider pods</td>
+<td>No</td>
+<td>No</td>
+<td>Registry option: yes</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td>emptyDir caches only</td>
+<td>none</td>
+<td>5Gi PVC (→2Gi)</td>
+<td>≤10 Secrets/release</td>
+</tr>
+<tr>
+<td>CNCF tier</td>
+<td><strong>Graduated 2025-10-28</strong></td>
+<td><strong>None</strong> (k8s SIG subproject)</td>
+<td><strong>Not a CNCF project</strong></td>
+<td><strong>Graduated 2020-05-01</strong></td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>install-minimised</td>
+<td>install (contrast only)</td>
+<td>install-minimised, <strong>2 tenants</strong></td>
+<td>install (free)</td>
+</tr>
+</tbody>
+</table>
+<p>Running all four simultaneously at minimised settings: ~320 + 128 + 640 (two vclusters) = <strong>~1.1 GB of
+requests</strong>, well inside the ceiling. The constraint is not the sum of requests — it is the unbounded
+limits, which is why every override above pins one.</p>
+<hr>
+<h2 id="6-unverified-items-collected">6. <code>[UNVERIFIED]</code> items, collected<a class="hl" href="#6-unverified-items-collected" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Each of these is a gap I could not close from a primary source, not an estimate.</p>
+<ol>
+<li><strong>Observed idle RSS of the Crossplane core controller pod</strong> at v2.3.4. Request is 256Mi, limit
+1024Mi; the actual working set is unmeasured. Crossplane publishes no figure
+(docs.crossplane.io/latest/guides/pods/ lists the two pods and gives no resource guidance).</li>
+<li><strong>Observed idle RSS of a Crossplane function pod</strong> (<code>function-patch-and-transform</code> v0.10.9,
+<code>function-go-templating</code> v0.12.3, <code>function-auto-ready</code> v0.7.0). They ship <code>resources: {}</code>, so there
+is not even a request to anchor against.</li>
+<li><strong>Observed idle RSS of the <code>provider-kubernetes</code> v1.3.0 pod.</strong> Also <code>resources: {}</code>.</li>
+<li><strong>Observed idle RSS of the KRO controller</strong> at v0.9.3, and how it grows per registered
+ResourceGraphDefinition (each adds informers/watches inside the one 1024Mi-limited container).</li>
+<li><strong>Observed idle RSS of a vcluster v0.36.1 syncer pod</strong> — apiserver + controller-manager +
+kine/SQLite + syncer in one process. <strong>This is the most important gap in the document</strong>, because the
+two-tenant answer in §3.5 rests on requests (320Mi) while the chart’s own limit (4Gi) implies the
+authors expect far more. vcluster publishes no idle number; its smallest published profile
+(1 CPU / 2 GiB) is a synthetic-load <em>ceiling</em> measured with KWOK fake nodes, explicitly labelled
+“an upper bound,” not an idle measurement. <strong>Measure with <code>kubectl top pod</code> as the first step of the
+lab.</strong></li>
+<li><strong>Allocatable memory on the 3072 MB and 2048 MB Debian 13 guests</strong> after OS + containerd + kubelet
+reservations. I used ~2.4–2.6 GB and ~1.4–1.6 GB as working figures; these depend on your kubelet
+<code>--system-reserved</code> / <code>--kube-reserved</code> and on whether the control-plane node also runs the apiserver
+in-cluster. Confirm with <code>kubectl describe node</code>.</li>
+<li><strong>Observed idle RSS of <code>registry:3.0.0</code></strong> (Distribution 3.0) in the twuni chart. Ships
+<code>resources: {}</code>. Moot if you follow the recommendation to skip the in-cluster registry.</li>
+<li><strong>Exact release dates</strong> for Crossplane v2.0.0, vcluster v0.26.0 / v0.33.0, and the KRO tag history.
+The GitHub API rate limit was exhausted before I could pull <code>published_at</code> for these. The <em>content</em>
+claims that depend on them are all independently verified from files (the v0.26/v0.33 distro removals
+from <code>control-plane/README.mdx:12</code> and from chart bisection across tags; the v2.0.0 removals from the
+release-notes page) — only the calendar dates are missing.</li>
+<li><strong>Whether the KRO project has a published API-graduation plan or target for <code>v1beta1</code>/<code>v1</code>.</strong> The
+README commits to “clear migration paths, deprecation notices” but names no version or date; I found
+no roadmap document in the repo at <code>v0.9.3</code>.</li>
+<li><strong>Date KRO moved from <code>awslabs/kro</code> to <code>kubernetes-sigs/kro</code>.</strong> The repo’s <code>created_at</code> is
+2024-09-12 and it is unambiguously under <code>kubernetes-sigs</code> now with SIG Cloud Provider OWNERS, but I
+could not date the transfer without the API.</li>
+<li><strong>Whether <code>crossplane composition render</code> needs a container runtime that is available on the lab
+guests.</strong> The code path is verified (it starts function runtimes as Docker containers, rewriting
+addresses to <code>host.docker.internal</code>), but whether it works against Podman or rootless Docker on
+Debian 13 is untested. Worth a five-minute check before building a lab around it, because if it
+works it is the zero-footprint option.</li>
+</ol>
+<hr>
+<h1 id="round-b-flagger-backstage-the-secrets-trio">Round B — Flagger, Backstage, the secrets trio</h1>
+<p>Node budget: <strong>~9.5 GB spendable RAM, 6 cores (i5-8400T, 1 thread/core), 95 G disk.</strong> One cluster at a time, Debian 13 guests. Curriculum already installs <strong>Istio</strong>, <strong>Prometheus</strong>, and <strong>Flux</strong> in earlier phases.</p>
+<p>Method: every default number below was read out of the actual chart <code>values.yaml</code> / template / install manifest in the upstream repo at a named tag, fetched via the GitHub contents API. Observed-consumption numbers are labelled <code>observed-not-default</code> and sourced to specific issues. CNCF tiers come from <code>cncf/landscape</code> <code>landscape.yml</code> on <code>main</code> (the authoritative machine-readable source), not from marketing pages.</p>
+<blockquote>
+<p><strong>Tooling caveat for this round:</strong> the WebSearch budget for the session was exhausted before I could look for community blog-post measurements. All numbers here come from repo files, GitHub issue bodies, GHCR registry manifests, and <code>landscape.yml</code>. Where that left a gap, the item is listed as <code>[UNVERIFIED]</code> rather than estimated. See the final section.</p>
+</blockquote>
+<hr>
+<h2 id="1-flagger">1. Flagger<a class="hl" href="#1-flagger" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Read at:</strong> <code>fluxcd/flagger</code> <strong>v1.44.0</strong> (chart <code>version: 1.44.0</code>, <code>appVersion: 1.44.0</code>).</p>
+<h3 id="components-and-memory">Components and memory<a class="hl" href="#components-and-memory" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Pods</th>
+<th>Requests (mem/cpu)</th>
+<th>Limits (mem/cpu)</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flagger controller</td>
+<td>1</td>
+<td><strong>32Mi</strong> / 10m</td>
+<td><strong>512Mi</strong> / 1000m</td>
+<td><code>charts/flagger/values.yaml</code> L147–153; <code>templates/deployment.yaml</code> L22 (<code>replicas: {{ .Values.leaderElection.replicaCount }}</code>, default <code>1</code>)</td>
+</tr>
+<tr>
+<td>flagger-loadtester</td>
+<td>1</td>
+<td><strong>64Mi</strong> / 10m</td>
+<td><strong>none</strong> ⚠️</td>
+<td><code>charts/loadtester/values.yaml</code> L31–34, <code>replicaCount: 1</code> (chart 0.38.0, image <code>ghcr.io/fluxcd/flagger-loadtester:0.38.0</code>)</td>
+</tr>
+<tr>
+<td>podinfo demo (primary)</td>
+<td>2</td>
+<td>64Mi / 100m each = <strong>128Mi</strong></td>
+<td>512Mi / 2000m each = 1Gi</td>
+<td><code>kustomize/podinfo/deployment.yaml</code> L70–76; <code>hpa.yaml</code> <code>minReplicas: 2</code>, <code>maxReplicas: 4</code></td>
+</tr>
+<tr>
+<td>podinfo demo (canary, only during a run)</td>
+<td>+2</td>
+<td>+<strong>128Mi</strong></td>
+<td>+1Gi</td>
+<td>same; Flagger scales the green deployment up for the analysis window</td>
+</tr>
+<tr>
+<td><em>(optional)</em> bundled Prometheus</td>
+<td>1</td>
+<td>128Mi / 10m</td>
+<td><strong>none</strong> ⚠️</td>
+<td><code>templates/prometheus.yaml</code>; gated on <code>prometheus.install</code>, <strong>default <code>false</code></strong> (<code>values.yaml</code> L170–181)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="totals">Totals<a class="hl" href="#totals" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>Steady state (idle, reusing existing Prometheus + Istio): 224Mi of requests across 4 pods.</strong></li>
+<li><strong>During a canary run: 352Mi of requests across 6 pods.</strong></li>
+<li>Worst case if everything pinned its limit: ~2.5Gi (dominated by podinfo’s 512Mi × 4, which idles nowhere near that). The controller itself is capped at 512Mi.</li>
+<li>CRDs: <code>charts/flagger/crds/crd.yaml</code> = <strong>66,573 bytes</strong>. Note <code>crd.create: false</code> in values — the chart expects CRDs applied separately.</li>
+</ul>
+<p><strong>Hazards:</strong> the loadtester and the <em>optional</em> bundled Prometheus both ship <strong>requests but no limits</strong>. Neither is a <code>resources: {}</code> case — the controller itself is fully specified, which is unusually well-behaved. The bundled Prometheus also pins a stale image (<code>docker.io/prom/prometheus:v2.41.0</code>) and uses an <code>emptyDir</code> with <code>retention: 2h</code>.</p>
+<h3 id="service-mesh-dependency-confirmed-with-a-nuance-and-it-favours-the-curriculum">Service mesh dependency — <strong>CONFIRMED with a nuance, and it favours the curriculum</strong><a class="hl" href="#service-mesh-dependency-confirmed-with-a-nuance-and-it-favours-the-curriculum" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Verbatim from <code>docs/gitbook/usage/deployment-strategies.md</code> @ v1.44.0:</p>
+<blockquote>
+<ul>
+<li><strong>Canary Release</strong> (progressive traffic shifting) — Istio, Linkerd, App Mesh, NGINX, Skipper, Contour, Gloo Edge, Traefik, Kuma, Gateway API, Apache APISIX, Knative</li>
+<li><strong>A/B Testing</strong> (HTTP headers and cookies traffic routing) — Istio, App Mesh, NGINX, Contour, Gloo Edge, Gateway API</li>
+<li><strong>Blue/Green</strong> (traffic switching) — <strong>Kubernetes CNI</strong>, Istio, Linkerd, App Mesh, NGINX, Contour, Gloo Edge, Gateway API</li>
+<li><strong>Blue/Green Mirroring</strong> (traffic shadowing) — Istio, Gateway API</li>
+<li><strong>Canary Release with Session Affinity</strong> — Istio, Gateway API</li>
+</ul>
+<p>“For Canary releases and A/B testing you’ll need a Layer 7 traffic management solution like a service mesh or an ingress controller. <strong>For Blue/Green deployments no service mesh or ingress controller is required.</strong>”</p>
+</blockquote>
+<p>So:</p>
+<ol>
+<li><strong>Progressive traffic shifting — the interesting mechanism — does require an L7 provider.</strong> It cannot be done with plain Kubernetes Services.</li>
+<li><strong>Istio is a first-class provider and the only one that supports all five strategies.</strong> The curriculum’s existing Istio is directly reusable; Flagger needs <strong>no stack of its own</strong>. <code>meshProvider: ""</code> in values, set to <code>istio</code>.</li>
+<li><strong>There is a genuine no-mesh mode:</strong> <code>spec.provider: kubernetes</code> (<code>meshProvider=kubernetes</code>), Blue/Green via L4 service switching. Confirmed by <code>docs/gitbook/tutorials/kubernetes-blue-green.md</code>: “For applications that are not deployed on a service mesh, Flagger can orchestrate Blue/Green style deployments with Kubernetes L4 networking.” This is a useful fallback lab if Istio is torn down, but it teaches switching rather than shifting.</li>
+</ol>
+<h3 id="metrics-reuses-existing-prometheus">Metrics — reuses existing Prometheus<a class="hl" href="#metrics-reuses-existing-prometheus" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>metricsServer: "http://prometheus:9090"</code> (<code>values.yaml</code> L24) — points at an existing Prometheus by default.</li>
+<li><code>prometheus.install: false</code> — it <em>can</em> ship its own (see table) but does not by default.</li>
+<li><code>docs/gitbook/usage/metrics.md</code>: “Flagger comes with two builtin metric checks: HTTP request success rate and duration… The builtin checks are available for every service mesh / ingress controller and are <strong>implemented with Prometheus queries</strong>.” Custom checks via <code>MetricTemplate</code> can target Datadog, CloudWatch, New Relic, Graphite etc.</li>
+<li><strong>Prometheus is effectively required for metric-driven analysis, and the curriculum’s existing instance satisfies it.</strong> Install with <code>--set metricsServer=http://prometheus.&#x3C;ns>:9090</code> and leave <code>prometheus.install=false</code>.</li>
+<li>Note for the mesh-free lab: the tutorial’s built-in checks work off the app’s own <code>http_request_duration_seconds</code> histogram scraped by Prometheus, not mesh telemetry — so the no-mesh path still needs Prometheus, just not Istio.</li>
+</ul>
+<h3 id="maintainership-and-relationship-to-flux">Maintainership and relationship to Flux<a class="hl" href="#maintainership-and-relationship-to-flux" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>MAINTAINERS</code> @ v1.44.0: <strong>Sanskar Jaiswal</strong> (Independent), <strong>Stefan Prodan</strong> (ControlPlane — also a core Flux maintainer), <strong>Takeshi Yoneda</strong> (Tetrate). Originally a Weaveworks project; Weaveworks is gone and the project did not go with it.</li>
+<li>Lives in the Flux org: <code>github.com/fluxcd/flagger</code>.</li>
+<li><strong>Flagger and Flux are independent at runtime.</strong> Flagger is its own controller with its own CRDs (<code>Canary</code>, <code>MetricTemplate</code>, <code>AlertProvider</code>); it neither requires Flux nor is required by it. The relationship is governance: <code>landscape.yml</code> records Flagger with <code>parent_project: Flux</code> and <strong>no independent maturity key</strong>, i.e. it is a Flux subproject and inherits Flux’s tier. For the curriculum that is a plus — same governance, same maintainer, same Slack, and the GitOps engine you already run is the natural way to deliver <code>Canary</code> objects.</li>
+</ul>
+<h3 id="cncf-maturity">CNCF maturity<a class="hl" href="#cncf-maturity" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Graduated (inherited, as a Flux subproject).</strong> Flux: accepted to Sandbox <strong>2019-07-15</strong>, Incubating <strong>2021-03-12</strong>, <strong>Graduated 2022-11-30</strong> (most recent tier change) — <code>landscape.yml</code>, Flux entry. Flagger itself carries <code>parent_project: Flux</code> and no separate tier. <em>Implication:</em> Graduated is the CNCF’s top tier — sustained multi-vendor maintainership, completed security audits, documented governance and adopters. This is as low-risk as open-source infrastructure adoption gets; Flagger’s inheritance is slightly softer than a standalone graduation but it shares Flux’s maintainer bench and release machinery.</p>
+<h3 id="verdict-install">Verdict — <strong>INSTALL</strong><a class="hl" href="#verdict-install" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>224Mi of requests at idle, 352Mi during a canary run, hard-capped controller at 512Mi. That is ~2–4% of the node for the single best mechanism-per-MB item in this whole round: a real reconciliation loop that reads metrics, makes a promote/rollback decision, and manipulates traffic weights. It reuses Istio and Prometheus, both already installed, and needs nothing of its own. Install with:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>--set metricsServer=http://prometheus.&#x3C;ns>:9090   # reuse existing Prometheus</span></span>
+<span class="line"><span>--set meshProvider=istio                          # reuse existing Istio</span></span>
+<span class="line"><span>--set prometheus.install=false                    # default, but be explicit</span></span></code></pre>
+<p>and put a limit on the loadtester (<code>--set resources.limits.memory=128Mi</code>) to close the unbounded-pod hazard. Optionally cap podinfo’s limits down from 512Mi — nothing in the lab needs that headroom.</p>
+<hr>
+<h2 id="2-backstage">2. Backstage<a class="hl" href="#2-backstage" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><strong>Read at:</strong> <code>backstage/charts</code> tag <strong><code>backstage-2.10.0</code></strong> (chart <code>version: 2.10.0</code>), plus <code>backstage/backstage</code> <code>main</code>, plus <code>redhat-developer/rhdh-chart</code> <code>main</code>.</p>
+<h3 id="what-the-official-chart-actually-ships">What the official chart actually ships<a class="hl" href="#what-the-official-chart-actually-ships" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Pods</th>
+<th>Requests (mem/cpu)</th>
+<th>Limits (mem/cpu)</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backstage backend</td>
+<td>1 (<code>replicas: 1</code>, L130)</td>
+<td><strong><code>resources: {}</code> — NONE</strong> 🚨</td>
+<td><strong>NONE</strong> 🚨</td>
+<td><code>charts/backstage/values.yaml</code> L238</td>
+</tr>
+<tr>
+<td>PostgreSQL (subchart, <strong><code>enabled: false</code></strong> by default)</td>
+<td>1 when enabled</td>
+<td>256Mi / 250m</td>
+<td><strong><code>limits: {}</code> — none</strong> ⚠️</td>
+<td>dep <code>bitnami/postgresql</code> <strong>12.10.0</strong>; <code>bitnami/charts@postgresql/12.10.0</code> <code>values.yaml</code> L446–450</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Flag it explicitly:</strong> the Backstage container ships <code>resources: {}</code> — <strong>no requests and no limits at all</strong>. This is the same class of finding that decided against Argo CD in the earlier round, and it is worse here, because unlike a Go controller this is a Node.js process whose heap will grow until something kills it. The scheduler will happily place it as a best-effort pod on a node with 200Mi free and then the kubelet will evict something.</p>
+<p>The chart’s own commented-out suggestion (added by <code>backstage/charts#27</code>, whose author says “Looked over my local developer deployment that has a number of added plugins… Set memory fairly high comparatively”):</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># resources:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#   limits:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#     memory: 1Gi</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#     cpu: 1000m</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#   requests:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#     memory: 250Mi</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#     cpu: 100m</span></span></code></pre>
+<h3 id="database">Database<a class="hl" href="#database" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><strong>The chart does bundle PostgreSQL — as an optional subchart that is OFF by default.</strong> <code>Chart.yaml</code>: <code>- condition: postgresql.enabled, name: postgresql, repository: oci://registry-1.docker.io/bitnamicharts, version: 12.10.0</code>. <code>values.yaml</code> L479: <code>enabled: false</code>. <code>templates/backstage-deployment.yaml</code> L159–171 only injects <code>POSTGRES_HOST/PORT/USER/PASSWORD</code> <code>{{- if .Values.postgresql.enabled }}</code>. A bare <code>helm install</code> therefore gives you a Backstage pod with <strong>no database configured</strong>.</li>
+<li>Bitnami postgresql 12.10.0 defaults: <code>architecture: standalone</code>, image <code>postgresql:15.4.0-debian-11-r10</code>, <code>persistence.size: 8Gi</code>, primary requests 256Mi/250m, <strong>no limits</strong>.</li>
+<li>Operational hazard: chart 2.10.0 overrides the DB image to <code>docker.io/bitnamilegacy/postgresql</code> (L484) as an explicit workaround for <code>bitnami/charts#35164</code> — Bitnami’s 2025 registry withdrawal. You are pulling from a legacy-tagged mirror.</li>
+<li><strong>SQLite is possible but explicitly dev-only.</strong> Verbatim from <code>packages/create-app/templates/default-app/app-config.yaml.hbs</code> L122–126:
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">  # This is for local development only, it is not recommended to use this in production</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">  # The production database configuration is stored in app-config.production.yaml</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  database</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    client</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">better-sqlite3</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    connection</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">':memory:'</span></span></code></pre>
+<code>:memory:</code> means the entire catalog is rebuilt from scratch on every restart. It removes the Postgres pod but does not remove the memory problem — it moves the catalog <em>into</em> the Node heap.</li>
+</ul>
+<h3 id="real-footprint-what-the-only-vendor-shipping-defaults-actually-sets">Real footprint — what the only vendor shipping defaults actually sets<a class="hl" href="#real-footprint-what-the-only-vendor-shipping-defaults-actually-sets" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Red Hat Developer Hub is a productised Backstage distribution. <code>redhat-developer/rhdh-chart</code> <code>charts/backstage/values.yaml</code> (<code>main</code>) — these are shipped defaults, not marketing:</p>
+<table>
+<thead>
+<tr>
+<th>RHDH component</th>
+<th>Requests</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backstage backend container</td>
+<td><strong>1Gi</strong> / 250m</td>
+<td><strong>2.5Gi</strong> / 1000m + <code>ephemeral-storage: 5Gi</code></td>
+</tr>
+<tr>
+<td><code>install-dynamic-plugins</code> <strong>initContainer</strong></td>
+<td>256Mi / 250m</td>
+<td>2.5Gi / 1000m + <code>ephemeral-storage: 5Gi</code></td>
+</tr>
+<tr>
+<td>PostgreSQL primary (<code>postgresql.enabled: true</code>)</td>
+<td>256Mi / 250m</td>
+<td>1024Mi / 250m, <code>persistence.size: 1Gi</code></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>≈1.25 Gi requests, 2 pods</strong></td>
+<td><strong>≈3.5 Gi limits</strong></td>
+</tr>
+</tbody>
+</table>
+<p>A vendor that ships Backstage for a living requests <strong>1 GiB for the backend alone</strong> and allows it 2.5 GiB. That is the most credible sizing figure available and it is a default, not a guess.</p>
+<h3 id="observed-consumption-observed-not-default">Observed consumption — <code>observed-not-default</code><a class="hl" href="#observed-consumption-observed-not-default" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>All of these are OOM-tail heap sizes (a ceiling, not a baseline) — labelled as such:</p>
+<ul>
+<li><code>backstage/backstage#26776</code> (2024-09-18): backend reached <strong>~4.24 GB</strong> heap (<code>Mark-sweep 4237.2 (4453.9) MB</code>) then <code>FATAL ERROR: Reached heap limit</code>.</li>
+<li><code>#6485</code> (2021-07-15): backend at <strong>~4.08 GB</strong> heap OOM after enabling the LDAP org reader.</li>
+<li><code>#27700</code> (2024-11-18): operator set <code>--max-old-space-size=524</code> and <code>--max-semi-space-size=8</code> and <em>still</em> saw monotonic growth to the container limit and crash. Also documents needing <code>NODE_OPTIONS=--no-node-snapshot</code> for the scaffolder on Node 20 — i.e. the scaffolder specifically fights the Node runtime.</li>
+<li><code>#27347</code> TechDocs memory leak; <code>#23047</code> OOM collating TechDocs for search; <code>#20385</code> OOM on certain search queries. Memory pressure is a recurring, multi-year, multi-subsystem theme, not a one-off.</li>
+</ul>
+<h3 id="build-cost-this-is-the-disqualifying-factor"><strong>Build cost — this is the disqualifying factor</strong><a class="hl" href="#build-cost-this-is-the-disqualifying-factor" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Backstage is not <code>helm install</code> and done. <code>backstage.io/docs/deployment/docker</code> gives two paths, both requiring a full <code>yarn install</code> plus a build: a <strong>host build</strong> (recommended: <code>yarn install</code>, <code>yarn tsc</code>, <code>yarn build:backend</code>, then package) or a <strong>multi-stage Docker build</strong> (all three stages inside Docker, “typically slower”). Base image <code>node:24-trixie-slim</code>; <code>package.json.hbs</code> <code>engines: { node: "22 || 24" }</code>.</p>
+<p>The decisive number is one that upstream <strong>scaffolds into every new Backstage app</strong>. <code>packages/create-app/templates/default-app/.github/workflows/ci.yml</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    runs-on</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">ubuntu-latest</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">    env</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      CI</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">      NODE_OPTIONS</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">--max-old-space-size=8192</span></span></code></pre>
+<p>…covering <code>yarn install --immutable</code>, <code>yarn backstage-cli repo lint</code>, <code>yarn tsc:full</code>, <code>yarn backstage-cli repo test</code>, <code>yarn build:all</code>, and <code>yarn build-image</code>. <strong>The project’s own default for building a freshly scaffolded app is an 8 GB V8 heap ceiling on a 16 GB runner.</strong> (<code>backstage/backstage</code> <code>.github/workflows/ci.yml</code> sets the same 8192 for the monorepo.)</p>
+<p>And the ceiling is not theoretical headroom: <code>#21982</code> (2023-12-22) reports <code>yarn tsc</code> on a real app hitting the limit at <strong>~4.07 GB</strong> and <strong>still failing with <code>--max-old-space-size=8192</code> set</strong>.</p>
+<p><strong>On a node with 9.5 GB spendable total, running a Kubernetes control plane, Istio, Prometheus and Flux, a build that upstream expects to be allowed 8 GB of heap and is observed to peak above 4 GB cannot happen.</strong> Not in-cluster, not on the host, not in a Kaniko job. There is no <code>--set</code> that fixes this.</p>
+<h3 id="disk">Disk<a class="hl" href="#disk" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>ghcr.io/backstage/backstage:latest</code> (the chart’s default image) <strong>exists</strong> — GHCR amd64 manifest <code>sha256:0e0dd79a…</code>, 17 layers, <strong>333 MB compressed</strong>. But this is the project’s <strong>demo/example app</strong>: no integrations, no auth provider, no templates of your own. Useful for a screenshot, useless as the golden path the curriculum wants.</li>
+<li>Upstream chart with bundled Postgres: <strong>8Gi PVC</strong> by default (RHDH sets 1Gi).</li>
+<li>RHDH sets <code>ephemeral-storage: 5Gi</code> limits on both the backend and its init container — a signal about how much scratch space a real Backstage churns through.</li>
+</ul>
+<h3 id="cncf-maturity_1">CNCF maturity<a class="hl" href="#cncf-maturity_1" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Incubating.</strong> Accepted to Sandbox <strong>2020-09-08</strong>; promoted to <strong>Incubating 2022-03-15</strong> (most recent tier change — over four years ago as of Aug 2026, with no graduation). Security audit 2022-08-23. <code>landscape.yml</code>, Backstage entry. <em>Implication:</em> Incubating means CNCF-verified real production adopters and healthy contribution, but no graduation-level review of governance, security posture, or long-term maintainer diversity — and Backstage’s practical adoption story is that most organisations run a fork they build and maintain themselves, which is exactly the cost profile Incubating fails to warn you about.</p>
+<h3 id="is-the-software-templates-scaffolder-mechanism-interesting-no-it-is-templating-plus-sequential-api-calls">Is the Software Templates / scaffolder mechanism interesting? <strong>No — it is templating plus sequential API calls.</strong><a class="hl" href="#is-the-software-templates-scaffolder-mechanism-interesting-no-it-is-templating-plus-sequential-api-calls" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>From <code>backstage.io/docs/features/software-templates/</code>: the scaffolder gives you “the ability to load skeletons of code, template in some variables, and then publish the template to some locations like GitHub or GitLab.” A template is a list of <strong>steps with inputs</strong>. Each execution is a <strong>one-shot linear task with a unique ID</strong>, cancellable mid-flight. Built-in actions are <code>fetch:template</code>, <code>publish:github</code>, <code>catalog:register</code>. <strong>There is no reconciliation loop, no desired-state comparison, no drift detection, no self-healing.</strong> It runs once, top to bottom, and then it is done.</p>
+<p>This is the crux, and it settles the question: the mechanism the curriculum is <em>about</em> — declarative desired state plus a controller that continuously reconciles toward it — is precisely the mechanism the scaffolder <strong>does not have</strong>. Flux + a CRD + a template repo does not merely approximate Backstage’s golden path; on the mechanism axis it is strictly <em>more</em> interesting, because it has the control loop that Backstage’s scaffolder lacks. Backstage’s real teaching payload is catalog modelling (entity kinds, relations, ownership) and developer UX — both valuable, neither mechanistic, and both readable from documentation without spending a gigabyte.</p>
+<h3 id="verdict-read-dont-install-the-curriculums-stated-default-is-confirmed-and-the-numbers-are-not-close">Verdict — <strong>READ, DON’T INSTALL. The curriculum’s stated default is confirmed, and the numbers are not close.</strong><a class="hl" href="#verdict-read-dont-install-the-curriculums-stated-default-is-confirmed-and-the-numbers-are-not-close" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Plainly: <strong>Backstage does not fit, and the disqualifier is the build, not the runtime.</strong></p>
+<ul>
+<li><strong>Runtime, if you could magic up an image:</strong> the honest figure is RHDH’s, <strong>~1.25 GiB of requests and ~3.5 GiB of limits across 2 pods</strong> — <strong>13% of the node reserved and 37% of the node allowed</strong>, for one application, on a box that also has to run a Kubernetes control plane, Istio, Prometheus and Flux. The absolute floor using the chart’s own commented suggestion plus bundled Postgres is ~506Mi of requests, but that floor is fiction: the container ships <code>resources: {}</code>, real deployments are observed hitting 4 GB+ heaps, and the 250Mi request buys you nothing but a best-effort pod that gets OOM-killed.</li>
+<li><strong>Build:</strong> upstream ships <code>--max-old-space-size=8192</code> as the default for building a scaffolded app, and real builds are observed failing even at that ceiling. <strong>9.5 GB total, minus a running cluster, cannot host it.</strong> Cross-building elsewhere and pushing an image is possible in principle but means the lab’s central artefact is produced off-node, which defeats the point of a homelab module and adds a registry to the curriculum.</li>
+<li><strong>Payload:</strong> the one mechanism you would be buying — the scaffolder — is a linear task runner, not a controller. Flux + a CRD + a template repo teaches strictly more mechanism for zero additional RAM.</li>
+</ul>
+<p>Read about it. Spend the paragraph on catalog modelling and on why the scaffolder is <em>not</em> a control loop — the contrast with Flagger and Flux in the same phase is itself the lesson.</p>
+<hr>
+<h2 id="3-secrets-management-sops-sealed-secrets-external-secrets-operator">3. Secrets management: SOPS / sealed-secrets / External Secrets Operator<a class="hl" href="#3-secrets-management-sops-sealed-secrets-external-secrets-operator" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="3a-sops">3a. SOPS<a class="hl" href="#3a-sops" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Read at:</strong> <code>getsops/sops</code> (latest release <strong>v3.13.3</strong>); <code>fluxcd/kustomize-controller</code> <strong>v1.9.4</strong>; <code>fluxcd/flux2</code> <strong>v2.9.4</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Pods</th>
+<th>Requests</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sops</code> CLI</td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>In-cluster decryption</td>
+<td><strong>0 additional</strong> — runs inside the already-running Flux <code>kustomize-controller</code></td>
+<td>0 additional</td>
+<td>0 additional</td>
+</tr>
+<tr>
+<td><em>(context)</em> <code>kustomize-controller</code> you already run</td>
+<td>(1, pre-existing)</td>
+<td>64Mi / 100m</td>
+<td>1Gi / 1000m</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Is it purely a CLI with zero in-cluster footprint? YES — verified structurally.</strong> The <code>getsops/sops</code> repo root at <code>main</code> contains <strong>no Helm chart, no <code>deploy/</code>, no <code>manifests/</code>, no Kubernetes YAML of any kind</strong>. It has <code>cmd/</code> (the CLI) plus provider packages (<code>age</code>, <code>pgp</code>, <code>kms</code>, <code>azkv</code>, <code>gcpkms</code>, <code>hcvault</code>, <code>hckms</code>) and a <code>keyservice</code> gRPC package. (<code>keyservice</code> <em>can</em> be run as a daemon for remote key operations, but SOPS ships no Kubernetes manifests for it and nothing in the Flux path needs it.)</p>
+<p><strong>Flux native SOPS support — CONFIRMED.</strong> <code>fluxcd/kustomize-controller</code> <code>docs/spec/v1/kustomizations.md</code>, section <strong><code>### Decryption</code></strong>, verbatim:</p>
+<blockquote>
+<p>“In order to store Secrets safely in Git repositories you can use an encryption provider and the optional field <code>.spec.decryption</code> to configure decryption for Secrets that are a part of the Kustomization.</p>
+<p><strong>The only supported encryption provider is <a href="https://getsops.io/">SOPS</a>.</strong> With SOPS you can encrypt your secrets with <a href="https://github.com/FiloSottile/age">age</a> or <a href="https://www.openpgp.org">OpenPGP</a> keys, or with keys from Key Management Services (KMS), like AWS KMS, Azure Key Vault, GCP KMS or OpenBao/Vault.”</p>
+</blockquote>
+<p>Decryption happens <strong>inside the kustomize-controller process</strong> that Flux already runs (defaults per <code>kustomize-controller.deployment.yaml</code> v1.9.4: requests 100m/64Mi, limits 1000m/1Gi). No sidecar, no webhook, no extra Deployment, no CRD.</p>
+<p><strong>In a cluster that already runs Flux, SOPS costs literally nothing.</strong> Zero pods, zero MiB of requests, zero CRDs, zero additional images pulled. Local cost: one static Go binary on the workstation and an <code>age</code> keypair.</p>
+<p><strong>CNCF maturity: Sandbox.</strong> Accepted <strong>2023-05-17</strong> (donated by Mozilla; <code>landscape.yml</code> SOPS entry — <code>project: sandbox</code>, no <code>incubating</code> key, so no tier change since acceptance). <em>Implication:</em> Sandbox is the entry tier — no CNCF review of governance, adopters, or security beyond basic hygiene. In SOPS’s case the risk profile is unusually benign for a Sandbox project: it is a mature, widely-deployed CLI with a decade of history and a <em>Graduated</em> project (Flux) depending on it natively, so Flux’s own maintenance interest underwrites it.</p>
+<hr>
+<h3 id="3b-sealed-secrets-bitnami">3b. sealed-secrets (Bitnami)<a class="hl" href="#3b-sealed-secrets-bitnami" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Read at:</strong> <code>bitnami/sealed-secrets</code> (repo has <strong>moved</strong> from <code>bitnami-labs/sealed-secrets</code>) tag <strong>v0.38.4</strong>; chart <code>version: 2.19.0</code>, <code>appVersion: 0.38.1</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Pods</th>
+<th>Requests</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sealed-secrets controller</td>
+<td><strong>1</strong> (<code>templates/deployment.yaml</code> L16 <code>replicas: 1</code>, one container)</td>
+<td><strong><code>requests: {}</code> — NONE</strong> 🚨</td>
+<td><strong><code>limits: {}</code> — NONE</strong> 🚨</td>
+</tr>
+</tbody>
+</table>
+<p><code>helm/sealed-secrets/values.yaml</code> L191–193, verbatim:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">resources</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  limits</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: {}</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  requests</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: {}</span></span></code></pre>
+<p><strong>Flag it: no requests, no limits.</strong> Milder than Backstage — this is a single small Go controller, not a Node.js app — but it is still a best-effort pod. Worth teaching <em>as</em> a hazard.</p>
+<p>Nice detail that makes the fix effective: <code>templates/deployment.yaml</code> L167–177 derives <strong><code>GOMAXPROCS</code> from <code>resources.limits.cpu</code></strong> and <strong><code>GOMEMLIMIT</code> from <code>resources.limits.memory</code></strong>. Setting a limit does not just cap the cgroup; it tells the Go runtime to garbage-collect against it. Overriding resources here is genuinely load-bearing.</p>
+<p><strong>Complete pod inventory: 1.</strong> No webhook, no cert-controller, no init containers, no sidecars, no Jobs. Templates directory contains only RBAC, service, optional ingress/PDB/networkpolicy/servicemonitor/prometheusrule/dashboards. <strong>1 CRD, 6,659 bytes</strong> (<code>crds/bitnami.com_sealedsecrets.yaml</code>) — the smallest CRD footprint of anything in this round.</p>
+<p><strong>Mechanism worth teaching — yes, and it is a real one:</strong> the controller generates an RSA keypair at startup and <strong>keeps the private key in-cluster, never leaving it</strong>; <code>kubeseal</code> fetches only the public certificate and encrypts <strong>client-side</strong>, so the operator never handles the decryption key; the resulting <code>SealedSecret</code> CR is safe to commit to a public repo; and the controller runs a <strong>genuine reconciliation loop</strong> turning <code>SealedSecret</code> → <code>Secret</code>, with key renewal/rotation over time. Asymmetric crypto, a controller with a secret of its own, client-side encryption, and a control loop — for one pod and one 6.7 KB CRD.</p>
+<p><strong>CNCF maturity: not a CNCF project.</strong> Grepping <code>landscape.yml</code> for <code>sealed</code>/<code>Sealed</code> returns <strong>zero hits</strong> — it is not in the CNCF landscape at any tier. Maintained by Bitnami (repo now <code>bitnami/sealed-secrets</code>, not archived). <em>Implication:</em> single-vendor governance with no foundation-level neutrality, adopter verification, or security-audit requirement, and Bitnami’s 2025 registry withdrawal is a live demonstration of single-vendor supply-chain risk (see the <code>bitnamilegacy/</code> workaround in the Backstage chart above). It is nevertheless one of the most widely deployed secrets tools in Kubernetes, and the mechanism it teaches is portable even if the implementation is not.</p>
+<hr>
+<h3 id="3c-external-secrets-operator">3c. External Secrets Operator<a class="hl" href="#3c-external-secrets-operator" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p><strong>Read at:</strong> <code>external-secrets/external-secrets</code> tag <strong>v2.9.0</strong> (<code>values.yaml</code> read at that tag; note that tag’s <code>Chart.yaml</code> declares <code>version: "2.8.0" / appVersion: "v2.8.0"</code> while <code>main</code> declares <code>2.9.0 / v2.9.0</code> — see UNVERIFIED #13).</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Pods</th>
+<th>Requests</th>
+<th>Limits</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main controller</td>
+<td><strong>1</strong> (<code>replicaCount: 1</code> L36)</td>
+<td><strong><code>resources: {}</code> — NONE</strong> 🚨</td>
+<td><strong>NONE</strong> 🚨</td>
+<td><code>values.yaml</code> L287</td>
+</tr>
+<tr>
+<td>Webhook (<code>webhook.create: true</code> L495)</td>
+<td><strong>1</strong> (<code>replicaCount: 1</code> L500)</td>
+<td><strong><code>resources: {}</code> — NONE</strong> 🚨</td>
+<td><strong>NONE</strong> 🚨</td>
+<td><code>values.yaml</code> L744</td>
+</tr>
+<tr>
+<td>cert-controller (<code>certController.create: true</code> L764)</td>
+<td><strong>1</strong> (<code>replicaCount: 1</code> L767)</td>
+<td><strong><code>resources: {}</code> — NONE</strong> 🚨</td>
+<td><strong>NONE</strong> 🚨</td>
+<td><code>values.yaml</code> L956</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>3 pods</strong></td>
+<td><strong>0Mi requested</strong></td>
+<td><strong>unbounded</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Flag it, three times over.</strong> Confirmed by <code>templates/</code>, which contains <code>deployment.yaml</code>, <code>webhook-deployment.yaml</code>, and <code>cert-controller-deployment.yaml</code> — three separate Deployments, all defaulting to <code>resources: {}</code>. Upstream’s own commented-out suggestion, identical at all three sites:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">  # requests:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">  #   cpu: 10m</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">  #   memory: 32Mi</span></span></code></pre>
+<p>So the maintainers’ own view is ~32Mi each, ~96Mi for the trio — but nothing enforces it and nothing caps it.</p>
+<p><strong>CRD weight is the hidden cost.</strong> <code>installCRDs: true</code> by default, and <code>deploy/crds/bundle.yaml</code> is <strong>1,949,635 bytes</strong> — <strong>~1.9 MB of CRD YAML</strong>, versus 66.6 KB for Flagger and 6.7 KB for sealed-secrets (≈29× and ≈293× respectively). CRDs of that size inflate <code>kube-apiserver</code> RSS through OpenAPI schema aggregation and cached schemas — on a single-node cluster the apiserver shares the same 9.5 GB. You can trim it: <code>crds.createClusterExternalSecret/createClusterSecretStore/createClusterGenerator/createClusterPushSecret/createPushSecret</code> are all individually disableable (each requires the matching <code>processX: false</code>). The magnitude of the apiserver saving is <code>[UNVERIFIED]</code>.</p>
+<p>Webhook nuance worth knowing: the <code>webhook.create</code> comment warns “If set to false, <code>crds.conversion.enabled</code> should also be set to false otherwise the kubeapi will be hammered because the conversion is looking for a webhook endpoint.” Since <code>crds.conversion.enabled: false</code> is <strong>already</strong> the default in 2.9.0 (“Conversion is disabled by default as we stopped supporting v1alpha1”), dropping the webhook is feasible here — but the validating webhook that checks <code>SecretStore</code>/<code>ExternalSecret</code> specs goes with it.</p>
+<h4 id="does-it-need-an-external-store-refuted-as-a-hard-cost-and-this-is-the-rounds-biggest-surprise">Does it need an external store? <strong>REFUTED as a hard cost — and this is the round’s biggest surprise.</strong></h4>
+<p>ESO ships two providers that need <strong>nothing outside the cluster</strong>:</p>
+<ul>
+<li><strong><code>fake</code></strong> — <code>docs/provider/fake.md</code>: “We provide a <code>fake</code> implementation to help with testing. This provider returns static key/value pairs and nothing else.” Zero infrastructure. Teaches the CR plumbing but nothing about auth.</li>
+<li><strong><code>kubernetes</code></strong> — <code>docs/provider/kubernetes.md</code>: “External Secrets Operator allows to retrieve secrets from a Kubernetes Cluster — <strong>this can be either a remote cluster or the local one where the operator runs in</strong>.” A <code>SecretStore</code> points at a namespace, RBAC is checked via <code>SelfSubjectRulesReview</code>/<code>SelfSubjectAccessReview</code>, and a Secret in another namespace becomes the “external” store.</li>
+</ul>
+<p>The <code>kubernetes</code> provider is the right teaching vehicle: it exercises the <strong>entire real mechanism</strong> — <code>SecretStore</code> + <code>ExternalSecret</code> + <code>refreshInterval</code> reconciliation + RBAC-scoped store access + templated target Secrets — for <strong>zero additional pods and zero additional MB</strong>. No cloud account, no Vault.</p>
+<h4 id="if-you-do-want-a-real-store-costing-in-cluster-openbao">If you <em>do</em> want a real store: costing in-cluster OpenBao</h4>
+<p><strong>Read at:</strong> <code>openbao/openbao-helm</code> <code>main</code> (chart <strong>0.29.1</strong>, <code>appVersion: v2.6.1</code>; newest <em>tag</em> is <strong>v0.27.0</strong>, whose values still referenced <code>hashicorp/vault:1.15.2</code> — the fork was not rebranded at that tag).</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Pods</th>
+<th>Requests</th>
+<th>Limits</th>
+<th>Disk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>openbao-injector Deployment (<code>injector.enabled: "-"</code> → true via <code>global.enabled: true</code>, <code>replicas: 1</code>)</td>
+<td>1</td>
+<td><strong><code>resources: {}</code> — NONE</strong> 🚨 (commented: 256Mi)</td>
+<td>NONE 🚨</td>
+<td>—</td>
+</tr>
+<tr>
+<td>openbao server StatefulSet (<code>standalone.enabled: "-"</code> → true; <code>ha.enabled: false</code>)</td>
+<td>1</td>
+<td><strong><code>resources: {}</code> — NONE</strong> 🚨 (commented: 256Mi)</td>
+<td>NONE 🚨</td>
+<td><strong><code>dataStorage.size: 10Gi</code></strong></td>
+</tr>
+<tr>
+<td>CSI provider (<code>csi.enabled: false</code>), UI (<code>ui.enabled: false</code>)</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Default total</strong></td>
+<td><strong>2 pods</strong></td>
+<td>~512Mi if you apply upstream’s own suggestions</td>
+<td>unbounded</td>
+<td><strong>10 GiB PVC</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Minimum viable teaching config: <code>injector.enabled=false</code> + <code>server.dev.enabled=true</code> → <strong>1 pod, no PVC, in-memory, pre-unsealed</strong> (“All data is lost on restart - do not use dev mode for anything other than experimenting”). Also note the injector image on <code>main</code> is still <code>hashicorp/vault-k8s:1.7.2</code> — the fork is incomplete.</p>
+<p><strong>This is indeed the thing that would push the group over.</strong> Default OpenBao alongside ESO = <strong>5 pods, ~600Mi+ of requests, unbounded limits, and 10 GiB of the 95 G disk</strong> — to teach Vault’s mechanism, not ESO’s.</p>
+<p><strong>CNCF maturity: Sandbox.</strong> Accepted <strong>2022-07-26</strong>; <code>landscape.yml</code> shows <code>project: sandbox</code> with <strong>no <code>incubating</code> key</strong>, so <strong>no tier change in four years</strong>. <em>Implication:</em> still the entry tier despite very broad adoption — no CNCF-verified adopter list, no completed security audit requirement, no graduation-criteria governance review. For a component that holds credentials for every secret store in your estate, that gap is worth stating out loud to students.</p>
+<hr>
+<h3 id="secrets-group-totals">Secrets group totals<a class="hl" href="#secrets-group-totals" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Pods</th>
+<th>Requests</th>
+<th>Disk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SOPS only</strong> (Flux already installed)</td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td>SOPS + sealed-secrets (with 32Mi req / 128Mi limit overrides)</td>
+<td>1</td>
+<td>~32Mi (limit 128Mi)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>+ ESO with the <code>kubernetes</code> provider (32Mi req each)</td>
+<td>4</td>
+<td>~128Mi</td>
+<td>+1.9MB CRDs</td>
+</tr>
+<tr>
+<td>+ ESO with OpenBao default</td>
+<td>6</td>
+<td>~640Mi, unbounded</td>
+<td><strong>+10 GiB PVC</strong></td>
+</tr>
+<tr>
+<td>+ ESO with OpenBao dev mode</td>
+<td>5</td>
+<td>~384Mi</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="recommendation-mechanism-taught-per-mb">Recommendation — mechanism taught per MB<a class="hl" href="#recommendation-mechanism-taught-per-mb" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ol>
+<li>
+<p><strong>SOPS — INSTALL. Non-negotiable, and it is the best item in the entire curriculum on this axis.</strong> Zero pods, zero MiB, and the curriculum’s Flux already supports it natively inside <code>kustomize-controller</code>. It teaches encryption-at-rest in Git, age keypair management, <code>--encrypted-regex</code> partial encryption, and the <code>.spec.decryption</code> wiring that makes a GitOps repo safe to make public. Mechanism per MB: undefined, in the good direction. This satisfies the stated zero-cost-teaching-vehicle principle exactly.</p>
+</li>
+<li>
+<p><strong>sealed-secrets — INSTALL, minimised.</strong> <code>--set resources.requests.memory=32Mi --set resources.requests.cpu=10m --set resources.limits.memory=128Mi --set resources.limits.cpu=200m</code> (which also sets <code>GOMEMLIMIT</code>/<code>GOMAXPROCS</code> correctly). <strong>1 pod, ~128Mi ceiling, 6.7 KB of CRD</strong> buys a genuinely <em>different</em> mechanism from SOPS: a controller that holds a private key you never see, client-side asymmetric encryption via <code>kubeseal</code>, and a real reconcile loop. Teaching SOPS <em>and</em> sealed-secrets together is the point — same problem, two opposite trust models (you hold the key vs. the cluster holds the key) — and the pair costs 128Mi total.</p>
+</li>
+<li>
+<p><strong>External Secrets Operator — READ, or install-minimised for one lab and uninstall.</strong> If you install it: use the <strong><code>kubernetes</code> provider</strong>, never Vault/OpenBao. <code>--set resources.requests.memory=32Mi --set webhook.resources.requests.memory=32Mi --set certController.resources.requests.memory=32Mi</code> plus matching limits, and consider trimming CRDs via <code>crds.createPushSecret=false</code> etc. Cost: <strong>3 pods, ~96Mi, ~1.9 MB of CRDs.</strong> That is 3× the pod count of sealed-secrets for a mechanism (poll an external store, project into a Secret, refresh on an interval) that is conceptually <em>simpler</em> than sealed-secrets’ crypto. <strong>Do not install OpenBao for this.</strong> It doubles the group’s cost, adds 10 GiB of disk, and teaches Vault rather than ESO. If OpenBao belongs in the curriculum it belongs in its own module with its own justification.</p>
+</li>
+</ol>
+<p><strong>Bottom line: install SOPS and sealed-secrets (1 pod, ~128Mi combined), read about ESO.</strong> If ESO earns a lab later, the <code>kubernetes</code> provider makes it affordable without Vault — that finding overturns the assumption that ESO necessarily drags a secret store in behind it.</p>
+<hr>
+<h2 id="summary-table">Summary table<a class="hl" href="#summary-table" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Pods</th>
+<th>Requests (as-shipped)</th>
+<th>Recommended cost</th>
+<th>CNCF tier</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Flagger</strong> (+loadtester +podinfo)</td>
+<td>4 idle / 6 mid-canary</td>
+<td><strong>224Mi</strong> / 352Mi</td>
+<td>~224Mi, controller capped 512Mi</td>
+<td>Graduated (inherited from Flux, 2022-11-30)</td>
+<td><strong>INSTALL</strong></td>
+</tr>
+<tr>
+<td><strong>Backstage</strong></td>
+<td>2 (+1 init)</td>
+<td><strong><code>resources: {}</code></strong> — real cost ~1.25Gi req / 3.5Gi limits</td>
+<td>—</td>
+<td>Incubating (2022-03-15)</td>
+<td><strong>READ, DON’T INSTALL</strong></td>
+</tr>
+<tr>
+<td><strong>SOPS</strong></td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td>Sandbox (2023-05-17)</td>
+<td><strong>INSTALL</strong> (free)</td>
+</tr>
+<tr>
+<td><strong>sealed-secrets</strong></td>
+<td>1</td>
+<td><strong><code>resources: {}</code></strong></td>
+<td>~32Mi req / 128Mi limit</td>
+<td><strong>Not a CNCF project</strong></td>
+<td><strong>INSTALL, minimised</strong></td>
+</tr>
+<tr>
+<td><strong>ESO</strong></td>
+<td>3</td>
+<td><strong><code>resources: {}</code> ×3</strong></td>
+<td>~96Mi + 1.9MB CRDs, <code>kubernetes</code> provider only</td>
+<td>Sandbox (2022-07-26)</td>
+<td><strong>READ</strong> (or one minimised lab)</td>
+</tr>
+<tr>
+<td><em>(OpenBao, if ESO installed with a real store)</em></td>
+<td>2</td>
+<td><strong><code>resources: {}</code> ×2</strong></td>
+<td>~512Mi + <strong>10GiB PVC</strong></td>
+<td>—</td>
+<td><strong>DON’T</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total added by the recommended set (Flagger + SOPS + sealed-secrets): 5 pods, ~256Mi of requests, ~640Mi of hard limits, ~0 extra disk beyond images.</strong> Comfortably inside the ceiling. Backstage alone would have cost 5× that and could not be built at all.</p>
+<hr>
+<h2 id="unverified-items"><code>[UNVERIFIED]</code> items<a class="hl" href="#unverified-items" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p>Every gap, in one place. None of these were estimated.</p>
+<ol>
+<li><strong>Steady-state observed RSS of the Flagger controller.</strong> No reliable published measurement found. Default limit 512Mi is a cap, not a measurement.</li>
+<li><strong>Steady-state observed RSS of <code>flagger-loadtester</code>.</strong> Ships no limit; actual consumption during a <code>hey</code> load run unmeasured.</li>
+<li><strong>Steady-state observed RSS of the sealed-secrets controller.</strong></li>
+<li><strong>Steady-state observed RSS of the three ESO pods.</strong> Only upstream’s commented-out 32Mi suggestion is available, which is a sizing hint from maintainers, not a measurement.</li>
+<li><strong>Steady-state observed RSS of an OpenBao server pod.</strong></li>
+<li><strong>Baseline (non-OOM) steady-state RSS of a minimal Backstage backend.</strong> Every published figure I could find is an OOM-tail heap size (4.0–4.2 GB), which is a ceiling. RHDH’s 1Gi request is a <em>vendor default</em>, the best proxy available, but still not a measurement.</li>
+<li><strong>On-disk size of <code>node_modules</code> for a freshly scaffolded Backstage app.</strong> The <code>create-app</code> template’s <code>yarn.lock</code> is a 12-line stub (1 <code>resolution:</code> entry) — the real lockfile is generated at <code>yarn install</code> time — so not even a package count was derivable.</li>
+<li><strong>Uncompressed on-disk size of <code>ghcr.io/backstage/backstage:latest</code>.</strong> 333 MB compressed across 17 layers is verified from the GHCR manifest; the expansion ratio was not measured.</li>
+<li><strong>Peak RAM of <code>yarn install</code> specifically</strong>, as distinct from <code>yarn tsc:full</code> / <code>yarn build:all</code>. The 8192 MB <code>NODE_OPTIONS</code> ceiling covers all of them collectively.</li>
+<li><strong>Magnitude of the <code>kube-apiserver</code> RSS increase caused by ESO’s 1.9 MB CRD bundle.</strong> The bundle size is verified; the apiserver impact is asserted directionally only.</li>
+<li><strong>Whether SOPS has had any CNCF tier change since 2023-05-17.</strong> <code>landscape.yml</code> shows <code>project: sandbox</code> with no <code>incubating</code> key, which I read as “still Sandbox”, but I could not check CNCF TOC minutes to confirm no in-flight promotion.</li>
+<li><strong>Whether <code>openbao-helm</code> chart 0.29.1 (on <code>main</code>, <code>appVersion v2.6.1</code>) has been released.</strong> The newest visible tag is <code>v0.27.0</code>, whose <code>values.yaml</code> still referenced <code>hashicorp/vault:1.15.2</code>. The <code>main</code> numbers are cited; the released-chart numbers may differ.</li>
+<li><strong>ESO’s shipped chart version for appVersion v2.9.0.</strong> <code>Chart.yaml</code> at tag <code>v2.9.0</code> declares <code>version: "2.8.0"</code>; <code>Chart.yaml</code> on <code>main</code> declares <code>2.9.0</code>. All <code>values.yaml</code> line numbers above are from the file at tag <code>v2.9.0</code>. I could not reconcile which version string ships with the published chart.</li>
+<li><strong>Flagger controller memory behaviour when watching many <code>Canary</code> objects simultaneously.</strong> The curriculum’s labs will have 1–2, so the 512Mi cap is very likely ample, but the scaling curve is unmeasured.</li>
+<li><strong>Whether the <code>install-dynamic-plugins</code> initContainer pattern (RHDH) has an upstream-Backstage equivalent</strong> that would apply to a self-built image. It is a Red Hat addition; I did not verify whether upstream needs anything analogous.</li>
+<li><strong>Community-reported measurements generally.</strong> The session’s WebSearch budget was exhausted before this round, so no blog-post or conference-talk measurements were consulted for any project. All figures are from repo files, GitHub issue bodies, GHCR manifests, and <code>cncf/landscape</code>.</li>
+</ol>
+<hr>
+<h3 id="source-index-files-actually-read-with-refs">Source index (files actually read, with refs)<a class="hl" href="#source-index-files-actually-read-with-refs" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<ul>
+<li><code>fluxcd/flagger</code> @ <code>v1.44.0</code>: <code>charts/flagger/values.yaml</code>, <code>charts/flagger/Chart.yaml</code>, <code>charts/flagger/templates/deployment.yaml</code>, <code>charts/flagger/templates/prometheus.yaml</code>, <code>charts/flagger/crds/crd.yaml</code>, <code>charts/loadtester/values.yaml</code>, <code>charts/loadtester/Chart.yaml</code>, <code>kustomize/podinfo/{deployment,hpa}.yaml</code>, <code>MAINTAINERS</code>, <code>docs/gitbook/usage/{deployment-strategies,metrics}.md</code>, <code>docs/gitbook/tutorials/kubernetes-blue-green.md</code></li>
+<li><code>backstage/charts</code> @ <code>backstage-2.10.0</code>: <code>charts/backstage/values.yaml</code>, <code>charts/backstage/Chart.yaml</code>, <code>charts/backstage/templates/backstage-deployment.yaml</code>; PR <code>backstage/charts#27</code></li>
+<li><code>backstage/backstage</code> @ <code>main</code>: <code>packages/create-app/templates/default-app/app-config.yaml.hbs</code>, <code>.../package.json.hbs</code>, <code>.../.github/workflows/ci.yml</code>, <code>.github/workflows/ci.yml</code>; issues <code>#6485</code>, <code>#20385</code>, <code>#21982</code>, <code>#23047</code>, <code>#26776</code>, <code>#27347</code>, <code>#27700</code>; <code>backstage.io/docs/deployment/docker</code>, <code>backstage.io/docs/features/software-templates/</code></li>
+<li><code>bitnami/charts</code> @ <code>postgresql/12.10.0</code>: <code>bitnami/postgresql/values.yaml</code></li>
+<li><code>redhat-developer/rhdh-chart</code> @ <code>main</code>: <code>charts/backstage/values.yaml</code></li>
+<li>GHCR registry API: <code>ghcr.io/backstage/backstage:latest</code> manifest list + amd64 manifest</li>
+<li><code>getsops/sops</code> @ <code>main</code>: repository root listing (absence of chart/manifests)</li>
+<li><code>fluxcd/kustomize-controller</code> @ <code>v1.9.4</code>: <code>docs/spec/v1/kustomizations.md</code> §Decryption; release asset <code>kustomize-controller.deployment.yaml</code></li>
+<li><code>fluxcd/flux2</code> @ <code>v2.9.4</code>: <code>manifests/bases/kustomize-controller/kustomization.yaml</code></li>
+<li><code>bitnami/sealed-secrets</code> @ <code>v0.38.4</code>: <code>helm/sealed-secrets/values.yaml</code>, <code>helm/sealed-secrets/Chart.yaml</code>, <code>helm/sealed-secrets/templates/deployment.yaml</code>, <code>helm/sealed-secrets/crds/bitnami.com_sealedsecrets.yaml</code>, templates directory listing</li>
+<li><code>external-secrets/external-secrets</code> @ <code>v2.9.0</code>: <code>deploy/charts/external-secrets/values.yaml</code>, <code>Chart.yaml</code>, <code>templates/</code> listing, <code>deploy/crds/bundle.yaml</code> (size), <code>docs/provider/{fake,kubernetes}.md</code>, <code>docs/provider/</code> listing</li>
+<li><code>openbao/openbao-helm</code> @ <code>v0.27.0</code> and <code>main</code>: <code>values.yaml</code>, <code>Chart.yaml</code> (both refs), <code>charts/openbao/values.yaml</code></li>
+<li><code>cncf/landscape</code> @ <code>main</code>: <code>landscape.yml</code> — entries for Flagger, Flux, Backstage, SOPS, external-secrets; absence of any sealed-secrets entry</li>
+</ul></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

@@ -1,0 +1,465 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2015/" style="color:inherit">2015</a><span>10</span></div><ol><li><a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/" class>Every version in this post is dead, and every rename in it is still law</a></li><li><a href="/k8s-academy/blogwalk/2015/02-resource-usage-monitoring-kubernetes/" class>The pipeline in this post is gone; the sentence describing the kubelet&#39;s role is still exact</a></li><li><a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/" class>Both runtimes this post promises to support are gone, and the promise underneath them was kept</a></li><li><a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/" class>The manifest in this post never parsed, and the stack it describes is no longer shipped at all</a></li><li><a href="/k8s-academy/blogwalk/2015/05-the-distributed-system-toolkit-patterns/" class>Two of the three patterns are still patterns; one became a field</a></li><li><a href="/k8s-academy/blogwalk/2015/06-how-did-quake-demo-from-dockercon-work/" class>Kubernetes shipped the half of this post that produces a file, and not the half that resumes a process</a></li><li><a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/" class>Every line of this post still runs, and the sentence it quotes to justify itself is gone</a></li><li><a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/" class>The commands in this post all still work; the sentence in the middle of it is the reason people lose clusters</a></li><li><a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/" class>Nine features, six fates, and the one command in the post that never ran at all</a></li><li><a href="/k8s-academy/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/" class="on">The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2015/10-kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">The option this post buries in bullet two is still the default eleven years later, and its replacement is locked on</h1></div><div class="prose"><p><a id="kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2015/11/kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/">Kubernetes 1.1 Performance upgrades, improved tooling and a growing
+community</a>,
+2015-11-09, Kubernetes 1.1 — the project’s second release, announced on the first day of the first
+KubeCon.</p>
+<p><strong>As written</strong> — a release announcement, eight bullets and three vendor quotes. The bullets:</p>
+<ol>
+<li><strong>“Substantial performance improvements”</strong> — “later this week, we will be sharing examples of
+running thousand node clusters, and running over a million QPS against a single cluster.”</li>
+<li><strong>“Significant improvement in network throughput”</strong> — “we have included <strong>an option</strong> to use
+native IP tables offering an 80% reduction in tail latency, an almost complete elimination of
+CPU overhead and improvements in reliability and system architecture ensuring Kubernetes can
+handle high-scale throughput well into the future.”</li>
+<li><strong>Horizontal pod autoscaling (Beta)</strong> — pods scale “based on CPU usage”, linked to
+<code>kubernetes.io/v1.1/docs/user-guide/horizontal-pod-autoscaler.html</code>.</li>
+<li><strong>HTTP load balancer (Beta)</strong> — “route HTTP traffic based on the packets introspection”, so
+<code>http://foo.com/bar</code> and <code>http://foo.com/meep</code> reach different services. Linked to the Ingress
+object under the same versioned docs tree.</li>
+<li><strong>Job objects (Beta)</strong> — “runs a workload, restarts it if it fails, and keeps trying until it’s
+successfully completed”, linked twice: once to <code>kubernetes/kubernetes/blob/master/docs/user-guide/jobs.md</code>
+and once to the versioned docs.</li>
+<li><strong>“New features to shorten the test cycle”</strong> — “the ability to run containers interactively, and
+improved schema validation to let you know if there are any issues with your configuration files
+before you deploy them.”</li>
+<li><strong>“Rolling update improvements”</strong> — “rolling updates now ensure that updated pods are healthy
+before continuing the update.”</li>
+<li><strong>“And many more”</strong>, pointing at the GitHub release notes.</li>
+</ol>
+<p>Then KubeCon — “some 400 community members along with dozens of vendors” — and three CEOs. CoreOS
+is “betting our major product, Tectonic … on Kubernetes because we believe it is the future of the
+data center.” Univa has “selected Kubernetes as a foundational element of our new Navops suite.”
+Redapt is “a trusted advisor.”</p>
+<p><strong>As it runs now</strong> — take the bullets in order, because the announcement’s own ranking turns out to
+be almost exactly backwards.</p>
+<ol>
+<li><strong>The scale numbers are historical.</strong> The pin states the supported envelope as four
+simultaneous limits: no more than 110 pods per node, 5,000 nodes, 150,000 total pods, 300,000
+total containers. The post’s thousand-node cluster was a fifth of today’s ceiling and was
+announced as a forthcoming demonstration; the ceiling is now a documented support statement with
+a per-node cap the post never mentions.</li>
+<li><strong>The option became the default and never left.</strong> <code>--proxy-mode</code> on Linux accepts <code>iptables</code>
+(the default), <code>ipvs</code> and <code>nftables</code>. <code>userspace</code> — the mode iptables was an <em>option</em> against —
+is not a valid value at all; it was moved out of tree. Eleven years, four proxy
+implementations attempted, and bullet two’s “option” is still what your cluster is running.</li>
+<li><strong>HPA is stable and no longer only about CPU.</strong> The versioned docs URL is gone with the whole
+<code>/v1.1/</code> tree. The API’s own history — <code>autoscaling/v1</code> still being served and converted on read
+— is <a href="/k8s-academy/blogwalk/2015/01-introducing-kubernetes-v1beta3/">exercise 01’s ending</a>; do not re-derive it here.</li>
+<li><strong>The HTTP load balancer is stable, frozen, and no longer recommended.</strong> Ingress went GA in
+v1.19, and the pin now opens the Ingress page with: “The Kubernetes project recommends using
+Gateway instead of Ingress. The Ingress API has been frozen. … The Ingress API is no longer
+being developed, and will have no further changes or updates made to it.” A beta feature
+announced in 2015 reached GA, stopped moving, and was superseded by an API that lives outside
+the cluster as CRDs — see <a href="/k8s-academy/blogwalk/2015/08-using-kubernetes-namespaces-to-manage/">exercise 08’s step 8</a>
+for what that means for a namespace.</li>
+<li><strong>Job is stable, and the sentence describing it was always wrong.</strong> “Keeps trying until it’s
+successfully completed” is not what a Job does: <code>.spec.backoffLimit</code> “is set by default to 6”,
+after which the Job is marked failed and stops. The post describes unbounded retry; the API has
+shipped bounded retry since it was beta.</li>
+<li><strong>Both halves landed, and both are elsewhere.</strong> Interactive <code>kubectl run</code> is
+<a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/">exercise 09’s section 1</a>, including the <code>-t</code>
+promise the post’s own release kept. Schema validation became <em>server-side</em> field validation —
+the client stopped guessing and started asking — and the gate that carried it is stable and then
+deleted, which is what the ladder below shows.</li>
+<li><strong>The command it improved no longer exists.</strong> <code>kubectl rolling-update</code> is not in the pin’s
+command reference; <code>kubectl rollout</code> is. Rolling updates moved from a client-side loop into the
+Deployment controller, where <code>maxSurge</code>, <code>maxUnavailable</code> and <code>minReadySeconds</code> are fields rather
+than a running kubectl process you must not interrupt.</li>
+<li><strong>The dead links are the same class as the SSL post’s.</strong> <code>kubernetes/kubernetes/blob/master/docs/user-guide/jobs.md</code>
+is the in-repo docs tree that was moved to the website;
+<a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/">exercise 07</a> has the explanation.</li>
+</ol>
+<p>And the vendors. Searching the pin’s entire documentation set: <strong>Tectonic — zero mentions. Navops —
+zero. Univa — zero. Redapt — zero.</strong> CoreOS appears eight times, none of them about Tectonic. Three
+CEOs staked their product lines on this release, and the project’s own documentation eleven years
+later contains no trace of any of the three products. That is not a criticism of the bets; two of
+the three companies were right about Kubernetes and wrong about what they would sell on top of it.</p>
+<p><strong>The diff, and why</strong> — this is the sweep’s cleanest instance of <em><strong>the announcement is not the
+event</strong></em>, and the mechanism is visible in the bullet order.</p>
+<p>The post ranks its eight items the way a launch ranks them: scale first, then throughput, then the
+three beta APIs with their own headings and links, then tooling, then rolling updates. If you
+predicted durability from that ranking you would be wrong in both directions at once. The two items
+that mattered most eleven years later are bullet two — a parenthetical <em>option</em>, offered as one way
+to configure a component, which became the permanent default of every Kubernetes network — and
+bullet six’s second half, one clause in a sentence about developer workflow, which became the
+API-server contract for every manifest anyone applies. The three items given headings, links and
+the word <em>Beta</em> all reached GA and then stopped being where the interesting work was: HPA moved to
+metrics the post did not imagine, Ingress was frozen in favour of an out-of-tree API, and Job’s
+one-sentence description was inaccurate on the day it shipped.</p>
+<p>Why the option won is worth being precise about, because “iptables was faster” is the remembered
+version and it is not the reason it lasted. The userspace proxy put a userspace process in the path
+of every packet, and iptables moved that into the kernel — that is the 80% and the CPU elimination,
+and it is a one-time win the post correctly claims. What made iptables the <em>default for a decade</em>
+is different: it required nothing of the operator and nothing of the kernel beyond what was already
+there. IPVS was faster still on large services and arrived as a gate in v1.8; it is now deprecated,
+and the pin states its end date — “disabled by default from Kubernetes v1.40”, “fully removed in
+Kubernetes v1.43” — along with the reason it lost, which is that it needed a kernel subsystem the
+node might not have. nftables is better-shaped than both — it replaces linear chain traversal with
+maps — and it took four releases from alpha to a <em>locked</em> stable. The default did not move because
+being slightly slower everywhere beats being faster only where an extra kernel module is loaded,
+and the pressure here is the same one behind
+<a href="/k8s-academy/blogwalk/2015/03-docker-and-kubernetes-and-appc/">CRI</a> and
+<a href="/k8s-academy/blogwalk/2015/04-cluster-level-logging-with-kubernetes/">logging</a>, seen once more: the project keeps whatever
+works without asking permission of a component it does not own.</p>
+<p>There is a second lesson in the ladder, and it is the reason a release announcement is a good place
+to learn to read one. Four of the six gates below are stable-and-then-deleted or deprecated. A gate
+whose last row says <code>stable</code> and whose file says <code>removed: true</code> did not regress — it graduated and
+the switch was thrown away, which is success. A gate whose only row says <code>deprecated</code> is a feature
+being wound down. And a gate whose stable row carries <code>locked: true</code> cannot be turned off at all.
+Three different endings, none of them announced in a blog post, all of them legible in four columns.</p>
+<p>Release facts and the pressure behind each are in
+<a href="/k8s-academy/research/blog-era-translation/"><code>research/blog-era-translation.md</code></a>.</p>
+<p><strong>The ladder</strong> — six gates carry bullets two and six between them. Transcribed per gate, which is
+the only way the two IPVS entries make sense.</p>
+<p><code>NFTablesProxyMode</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.29 – v1.30</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.31 – v1.32</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>v1.33 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>MinimizeIPTablesRestore</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.26 – v1.26</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.27 – v1.27</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.28 – v1.29</td>
+</tr>
+</tbody>
+</table>
+<p><code>IPTablesOwnershipCleanup</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.25 – v1.26</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.27 – v1.27</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.28 – v1.29</td>
+</tr>
+</tbody>
+</table>
+<p><code>SupportIPVSProxyMode</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.8 – v1.8</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.9 – v1.9</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.10 – v1.10</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.11 – v1.20</td>
+</tr>
+</tbody>
+</table>
+<p><code>KubeProxyIPVS</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>deprecated</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.37 –</td>
+</tr>
+</tbody>
+</table>
+<p><code>ServerSideFieldValidation</code></p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.23 – v1.24</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.25 – v1.26</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.27 – v1.31</td>
+</tr>
+</tbody>
+</table>
+<p>Four of these files declare <code>removed: true</code>: <code>MinimizeIPTablesRestore</code>, <code>IPTablesOwnershipCleanup</code>,
+<code>SupportIPVSProxyMode</code> and <code>ServerSideFieldValidation</code>. None declares <code>former_titles</code>.</p>
+<p>Read the IPVS pair together and separately, because between them they are the best argument for
+transcribing gates rather than features. <code>SupportIPVSProxyMode</code> has <strong>two beta rows</strong> — beta
+arrived defaulted off in v1.9 and flipped on in v1.10, the same stage twice with different
+defaults — and it was removed after v1.20, having done its job of introducing the mode.
+<code>KubeProxyIPVS</code> is a <em>different gate</em> for the same proxy mode, with one <code>deprecated</code> row, and it
+faces the opposite direction: the pin explains that when <code>ipvs</code> is disabled by default at v1.40,
+this gate is how you <strong>re-enable</strong> it, until the mode is removed at v1.43. One gate switched a mode
+on while it was new; the other will switch it back on while it is dying. A per-feature table would
+have had to average those into one misleading row.</p>
+<p>Note also a disagreement of the kind <a href="/k8s-academy/blogwalk/2015/07-strong-simple-ssl-for-kubernetes/">exercise 07</a> meets
+from a different angle. The <code>KubeProxyIPVS</code> gate file dates its <code>deprecated</code> stage from <strong>v1.37</strong>;
+the prose page for the mode is marked deprecated for <strong>v1.35</strong>. Two releases apart, at the same
+commit. Cite both and say they disagree — the gate file governs what your binary accepts, and the
+prose page is what a reader will find first.</p>
+<p><strong>No gate</strong> — nothing gates the four scale limits, the <code>--proxy-mode</code> flag’s list of accepted
+values, Ingress’s freeze, or Job’s <code>backoffLimit</code> default. For those the instruments are the
+kube-proxy binary’s own flag help (steps 3 and 4), <code>kubectl api-resources</code> and
+<code>kubectl explain</code> (steps 6 and 7), and — for the scale limits — nothing you can run on this lab at
+all, which step 8 says out loud rather than faking.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a> — the guest from
+<a href="/k8s-academy/blogwalk/2015/09-some-things-you-didnt-know-about-kubectl/">the kubectl exercise</a> is still up; keep it. If you
+are starting here, bring it up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, substituting
+<code>topology=solo</code>, then <code>ssh zain@10.10.10.180</code>.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Find out which of bullet two’s descendants your cluster actually chose, and where it wrote it
+down:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cm</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data.config\.conf}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">  |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^mode|^ipvs:|^nftables:'</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> </span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^-A KUBE-'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nft</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> list</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> tables</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube</span></span></code></pre>
+</li>
+<li>
+<p>Measure the shape of the thing the post claims 80% on. Rules are per service, so make some and
+count again:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'KUBE-SVC'</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">seq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 40</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--image=nginx:alpine</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> expose</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--port=80</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 20</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> iptables-save</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'KUBE-SVC'</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">time</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> sudo iptables-save </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">></span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> /dev/null</span></span></code></pre>
+</li>
+<li>
+<p>Ask kube-proxy which modes it will accept, including the one the post’s era was escaping:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">P</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pod</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-app=kube-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -1</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $P </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A4</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '--proxy-mode'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $P </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> userspace</span></span></code></pre>
+</li>
+<li>
+<p>Then test the one word in the ladder that changes what you are allowed to do — <code>locked</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $P </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  kube-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --feature-gates=NFTablesProxyMode=false</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --proxy-mode=iptables</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $P </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  kube-proxy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --feature-gates=KubeProxyIPVS=false</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --proxy-mode=iptables</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -3</span></span></code></pre>
+</li>
+<li>
+<p>Bullet five’s sentence, checked against the API:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> job</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> flaky</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=busybox</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> sh</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'exit 1'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> explain</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> job.spec.backoffLimit</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -4</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">sleep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 90</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> job</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> flaky</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.status}{"\n"}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ','</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -8</span></span></code></pre>
+</li>
+<li>
+<p>Bullet six’s second half — find out where the validation the post promised actually happens:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'YAML'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> typo.yaml</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: {name: typo}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  contaners:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    - {name: c, image: busybox}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">YAML</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> typo.yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --validate=strict</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "strict exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> typo.yaml</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --validate=false</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=server</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "server exit=</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">$?</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span></code></pre>
+</li>
+<li>
+<p>Bullets four and seven, which are each one command’s worth of finding out:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> api-resources</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -i</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ingress|gateway'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rolling-update</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> 2>&#x26;1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -2</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --help</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> sed</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '/Available Commands/,/^$/p'</span></span></code></pre>
+</li>
+<li>
+<p>Bullet one, honestly. Read the ceiling, then read your lab:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> nodes</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns=</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067">\</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">NAME:.metadata.name,PODCAP:.status.capacity.pods,CPU:.status.capacity.cpu</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -A</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --no-headers</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> wc</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span></span></code></pre>
+</li>
+</ol>
+<p><strong>Expect</strong> — step 1 prints <code>mode: ""</code> or <code>mode: iptables</code> from the ConfigMap; empty means “use the
+default”, and the default is iptables, so both readings mean the same thing. The <code>-A KUBE-</code> count is
+in the low hundreds on an idle single-node cluster. <code>nft list tables | grep -c kube</code> prints <code>0</code>,
+because nothing selected nftables mode even though it has been stable and locked since v1.33 — a
+locked gate guarantees the code path is <em>present</em>, not that it is <em>chosen</em>.</p>
+<p>Step 2: the <code>KUBE-SVC</code> count rises roughly in proportion to services — each service gets its own
+chain, and each chain is reached from a linear scan of <code>KUBE-SERVICES</code>. Note the <code>time</code>. On forty
+services it is unremarkable; extrapolate to five thousand and you have the reason nftables exists,
+and also the reason it took until v1.29 to start: the linear scan is fine until it isn’t, and
+“fine until it isn’t” is very hard to schedule.</p>
+<p>Step 3: <code>--proxy-mode</code> lists <code>iptables</code>, <code>ipvs</code> and <code>nftables</code> for Linux. The <code>grep -c userspace</code>
+prints <code>0</code>. The mode this post’s bullet two was an alternative <em>to</em> is not merely deprecated — it is
+not a value the flag accepts, so there is nothing left to compare the 80% against on any current
+cluster.</p>
+<p>Step 4 is the ladder made executable. <code>NFTablesProxyMode=false</code> is refused, and the error says the
+gate is locked to its default — that is what <code>locked: true</code> in the stable row means, and it is the
+only one of the six gates that would do this. <code>KubeProxyIPVS=false</code> behaves differently: it is
+<code>deprecated</code>, not locked, so setting it produces a warning rather than a refusal. Two gates
+covering the same subsystem, two different answers to the same syntax.</p>
+<p>Step 5: <code>backoffLimit</code> explains itself as defaulting to 6. After a minute and a half the Job’s
+status shows <code>failed: 6</code> and a <code>Failed</code> condition — it stopped. “Keeps trying until it’s
+successfully completed” is a description of a Job with <code>backoffLimit</code> unset to infinity, which is
+not the default and was not the default in 1.1 either.</p>
+<p>Step 6: <code>--validate=strict</code> rejects <code>contaners</code> and names the unknown field. Then the second command
+is the interesting one — with client validation off and a <em>server-side</em> dry run, the API server
+rejects it anyway, and that is the difference the removed <code>ServerSideFieldValidation</code> gate bought:
+the check now lives where the schema does. The post’s “let you know if there are any issues with
+your configuration files before you deploy them” was a client-side promise, and the client was
+guessing from a schema it had downloaded.</p>
+<p>Step 7: <code>ingresses</code> and <code>ingressclasses</code> in <code>networking.k8s.io/v1</code>, no Gateway resources — the API
+the project now recommends is not installed, because it is not part of Kubernetes.
+<code>kubectl rolling-update</code> reports an unknown command. <code>kubectl rollout</code> lists <code>history</code>, <code>pause</code>,
+<code>restart</code>, <code>resume</code>, <code>status</code> and <code>undo</code>: six verbs where the post had one improved flag, all of
+them possible only because the loop moved into a controller.</p>
+<p>Step 8 is the honest end of this exercise. Your node reports a pod capacity — 110 by default, the
+first of the pin’s four limits — and your whole cluster is running a few dozen pods. Bullet one’s
+thousand-node cluster and million QPS cannot be reproduced here, cannot be reproduced on any lab
+you will build for this course, and could not be verified by most readers in 2015 either. That is
+worth naming rather than skipping: it is the one bullet in this post whose truth you have to take
+on trust, and it is also the one the announcement put first.</p>
+<p><strong>Read on</strong> — the <a href="https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/">feature gate reference</a>,
+which is generated from the same frontmatter the six ladders above transcribe. Pick any gate whose
+last row is <code>stable</code> and whose file says <code>removed</code>, then answer this: if the switch is gone, what
+is the sentence you would write to tell someone on v1.28 and someone on v1.37 the same true thing
+about that feature? The four-column ladder is one answer. Find out what it costs you.</p>
+<p><strong>Teardown</strong> — <code>kubectl delete deployment,svc -l app --all-namespaces=false</code> will not catch these,
+so remove them by name and clean up the rest:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">seq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 40</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deployment</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--ignore-not-found</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">  kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i </span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">--ignore-not-found</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">/dev/null</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> delete</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> job</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> flaky</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --ignore-not-found</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> typo.yaml</span></span></code></pre>
+<p>This is the last exercise in 2015. When you are done with the guest, tear the lab down properly —
+<a href="/k8s-academy/strands/lab-topologies/#teardown">the teardown steps</a> — rather than leaving a cluster
+running for a year that has no more posts in it.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

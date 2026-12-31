@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>14. The leader write path, with the fsync in the right place · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class="on">Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class>Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Phase labs"><div class="panel__bar"><a href="/k8s-academy/labs/02/" style="color:inherit">Phase 2 labs</a><span class="count" id="phase-count"></span></div><ol><li><a href="/k8s-academy/labs/02/01-two-blobless-clones/" class data-key="lab-done-02-1"><span class="n">1</span><span>Two clones, and an entry point that resolves</span></a></li><li><a href="/k8s-academy/labs/02/02-date-the-mvcc-move/" class data-key="lab-done-02-2"><span class="n">2</span><span>The release that moved mvcc/ under server/</span></a></li><li><a href="/k8s-academy/labs/02/03-prove-the-raft-extraction/" class data-key="lab-done-02-3"><span class="n">3</span><span>Raft is a second repository, and here is when it became one</span></a></li><li><a href="/k8s-academy/labs/02/04-refute-a-published-path/" class data-key="lab-done-02-4"><span class="n">4</span><span>Break one published citation, on purpose</span></a></li><li><a href="/k8s-academy/labs/02/05-three-members-by-hand/" class data-key="lab-done-02-5"><span class="n">5</span><span>Three members, wired together by hand</span></a></li><li><a href="/k8s-academy/labs/02/06-ten-writes-and-a-compaction/" class data-key="lab-done-02-6"><span class="n">6</span><span>Predict which historical reads survive a compaction</span></a></li><li><a href="/k8s-academy/labs/02/07-decode-a-bbolt-key/" class data-key="lab-done-02-7"><span class="n">7</span><span>One raw bbolt key, decoded back to revision{main, sub}</span></a></li><li><a href="/k8s-academy/labs/02/08-what-sub-is-for/" class data-key="lab-done-02-8"><span class="n">8</span><span>The transaction that puts two revisions inside one</span></a></li><li><a href="/k8s-academy/labs/02/09-what-a-read-consults-first/" class data-key="lab-done-02-9"><span class="n">9</span><span>The index is in memory, and it is not free</span></a></li><li><a href="/k8s-academy/labs/02/10-linearizable-versus-serializable/" class data-key="lab-done-02-10"><span class="n">10</span><span>A stale read you caused on purpose</span></a></li><li><a href="/k8s-academy/labs/02/11-find-the-leader-and-move-it/" class data-key="lab-done-02-11"><span class="n">11</span><span>One leader, three logs, and a handover you asked for</span></a></li><li><a href="/k8s-academy/labs/02/12-kill-the-leader-read-the-term/" class data-key="lab-done-02-12"><span class="n">12</span><span>An election you did not ask for</span></a></li><li><a href="/k8s-academy/labs/02/13-the-ready-advance-contract/" class data-key="lab-done-02-13"><span class="n">13</span><span>What the library obliges its caller to do, in order</span></a></li><li><a href="/k8s-academy/labs/02/14-where-the-fsync-sits/" class="on" data-key="lab-done-02-14"><span class="n">14</span><span>The leader write path, with the fsync in the right place</span></a></li><li><a href="/k8s-academy/labs/02/15-partition-one-member/" class data-key="lab-done-02-15"><span class="n">15</span><span>2.C5 — cut one member off the peer port</span></a></li><li><a href="/k8s-academy/labs/02/16-resume-a-watch-from-a-revision/" class data-key="lab-done-02-16"><span class="n">16</span><span>A watch that starts in the past</span></a></li><li><a href="/k8s-academy/labs/02/17-synced-unsynced-victim/" class data-key="lab-done-02-17"><span class="n">17</span><span>Three sets a watcher can be in, and how it moves between them</span></a></li><li><a href="/k8s-academy/labs/02/18-compact-under-a-live-watcher/" class data-key="lab-done-02-18"><span class="n">18</span><span>Delete the history a watcher is still standing in</span></a></li><li><a href="/k8s-academy/labs/02/19-the-chain-four-layers-up/" class data-key="lab-done-02-19"><span class="n">19</span><span>One compaction, four layers, and the relist at the top</span></a></li><li><a href="/k8s-academy/labs/02/20-compaction-frees-no-disk/" class data-key="lab-done-02-20"><span class="n">20</span><span>Compaction moves one number and not the other</span></a></li><li><a href="/k8s-academy/labs/02/21-defrag-frees-disk-and-blocks/" class data-key="lab-done-02-21"><span class="n">21</span><span>Defrag returns the disk and stops the member while it does</span></a></li><li><a href="/k8s-academy/labs/02/22-auto-compaction-runs-without-you/" class data-key="lab-done-02-22"><span class="n">22</span><span>History that disappears while you are not looking</span></a></li><li><a href="/k8s-academy/labs/02/23-fill-the-quota/" class data-key="lab-done-02-23"><span class="n">23</span><span>2.C4 — drive it into NOSPACE and get it back</span></a></li><li><a href="/k8s-academy/labs/02/24-the-on-disk-trio/" class data-key="lab-done-02-24"><span class="n">24</span><span>Three kinds of file, and which one you cannot lose</span></a></li><li><a href="/k8s-academy/labs/02/25-what-this-disk-violates/" class data-key="lab-done-02-25"><span class="n">25</span><span>Predict which timing this hardware breaks, then break it</span></a></li><li><a href="/k8s-academy/labs/02/26-corrupt-a-member/" class data-key="lab-done-02-26"><span class="n">26</span><span>2.C1 — write garbage into one page and find out who notices</span></a></li><li><a href="/k8s-academy/labs/02/27-lose-quorum/" class data-key="lab-done-02-27"><span class="n">27</span><span>2.C2 — stop two of three and meet a cluster that cannot decide anything</span></a></li><li><a href="/k8s-academy/labs/02/28-restore-from-snapshot/" class data-key="lab-done-02-28"><span class="n">28</span><span>2.C3 — put the cluster back, and count what you lost</span></a></li><li><a href="/k8s-academy/labs/02/29-the-capstone-writeup/" class data-key="lab-done-02-29"><span class="n">29</span><span>The capstone — one sitting, two artifacts, four citations</span></a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Tutorial · Lab 2.14</b><a href="https://github.com/k3ii/k8s-academy/blob/main/labs/02/14-where-the-fsync-sits.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1>The leader write path, with the fsync in the right place</h1></div><div class="prose"><p><a id="where-the-fsync-sits"></a></p>
+<div class="admonition abstract">
+<p class="admonition-title">At a glance</p>
+<p><strong>You will build:</strong> the leader write path as an ordered list. It places the WAL <code>fsync</code> relative to <em>sending messages to peers</em> and <em>applying committed entries</em>, and cites the code in <code>server/etcdserver/raft.go</code>. You also measure that <code>fsync</code> on a running member, to show the list describes this cluster.</p>
+<p><strong>Before you start:</strong> you have <a href="/k8s-academy/labs/02/13-the-ready-advance-contract/">lab 13’s</a> ordering. The reading is on <a href="/k8s-academy/strands/lab-topologies/#build-guest"><code>forge</code></a> in <code>~/src/etcd</code>, checked out at the tag your cluster runs. The measurement is on <a href="/k8s-academy/strands/lab-topologies/#etcd-only"><code>etcd-only</code></a>.</p>
+</div>
+<h2 id="why-this-matters">Why this matters<a class="hl" href="#why-this-matters" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<p><a href="/k8s-academy/labs/02/13-the-ready-advance-contract/">Lab 13</a> was the library’s half of the contract. This is the server’s half: the same contract, honoured by real code, with a disk under it. <a href="/k8s-academy/phases/02-etcd/#m2-2">Module 2.2’s</a> <code>etcdserver/raft.go</code> reading question asks exactly this, and <code>write_workflow_leader.png</code> is the one-picture check on your answer. <strong>Draw your own version before you open the picture.</strong> The measurement then ties the code to the two disk histograms you’ll read for the rest of the phase.</p>
+<h2 id="steps">Steps<a class="hl" href="#steps" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<h3 id="1-find-the-loop">1. Find the loop<a class="hl" href="#1-find-the-loop" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>On <code>forge</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#DCBDFB">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> ~/src/etcd</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'func (r \*raftNode) start'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> server/etcdserver/raft.go</span></span></code></pre>
+<p>Read the function top to bottom once, without stopping to look anything up.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>a goroutine with a <code>select</code> over channels. The <code>case rd := &#x3C;-r.Ready():</code> arm is the whole of this lab.</p>
+</details>
+<h3 id="2-cite-each-step-of-the-arm">2. Cite each step of the arm<a class="hl" href="#2-cite-each-step-of-the-arm" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Inside that arm, find and cite by <code>file:line</code>:</p>
+<ul>
+<li>
+<p>where committed entries are handed off to be applied;</p>
+</li>
+<li>
+<p>where messages go to peers (look for two places);</p>
+</li>
+<li>
+<p>where entries and hard state are handed to the WAL;</p>
+</li>
+<li>
+<p>where the <code>fsync</code> actually happens. It is <strong>not</strong> in this file, so follow the call:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">git</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'func (w \*WAL) Save\|func (w \*WAL) sync'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> server/storage/wal/wal.go</span></span></code></pre>
+</li>
+</ul>
+<details class="expect">
+<summary>Expect</summary>
+<p>this order in the arm:</p>
+</details>
+<ol>
+<li><code>r.applyc &#x3C;- ap</code> hands <code>rd.CommittedEntries</code> to the apply loop.</li>
+<li><code>if islead { r.transport.Send(...) }</code>: the <strong>leader</strong> sends to peers.</li>
+<li><code>r.storage.Save(rd.HardState, rd.Entries)</code> writes the WAL. Inside, <code>WAL.Save</code> calls <code>w.sync()</code> when <code>raft.MustSync(...)</code> says so. That is the <code>fsync</code>.</li>
+<li><code>r.raftStorage.Append(rd.Entries)</code>.</li>
+<li><code>if !islead { ... r.transport.Send(msgs) }</code>: a <strong>follower</strong> sends.</li>
+<li><code>r.Advance()</code>.</li>
+</ol>
+<p><strong>Why:</strong> the committed entries go to the apply loop at the top, before this round’s <code>fsync</code>. They were already durable on a quorum in earlier rounds. The apply loop runs in parallel, and only a snapshot waits on <code>notifyc</code> for the disk write.</p>
+<h3 id="3-explain-why-the-leader-sends-first">3. Explain why the leader sends first<a class="hl" href="#3-explain-why-the-leader-sends-first" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Answer the question the code is arranged to answer: <strong>is there a case where a member sends before it syncs?</strong> State what the optimisation is, why it is safe for the leader, and why it isn’t safe for a follower.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>the leader sends its appends <em>before</em> its own WAL write, and the comment cites Raft thesis section 10.2.1. A follower sends only <em>after</em> <code>Save</code> returns.</p>
+</details>
+<p><strong>Why:</strong> the leader’s own copy counts towards the quorum only after it is durable. The library self-acknowledges the leader’s entries after the write. So sending early never lets the leader count a copy it hasn’t written. A follower’s message is its acknowledgement. If it acknowledged before writing and then crashed, it would have lied to the leader about a promise the leader counted towards a quorum.</p>
+<h3 id="4-measure-the-fsync">4. Measure the <code>fsync</code><a class="hl" href="#4-measure-the-fsync" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>On a live member, take four numbers:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> http://10.10.10.160:2379/metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^etcd_disk_wal_fsync_duration_seconds_(sum|count)'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">curl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> http://10.10.10.160:2379/metrics</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -E</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '^etcd_disk_backend_commit_duration_seconds_(sum|count)'</span></span></code></pre>
+<p>Run a hundred writes, then take the four numbers again:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">for</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">in</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0"> $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">seq</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> 100</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">); </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">do</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> put</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /fsync/k</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$i</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /dev/null</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">done</span></span></code></pre>
+<p>Compute the mean <code>fsync</code> over that window: the change in <code>_sum</code> divided by the change in <code>_count</code>.</p>
+<details class="expect">
+<summary>Expect</summary>
+<p>a mean WAL <code>fsync</code> in milliseconds. Your number depends on the disk under the guest.</p>
+</details>
+<h3 id="5-tell-the-two-histograms-apart">5. Tell the two histograms apart<a class="hl" href="#5-tell-the-two-histograms-apart" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Say which histogram is the Raft log write and which is the bbolt commit. Then, from the counts and not the durations, say <strong>why the two <code>_count</code> changes aren’t equal for a hundred puts.</strong></p>
+<details class="expect">
+<summary>Expect</summary>
+<p><code>wal_fsync</code> counted roughly one per put, and <code>backend_commit</code> counted far fewer.</p>
+</details>
+<p><strong>Why:</strong> bbolt commits are <strong>batched</strong> (by default every 100ms, or after enough writes), so a hundred puts don’t make a hundred backend commits. The WAL sync count follows the Raft rounds. Two batching regimes on two different files. Mixing them up is why “etcd is slow” reports so often blame the wrong one.</p>
+<h3 id="6-make-the-disk-slow-and-see-which-number-moves">6. Make the disk slow and see which number moves<a class="hl" href="#6-make-the-disk-slow-and-see-which-number-moves" aria-hidden="true" data-pagefind-ignore="">#</a></h3>
+<p>Show the placement is causal, not incidental. In a second terminal, start a slow writer on the same disk:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.160</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo dd if=/dev/zero of=/var/lib/etcd/ballast bs=1M count=2000 oflag=dsync'</span></span></code></pre>
+<p>While it runs, repeat step 4 in the first terminal. Then stop <code>dd</code> (Ctrl-C) and remove the file:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.160</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'sudo rm -f /var/lib/etcd/ballast'</span></span></code></pre>
+<details class="expect">
+<summary>Expect</summary>
+<p>the mean <code>wal_fsync</code> rises a lot. <code>backend_commit</code> rises less.</p>
+</details>
+<p><strong>Why:</strong> every WAL <code>fsync</code> now queues behind <code>dd</code>’s synchronous writes. If your <code>fsync</code> p99 goes past 10ms, you have met the number <a href="/k8s-academy/phases/02-etcd/#m2-5">module 2.5’s</a> <code>hardware</code> doc warns about, on a 35 W i5, on purpose.</p>
+<h2 id="takeaway">Takeaway<a class="hl" href="#takeaway" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<blockquote>
+<p>The leader sends to its peers, then syncs its WAL. A follower syncs its WAL, then answers. Applying committed entries doesn’t wait for this round’s <code>fsync</code>.</p>
+</blockquote>
+<h2 id="write-down">Write down<a class="hl" href="#write-down" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> The ordered sequence with the <code>fsync</code> placed, each step with a <code>file:line</code>. This is <a href="/k8s-academy/phases/02-etcd/#checklist">the checklist’s</a> <em>leader write path</em> artifact and one of <a href="/k8s-academy/phases/02-etcd/#capstone">the capstone’s</a> required citations.</li>
+<li class="task-list-item"><input type="checkbox" disabled> Your measured mean <code>fsync</code>, and what it was during step 6.</li>
+</ul>
+<details class="admonition question">
+<summary>Check yourself</summary>
+<p>A three-member cluster commits an entry with acknowledgements from the two followers, before the leader’s own <code>fsync</code> finishes. The leader then crashes. Is the entry lost?</p>
+<details class="admonition success">
+<summary>Answer</summary>
+<p>No. Two of three members hold it durably, which is a quorum. The next leader must come from members with the most up-to-date log, so it has the entry. The leader’s own copy was never needed for the commit.</p>
+</details>
+</details>
+<h2 id="clean-up">Clean up<a class="hl" href="#clean-up" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">etcdctl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> del</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --prefix</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /fsync/</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">ssh</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> zain@10.10.10.160</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'ls -l /var/lib/etcd/ballast'</span><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">    # must say "No such file"</span></span></code></pre>
+<p><strong>Make sure the ballast file is gone.</strong> 2GB left in <code>/var/lib/etcd</code> on a 10G guest would make <a href="/k8s-academy/labs/02/23-fill-the-quota/">the quota drill</a> fail for the wrong reason. The topology stays up for the next lab.</p></div><div class="donebar"><button class="btn btn--primary" id="done" data-key="lab-done-02-14" style="flex:0 0 auto">Mark as done</button><span class="donebar__nav"><a href="/k8s-academy/labs/02/13-the-ready-advance-contract/">← 13. What the library obliges its caller to do, in order</a><a href="/k8s-academy/labs/02/15-partition-one-member/">15. 2.C5 — cut one member off the peer port →</a></span></div></div></article></main><script>
+    (function () {
+      const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+      const links = document.querySelectorAll(".outline a[data-key]");
+      const b = document.getElementById("done");
+      const paint = () => {
+        let n = 0;
+        links.forEach((a) => { const on = !!get(a.dataset.key); a.classList.toggle("done", on); n += on; });
+        document.getElementById("phase-count").textContent = n + "/" + links.length;
+        b.textContent = get(b.dataset.key) ? "✓ Done" : "Mark as done";
+      };
+      b.addEventListener("click", () => { const k = b.dataset.key; set(k, get(k) ? null : "yes"); paint(); });
+      paint();
+      document.querySelector(".outline a.on")?.scrollIntoView({ block: "center" });
+    })();
+  </script><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>

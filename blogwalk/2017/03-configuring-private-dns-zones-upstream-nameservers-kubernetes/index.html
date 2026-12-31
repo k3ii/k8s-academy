@@ -1,0 +1,582 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Every JSON value in this post carries typographic quotation marks, so none of the four configurations could ever have been parsed, the last code fence is never closed so the post ends inside it, and the only name that survived the rewrite is the one that stopped describing what answers · k8s-academy</title><meta name="description" content="A self-paced Kubernetes curriculum: break a real cluster, fix it, pass the exams."><link rel="icon" href="/k8s-academy/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"><script>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script><link rel="stylesheet" href="/k8s-academy/_astro/Base.BN9LEnrb.css"></head><body><header class="top"><div class="top__in"><a class="brand" href="/k8s-academy/"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3.5 6.5v11L12 22l8.5-4.5v-11L12 2Zm0 2.3 6.5 3.4v8.6L12 19.7l-6.5-3.4V7.7L12 4.3Zm0 3.2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>k8s-academy</a><nav><a href="/k8s-academy/labs/" class>Labs</a><a href="/k8s-academy/strands/" class>Strands</a><a href="/k8s-academy/blogwalk/" class="on">Blogwalk</a><a href="https://github.com/k3ii/k8s-academy">GitHub</a></nav><div class="top__end"><span class="timer" id="timer" hidden></span><button class="search-btn" id="search-open" title="Search (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn" id="theme" title="Toggle dark mode">◐</button></div></div></header><main class="frame"><nav class="rail outline" aria-label="Section"><div class="panel__bar"><a href="/k8s-academy/blogwalk/2017/" style="color:inherit">2017</a><span>8</span></div><ol><li><a href="/k8s-academy/blogwalk/2017/01-dynamic-provisioning-and-storage-classes-kubernetes/" class>The four cases in this post are now five, the fifth is described by two reference pages that contradict each other about whether it can happen, and the whole table of cloud defaults died on one schedule</a></li><li><a href="/k8s-academy/blogwalk/2017/02-advanced-scheduling-in-kubernetes/" class>Two of this post&#39;s four affinity examples cannot be applied, the word &quot;slightly&quot; hides the whole difference between a filter and a score, and the page that replaced it still tells you to switch off a field through a gate that is locked on</a></li><li><a href="/k8s-academy/blogwalk/2017/03-configuring-private-dns-zones-upstream-nameservers-kubernetes/" class="on">Every JSON value in this post carries typographic quotation marks, so none of the four configurations could ever have been parsed, the last code fence is never closed so the post ends inside it, and the only name that survived the rewrite is the one that stopped describing what answers</a></li><li><a href="/k8s-academy/blogwalk/2017/04-kubernetes-statefulsets-daemonsets/" class>The two sentences this post is most emphatic about are still printed almost word for word on the task pages that replaced it, both were made false by the concept pages next door, and the symmetry it claims between the two controllers is now an asymmetry documented in two places that never mention each other</a></li><li><a href="/k8s-academy/blogwalk/2017/05-kubeadm-v18-released/" class>Every forecast in this post has been answered and none of them in its own terms: the feature it wanted to make the default is gone so completely that its name now belongs to the mechanism it was built to replace, the command it promised for v1.9 arrived four times under four other verbs, and the one-command upgrade is one command inside sixteen spread across two pages</a></li><li><a href="/k8s-academy/blogwalk/2017/06-using-rbac-generally-available-18/" class>The rule at the centre of this post names an API group that now serves nothing and the API server accepts it without a warning, two of the post&#39;s other manifests never worked and kubectl rather than the API server is what catches them, and the one property the post praises</a></li><li><a href="/k8s-academy/blogwalk/2017/07-enforcing-network-policies-in-kubernetes/" class>The first of this post&#39;s two manifests is still exactly right, the second stopped being right in the release the post was written to announce, and on the cluster this curriculum builds neither of them does anything at all</a></li><li><a href="/k8s-academy/blogwalk/2017/08-containerd-container-runtime-options-kubernetes/" class>The project this post announces survives in the pinned documentation as a tab id, a PNG filename and an AppArmor profile; the runtime it was written to displace has six migration pages, a glossary entry and a note saying it does not implement CRI at all; and of this curriculum&#39;s two hand-edits to config.toml one is gone because two defaults agreed, and the other is the answer the kubelet now asks for instead of reading its own setting</a></li></ol><div class="outline__label">On this page</div><ol class="toc"><li class="d2"><a href="#custompoddns">CustomPodDNS</a></li><li class="d2"><a href="#expandeddnsconfig">ExpandedDNSConfig</a></li><li class="d2"><a href="#relaxeddnssearchvalidation">RelaxedDNSSearchValidation</a></li></ol></nav><article class="card" data-pagefind-body><div class="cardbar"><b><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13"/></svg>Blogwalk</b><a href="https://github.com/k3ii/k8s-academy/blob/main/blogwalk/2017/03-configuring-private-dns-zones-upstream-nameservers-kubernetes.md" style="color:inherit">Edit source</a></div><div class="card__body"><div class="title"><h1 data-pagefind-meta="title">Every JSON value in this post carries typographic quotation marks, so none of the four configurations could ever have been parsed, the last code fence is never closed so the post ends inside it, and the only name that survived the rewrite is the one that stopped describing what answers</h1></div><div class="prose"><p><a id="configuring-private-dns-zones-upstream-nameservers-kubernetes"></a>
+<strong>Post</strong> — <a href="https://kubernetes.io/blog/2017/04/configuring-private-dns-zones-upstream-nameservers-kubernetes/">Configuring Private DNS Zones and Upstream Nameservers in Kubernetes</a>,
+2017-04-04, Kubernetes v1.6 — Bowei Du and Matthew DeLio of Google, part of <em>Five Days of Kubernetes
+1.6</em>. Two new keys in one ConfigMap, four worked examples, and two diagrams the argument leans on.</p>
+<p><strong>As written</strong> — the problem is stated in one sentence: <em>“Many users have existing domain name zones
+that they would like to integrate into their Kubernetes DNS namespace”</em> — a hybrid-cloud <code>.corp</code>
+domain, or a zone populated by something like Consul. The answer is a ConfigMap read by <code>kube-dns</code>.</p>
+<p>First the existing behaviour:</p>
+<blockquote>
+<p>Kubernetes currently supports two DNS policies specified on a per-pod basis using the dnsPolicy
+flag: “Default” and “ClusterFirst”. If dnsPolicy is not explicitly specified, then “ClusterFirst”
+is used</p>
+</blockquote>
+<p>with <code>Default</code> inheriting the node’s resolver configuration and <code>ClusterFirst</code> sending everything to
+<code>kube-dns</code>, which answers the cluster suffix itself and forwards the rest <em>“to the upstream
+nameserver inherited from the node”</em>. Then the reason the feature exists, which is the best paragraph
+in the post:</p>
+<blockquote>
+<p>Before this feature, it was common to introduce stub domains by replacing the upstream DNS with a
+custom resolver. However, this caused the custom resolver itself to become a critical path for DNS
+resolution, where issues with scalability and availability may cause the cluster to lose DNS
+functionality. This feature allows the user to introduce custom resolution without taking over the
+entire resolution path.</p>
+</blockquote>
+<p>The mechanism is two optional keys in a ConfigMap named <code>kube-dns</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kube-dns</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  namespace</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kube-system</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">data</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  stubDomains</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    {“acme.local”: [“1.2.3.4”]}</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  upstreamNameservers</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    [“8.8.8.8”, “8.8.4.4”]</span></span></code></pre>
+<p><code>stubDomains</code> is <em>“a JSON map using a DNS suffix key (e.g.; “acme.local”) and a value consisting of a
+JSON array of DNS IPs”</em>, and the post notes that <em>“The target nameserver may itself be a Kubernetes
+service. For instance, you can run your own copy of dnsmasq to export custom DNS names into the
+ClusterDNS namespace.”</em> <code>upstreamNameservers</code> is <em>“a JSON array of DNS IPs”</em> which <em>“replace the
+nameservers taken by default from the node’s /etc/resolv.conf”</em>, with one hard limit: <em>“a maximum of
+three upstream nameservers can be specified”</em>.</p>
+<p>A three-row table gives the routing: <code>kubernetes.default.svc.cluster.local</code> to <code>kube-dns</code>,
+<code>foo.acme.local</code> to the custom resolver at 1.2.3.4, <code>widget.com</code> to one of the two upstreams.</p>
+<p>Two more examples follow. Example #1 integrates Consul at 10.150.0.1 with the suffix <code>.consul.local</code>,
+using <code>stubDomains</code> alone. Example #2 forces all non-cluster lookups through 172.16.0.1, using
+<code>upstreamNameservers</code> alone.</p>
+<p><strong>As it runs now</strong> — the ConfigMap the post is about does not exist, the mechanism that reads it does
+not exist, and the object the post’s <code>metadata</code> block names does exist as something else.</p>
+<p>Start with the name, because it is the one thing that came through the rewrite intact:</p>
+<blockquote>
+<p>The CoreDNS Service is named <code>kube-dns</code> in the <code>metadata.name</code> field.
+The intent is to ensure greater interoperability with workloads that relied on the legacy
+<code>kube-dns</code> Service name to resolve addresses internal to the cluster.
+Using a Service named <code>kube-dns</code> abstracts away the implementation detail of which DNS provider is
+running behind that common name.</p>
+<p>— <code>docs/tasks/administer-cluster/dns-custom-nameservers.md:32-36</code></p>
+</blockquote>
+<p>The debugging page states the reason more bluntly — <em>“The Service for CoreDNS is named <code>kube-dns</code>,
+for backward compatibility with the original kube-dns”</em> (<code>dns-debugging-resolution.md:172-173</code>) — and the
+NodeLocal DNSCache page uses the name in a manifest without comment (<code>nodelocaldns.md:149</code>). So a
+reader who types the post’s <code>metadata.name</code> today addresses a real object in the real namespace. It
+is a Service rather than a ConfigMap, it is served by different software, and the name is deliberate:
+the pin calls it an abstraction over <em>“which DNS provider is running”</em>. The post’s title says
+<code>kube-dns</code> was the DNS server. At the pin <code>kube-dns</code> is a promise that something will answer.</p>
+<p>Of the post’s two keys, one is gone and one survives in exactly one place. <code>upstreamNameservers</code> has
+zero occurrences anywhere under <code>docs/</code>. <code>stubDomains</code> has one, and it is not on the DNS
+customisation page:</p>
+<blockquote>
+<p>The Corefile in the <code>node-local-dns</code> ConfigMap can be modified with the stubDomain configuration.
+Some cloud providers might not allow modifying the <code>node-local-dns</code> ConfigMap directly; in that
+case, a <code>kube-dns</code> ConfigMap in the format traditionally used by <code>kube-dns</code> can be used instead:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">data</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#8DDB8C">  stubDomains</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">: </span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">|</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    {"abc.com" : ["1.2.3.4"], "my.cluster.local" : ["2.3.4.5"]}</span></span></code></pre>
+<p>— <code>docs/tasks/administer-cluster/nodelocaldns.md:139-152</code></p>
+</blockquote>
+<p><em>“The format traditionally used by <code>kube-dns</code>”</em> is the post’s format, kept alive by the node-local
+cache as a fallback for operators who cannot edit the cache’s own ConfigMap. Note which of the two
+IPs in it matches the post’s: <code>1.2.3.4</code> is the post’s own example address, carried across a decade
+and two implementations. Note also that the pin’s copy of the post’s JSON has straight quotation
+marks.</p>
+<p><strong>Every JSON string in the post has typographic quotation marks.</strong> Not one block, all four:
+<code>{“acme.local”: [“1.2.3.4”]}</code>, <code>[“8.8.8.8”, “8.8.4.4”]</code>, <code>{“consul.local”: [“10.150.0.1”]}</code>,
+<code>[“172.16.0.1”]</code>. JSON permits exactly one string delimiter, <code>"</code>, so none of the four values in this
+post has ever been a JSON document. And there is no point at which a reader finds out: the ConfigMap
+is valid, because <code>stubDomains</code> is a block scalar and a ConfigMap’s <code>data</code> values are opaque strings
+that the API server neither parses nor is able to parse. <code>kubectl apply</code> succeeds. The parse happens
+later, inside another pod, and it reports to that pod’s log.
+<a href="/k8s-academy/blogwalk/2016/14-statefulset-run-scale-stateful-applications-in-kubernetes/">2016’s StatefulSet exercise</a>
+found a field name surviving inside an annotation for the same structural reason.
+<a href="/k8s-academy/blogwalk/2017/02-advanced-scheduling-in-kubernetes/">2017’s scheduling exercise</a> found the opposite: the same
+class of typographic defect in a place the API server validates, where it is rejected in under a
+second. The three cases differ only in how far the wrong character travels before anything notices,
+and this is the furthest.</p>
+<p><strong>The post’s last code fence is never closed.</strong> The source has five fence markers — an odd number —
+at lines 30, 50, 88, 104 and 115. The fence at 115 opens Example #2’s ConfigMap and nothing closes
+it, so everything after <code>[“172.16.0.1”]</code> is inside the code block: the <strong>Get involved</strong> heading, the
+invitation to join the community, the SIG-Network meeting time, the link back to the <em>Five Days</em>
+index, and all five closing links. The post’s final third renders as preformatted text with its links
+inert. This is not decay either. A code fence is balanced or it is not, and this one has been
+unbalanced since 2017-04-04.</p>
+<p>Both diagrams are hosted on <code>bp.blogspot.com</code>, and the post’s argument refers to them directly —
+<em>“The diagram below shows the flow of DNS queries specified in the configuration above”</em> — while the
+three-row table below restates the same routing in text. Neither image is in the website repository;
+the post carries two links to a third-party host for each one, thumbnail and full size.</p>
+<p>The <code>dnsPolicy</code> model has doubled. The post says <em>“Kubernetes currently supports two DNS policies”</em>
+and the pin lists four (<code>dns-pod-service.md:251-274</code>): <code>Default</code>, <code>ClusterFirst</code>,
+<code>ClusterFirstWithHostNet</code> and <code>None</code>. The third exists because the post’s two-policy model has a
+trap the post does not mention:</p>
+<blockquote>
+<p>“<code>ClusterFirstWithHostNet</code>”: For Pods running with hostNetwork, you should explicitly set its DNS
+policy to “<code>ClusterFirstWithHostNet</code>”. Otherwise, Pods running with hostNetwork and
+<code>"ClusterFirst"</code> will fallback to the behavior of the <code>"Default"</code> policy.</p>
+<p>— <code>dns-pod-service.md:261-264</code></p>
+</blockquote>
+<p>A pod that asks for <code>ClusterFirst</code> and sets <code>hostNetwork</code> silently gets <code>Default</code> instead, which
+means none of the post’s stub-domain routing applies to it. The one warning the post does give — that
+<code>Default</code> is not the default — survives verbatim in the pin at <code>:276-277</code>.</p>
+<p>The fourth policy is the post’s feature moved from the cluster to the pod. <code>dnsPolicy: None</code> with
+<code>dnsConfig</code> lets a single pod set its own <code>nameservers</code>, <code>searches</code> and <code>options</code>
+(<code>dns-pod-service.md:309-330</code>), and it carries the post’s limit exactly: <em>“There can be at most 3 IP
+addresses specified”</em>. The post’s <em>“maximum of three upstream nameservers”</em> was never a Kubernetes
+decision — it is the resolver’s, and it followed the feature from the cluster-wide ConfigMap to the
+per-pod field without changing.</p>
+<p>Now the strangest survival. The page that replaced the post reproduces the post’s own examples, IPs
+included:</p>
+<blockquote>
+<p>If a cluster operator has a <a href="https://www.consul.io/">Consul</a> domain server located at “10.150.0.1”,
+and all Consul names have the suffix “.consul.local”. To configure it in CoreDNS, the cluster
+administrator creates the following stanza in the CoreDNS ConfigMap.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>consul.local:53 {</span></span>
+<span class="line"><span>    errors</span></span>
+<span class="line"><span>    cache 30</span></span>
+<span class="line"><span>    forward . 10.150.0.1</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>To explicitly force all non-cluster DNS lookups to go through a specific nameserver at 172.16.0.1,
+point the <code>forward</code> to the nameserver instead of <code>/etc/resolv.conf</code></p>
+<p>— <code>docs/tasks/administer-cluster/dns-custom-nameservers.md:143-160</code></p>
+</blockquote>
+<p>Consul at 10.150.0.1 with the suffix <code>.consul.local</code> is Example #1. All non-cluster lookups through
+172.16.0.1 is Example #2. Both addresses, both suffixes, and the second example’s sentence is a near
+paraphrase of the post’s <em>“the cluster administrator wants to explicitly force all non-cluster DNS
+lookups to go through their own nameserver at 172.16.0.1”</em>. The examples outlived the implementation
+they were written for, and one of them appears in the pin twice more, at <code>:181</code> and <code>:190</code>, inside
+the assembled Corefile.</p>
+<p>Two smaller things on that page. It closes with a note about a step it never describes:</p>
+<blockquote>
+<p>CoreDNS does not support FQDNs for stub-domains and nameservers (eg: “ns.foo.com”). During
+translation, all FQDN nameservers will be omitted from the CoreDNS config.</p>
+<p>— <code>dns-custom-nameservers.md:194-197</code></p>
+</blockquote>
+<p><em>“During translation”</em> is the only mention of translation on the page. Nothing above it describes a
+translation, names a tool that performs one, or tells you what is being translated from — the reader
+who needs that sentence is the reader holding the post’s ConfigMap, and the sentence assumes they
+already found the thing the page does not mention.</p>
+<p>And the page misspells the value the post gets right. The post writes <code>dnsPolicy</code> values as
+<code>"Default"</code> and <code>"ClusterFirst"</code>, capitalised, which is what the API accepts. The pin’s page writes:</p>
+<blockquote>
+<p>If a Pod’s <code>dnsPolicy</code> is set to <code>default</code>, it inherits the name resolution configuration from the
+node that the Pod runs on.</p>
+<p>— <code>dns-custom-nameservers.md:54</code></p>
+</blockquote>
+<p>Lowercase. <code>dns-pod-service.md:251</code> gives the enum as “<code>Default</code>”, and step 4 finds out what the API
+server does with the page’s spelling.</p>
+<p><strong>The diff, and why</strong> — this post documents a mechanism that no longer exists, in a format that never
+parsed, in a rendering that breaks a third of the way from the end, and it is still the ancestor of
+the current documentation. Those four things are not in tension; they are the same story told from
+four sides.</p>
+<p>The mechanism died because of the paragraph the post is proudest of. Its argument against the old
+approach was that replacing the upstream resolver <em>“caused the custom resolver itself to become a
+critical path for DNS resolution”</em>, and its solution was to let <code>kube-dns</code> route by suffix, keeping
+the cluster’s own resolver in charge. That is a routing table, and a routing table expressed as two
+JSON keys in a ConfigMap is a small special case of a routing table expressed as a config file. The
+project replaced <code>kube-dns</code> with CoreDNS, whose Corefile is that general form: the post’s
+<code>stubDomains</code> map becomes a <code>consul.local:53 { ... }</code> server block and its <code>upstreamNameservers</code>
+array becomes a <code>forward .</code> line, and the same file can also do rewriting, caching per zone, and
+loop detection, which two JSON keys cannot express at all. The feature was not withdrawn. It was
+absorbed into something whose configuration language is larger, which is why the examples survived
+and the schema did not. A schema is a fixed set of questions; a config file is a language. Schemas
+get replaced by languages and not the other way round.</p>
+<p>The typographic quotes are the more interesting failure, because they show where the <em>validation
+boundary</em> sits and how much distance a wrong character can cover inside an opaque string. A
+ConfigMap’s <code>data</code> is <code>map[string]string</code> by design — that is what makes it a general configuration
+carrier — and the price of that generality is that the API server cannot check the contents. So four
+malformed JSON documents passed authoring, review, publication, and a decade of readers copying them,
+because the only component in a position to object is a DNS pod, and its objection goes into a log
+nobody reads unless resolution is already broken. Everything the post shows you would apply cleanly.
+The failure surfaces as <em>“DNS does not work”</em> one step removed from its cause, with no error at the
+point of the mistake. Compare the <code>preferredDuringSchedulingIgnoredDuringExecution</code> block in
+<a href="/k8s-academy/blogwalk/2017/02-advanced-scheduling-in-kubernetes/">the scheduling exercise</a>: identical class of author error,
+caught instantly, because that field has a type.</p>
+<p>The unclosed fence is the smallest of the four and the one that says most about the corpus. It is a
+mechanical defect, detectable by counting, in a post on the project’s own site, and nothing counted.
+The blog has no gate. What the exercise directory this file sits in has, and what the blog does not,
+is a script that fails when the numbers disagree.</p>
+<p>And the name is the part to take away. <code>kube-dns</code> now denotes a Service whose entire purpose is that
+its name does not tell you what is behind it — the pin says so in as many words: it <em>“abstracts away
+the implementation detail of which DNS provider is running behind that common name”</em>. The post used
+the name to mean the software. Preserving a name for compatibility means keeping the string and
+discarding what it referred to, so every sentence written while the name still meant the software
+becomes ambiguous the moment the swap happens, without being edited. There is no way to tell, from
+this post’s text alone, that <code>kube-dns</code> in <code>metadata.name</code> is now a live pointer to something else.</p>
+<p><strong>The ladder</strong> — the gates behind the per-pod form of the post’s feature.</p>
+<h2 id="custompoddns">CustomPodDNS<a class="hl" href="#custompoddns" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.9 – v1.9</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.10 – v1.13</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.14 – v1.16</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>. Its description: <em>“Enable customizing the DNS settings for a Pod using its
+<code>dnsConfig</code> property.”</em> This is the post’s feature moved down a level — from one ConfigMap the cluster
+administrator owns to a field on every pod spec — and it arrived three releases after the post. One
+release alpha, four beta, three stable, then the gate was deleted. <code>dnsPolicy: None</code> came with it,
+which is why the post’s <em>“two DNS policies”</em> is now four.</p>
+<h2 id="expandeddnsconfig">ExpandedDNSConfig<a class="hl" href="#expandeddnsconfig" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.22 – v1.25</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.26 – v1.27</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.28 – v1.29</td>
+</tr>
+</tbody>
+</table>
+<p><code>removed: true</code>. It raised the search-domain limits, and its description carries a condition the other
+gates in this file do not: <em>“This feature requires container runtime support (Containerd: v1.5.6 or
+higher, CRI-O: v1.22 or higher).”</em> A gate whose stage says <code>stable</code> and whose text says <em>only if your
+runtime is new enough</em> — the ladder has no column for that, and the sentence is the only place it is
+recorded. It is the reason the pin’s search-domain limit is 32 (<code>dns-pod-service.md:324</code>) while the
+nameserver limit stayed at the post’s 3.</p>
+<h2 id="relaxeddnssearchvalidation">RelaxedDNSSearchValidation<a class="hl" href="#relaxeddnssearchvalidation" aria-hidden="true" data-pagefind-ignore="">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>default</th>
+<th>locked</th>
+<th>releases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alpha</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>v1.32 – v1.32</td>
+</tr>
+<tr>
+<td>beta</td>
+<td><code>true</code></td>
+<td>—</td>
+<td>v1.33 – v1.33</td>
+</tr>
+<tr>
+<td>stable</td>
+<td><code>true</code></td>
+<td><code>true</code></td>
+<td>v1.34 –</td>
+</tr>
+</tbody>
+</table>
+<p>Still present, <code>locked: true</code>, and one release per stage — the fastest promotion in this file.
+<em>“Relax the server side validation for the DNS search string (<code>.spec.dnsConfig.searches</code>) for
+containers. For example, with this gate enabled, it is okay to include the <code>_</code> character in the DNS
+name search string.”</em></p>
+<p>Read the three together. The post’s feature was cluster-wide configuration with no gate at all, and
+every gate that descends from it governs a <em>field on a pod</em>. Nine years of gates on this feature, and
+none of them is about stub domains: they are about the per-pod escape hatch, its limits, and how
+strictly its strings are checked. The character-level validation the post’s own JSON needed is the
+subject of the last gate, one field away.</p>
+<p><strong>Topology</strong> — <a href="/k8s-academy/strands/lab-topologies/#solo"><code>solo</code></a>, fresh. One node is enough, and the
+post’s own note explains why nothing else is needed: <em>“The target nameserver may itself be a
+Kubernetes service.”</em> The custom resolver, the stub-domain authority and the client all run as pods
+on the single node. Bring the guest up with
+<a href="/k8s-academy/strands/lab-topologies/#provision">the five provision steps</a>, install Kubernetes with
+<a href="/k8s-academy/strands/lab-topologies/#node-baseline-steps">the node baseline procedure</a>, and confirm the
+node is Ready and the DNS pods are Running before starting.</p>
+<p>Nothing here needs internet DNS. Where the post uses <code>8.8.8.8</code>, this exercise uses a resolver you
+run, so every answer you get is one you can account for.</p>
+<p><strong>Do</strong></p>
+<ol>
+<li>
+<p>Find the four objects the post’s <code>metadata</code> block could be naming, and see which one exists:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-dns</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> wide</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-dns</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data.Corefile}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-app=kube-dns</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-app=kube-dns</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> custom-columns='NAME:.metadata.name,IMAGE:.spec.containers[*].image'</span></span></code></pre>
+<p>One <code>kube-dns</code> object exists and it is not the kind the post writes. Say what kind it is, what
+software the last command shows behind it, and quote the two sentences at
+<code>dns-custom-nameservers.md:33-36</code> that explain why the name did not change. Then say which of the
+five commands would have worked in 2017 and which would not.</p>
+</li>
+<li>
+<p>Read the Corefile against the post’s model. In the output of the third command above, find the
+line that does what the post calls forwarding to <em>“the upstream nameserver inherited from the
+node”</em>, and the block that answers the cluster suffix:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data.Corefile}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "forward\|kubernetes\|cache\|loop"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/resolv.conf</span></span></code></pre>
+<p>Name the plugin that implements the post’s upstream behaviour and say where it gets its
+nameservers from. Then map each of the post’s three table rows onto one line of the Corefile, and
+report which row has no corresponding line.</p>
+</li>
+<li>
+<p>Apply the post’s ConfigMap exactly as printed, typographic quotes included, under a name that
+cannot collide:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-dns-blogwalk</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --from-literal=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'stubDomains={“acme.local”: [“1.2.3.4”]}'</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --from-literal=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">'upstreamNameservers=[“8.8.8.8”, “8.8.4.4”]'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-dns-blogwalk</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data.stubDomains}{"\n"}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-dns-blogwalk</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data.stubDomains}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> python3</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'import json,sys; json.load(sys.stdin)'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-dns-blogwalk</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data.stubDomains}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> od</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -2</span></span></code></pre>
+<p>The object is accepted, stored byte for byte, and is not JSON. Record the parser’s message and the
+octal bytes standing where <code>"</code> should be. Then answer the question the exercise turns on: name
+every component between your keyboard and a DNS answer that had an opportunity to reject this, and
+say why none of them took it.</p>
+</li>
+<li>
+<p>Test the spelling on the page that replaced the post:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: dns-lower }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dnsPolicy: default</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: c, image: registry.k8s.io/e2e-test-images/agnhost:2.53, command: ["sleep","3600"] }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+<p>Record the error. Then apply it with the post’s capitalisation and confirm it is accepted:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: dns-default }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dnsPolicy: Default</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: c, image: registry.k8s.io/e2e-test-images/agnhost:2.53, command: ["sleep","3600"] }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dns-default</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/resolv.conf</span></span></code></pre>
+<p>State which document is right, the 2017 post or <code>dns-custom-nameservers.md:54</code>, and compare that
+pod’s <code>/etc/resolv.conf</code> with the node’s from step 2.</p>
+</li>
+<li>
+<p>Build the post’s stub domain for real, using the post’s own suggestion that the target <em>“may itself
+be a Kubernetes service”</em>. Run an authority for <code>acme.local</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: ConfigMap</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: acme-corefile }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">data:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  Corefile: |</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    acme.local:5300 {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        hosts {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            10.10.10.7 widget.acme.local</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">            fallthrough</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        log</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    .:5300 {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        log</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        errors</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: apps/v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Deployment</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: acme-dns }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  replicas: 1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: { matchLabels: { app: acme-dns } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  template:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    metadata: { labels: { app: acme-dns } }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      containers:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      - name: coredns</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        image: registry.k8s.io/coredns/coredns:v1.12.0</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        args: ["-conf", "/etc/coredns/Corefile"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">        volumeMounts: [{ name: cfg, mountPath: /etc/coredns }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">      volumes: [{ name: cfg, configMap: { name: acme-corefile } }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">---</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Service</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: acme-dns }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  selector: { app: acme-dns }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  ports: [{ port: 5300, targetPort: 5300, protocol: UDP }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> acme-dns</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.spec.clusterIP}{"\n"}'</span></span></code></pre>
+<p>Record the ClusterIP; it is this exercise’s <code>1.2.3.4</code>.</p>
+</li>
+<li>
+<p>Route to it the way the pin does, not the way the post does. Edit the cluster’s own ConfigMap:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> edit</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># add, after the closing brace of the .:53 block, using the IP from step 5:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#   acme.local:53 {</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#       errors</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#       cache 30</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#       forward . &#x3C;acme-dns ClusterIP>:5300</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1">#   }</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> status</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> probe</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -it</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --image=registry.k8s.io/e2e-test-images/agnhost:2.53</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --restart=Never</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  nslookup</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> widget.acme.local</span></span></code></pre>
+<p>Put your stanza beside <code>dns-custom-nameservers.md:148-153</code> and beside the post’s <code>stubDomains</code>
+line. State exactly what the post’s two JSON keys corresponded to, and name two things your
+Corefile stanza can express that the post’s schema has no place for.</p>
+</li>
+<li>
+<p>Watch the failure the post’s format produces, from the consumer’s side:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data.Corefile}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /tmp/corefile.bak</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> patch</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --type</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> merge</span><span style="--shiki-light:#005CC5;--shiki-dark:#F47067"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF">  -p</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '{"data":{"Corefile":".:53 {\n    errors\n    forward . “8.8.8.8”\n}\n"}}'</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-app=kube-dns</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> logs</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -l</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> k8s-app=kube-dns</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --tail=20</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> create</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --from-file=Corefile=/tmp/corefile.bak</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --dry-run=client</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> yaml</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> replace</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> rollout</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> restart</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> deploy</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span></span></code></pre>
+<p>The patch is accepted; the pods are not healthy. Report where the complaint about the quotation
+marks appeared, how long after the <code>patch</code> returned, and what a reader who applied the post’s
+ConfigMap and then tested a name would have concluded from the symptom alone.</p>
+</li>
+<li>
+<p>Do the post’s feature per-pod, which is where the ladder went:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: dns-none }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dnsPolicy: None</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dnsConfig:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    nameservers: ["10.96.0.10"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    searches: ["acme.local", "svc.cluster.local"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    options: [{ name: ndots, value: "2" }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: c, image: registry.k8s.io/e2e-test-images/agnhost:2.53, command: ["sleep","3600"] }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dns-none</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/resolv.conf</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: dns-none-empty }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dnsPolicy: None</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: c, image: registry.k8s.io/e2e-test-images/agnhost:2.53, command: ["sleep","3600"] }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+<p>The second one should be refused. Quote the error and match it against
+<code>dns-pod-service.md:315-317</code>. Then say which gate in the ladder above made both of these pods
+possible, and what a cluster administrator loses by moving the post’s routing from the ConfigMap
+into pod specs.</p>
+</li>
+<li>
+<p>Find the post’s limit and the limit it did not have:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: dns-four }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dnsPolicy: None</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dnsConfig:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    nameservers: ["10.96.0.10", "10.96.0.11", "10.96.0.12", "10.96.0.13"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: c, image: registry.k8s.io/e2e-test-images/agnhost:2.53, command: ["sleep","3600"] }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> apply</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">apiVersion: v1</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">kind: Pod</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">metadata: { name: dns-underscore }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">spec:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dnsPolicy: None</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  dnsConfig:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    nameservers: ["10.96.0.10"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">    searches: ["my_zone.acme.local"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">  containers: [{ name: c, image: registry.k8s.io/e2e-test-images/agnhost:2.53, command: ["sleep","3600"] }]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#D1D7E0">EOF</span></span></code></pre>
+<p>The first is refused with the post’s own number in the message. The second is accepted, and would
+not have been before v1.32. Name the gate responsible, give its stage at the pin, and say what that
+gate has in common with the four JSON blocks in this post.</p>
+</li>
+<li>
+<p>Close on the two defects no cluster can show you. Read the post’s rendered page and its source:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#9198A1"># in a checkout of kubernetes/website at the pin:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">P</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067">=</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">content/en/blog/_posts/2017/configuring-private-dns-zones-upstream-nameservers-kubernetes.md</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '```'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$P</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '```'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$P</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> 'bp.blogspot.com'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$P</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> '“[^”]*”'</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#D1D7E0">$P</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> head</span></span></code></pre>
+<p>The first number is odd. Work out which fence is unmatched, list what falls inside the block as a
+result, and say what the reader loses. Then count the image references and answer two questions:
+the post says <em>“The diagram below shows the flow of DNS queries”</em> and follows it with a table
+giving the same routing in text — say which of the two a reader can still act on, and say what a
+gate over this corpus would have to check to catch either defect.</p>
+</li>
+</ol>
+<p><strong>Expect</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="--shiki-light:#24292e;--shiki-dark:#d1d7e0;--shiki-light-bg:#fff;--shiki-dark-bg:#212830; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> svc</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-dns</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> coredns</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data.Corefile}'</span><span style="--shiki-light:#D73A49;--shiki-dark:#F47067"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> acme.local</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> pods</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> exec</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> dns-none</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> --</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> cat</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> /etc/resolv.conf</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#F69D50">kubectl</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -n</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-system</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> get</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> configmap</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> kube-dns-blogwalk</span><span style="--shiki-light:#005CC5;--shiki-dark:#6CB6FF"> -o</span><span style="--shiki-light:#032F62;--shiki-dark:#96D0FF"> jsonpath='{.data.upstreamNameservers}{"\n"}'</span></span></code></pre>
+<p>A Service named <code>kube-dns</code> running CoreDNS, one stub-domain stanza you added, a resolving
+<code>widget.acme.local</code>, a pod whose resolver you wrote by hand, and a stored ConfigMap value that no
+JSON parser accepts.</p>
+<p>By the end you should be able to name the kind of object <code>kube-dns</code> is at the pin and why the name was
+kept, state which of the post’s two ConfigMap keys still appears in the documentation and on which
+page, give the number of components that could have rejected the post’s JSON and the number that did,
+and say which line of the pin’s DNS pages misspells a value the post spells correctly.</p>
+<p><strong>Read on</strong> — the pin’s
+<a href="https://kubernetes.io/docs/tasks/administer-cluster/dns-custom-nameservers/#coredns-configmap-options">CoreDNS ConfigMap options section</a>
+lists the plugins the default Corefile loads. Read it and answer: which plugin would have to be
+configured to reproduce the post’s <code>stubDomains</code> behaviour for a suffix <em>inside</em> the cluster domain,
+and does the page say anywhere what happens when a stub domain overlaps the cluster suffix?</p>
+<p><strong>Teardown</strong> — restore the CoreDNS ConfigMap from <code>/tmp/corefile.bak</code> if step 7 left it modified,
+then <code>kubectl delete deploy acme-dns; kubectl delete svc acme-dns; kubectl delete cm acme-corefile; kubectl -n kube-system delete cm kube-dns-blogwalk; kubectl delete pod --all</code> — and verify cluster
+DNS answers before you finish, since two of the steps above edited the resolver every pod depends on.
+Then <a href="/k8s-academy/strands/lab-topologies/#teardown">the teardown step</a>.</p></div></div></article></main><dialog id="search" class="search"><div id="search-ui"></div></dialog><script>(function(){const base = "/k8s-academy/";
+
+      document.getElementById("theme").addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      });
+      // Pagefind builds its index after `astro build`; `astro dev` has none.
+      const dlg = document.getElementById("search");
+      let loaded = false;
+      function openSearch() {
+        dlg.showModal();
+        if (loaded) return dlg.querySelector("input")?.focus();
+        loaded = true;
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "pagefind/pagefind-ui.css"; document.head.append(css);
+        const s = document.createElement("script"); s.src = base + "pagefind/pagefind-ui.js";
+        s.onload = () => { new PagefindUI({ element: "#search-ui", showSubResults: true, resetStyles: false }); dlg.querySelector("input")?.focus(); };
+        s.onerror = () => { document.getElementById("search-ui").textContent = "Search works on the built site (npm run build), not in astro dev."; };
+        document.head.append(s);
+      }
+      document.getElementById("search-open").addEventListener("click", openSearch);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      addEventListener("keydown", (e) => {
+        if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+      });
+    })();</script><script type="module">function e(e,t){e.querySelectorAll(`:scope > .tab`).forEach((e,n)=>e.classList.toggle(`on`,t===n)),document.querySelectorAll(`[data-tab-of="${e.id}"]`).forEach(e=>e.classList.toggle(`on`,+e.dataset.tab===t)),e.dispatchEvent(new CustomEvent(`tab`,{detail:t}))}var t=0;document.querySelectorAll(`.prose .tabs`).forEach(n=>{let r=n.parentElement.hasAttribute(`data-challenge`)&&n===n.parentElement.querySelector(`:scope > .tabs`);n.id||=r?`challenge`:`tabs-${t++}`;let i=[...n.querySelectorAll(`:scope > .tab`)];if(!r){let e=document.createElement(`div`);e.className=`seg`,e.innerHTML=i.map((e,t)=>`<button data-tab-of="${n.id}" data-tab="${t}">${e.dataset.label}</button>`).join(``),n.prepend(e)}e(n,0)}),document.addEventListener(`click`,t=>{let n=t.target.closest(`[data-tab-of]`);if(!n)return;let r=document.getElementById(n.dataset.tabOf);r&&e(r,+n.dataset.tab)});</script></body></html>
